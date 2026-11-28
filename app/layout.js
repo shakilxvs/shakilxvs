@@ -5,13 +5,13 @@ import { getPortfolioDoc } from '@/lib/firestore';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'Shakil Ahmed — Freelance Website & CMS Expert | Global',
-  description: 'Hire Shakil Ahmed — a top-rated freelance website and CMS expert working with global clients. Specialist in CMS development, custom web apps, SaaS, and eCommerce. 6+ years · 5000+ global projects · 47 countries.',
-  keywords: 'Shakil Ahmed, shakilxvs, freelance website expert, CMS expert, CMS developer, hire web developer, custom website developer, SaaS developer, eCommerce developer, web app developer, Shopify developer, Shopify specialist, Shopify theme developer, WordPress developer, WordPress expert, WooCommerce developer, Webflow developer, Squarespace developer, headless CMS, Next.js developer, React developer, Firebase developer, best freelancer, hire freelancer, website developer for hire, web developer Bangladesh, Shakil website expert',
+  title: 'Shakil Ahmed | Software Developer & Digital Product Builder',
+  description: 'Shakil Ahmed is a software developer and digital product builder based in Bangladesh, creating web applications, SaaS products, and eCommerce experiences.',
+  keywords: 'Shakil Ahmed, Shakil XVS, shakilxvs, software developer, digital product builder, full-stack developer, web application development, SaaS development, Next.js, React, TypeScript, Firebase, AI applications, eCommerce engineering',
   metadataBase: new URL('https://shakilxvs.com'),
   openGraph: {
-    title: 'Shakil Ahmed — Freelance Website & CMS Expert | Global',
-    description: 'Hire Shakil Ahmed — a top-rated freelance website and CMS expert working with global clients. 6+ years · 5000+ global projects · 47 countries.',
+    title: 'Shakil Ahmed | Software Developer & Digital Product Builder',
+    description: 'Software developer and digital product builder creating web applications, SaaS products, and eCommerce experiences.',
     url: 'https://shakilxvs.com',
     type: 'website',
   },

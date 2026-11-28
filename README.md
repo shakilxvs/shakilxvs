@@ -1,29 +1,34 @@
+# Shakil Ahmed
 
-<div align="center">
-<strong>SYSTEMS · INTELLIGENCE · INFRASTRUCTURE</strong><br><br>
+**Software Developer · Digital Product Builder · CSE Student**
 
-<a href="https://github.com/shakilxvs?tab=repositories"><img src="https://img.shields.io/badge/EXPLORE_PROJECTS-0A0F14?style=for-the-badge&logo=github&logoColor=65FFB8" /></a>
-<a href="https://shakilxvs.com"><img src="https://img.shields.io/badge/PORTFOLIO-0A0F14?style=for-the-badge&logo=vercel&logoColor=65FFB8" /></a>
-<a href="https://github.com/shakilxvs?tab=stars"><img src="https://img.shields.io/badge/STARRED_PROJECTS-0A0F14?style=for-the-badge&logo=github&logoColor=B6A0FF" /></a>
+Building web applications, SaaS products, and practical digital tools.
 
-</div>
-
-
-<div align="center">
-
-<img height="165" src="https://github-readme-stats.vercel.app/api?username=shakilxvs&show_icons=true&hide_border=true&bg_color=0D1117&title_color=65FFB8&icon_color=B6A0FF&text_color=C9D1D9&rank_icon=github" alt="GitHub statistics"/>
-
-<img height="165" src="https://github-readme-stats.vercel.app/api/top-langs/?username=shakilxvs&layout=compact&hide_border=true&bg_color=0D1117&title_color=65FFB8&text_color=C9D1D9" alt="Most used languages"/>
-
-</div>
+[Website](https://shakilxvs.com) · [GitHub Projects](https://github.com/shakilxvs?tab=repositories)
 
 ---
 
-<div align="center">
+## About
 
+I'm Shakil Ahmed, known online as **Shakil XVS**. I'm a computer science student and software developer interested in turning ideas into useful digital products.
 
-**LOWKEY, YEA**
+My work spans full-stack web development, SaaS, AI-enabled applications, eCommerce engineering, and business-focused software.
 
-<a href="https://github.com/shakilxvs">github.com/shakilxvs</a>
+## Core Technologies
 
-</div>
+- **Frontend:** JavaScript, TypeScript, React, Next.js, HTML, CSS, Tailwind CSS
+- **Backend & Data:** Node.js, Firebase, API integrations, Python
+- **Platforms:** Vercel, GitHub, Shopify, WordPress
+- **Product Work:** SaaS applications, dashboards, workflow tools, eCommerce experiences
+
+## Selected Public Projects
+
+- [Wishpr](https://github.com/shakilxvs/wishpr)
+- [Examdesk](https://github.com/shakilxvs/examdesk)
+- [Whiteboard](https://github.com/shakilxvs/whiteboard)
+- [XVS AI](https://github.com/shakilxvs/xvsai)
+
+## Find Me
+
+- Website: https://shakilxvs.com
+- GitHub: https://github.com/shakilxvs
