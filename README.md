@@ -1,5 +1,3 @@
-<div align="center">
-
 # Shakil Ahmed
 
 **Software Developer · Digital Product Builder · CSE Student**
@@ -7,7 +5,6 @@
 Building web applications, SaaS products, and practical digital tools.
 
 [Website](https://shakilxvs.com) · [GitHub Projects](https://github.com/shakilxvs?tab=repositories)
-
 
 ---
 
@@ -35,5 +32,3 @@ My work spans full-stack web development, SaaS, AI-enabled applications, eCommer
 
 - Website: https://shakilxvs.com
 - GitHub: https://github.com/shakilxvs
-
-</div>
