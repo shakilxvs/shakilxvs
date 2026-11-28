@@ -17,9 +17,17 @@ export async function generateMetadata() {
 
   try {
     const s = await getPortfolioDoc('siteSettings');
-    const seo     = s?.seo?.home || {};
-    const title       = seo.title       || defaultTitle;
-    const description = seo.description || defaultDescription;
+    const seo = s?.seo?.home || {};
+    // Keep stale legacy CMS/freelancer copy from overriding the current public identity.
+    // Custom admin SEO values remain supported when they use the updated positioning.
+    const isLegacyPositioning = (value = '') =>
+      /freelance website|cms expert|5000\+|47\+?\s*countries/i.test(value);
+    const title = seo.title && !isLegacyPositioning(seo.title)
+      ? seo.title
+      : defaultTitle;
+    const description = seo.description && !isLegacyPositioning(seo.description)
+      ? seo.description
+      : defaultDescription;
     const ogImage     = s?.ogImageUrl   || null;
     const images      = ogImage
       ? [{ url: ogImage, width: 1200, height: 630, alt: title }]
