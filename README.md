@@ -8,7 +8,6 @@ Building web applications, SaaS products, and practical digital tools.
 
 [Website](https://shakilxvs.com) · [GitHub Projects](https://github.com/shakilxvs?tab=repositories)
 
-</div>
 
 ---
 
