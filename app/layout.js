@@ -10,7 +10,7 @@ export const metadata = {
   keywords: 'Shakil Ahmed, Shakil XVS, shakilxvs, software developer, digital product builder, full-stack developer, web application development, SaaS development, Next.js, React, TypeScript, Firebase, AI applications, eCommerce engineering',
   metadataBase: new URL('https://shakilxvs.com'),
   openGraph: {
-    title: 'Shakil Ahmed — Freelance Website & CMS Expert | Global',
+    title: 'Shakil Ahmed | Software Developer & Digital Product Builder',
     description: 'Software developer and digital product builder creating web applications, SaaS products, and eCommerce experiences.',
     url: 'https://shakilxvs.com',
     type: 'website',
