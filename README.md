@@ -1,29 +1,32 @@
+# Shakil Ahmed
 
-<div align="center">
-<strong>SYSTEMS · INTELLIGENCE · INFRASTRUCTURE</strong><br><br>
+I build web products, eCommerce systems, and tools that solve practical problems.
 
-<a href="https://github.com/shakilxvs?tab=repositories"><img src="https://img.shields.io/badge/EXPLORE_PROJECTS-0A0F14?style=for-the-badge&logo=github&logoColor=65FFB8" /></a>
-<a href="https://shakilxvs.com"><img src="https://img.shields.io/badge/PORTFOLIO-0A0F14?style=for-the-badge&logo=vercel&logoColor=65FFB8" /></a>
-<a href="https://github.com/shakilxvs?tab=stars"><img src="https://img.shields.io/badge/STARRED_PROJECTS-0A0F14?style=for-the-badge&logo=github&logoColor=B6A0FF" /></a>
+I'm a developer with a strong interest in the business side of software. Most of my work sits around full-stack web development, Shopify, WordPress, and the systems that help online businesses operate better.
 
-</div>
+[Portfolio](https://shakilxvs.com) · [WordPress portfolio](https://shakilxvs.wordpress.com) · [GitHub projects](https://github.com/shakilxvs?tab=repositories)
 
+## What I work with
 
-<div align="center">
+- **Frontend:** JavaScript, TypeScript, React, Next.js, HTML, CSS
+- **Backend:** Node.js, Python, Go, Rust
+- **Commerce & CMS:** Shopify, Liquid, WordPress, WooCommerce
+- **Tools & platforms:** Git, GitHub Actions, Vercel, Firebase
 
-<img height="165" src="https://github-readme-stats.vercel.app/api?username=shakilxvs&show_icons=true&hide_border=true&bg_color=0D1117&title_color=65FFB8&icon_color=B6A0FF&text_color=C9D1D9&rank_icon=github" alt="GitHub statistics"/>
+## Selected work
 
-<img height="165" src="https://github-readme-stats.vercel.app/api/top-langs/?username=shakilxvs&layout=compact&hide_border=true&bg_color=0D1117&title_color=65FFB8&text_color=C9D1D9" alt="Most used languages"/>
+- **[NetViz](https://github.com/shakilxvs/netviz)** - An interactive view of how a request travels across the internet, with DNS and TCP diagnostic tools in Python, Go, and Rust.
+- **[V3PL](https://github.com/shakilxvs/v3pl)** - Multi-vendor inventory and 3PL warehouse management software. Private repository.
+- **[Explore my repositories](https://github.com/shakilxvs?tab=repositories)** - Experiments, utilities, and product work across the stack.
 
-</div>
+## Currently interested in
+
+Reliable backend systems, developer tooling, eCommerce infrastructure, automation, and learning languages by building useful software.
+
+## A little about how I work
+
+I like understanding the problem, shipping a practical solution, and improving it through testing and feedback. I value readable code, useful documentation, and projects that are maintained beyond the first release.
 
 ---
 
-<div align="center">
-
-
-**LOWKEY, YEA**
-
-<a href="https://github.com/shakilxvs">github.com/shakilxvs</a>
-
-</div>
+You can reach me through [my portfolio](https://shakilxvs.com) or connect with me here on GitHub.
