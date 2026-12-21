@@ -1,0 +1,15 @@
+export const MAIN_NAV = [
+  { label: "Services", href: "/services" },
+  { label: "Work", href: "/work" },
+  { label: "About", href: "/about" },
+  { label: "Team", href: "/team" },
+  { label: "Careers", href: "/careers" },
+  { label: "Insights", href: "/insights" },
+  { label: "Log", href: "/log" },
+] as const;
+
+export const START_PROJECT = { label: "Start a project", href: "/start" } as const;
+
+export function isActive(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
