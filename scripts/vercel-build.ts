@@ -43,9 +43,12 @@ if (shouldSetUpDatabase(process.env)) {
     process.exit(1);
   }
 } else if (process.env.VERCEL_ENV === "preview" && process.env.DATABASE_URL) {
-  // Set but unusable: say why (never the value) and fail, so a bad paste is noticed at once.
-  console.error(`[preview-db] FAILED: DATABASE_URL is ${describeDbUrl(process.env.DATABASE_URL)}. Expected postgresql://user:password@host/db?sslmode=require`);
-  process.exit(1);
+  // Set but unusable (e.g. a placeholder): say why, never the value, and build on seed content.
+  // A real migration or seed error above still fails the build.
+  console.warn(
+    `[preview-db] WARNING: skipped, DATABASE_URL is ${describeDbUrl(process.env.DATABASE_URL)}. ` +
+      "Set it to postgresql://user:password@host/db?sslmode=require. Public pages use seed content until then.",
+  );
 } else {
   console.info(`[preview-db] skipped (VERCEL_ENV=${process.env.VERCEL_ENV ?? "unset"}, DATABASE_URL ${process.env.DATABASE_URL ? "set" : "unset"})`);
 }
