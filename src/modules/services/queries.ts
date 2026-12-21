@@ -1,31 +1,40 @@
+import { CONTENT_TAGS, readContent } from "@/modules/content/source";
 import { ADVISORY, FAQS, PRACTICES, PROCESS, type Pastel, type Practice } from "./content";
+import { dbListPractices } from "./repo";
+
+const seed = () => [...PRACTICES].sort((a, b) => a.order - b.order);
+
+/** Names and pastels of practices seen in DB reads, so the sync lookups below know new ones. */
+const known = new Map<string, Practice>(PRACTICES.map((p) => [p.slug, p]));
 
 /**
- * Read API for practices. Async on purpose: Phase 5 swaps the bodies for CMS/DB reads
- * (with `unstable_cache` tags) and the pages keep calling the same functions.
+ * Read API for practices: the `services` table when the DB is the content source
+ * (cached, refreshed on publish), else the seed in ./content.
  */
 export async function listPractices(): Promise<Practice[]> {
-  return [...PRACTICES].sort((a, b) => a.order - b.order);
+  const list = await readContent({ tag: CONTENT_TAGS.services, key: ["list"], db: dbListPractices, seed });
+  for (const p of list) known.set(p.slug, p);
+  return list;
 }
 
 export async function getPractice(slug: string): Promise<Practice | null> {
-  return PRACTICES.find((p) => p.slug === slug) ?? null;
+  return (await listPractices()).find((p) => p.slug === slug) ?? null;
 }
 
 export async function listPracticeSlugs(): Promise<string[]> {
-  return PRACTICES.map((p) => p.slug);
+  return (await listPractices()).map((p) => p.slug);
 }
 
 export async function getServiceExtras() {
   return { process: PROCESS, faqs: FAQS, advisory: ADVISORY };
 }
 
-/** Name lookup for tags and filters (sync: static mapping, no I/O). */
+/** Name lookup for tags and filters (sync: seed plus any practice already read from the DB). */
 export function practiceName(slug: string) {
-  return PRACTICES.find((p) => p.slug === slug)?.name ?? slug;
+  return known.get(slug)?.name ?? slug;
 }
 
-/** Pastel lookup for cards tinted by their practice (sync: static mapping, no I/O). */
+/** Pastel lookup for cards tinted by their practice (sync, like practiceName). */
 export function practicePastel(slug: string): Pastel {
-  return PRACTICES.find((p) => p.slug === slug)?.pastel ?? 1;
+  return known.get(slug)?.pastel ?? 1;
 }

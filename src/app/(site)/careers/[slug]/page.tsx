@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/seo/json-ld";
 import { BackIcon } from "@/components/ui/icons";
-import { showPlaceholders } from "@/lib/flags";
+import { getShowPlaceholders } from "@/modules/settings";
 import { breadcrumbLd, jobPostingLd } from "@/lib/seo/jsonld";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { departmentName, employmentLabel, getJob, type Job, listJobSlugs, remoteLabel } from "@/modules/recruitment";
@@ -39,6 +39,7 @@ function postingText(job: Job) {
 }
 
 export default async function JobPage({ params }: Props) {
+  const showPlaceholders = await getShowPlaceholders();
   const { slug } = await params;
   const job = await getJob(slug);
   if (!job) notFound();

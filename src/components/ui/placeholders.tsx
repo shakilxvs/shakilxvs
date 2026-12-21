@@ -1,14 +1,14 @@
-import { showPlaceholders } from "@/lib/flags";
+import { getShowPlaceholders } from "@/modules/settings";
 import { CameraIcon } from "./icons";
 import { pastel } from "./pastel";
 
 /*
- * Labelled placeholder slots. Each renders nothing once FLAGS.showPlaceholders is false, so
+ * Labelled placeholder slots. Each renders nothing once the showPlaceholders setting is off, so
  * launch never shows an empty "[Client logo]". Never fill these with invented names or quotes.
  */
 
-export function LogoStrip({ count = 8, title = "Trusted by" }: { count?: number; title?: string }) {
-  if (!showPlaceholders) return null;
+export async function LogoStrip({ count = 8, title = "Trusted by" }: { count?: number; title?: string }) {
+  if (!(await getShowPlaceholders())) return null;
   return (
     <section className="bgp" aria-labelledby="logos-h" style={{ padding: "8px 0 clamp(72px, 8vw, 112px)" }}>
       <div className="w">
@@ -27,8 +27,8 @@ export function LogoStrip({ count = 8, title = "Trusted by" }: { count?: number;
   );
 }
 
-export function TestimonialSlot() {
-  if (!showPlaceholders) return null;
+export async function TestimonialSlot() {
+  if (!(await getShowPlaceholders())) return null;
   return (
     <section className="bgp sec" aria-label="Client testimonial">
       <div className="w">
@@ -76,7 +76,7 @@ export function PhotoSlot({ label, ratio = "4 / 5", className = "" }: { label: s
 }
 
 /** Small "draft" / "sample" marker for copy the owner still has to write or approve. */
-export function DraftTag({ children = "Draft copy for Shakil to edit" }: { children?: string }) {
-  if (!showPlaceholders) return null;
+export async function DraftTag({ children = "Draft copy for Shakil to edit" }: { children?: string }) {
+  if (!(await getShowPlaceholders())) return null;
   return <span className="tag">{children}</span>;
 }

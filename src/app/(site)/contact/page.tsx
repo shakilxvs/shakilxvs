@@ -6,6 +6,7 @@ import { pastel } from "@/components/ui/pastel";
 import { breadcrumbLd } from "@/lib/seo/jsonld";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { SITE } from "@/lib/site";
+import { getSiteSettings } from "@/modules/settings";
 import { BriefForm } from "./brief-form";
 import s from "./contact.module.css";
 
@@ -21,7 +22,8 @@ const ROUTES = [
   { label: "Client login", href: "/portal" },
 ];
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const settings = await getSiteSettings();
   return (
     <>
       <JsonLd
@@ -45,7 +47,7 @@ export default function ContactPage() {
           </p>
 
           <div className={s.grid}>
-            <BriefForm />
+            <BriefForm replyWindow={settings.replyWindow} showPlaceholders={settings.showPlaceholders} />
 
             <aside aria-label="Other ways to reach us" style={{ display: "flex", flexDirection: "column", gap: 24 }}>
               <div

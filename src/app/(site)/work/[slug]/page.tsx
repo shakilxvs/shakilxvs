@@ -7,11 +7,12 @@ import { CldImage } from "@/components/ui/cld-image";
 import { CtaPanel } from "@/components/ui/cta-panel";
 import { ArrowIcon, BackIcon, ExternalIcon } from "@/components/ui/icons";
 import { pastel } from "@/components/ui/pastel";
+import { InlineText } from "@/components/ui/inline-text";
 import { DraftTag, TestimonialSlot } from "@/components/ui/placeholders";
 import { SectionHead } from "@/components/ui/section-head";
 import { breadcrumbLd } from "@/lib/seo/jsonld";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { showPlaceholders } from "@/lib/flags";
+import { getShowPlaceholders } from "@/modules/settings";
 import { getAdjacentProjects, getProject, listProjectSlugs } from "@/modules/projects";
 import { practiceName, practicePastel } from "@/modules/services";
 import s from "../work.module.css";
@@ -43,6 +44,7 @@ function hostOf(url: string | null, fallback: string) {
 const RESULT_SLOTS = ["[Outcome metric 1]", "[Outcome metric 2]", "[Outcome metric 3]"];
 
 export default async function CaseStudyPage({ params }: Props) {
+  const showPlaceholders = await getShowPlaceholders();
   const { slug } = await params;
   const project = await getProject(slug);
   if (!project) notFound();
@@ -156,7 +158,9 @@ export default async function CaseStudyPage({ params }: Props) {
             <div className={s.body}>
               {project.draft ? <DraftTag /> : null}
               {project.body.map((para, i) => (
-                <p key={i}>{para}</p>
+                <p key={i}>
+                  <InlineText text={para} />
+                </p>
               ))}
             </div>
           ) : (

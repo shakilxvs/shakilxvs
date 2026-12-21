@@ -7,7 +7,7 @@ import { CtaPanel } from "@/components/ui/cta-panel";
 import { pastel, type PastelIndex } from "@/components/ui/pastel";
 import { DraftTag, LogoStrip, PhotoSlot } from "@/components/ui/placeholders";
 import { SectionHead } from "@/components/ui/section-head";
-import { showPlaceholders } from "@/lib/flags";
+import { getShowPlaceholders } from "@/modules/settings";
 import { breadcrumbLd, organizationLd } from "@/lib/seo/jsonld";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { SITE } from "@/lib/site";
@@ -37,6 +37,7 @@ const PRINCIPLES: { title: string; text: string; pastel: PastelIndex }[] = [
 ];
 
 export default async function AboutPage() {
+  const showPlaceholders = await getShowPlaceholders();
   const [founder, practices] = await Promise.all([getFounder(), listPractices()]);
 
   return (

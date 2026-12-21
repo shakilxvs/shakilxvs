@@ -4,7 +4,6 @@ import Link from "next/link";
 import { type ChangeEvent, useActionState, useEffect, useRef, useState } from "react";
 import { Honeypot } from "@/components/forms/honeypot";
 import { Turnstile } from "@/components/forms/turnstile";
-import { showPlaceholders } from "@/lib/flags";
 import { INITIAL_FORM_STATE } from "@/modules/forms";
 import { submitGeneralApplication } from "@/modules/recruitment/actions";
 import s from "./careers.module.css";
@@ -16,13 +15,26 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const EMPTY = { name: "", email: "", discipline: "", cvUrl: "", portfolioUrl: "", note: "", consent: false };
 
 /** General application: gated on name, email, CV link and consent, then a sent state. */
-export function GeneralApplication({ disciplines }: { disciplines: Option[] }) {
+export function GeneralApplication({
+  disciplines,
+  replyWindow = "",
+  showPlaceholders = false,
+}: {
+  disciplines: Option[];
+  replyWindow?: string;
+  showPlaceholders?: boolean;
+}) {
   // Remounting the form resets the action state for "Send another".
   const [round, setRound] = useState(0);
-  return <ApplicationForm key={round} disciplines={disciplines} onReset={() => setRound((r) => r + 1)} />;
+  const sentNote = replyWindow
+    ? `We reply within ${replyWindow}.`
+    : showPlaceholders
+      ? "We reply within [Reply window]."
+      : "We read every application.";
+  return <ApplicationForm key={round} disciplines={disciplines} sentNote={sentNote} onReset={() => setRound((r) => r + 1)} />;
 }
 
-function ApplicationForm({ disciplines, onReset }: { disciplines: Option[]; onReset: () => void }) {
+function ApplicationForm({ disciplines, sentNote, onReset }: { disciplines: Option[]; sentNote: string; onReset: () => void }) {
   const [state, action, pending] = useActionState(submitGeneralApplication, INITIAL_FORM_STATE);
   const [v, setV] = useState(EMPTY);
   const [tried, setTried] = useState(false);
@@ -63,7 +75,7 @@ function ApplicationForm({ disciplines, onReset }: { disciplines: Option[]; onRe
           Application sent.
         </h3>
         <p className="lead" style={{ margin: 0 }}>
-          Thanks, {first}. {showPlaceholders ? "We reply within [Reply window]." : "We read every application."}
+          Thanks, {first}. {sentNote}
         </p>
         {state.ref && state.ref !== "OK" ? <p style={{ margin: 0, color: "var(--ink2)" }}>Reference {state.ref}</p> : null}
         <button type="button" className="btn bs" onClick={onReset}>

@@ -3,7 +3,7 @@ import { FilterBar } from "@/components/ui/filter-bar";
 import { CameraIcon } from "@/components/ui/icons";
 import { pastel } from "@/components/ui/pastel";
 import { DraftTag } from "@/components/ui/placeholders";
-import { showPlaceholders } from "@/lib/flags";
+import { getShowPlaceholders } from "@/modules/settings";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { LOG_TYPES, countLogPosts, getLogProfile, listLogPosts, type LogType } from "@/modules/log";
 import { LogCard } from "./_components/log-card";
@@ -19,6 +19,7 @@ export const metadata = pageMetadata({
 const FILTER_LABELS: Record<LogType, string> = { photo: "Photo", video: "Video", text: "Text", audio: "Audio" };
 
 export default async function LogPage() {
+  const showPlaceholders = await getShowPlaceholders();
   const [profile, posts, counts] = await Promise.all([getLogProfile(), listLogPosts(), countLogPosts()]);
   const options = [
     { value: "all", label: "All", count: counts.all },

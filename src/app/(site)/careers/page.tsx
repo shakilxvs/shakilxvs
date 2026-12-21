@@ -5,7 +5,7 @@ import { FilterBar } from "@/components/ui/filter-bar";
 import { ArrowCircle } from "@/components/ui/icons";
 import { pastel } from "@/components/ui/pastel";
 import { DraftTag } from "@/components/ui/placeholders";
-import { showPlaceholders } from "@/lib/flags";
+import { getSiteSettings } from "@/modules/settings";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { departmentName, employmentLabel, HIRING_STEPS, listDepartments, listJobs, remoteLabel } from "@/modules/recruitment";
 import s from "./careers.module.css";
@@ -32,6 +32,8 @@ const Tick = () => (
 );
 
 export default async function CareersPage() {
+  const settings = await getSiteSettings();
+  const showPlaceholders = settings.showPlaceholders;
   const [jobs, departments] = await Promise.all([listJobs(), listDepartments()]);
   const samples = jobs.some((j) => j.sample);
   const options = [
@@ -253,7 +255,11 @@ export default async function CareersPage() {
               Send a general application. We keep it for the next opening.
             </p>
           </div>
-          <GeneralApplication disciplines={departments.map((d) => ({ value: d.slug, label: d.name }))} />
+          <GeneralApplication
+            disciplines={departments.map((d) => ({ value: d.slug, label: d.name }))}
+            replyWindow={settings.replyWindow}
+            showPlaceholders={showPlaceholders}
+          />
         </div>
       </section>
     </>

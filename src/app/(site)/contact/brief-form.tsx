@@ -5,7 +5,6 @@ import { startTransition, useActionState, useEffect, useRef, useState, type Form
 import { Honeypot } from "@/components/forms/honeypot";
 import { Turnstile } from "@/components/forms/turnstile";
 import { BackIcon } from "@/components/ui/icons";
-import { showPlaceholders } from "@/lib/flags";
 import { INITIAL_FORM_STATE, type FormState } from "@/modules/forms";
 import { BRIEF_STEPS, BUDGETS, EMPTY_BRIEF, PROJECT_TYPES, SCOPES, TIMELINES, validateBriefStep, type BriefValues } from "@/modules/inquiries";
 import { submitBrief } from "@/modules/inquiries/actions";
@@ -39,7 +38,8 @@ const Tick = () => (
  * Five-step project brief. Answers live in state and travel as hidden inputs, so every step
  * submits the same form; the server action re-validates everything with the Zod schema.
  */
-export function BriefForm() {
+/** `replyWindow` and `showPlaceholders` come from site settings (server). */
+export function BriefForm({ replyWindow = "", showPlaceholders = false }: { replyWindow?: string; showPlaceholders?: boolean }) {
   const [state, formAction, pending] = useActionState(submitBrief, INITIAL_FORM_STATE);
   const [step, setStep] = useState(1);
   const [v, setV] = useState<BriefValues>(EMPTY_BRIEF);
@@ -157,7 +157,11 @@ export function BriefForm() {
               Your reference: <strong>{server.ref}</strong>
             </p>
           ) : null}
-          {showPlaceholders ? <span className="tag">[Reply window]</span> : null}
+          {replyWindow ? (
+            <p style={{ margin: 0, color: "var(--ink2)" }}>We reply within {replyWindow}.</p>
+          ) : showPlaceholders ? (
+            <span className="tag">[Reply window]</span>
+          ) : null}
           <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 8 }}>
             <Link href="/work" className="btn bp">
               See our work

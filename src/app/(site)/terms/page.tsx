@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/ui/page-hero";
 import { DraftTag } from "@/components/ui/placeholders";
-import { showPlaceholders } from "@/lib/flags";
+import { getShowPlaceholders } from "@/modules/settings";
 import { formatDate } from "@/lib/format";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { SITE } from "@/lib/site";
@@ -20,7 +20,8 @@ export const metadata: Metadata = pageMetadata({
  * Draft written for the rebuild (no terms existed on the legacy site). Must be reviewed by a
  * lawyer before launch; governing law stays a labelled slot until the owner confirms it.
  */
-export default function TermsPage() {
+export default async function TermsPage() {
+  const showPlaceholders = await getShowPlaceholders();
   return (
     <>
       <PageHero kicker="Legal" title="Terms of use" lead="The plain rules for using this website.">
