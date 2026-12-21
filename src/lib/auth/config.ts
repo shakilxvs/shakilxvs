@@ -5,7 +5,7 @@ import { magicLink } from "better-auth/plugins/magic-link";
 import { twoFactor } from "better-auth/plugins/two-factor";
 import type { Db } from "@/lib/db/client";
 import { accounts, rateLimits, sessions, twoFactors, users, verifications } from "@/lib/db/schema";
-import type { EmailMessage } from "@/lib/email";
+import type { SendEmailInput } from "@/lib/email";
 import { isAllowListedAdmin } from "./roles";
 
 export type AuthDeps = {
@@ -13,7 +13,8 @@ export type AuthDeps = {
   secret: string;
   baseURL: string;
   adminEmails: readonly string[];
-  sendEmail: (message: EmailMessage) => Promise<void>;
+  /** The email module's sendEmail (tests pass a recorder). */
+  sendEmail: (input: SendEmailInput) => Promise<unknown>;
   production: boolean;
   trustedOrigins?: string[];
 };
@@ -49,9 +50,9 @@ export function createAuth(deps: AuthDeps) {
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user, url }) => {
         await deps.sendEmail({
+          template: "password-reset",
           to: user.email,
-          subject: "Reset your shakilxvs password",
-          text: `Use this link to set a new password. It expires in 1 hour.\n\n${url}\n\nIf you didn't ask for this, ignore this email.`,
+          props: { url, expiresInMinutes: 60 },
         });
       },
     },
@@ -86,11 +87,7 @@ export function createAuth(deps: AuthDeps) {
         sendMagicLink: async ({ email, url }) => {
           // Same response either way, so admin emails can't be discovered from this endpoint.
           if (isAllowListedAdmin(email, deps.adminEmails)) return;
-          await deps.sendEmail({
-            to: email,
-            subject: "Your shakilxvs sign-in link",
-            text: `Sign in to shakilxvs with this link. It expires in 10 minutes and works once.\n\n${url}\n\nIf you didn't ask for this, ignore this email.`,
-          });
+          await deps.sendEmail({ template: "magic-link", to: email, props: { url, expiresInMinutes: 10 } });
         },
       }),
       nextCookies(),

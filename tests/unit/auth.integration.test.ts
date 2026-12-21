@@ -6,12 +6,12 @@ import { getUserRoles } from "@/lib/auth/queries";
 import { createPgliteDb, type Db } from "@/lib/db/client";
 import { migratePglite } from "@/lib/db/migrate";
 import { auditLog, roles, users } from "@/lib/db/schema";
-import type { EmailMessage } from "@/lib/email";
+import type { SendEmailInput } from "@/lib/email";
 
 // Real Better Auth + real migrations on in-memory Postgres (PGlite). No network, no cloud DB.
 const ADMINS = ["owner@example.com"];
 const PASSWORD = "correct-horse-battery-staple";
-const outbox: EmailMessage[] = [];
+const outbox: SendEmailInput[] = [];
 let db: Db;
 let auth: Auth;
 
@@ -102,6 +102,7 @@ describe("Better Auth", () => {
     await auth.api.signInMagicLink({ body: { email: "member@example.com" }, headers: new Headers() });
     expect(outbox).toHaveLength(1);
     expect(outbox[0].to).toBe("member@example.com");
-    expect(outbox[0].text).toMatch(/\/api\/auth\/magic-link\/verify\?token=/);
+    expect(outbox[0].template).toBe("magic-link");
+    expect(outbox[0].template === "magic-link" && outbox[0].props.url).toMatch(/\/api\/auth\/magic-link\/verify\?token=/);
   });
 });

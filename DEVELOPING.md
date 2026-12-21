@@ -9,7 +9,7 @@ ADMIN_EMAILS=you@example.com npm run admin:grant -- you@example.com   # first ad
 ADMIN_EMAILS=you@example.com npm run dev                              # http://localhost:3000
 ```
 
-- No cloud services are needed locally: the database is PGlite, emails (magic links) print to the dev-server console.
+- No cloud services are needed locally: the database is PGlite, and without `RESEND_API_KEY` nothing is emailed. The dev server logs the template name, the recipient domain and any sign-in link instead. `npm run email` previews the templates in `emails/` on port 3001.
 - Stop `npm run dev` before `db:local` or `admin:grant`: PGlite allows one process per data folder.
 - `/admin` needs the admin role, an email on `ADMIN_EMAILS`, and TOTP 2FA (set up at `/account/two-factor` on first sign-in).
 

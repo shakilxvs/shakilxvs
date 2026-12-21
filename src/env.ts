@@ -32,6 +32,10 @@ const schema = z.object({
   BETTER_AUTH_URL: z.url().optional(),
   ADMIN_EMAILS: csvEmails,
   RESEND_API_KEY: z.string().min(1).optional(),
+  RESEND_WEBHOOK_SECRET: z
+    .string()
+    .regex(/^whsec_[A-Za-z0-9+/=]+$/, { error: "RESEND_WEBHOOK_SECRET must be the whsec_... signing secret from Resend" })
+    .optional(),
   EMAIL_FROM: z.string().min(3).default("shakilxvs <hey@shakilxvs.com>"),
   PGLITE_DIR: z.string().default(".data/pglite"),
 });
