@@ -2,6 +2,7 @@ import type { Db } from "@/lib/db/client";
 import { grantAdmin } from "@/lib/auth/admin";
 import type { Auth } from "@/lib/auth/config";
 import { seedContent, type SeedReport } from "@/modules/content/seed";
+import { isPostgresUrl } from "./url";
 
 /**
  * Whether a build may set up the database (D-014): only Vercel **preview** builds that have a
@@ -9,7 +10,7 @@ import { seedContent, type SeedReport } from "@/modules/content/seed";
  */
 export function shouldSetUpDatabase(env: Record<string, string | undefined>): boolean {
   if (env.VERCEL_ENV !== "preview") return false;
-  return Boolean(env.DATABASE_URL && /^postgres(ql)?:\/\//.test(env.DATABASE_URL));
+  return isPostgresUrl(env.DATABASE_URL);
 }
 
 /**

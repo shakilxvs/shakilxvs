@@ -63,3 +63,21 @@ describe("setUpDatabase", () => {
     await expect(auth.api.resetPassword({ body: { newPassword: "another-long-password", token: token! } })).rejects.toThrow();
   });
 });
+
+describe("DATABASE_URL tidying", async () => {
+  const { describeDbUrl, isPostgresUrl, normalizeDbUrl } = await import("@/lib/db/url");
+  it("trims whitespace and one pair of quotes", () => {
+    expect(normalizeDbUrl(`  "${URL}"\n`)).toBe(URL);
+    expect(normalizeDbUrl(`'${URL}'`)).toBe(URL);
+    expect(isPostgresUrl(` ${URL} `)).toBe(true);
+    expect(shouldSetUpDatabase({ VERCEL_ENV: "preview", DATABASE_URL: `"${URL}"` })).toBe(true);
+  });
+  it("describes bad values without echoing them", () => {
+    const psql = `psql '${URL}'`;
+    expect(isPostgresUrl(psql)).toBe(false);
+    expect(describeDbUrl(psql)).toMatch(/^a psql command/);
+    expect(describeDbUrl(psql)).not.toContain("neon.tech");
+    expect(describeDbUrl("https://console.neon.tech/x")).toMatch(/^a https:\/\/ URL/);
+    expect(describeDbUrl("ep-abc-pooler")).toMatch(/^not a URL/);
+  });
+});

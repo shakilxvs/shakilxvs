@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizeDbUrl } from "@/lib/db/url";
 
 /**
  * Server environment, validated with Zod on first use (never at import, so `next build`
@@ -57,7 +58,9 @@ export class EnvError extends Error {
 /** Pure parser (used by tests). Pass a plain object of env strings. */
 export function parseEnv(source: Record<string, string | undefined>): Env {
   // Treat empty strings as unset so blank Vercel/CI vars don't fail format checks.
-  const cleaned = Object.fromEntries(Object.entries(source).filter(([, v]) => v !== undefined && v !== ""));
+  const cleaned = Object.fromEntries(
+    Object.entries({ ...source, DATABASE_URL: normalizeDbUrl(source.DATABASE_URL) }).filter(([, v]) => v !== undefined && v !== ""),
+  );
   const result = schema.safeParse(cleaned);
   if (!result.success) {
     throw new EnvError(result.error.issues.map((i) => `${i.path.join(".") || "env"}: ${i.message}`));
