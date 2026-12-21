@@ -1,0 +1,103 @@
+import Link from "next/link";
+
+/** Page title row: title, optional lead and actions on the right. */
+export function PageHead({ title, lead, children }: { title: string; lead?: React.ReactNode; children?: React.ReactNode }) {
+  return (
+    <div className="a-head">
+      <div>
+        <h1 className="a-title">{title}</h1>
+        {lead ? <p className="a-lead">{lead}</p> : null}
+      </div>
+      {children ? <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>{children}</div> : null}
+    </div>
+  );
+}
+
+const TONES: Record<string, "ok" | "warn" | "accent" | "danger" | undefined> = {
+  published: "ok",
+  active: "ok",
+  won: "ok",
+  draft: "warn",
+  new: "accent",
+  contacted: "accent",
+  proposal: "warn",
+  paused: "warn",
+  under_review: "warn",
+  lost: "danger",
+  closed: undefined,
+  filled: "ok",
+  archived: undefined,
+  former: undefined,
+  hidden: undefined,
+  unlisted: "accent",
+  public: "ok",
+};
+
+export function statusLabel(s: string) {
+  return s.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+}
+
+export function StatusPill({ status, label }: { status: string; label?: string }) {
+  return (
+    <span className="a-pill" data-tone={TONES[status]}>
+      {label ?? statusLabel(status)}
+    </span>
+  );
+}
+
+export function EmptyState({ children, href, cta }: { children: React.ReactNode; href?: string; cta?: string }) {
+  return (
+    <div className="a-empty">
+      <p style={{ margin: "0 0 16px" }}>{children}</p>
+      {href && cta ? (
+        <Link className="btn bp a-btn" href={href}>
+          {cta}
+        </Link>
+      ) : null}
+    </div>
+  );
+}
+
+/** Status filter links for list pages (?status=...). */
+export function StatusFilter({
+  base,
+  current,
+  options,
+  counts,
+}: {
+  base: string;
+  current: string;
+  options: readonly string[];
+  counts: Record<string, number>;
+}) {
+  const all = ["all", ...options];
+  return (
+    <nav className="seg" aria-label="Filter by status">
+      {all.map((s) => (
+        <Link
+          key={s}
+          className="sg"
+          href={s === "all" ? base : `${base}?status=${s}`}
+          aria-current={current === s ? "page" : undefined}
+          aria-pressed={current === s}
+          style={{ display: "inline-flex", alignItems: "center", gap: 6, textDecoration: "none" }}
+        >
+          {s === "all" ? "All" : statusLabel(s)}
+          <span className="a-hint">{s === "all" ? Object.values(counts).reduce((a, b) => a + b, 0) : (counts[s] ?? 0)}</span>
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+export function fmtDate(d: Date | string | null | undefined, withTime = false) {
+  if (!d) return "";
+  const date = typeof d === "string" ? new Date(d.length === 10 ? `${d}T00:00:00Z` : d) : d;
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    ...(withTime ? { hour: "2-digit", minute: "2-digit" } : {}),
+    timeZone: "Asia/Dhaka",
+  }).format(date);
+}

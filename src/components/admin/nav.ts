@@ -1,0 +1,91 @@
+/** Owner console navigation. Every built admin area is listed here (sidebar + command search). */
+export type AdminNavItem = {
+  label: string;
+  href: string;
+  /** 24x24 stroke icon path(s), from the prototype. */
+  icon: string;
+  group?: "Content" | "Studio";
+  /** Search keywords for the command palette. */
+  keywords?: string;
+  /** "New" shortcut for the command palette. */
+  newHref?: string;
+};
+
+export const ADMIN_NAV: AdminNavItem[] = [
+  { label: "Overview", href: "/admin", icon: "M4 4h6v8H4zM14 4h6v4h-6zM14 12h6v8h-6zM4 16h6v4H4z", keywords: "dashboard home" },
+  {
+    label: "Inquiries",
+    href: "/admin/inquiries",
+    icon: "M3 13h5l2 3h4l2-3h5M5 5h14l2 8v6H3v-6z",
+    keywords: "inbox contact briefs leads",
+  },
+  {
+    label: "Services",
+    href: "/admin/services",
+    icon: "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5",
+    group: "Content",
+    keywords: "practices",
+    newHref: "/admin/services/new",
+  },
+  {
+    label: "Work",
+    href: "/admin/projects",
+    icon: "M4 6h16v12H4zM4 10h16M8 6V4h8v2",
+    group: "Content",
+    keywords: "projects case studies portfolio",
+    newHref: "/admin/projects/new",
+  },
+  {
+    label: "Insights",
+    href: "/admin/posts",
+    icon: "M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7M9 8h3",
+    group: "Content",
+    keywords: "posts articles blog",
+    newHref: "/admin/posts/new",
+  },
+  {
+    label: "LogBook",
+    href: "/admin/log",
+    icon: "M4 5h16v14H4zM4 15l4-4 4 4 3-3 5 5M15 9h.01",
+    group: "Content",
+    keywords: "log photos notes",
+    newHref: "/admin/log/new",
+  },
+  {
+    label: "Team",
+    href: "/admin/people",
+    icon: "M4 5h16v14H4zM11 10a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM6 16a3 3 0 0 1 6 0M15 9h3M15 13h3",
+    group: "Studio",
+    keywords: "people profiles members",
+    newHref: "/admin/people/new",
+  },
+  {
+    label: "Careers",
+    href: "/admin/jobs",
+    icon: "M15 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM19 8v6M16 11h6",
+    group: "Studio",
+    keywords: "jobs roles recruitment hiring",
+    newHref: "/admin/jobs/new",
+  },
+  {
+    label: "Media",
+    href: "/admin/media",
+    icon: "M3 5h18v14H3zM3 15l5-5 4 4 3-3 6 6M15.5 9.5h.01",
+    group: "Studio",
+    keywords: "images uploads cloudinary files",
+  },
+  {
+    label: "Settings",
+    href: "/admin/settings",
+    icon: "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4",
+    group: "Studio",
+    keywords: "site placeholders socials reply window seo",
+  },
+];
+
+/** The nav item a path belongs to (longest matching prefix). */
+export function navItemFor(pathname: string): AdminNavItem | undefined {
+  return [...ADMIN_NAV]
+    .sort((a, b) => b.href.length - a.href.length)
+    .find((n) => pathname === n.href || (n.href !== "/admin" && pathname.startsWith(`${n.href}/`)));
+}

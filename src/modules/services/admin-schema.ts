@@ -1,0 +1,19 @@
+import { z } from "zod";
+import { int, lines, pairs, required, slug, str } from "@/modules/admin/form-data";
+import { intentField, optionalId } from "@/modules/admin/publish";
+
+/** Fields the service editor may set. Anything else in the form is ignored. */
+export const serviceSchema = z.object({
+  id: optionalId,
+  intent: intentField,
+  name: required("a name", 80),
+  slug,
+  pastel: int(1, 6).default(1),
+  short: str(140),
+  headline: str(120),
+  lead: str(300),
+  includes: pairs(12),
+  deliverables: lines(20, 120),
+  tools: lines(20, 60),
+  serviceTypes: lines(12, 80),
+});

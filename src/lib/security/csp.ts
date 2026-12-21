@@ -15,6 +15,8 @@ const VERCEL_LIVE = {
 };
 
 /** Cloudflare Turnstile (bot check on public forms; static public policy only). */
+/** Signed uploads go straight from the admin browser to Cloudinary (admin areas only). */
+const CLOUDINARY_API = "https://api.cloudinary.com";
 const TURNSTILE = "https://challenges.cloudflare.com";
 
 /**
@@ -39,7 +41,7 @@ export function buildCsp({ nonce, dev = false, preview = false, upgrade = false 
     "style-src-attr": [`'unsafe-inline'`],
     "img-src": [`'self'`, "data:", "blob:", "https://res.cloudinary.com", ...live.img],
     "font-src": [`'self'`],
-    "connect-src": [`'self'`, ...(nonce ? [] : [TURNSTILE]), ...live.connect, ...(dev ? ["ws:"] : [])],
+    "connect-src": [`'self'`, ...(nonce ? [CLOUDINARY_API] : [TURNSTILE]), ...live.connect, ...(dev ? ["ws:"] : [])],
     "frame-src": nonce ? (live.frame.length ? live.frame : [`'none'`]) : [TURNSTILE, ...live.frame],
     "media-src": [`'self'`, "https://res.cloudinary.com"],
     "worker-src": [`'self'`, "blob:"],
