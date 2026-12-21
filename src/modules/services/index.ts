@@ -1,6 +1,3 @@
-/**
- * services module: schema, queries, actions and validation for this domain.
- * Built in its roadmap phase (see docs/FEATURE-ROADMAP.md). UI never touches the DB directly:
- * it calls this module, which checks the role with requireRole() and validates input with Zod.
- */
-export {};
+/** services module: the six practices. Pages read through ./queries, never ./content. */
+export * from "./queries";
+export type { Practice, Faq, Step, Pastel } from "./content";
