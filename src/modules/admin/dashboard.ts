@@ -74,6 +74,8 @@ export async function loadDashboard(db: Db) {
 
 /** Turns an audit action like `service.publish` into words for the activity list. */
 export function describeAction(action: string): string {
+  if (action === "role.grant") return "Granted the admin role";
+  if (action === "role.revoke") return "Removed a role";
   const [entity = "", verb = ""] = action.split(".");
   const noun: Record<string, string> = {
     service: "service",

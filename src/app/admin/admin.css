@@ -9,7 +9,8 @@
     min-height: 100dvh;
     font-size: 15px;
     line-height: 1.5;
-    background: var(--bg);
+    /* The sidebar column stays tinted below the sticky sidebar on long pages. */
+    background: linear-gradient(to right, var(--bg2) 264px, var(--bg) 264px);
   }
   .a-side {
     position: sticky;
@@ -489,6 +490,7 @@
   }
   .a-preview {
     min-height: 360px;
+    font-weight: 400;
     max-height: 640px;
     overflow: auto;
     padding: 12px 18px;
@@ -649,6 +651,7 @@
   @media (max-width: 900px) {
     .a-shell {
       grid-template-columns: 1fr;
+      background: var(--bg);
     }
     .a-side {
       position: static;
@@ -712,6 +715,11 @@
     padding: 12px 0;
     border-top: 1px solid var(--line);
     font-size: 15px;
+  }
+  .a-feed .a-sub {
+    display: block;
+    font-size: 13.5px;
+    color: var(--ink3);
   }
   .a-feed li:first-child {
     border-top: 0;
