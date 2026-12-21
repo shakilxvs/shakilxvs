@@ -8,7 +8,8 @@ export const runtime = 'nodejs';
 
 function sanitizeClient(id, data) {
   const {
-    passwordHash, passwordPlain, notes, internalNotes,
+    // Credentials and internal fields are never returned to the client.
+    password, passwordHash, passwordPlain, notes, internalNotes,
     ...safe
   } = data || {};
   return { id, ...safe };

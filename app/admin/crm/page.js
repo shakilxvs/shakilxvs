@@ -521,8 +521,10 @@ function ClientCard({ client, onUpdate, onDelete }) {
       const data = { ...local };
       if (newPw.trim()) {
         data.passwordHash = await hashPassword(newPw.trim());
-        data.passwordPlain = newPw.trim(); // stored so admin can view it
       }
+      // Never persist plaintext; updateClient also deletes any legacy value.
+      delete data.passwordPlain;
+      delete data.password;
       await onUpdate(data);
       setNewPw('');
       setEditMode(false);
@@ -581,7 +583,7 @@ function ClientCard({ client, onUpdate, onDelete }) {
                 {/* Password */}
                 <div style={{ gridColumn:'1/-1' }}>
                   <label style={LB}>
-                    New Password {client.passwordPlain && <span style={{ color:'var(--text-3)' }}>— current: <span style={{ color:'var(--accent)' }}>{showPw?client.passwordPlain:'••••••••'}</span></span>}
+                    Set New Password
                     <button onClick={()=>setShowPw(x=>!x)} style={{ background:'none', border:'none', color:'var(--text-3)', cursor:'pointer', marginLeft:'6px', padding:0 }}>
                       {showPw?<EyeOff size={11}/>:<Eye size={11}/>}
                     </button>
@@ -655,7 +657,9 @@ function AddClientForm({ onAdd, onCancel }) {
     setSaving(true);
     try {
       const passwordHash = await hashPassword(form.password.trim());
-      await onAdd({ ...form, username: form.username.toLowerCase(), email: form.email.toLowerCase(), passwordHash, passwordPlain: form.password.trim() });
+      // Only the hash is stored — never the plaintext `password` form field.
+      const { password: _password, ...rest } = form;
+      await onAdd({ ...rest, username: form.username.toLowerCase(), email: form.email.toLowerCase(), passwordHash });
     } catch { toast.error('Failed'); }
     finally { setSaving(false); }
   };

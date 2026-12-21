@@ -536,8 +536,10 @@ function EditClientPanel({ client, onSave }) {
       const data = { ...local };
       if (newPw.trim()) {
         data.passwordHash  = await hashPassword(newPw.trim());
-        data.passwordPlain = newPw.trim();
       }
+      // Never persist plaintext; updateClient also deletes any legacy value.
+      delete data.passwordPlain;
+      delete data.password;
       await onSave(data);
       setNewPw('');
       toast.success('Client saved');
@@ -561,7 +563,7 @@ function EditClientPanel({ client, onSave }) {
         <div><label style={LB}>Country</label><input style={FI} value={local.country||''} onChange={e=>set('country',e.target.value)} onFocus={foc} onBlur={blr}/></div>
         <div style={{ gridColumn:'1/-1' }}>
           <label style={LB}>
-            New Password {client.passwordPlain && <span style={{ color:'var(--text-3)', textTransform:'none', letterSpacing:0 }}>— current: <span style={{ color:'var(--accent)' }}>{showPw?client.passwordPlain:'••••••••'}</span></span>}
+            Set New Password
             <button onClick={()=>setShowPw(x=>!x)} style={{ background:'none', border:'none', color:'var(--text-3)', cursor:'pointer', marginLeft:'6px', padding:0, verticalAlign:'middle' }}>
               {showPw?<EyeOff size={11}/>:<Eye size={11}/>}
             </button>

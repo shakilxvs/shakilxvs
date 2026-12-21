@@ -41,8 +41,14 @@ const nextConfig = {
               "media-src 'self' https://res.cloudinary.com blob:",
               "frame-src 'self' https://accounts.google.com https://shakilxvs-portfolio.firebaseapp.com https://www.youtube.com https://youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://vimeo.com",
               "connect-src 'self' https://accounts.google.com https://apis.google.com https://oauth2.googleapis.com https://firestore.googleapis.com https://firebase.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://api.cloudinary.com https://api.emailjs.com https://www.googletagmanager.com https://www.google-analytics.com wss:",
+              // Clickjacking protection: nothing may embed this site (incl. /admin, /portal).
+              "frame-ancestors 'none'",
             ].join('; ')
-          }
+          },
+          // Legacy equivalent of frame-ancestors for older browsers.
+          { key: 'X-Frame-Options',        value: 'DENY' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy',        value: 'strict-origin-when-cross-origin' },
         ]
       }
     ];

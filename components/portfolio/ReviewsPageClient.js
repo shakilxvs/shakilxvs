@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect, useRef } from 'react';
 import { getApprovedReviews , trackPageView } from '@/lib/firestore';
-import { getAverageRating, getRatingDistribution, formatMonthYear, getVideoType, getYouTubeEmbedUrl, getVimeoEmbedUrl } from '@/lib/utils';
+import { getAverageRating, getRatingDistribution, formatMonthYear, getVideoType, getSafeVideoUrl, getYouTubeEmbedUrl, getVimeoEmbedUrl } from '@/lib/utils';
 import { Star, ChevronLeft, ChevronRight, Send, Check, Play, Pause } from 'lucide-react';
 import { VerifiedBadge } from '@/components/portfolio/ReviewsTeaser';
 import emailjs from 'emailjs-com';
@@ -32,9 +32,12 @@ function Avatar({ name, imageUrl, size = 40 }) {
 
 /* VideoCard — custom play/pause only, no default controls, single video at a time */
 function VideoCard({ review }) {
-  const videoType = getVideoType(review.videoUrl);
-  const ytSrc     = videoType === 'youtube' ? getYouTubeEmbedUrl(review.videoUrl) : null;
-  const vmSrc     = videoType === 'vimeo'   ? getVimeoEmbedUrl(review.videoUrl)   : null;
+  // Only http(s) URLs on allow-listed hosts (YouTube, Vimeo, Cloudinary) are
+  // rendered; getVideoType returns null for anything else.
+  const safeUrl   = getSafeVideoUrl(review.videoUrl);
+  const videoType = getVideoType(safeUrl);
+  const ytSrc     = videoType === 'youtube' ? getYouTubeEmbedUrl(safeUrl) : null;
+  const vmSrc     = videoType === 'vimeo'   ? getVimeoEmbedUrl(safeUrl)   : null;
   const videoRef  = useRef(null);
   const [playing,  setPlaying]  = useState(false);
   const [hovered,  setHovered]  = useState(false);
@@ -86,7 +89,7 @@ function VideoCard({ review }) {
           ) : (
             <div style={{ position:'absolute', inset:0, display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:'8px' }}>
               <span style={{ fontSize:'2rem' }}>📹</span>
-              <a href={review.videoUrl} target="_blank" rel="noopener noreferrer" style={{ fontFamily:'Outfit,sans-serif', fontSize:'0.8rem', color:'var(--accent)' }}>Watch Video →</a>
+              <a href={safeUrl} target="_blank" rel="noopener noreferrer" style={{ fontFamily:'Outfit,sans-serif', fontSize:'0.8rem', color:'var(--accent)' }}>Watch Video →</a>
             </div>
           )
         )}
@@ -102,7 +105,7 @@ function VideoCard({ review }) {
           ) : (
             <div style={{ position:'absolute', inset:0, display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:'8px' }}>
               <span style={{ fontSize:'2rem' }}>📹</span>
-              <a href={review.videoUrl} target="_blank" rel="noopener noreferrer" style={{ fontFamily:'Outfit,sans-serif', fontSize:'0.8rem', color:'var(--accent)' }}>Watch Video →</a>
+              <a href={safeUrl} target="_blank" rel="noopener noreferrer" style={{ fontFamily:'Outfit,sans-serif', fontSize:'0.8rem', color:'var(--accent)' }}>Watch Video →</a>
             </div>
           )
         )}
@@ -110,7 +113,7 @@ function VideoCard({ review }) {
           <>
             <video
               ref={videoRef}
-              src={review.videoUrl}
+              src={safeUrl}
               playsInline
               preload="metadata"
               style={{ position:'absolute', inset:0, width:'100%', height:'100%', objectFit:'cover', objectPosition:'top' }}
@@ -201,7 +204,7 @@ function validate(form) {
   if (!form.rating)       errors.rating = 'Please select a rating';
   if (!form.text.trim())  errors.text  = 'Please write your review';
   if (form.videoUrl?.trim()) {
-    try { new URL(form.videoUrl); } catch { errors.videoUrl = 'Enter a valid URL'; }
+    if (!getSafeVideoUrl(form.videoUrl)) errors.videoUrl = 'Use a YouTube, Vimeo or Cloudinary link (https://)';
   }
   return errors;
 }
@@ -330,7 +333,7 @@ export default function ReviewsPageClient() {
 
   const avg    = getAverageRating(reviews);
   const dist   = getRatingDistribution(reviews);
-  const videos = reviews.filter(r=>r.videoUrl);
+  const videos = reviews.filter(r=>getVideoType(r.videoUrl));
 
   const scroll = (dir) => { if (swiperRef.current) swiperRef.current.scrollBy({ left:dir*230, behavior:'smooth' }); };
 

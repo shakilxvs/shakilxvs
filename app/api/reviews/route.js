@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
+import { getSafeVideoUrl } from '@/lib/utils';
 
 export async function POST(request) {
   try {
@@ -15,13 +16,22 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Invalid rating' }, { status: 400 });
     }
 
+    // Only accept http(s) video links on allow-listed hosts (YouTube, Vimeo, Cloudinary).
+    let safeVideoUrl = '';
+    if (videoUrl) {
+      safeVideoUrl = getSafeVideoUrl(String(videoUrl)) || '';
+      if (!safeVideoUrl) {
+        return NextResponse.json({ error: 'Invalid video URL' }, { status: 400 });
+      }
+    }
+
     await addDoc(collection(db, 'reviews_pending'), {
       name,
       email,
       service: service || '',
       rating: Number(rating),
       text,
-      videoUrl: videoUrl || '',
+      videoUrl: safeVideoUrl,
       country: country || '',
       countryFlag: countryFlag || '',
       verified: false,
