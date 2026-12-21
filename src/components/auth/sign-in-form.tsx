@@ -77,6 +77,11 @@ export function SignInForm({ next, expired }: { next: string; expired: boolean }
           <button type="submit" className="btn bp" disabled={pending}>
             {pending ? "Please wait…" : method === "password" ? "Sign in" : "Email me a link"}
           </button>
+          {method === "password" && (
+            <a href="/forgot-password" className="self-start text-[15px]">
+              Forgot your password or setting it for the first time?
+            </a>
+          )}
         </form>
       )}
     </div>

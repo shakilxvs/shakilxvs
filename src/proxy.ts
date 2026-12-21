@@ -44,5 +44,7 @@ export const config = {
     "/account/:path*",
     "/sign-in/:path*",
     "/two-factor/:path*",
+    "/forgot-password/:path*",
+    "/reset-password/:path*",
   ],
 };
