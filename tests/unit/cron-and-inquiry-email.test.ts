@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const state = vi.hoisted(() => ({ secret: undefined as string | undefined, drained: 0, sent: [] as unknown[] }));
+const state = vi.hoisted(() => ({ secret: undefined as string | undefined, drained: 0, sent: [] as unknown[], overdueRuns: 0, overdueFails: false }));
 
 vi.mock("@/env", () => ({ env: () => ({ CRON_SECRET: state.secret, ADMIN_EMAILS: ["owner@example.com", "ops@example.com"] }) }));
 vi.mock("@/lib/site-url", () => ({ siteUrl: () => "https://preview.example.com" }));
@@ -12,6 +12,24 @@ vi.mock("@/modules/email", () => ({
   sendEmail: async (input: unknown) => void state.sent.push(input),
 }));
 
+vi.mock("@/lib/db", () => ({ getDb: () => ({}) }));
+vi.mock("@/modules/payments/service", () => ({
+  runOverdueCheck: async () => {
+    state.overdueRuns += 1;
+    if (state.overdueFails) throw Object.assign(new Error("boom"), { code: "57P01" });
+    return {
+      checked: 1,
+      markedOverdue: 1,
+      reminders: [
+        {
+          invoice: { id: "i1", number: "SX-0007", ref: "a".repeat(24), currency: "USD", totalMinor: 150000, paidMinor: 0, dueDate: "2026-12-01", title: "", status: "overdue", reminderCount: 0 },
+          client: { name: "Ayesha", email: "ayesha@example.com" },
+        },
+      ],
+    };
+  },
+}));
+
 const { GET } = await import("@/app/api/cron/email-queue/route");
 const { inquiryEmailProps, notifyInquiry } = await import("@/modules/inquiries/notify");
 
@@ -21,6 +39,8 @@ beforeEach(() => {
   state.secret = undefined;
   state.drained = 0;
   state.sent = [];
+  state.overdueRuns = 0;
+  state.overdueFails = false;
 });
 
 describe("cron: email queue", () => {
@@ -34,12 +54,23 @@ describe("cron: email queue", () => {
     expect((await call(`Bearer ${"t".repeat(32)}`)).status).toBe(401);
     expect((await call("s".repeat(32))).status).toBe(401);
     expect(state.drained).toBe(0);
+    expect(state.overdueRuns).toBe(0);
   });
   it("drains the queue with the right secret", async () => {
     state.secret = "s".repeat(32);
     const res = await call(`Bearer ${"s".repeat(32)}`);
     expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ ok: true, result: { sent: 2 } });
+    expect(await res.json()).toMatchObject({ ok: true, result: { sent: 2 }, invoices: { checked: 1, markedOverdue: 1, reminders: 1 } });
+    expect(state.drained).toBe(1);
+    expect(state.overdueRuns).toBe(1);
+    expect(state.sent).toEqual([expect.objectContaining({ template: "invoice-reminder", to: "ayesha@example.com", idempotencyKey: "invoice-reminder:i1:1" })]);
+  });
+  it("still drains the queue when the invoice check fails", async () => {
+    state.secret = "s".repeat(32);
+    state.overdueFails = true;
+    const res = await call(`Bearer ${"s".repeat(32)}`);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ ok: true, invoices: { error: true } });
     expect(state.drained).toBe(1);
   });
 });

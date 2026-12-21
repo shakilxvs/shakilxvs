@@ -1,0 +1,308 @@
+/* Invoices and payments: totals, the split list + panel, proof checks, the confirm dialog and the invoice document. */
+@layer components {
+  .p-rule {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 10px;
+    margin: 0 0 20px;
+    padding: 18px 24px;
+    border-radius: var(--r2);
+    font-size: 16px;
+  }
+  .p-rule strong {
+    font-family: var(--font-display);
+    font-size: 19px;
+    letter-spacing: -0.01em;
+  }
+  .p-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+    margin: 0 0 20px;
+  }
+  .p-stat {
+    padding: 16px 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--r2);
+    background: var(--surface);
+  }
+  .p-stat dt {
+    color: var(--ink3);
+    font-weight: 500;
+    font-size: 13.5px;
+  }
+  .p-stat dd {
+    margin: 4px 0 0;
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .p-stat dd small {
+    display: block;
+    font: 500 14px/1.4 var(--font-sans);
+    color: var(--ink2);
+    letter-spacing: 0;
+  }
+  .p-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 420px);
+    gap: 20px;
+    align-items: start;
+  }
+  .p-split[data-open="false"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .a-tbl tr[aria-current="true"] td {
+    background: var(--accent-soft);
+  }
+  .a-tbl tr[aria-current="true"] td:first-child {
+    box-shadow: inset 4px 0 0 var(--accent);
+  }
+  .p-num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .p-panel .a-card-b {
+    padding: 20px 24px;
+  }
+  .p-amount {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .p-sec {
+    padding: 18px 24px;
+    border-top: 1px solid var(--line);
+  }
+  .p-sec h3 {
+    margin: 0 0 10px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .p-sec .a-dl {
+    padding: 0;
+    grid-template-columns: 110px minmax(0, 1fr);
+    font-size: 14.5px;
+  }
+  .p-checks {
+    list-style: none;
+    margin: 0 0 14px;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .p-radios {
+    border: 0;
+    margin: 0 0 12px;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .p-radios legend {
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .p-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+  }
+  .p-row .input {
+    width: 100%;
+    min-width: 0;
+  }
+  .p-actions {
+    display: grid;
+    gap: 8px;
+  }
+  .p-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .p-link {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 10px 12px;
+    border: 1px dashed var(--line);
+    border-radius: var(--r1);
+    font: 500 13.5px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+    overflow-wrap: anywhere;
+  }
+  .p-history {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+    font-size: 14.5px;
+  }
+  .p-history time {
+    display: block;
+    color: var(--ink3);
+    font-size: 13px;
+  }
+  .p-dialog {
+    max-width: 460px;
+    width: calc(100% - 32px);
+    padding: 28px;
+    border: 0;
+    border-radius: var(--r3);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 24px 80px rgb(0 0 0 / 0.25);
+  }
+  .p-dialog::backdrop {
+    background: rgb(0 0 0 / 0.45);
+  }
+  .p-dialog h2 {
+    margin: 0 0 10px;
+    font-family: var(--font-display);
+    font-size: 22px;
+    letter-spacing: -0.02em;
+  }
+  .p-dialog ul {
+    margin: 10px 0 20px;
+    padding-left: 20px;
+    line-height: 1.7;
+  }
+  .p-lines {
+    display: grid;
+    gap: 8px;
+  }
+  .p-line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 90px 130px 120px 40px;
+    gap: 8px;
+    align-items: center;
+  }
+  .p-line-h {
+    color: var(--ink3);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .p-totals {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 20px;
+    margin: 0;
+    font-size: 15px;
+  }
+  .p-totals dt {
+    color: var(--ink2);
+  }
+  .p-totals dd {
+    margin: 0;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .p-totals .p-grand {
+    font-weight: 700;
+    font-size: 17px;
+    color: var(--ink);
+  }
+  .p-method {
+    border: 1px solid var(--line);
+    border-radius: var(--r2);
+    padding: 18px 20px;
+  }
+  .p-method + .p-method {
+    margin-top: 14px;
+  }
+  /* The invoice as a document: used by the print view. */
+  .p-doc {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 48px;
+    background: #fff;
+    color: #111;
+    border-radius: var(--r2);
+    font-size: 14.5px;
+    line-height: 1.55;
+  }
+  .p-doc h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 34px;
+    letter-spacing: -0.02em;
+  }
+  .p-doc-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 36px;
+  }
+  .p-doc-meta {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 28px;
+  }
+  .p-doc-meta b {
+    display: block;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #666;
+  }
+  .p-doc table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+  }
+  .p-doc th,
+  .p-doc td {
+    padding: 10px 8px;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+    vertical-align: top;
+  }
+  .p-doc th {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #666;
+  }
+  .p-doc .p-totals {
+    max-width: 320px;
+    margin-left: auto;
+  }
+  .p-doc .p-totals dt {
+    color: #444;
+  }
+  @media (max-width: 1100px) {
+    .p-split {
+      grid-template-columns: 1fr;
+    }
+    .p-line {
+      grid-template-columns: 1fr 1fr;
+    }
+    .p-line > :first-child {
+      grid-column: 1 / -1;
+    }
+  }
+  @media print {
+    .a-side,
+    .a-top,
+    .p-noprint {
+      display: none !important;
+    }
+    .a-shell,
+    .a-main {
+      display: block !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    .p-doc {
+      padding: 0;
+      max-width: none;
+    }
+  }
+}

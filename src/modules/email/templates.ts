@@ -7,10 +7,13 @@ import InquiryAlert from "../../../emails/inquiry-alert";
 import InquiryReceived from "../../../emails/inquiry-received";
 import InterviewInvite from "../../../emails/interview-invite";
 import InvoiceIssued from "../../../emails/invoice-issued";
+import InvoiceReminder from "../../../emails/invoice-reminder";
 import MagicLink from "../../../emails/magic-link";
 import Offer from "../../../emails/offer";
 import PasswordReset from "../../../emails/password-reset";
+import PaymentProofAlert from "../../../emails/payment-proof-alert";
 import PaymentProofReceived from "../../../emails/payment-proof-received";
+import PaymentProofRejected from "../../../emails/payment-proof-rejected";
 import PaymentReceipt from "../../../emails/payment-receipt";
 import SecurityAlert from "../../../emails/security-alert";
 import TeamInvite from "../../../emails/team-invite";
@@ -106,6 +109,22 @@ export const TEMPLATES = {
   "payment-proof-received": define({
     component: PaymentProofReceived,
     subject: (p) => `Payment proof received for ${p.invoiceNumber}`,
+    category: "billing",
+  }),
+  "payment-proof-alert": define({
+    component: PaymentProofAlert,
+    subject: (p) => `Payment proof to check: ${p.invoiceNumber} (${p.amount})`,
+    category: "billing",
+    critical: true,
+  }),
+  "payment-proof-rejected": define({
+    component: PaymentProofRejected,
+    subject: (p) => `We couldn't confirm your payment for ${p.invoiceNumber} yet`,
+    category: "billing",
+  }),
+  "invoice-reminder": define({
+    component: InvoiceReminder,
+    subject: (p) => `Reminder: invoice ${p.invoiceNumber}, ${p.amountDue} ${p.overdue ? "overdue" : `due ${p.dueDate}`}`,
     category: "billing",
   }),
   "payment-receipt": define({

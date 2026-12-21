@@ -12,6 +12,8 @@ export default defineConfig({
     environment: "node",
     include: ["tests/unit/**/*.test.ts"],
     testTimeout: 30_000,
+    // PGlite boots and migrates in beforeAll; slow under parallel load.
+    hookTimeout: 60_000,
     env: { NODE_ENV: "test" },
   },
 });

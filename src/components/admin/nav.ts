@@ -20,6 +20,20 @@ export const ADMIN_NAV: AdminNavItem[] = [
     keywords: "inbox contact briefs leads",
   },
   {
+    label: "Payments",
+    href: "/admin/payments",
+    icon: "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3",
+    keywords: "invoices billing proofs receipts bkash nagad wise payoneer bank",
+    newHref: "/admin/invoices/new",
+  },
+  {
+    label: "Clients",
+    href: "/admin/clients",
+    icon: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1M16 4a3.5 3.5 0 0 1 0 7M19 14a4 4 0 0 1 3 4v2",
+    keywords: "customers billing accounts",
+    newHref: "/admin/clients/new",
+  },
+  {
     label: "Services",
     href: "/admin/services",
     icon: "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5",
@@ -85,6 +99,8 @@ export const ADMIN_NAV: AdminNavItem[] = [
 
 /** The nav item a path belongs to (longest matching prefix). */
 export function navItemFor(pathname: string): AdminNavItem | undefined {
+  // Invoice pages live under Payments in the sidebar.
+  if (pathname === "/admin/invoices" || pathname.startsWith("/admin/invoices/")) pathname = "/admin/payments/invoices";
   return [...ADMIN_NAV]
     .sort((a, b) => b.href.length - a.href.length)
     .find((n) => pathname === n.href || (n.href !== "/admin" && pathname.startsWith(`${n.href}/`)));

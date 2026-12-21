@@ -57,6 +57,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         <Link className="btn bs a-btn" href={archived ? "/admin/inquiries?view=archived" : "/admin/inquiries"}>
           Back to inbox
         </Link>
+        <Link className="btn bs a-btn" href={`/admin/clients/new?inquiry=${r.id}`}>
+          Make client
+        </Link>
       </PageHead>
       <div className="a-editor">
         <div className="a-stack">
