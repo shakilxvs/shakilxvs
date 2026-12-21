@@ -21,11 +21,14 @@
     "db:migrate": "tsx scripts/db-migrate.ts",
     "admin:grant": "tsx scripts/grant-admin.ts",
     "db:seed": "tsx scripts/db-seed.ts",
-    "e2e:db": "tsx scripts/e2e-db.ts"
+    "e2e:db": "tsx scripts/e2e-db.ts",
+    "email": "email dev --dir emails --port 3001"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",
     "@neondatabase/serverless": "^1.2.2",
+    "@react-email/components": "^1.0.12",
+    "@react-email/render": "^2.3.2",
     "better-auth": "^1.7.31",
     "drizzle-orm": "^0.45.4",
     "next": "^16.5.3",
@@ -44,6 +47,7 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
+    "react-email": "^6.11.21",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.23.16",
     "typescript": "^6.0.3",

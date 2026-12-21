@@ -33,7 +33,15 @@ const schema = z.object({
   BETTER_AUTH_URL: z.url().optional(),
   ADMIN_EMAILS: csvEmails,
   RESEND_API_KEY: z.string().min(1).optional(),
+  RESEND_WEBHOOK_SECRET: z
+    .string()
+    .regex(/^whsec_[A-Za-z0-9+/=]+$/, { error: "RESEND_WEBHOOK_SECRET must be the whsec_... signing secret from Resend" })
+    .optional(),
   EMAIL_FROM: z.string().min(3).default("shakilxvs <hey@shakilxvs.com>"),
+  /** Bearer secret Vercel Cron sends to /api/cron/* (16+ random characters). */
+  CRON_SECRET: z.string().min(16, { error: "CRON_SECRET must be at least 16 characters" }).optional(),
+  /** Preview only: print email action links (e.g. the first-password link) to the function logs when Resend is unset. */
+  EMAIL_PREVIEW_LINKS: z.enum(["0", "1"]).optional(),
   PGLITE_DIR: z.string().default(".data/pglite"),
   /** CMS content source: unset = DB when DATABASE_URL is set; "db" forces it (local PGlite); "seed" forces the seed files. */
   CONTENT_SOURCE: z.enum(["db", "seed"]).optional(),

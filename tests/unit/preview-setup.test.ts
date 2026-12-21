@@ -5,7 +5,7 @@ import { createPgliteDb } from "@/lib/db/client";
 import { migratePglite } from "@/lib/db/migrate";
 import { setUpDatabase, shouldSetUpDatabase } from "@/lib/db/preview-setup";
 import { accounts, auditLog, roles, services, users } from "@/lib/db/schema";
-import type { EmailMessage } from "@/lib/email";
+import type { SendEmailInput } from "@/lib/email";
 import { PRACTICES } from "@/modules/services/content";
 
 const URL = "postgresql://u:p@ep-x-pooler.us-east-1.aws.neon.tech/neondb?sslmode=require";
@@ -25,7 +25,7 @@ describe("shouldSetUpDatabase (D-014)", () => {
 describe("setUpDatabase", () => {
   it("migrates, seeds and bootstraps admins idempotently; the admin sets a first password by reset link", async () => {
     const pg = createPgliteDb();
-    const outbox: EmailMessage[] = [];
+    const outbox: SendEmailInput[] = [];
     const admins = ["owner@example.com"];
     const auth = createAuth({
       db: pg.db,
@@ -53,7 +53,9 @@ describe("setUpDatabase", () => {
     // No password yet: sign-in fails until the reset link is used.
     await expect(auth.api.signInEmail({ body: { email: "owner@example.com", password: "a-long-new-password" } })).rejects.toThrow();
     await auth.api.requestPasswordReset({ body: { email: "owner@example.com", redirectTo: "/reset-password" } });
-    const link = outbox.at(-1)?.text.match(/https?:\/\/\S+/)?.[0] ?? "";
+    const sent = outbox.at(-1);
+    expect(sent?.template).toBe("password-reset");
+    const link = String((sent?.props as { url?: string })?.url ?? "");
     const token = link.match(/reset-password\/([^?]+)/)?.[1];
     expect(token).toBeTruthy();
     await auth.api.resetPassword({ body: { newPassword: "a-long-new-password", token: token! } });
