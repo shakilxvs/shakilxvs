@@ -18,7 +18,8 @@ import s from "./profile.module.css";
 
 type Props = { params: Promise<{ handle: string }> };
 
-export const dynamicParams = false;
+// New slugs published from the CMS render on first request (unknown ones 404).
+export const dynamicParams = true;
 
 export async function generateStaticParams() {
   return (await listPersonHandles()).map((handle) => ({ handle }));

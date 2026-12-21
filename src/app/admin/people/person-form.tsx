@@ -1,0 +1,131 @@
+"use client";
+
+import Link from "next/link";
+import { EditorForm, SubmitButton } from "@/components/admin/form/editor-form";
+import { CheckboxField, LinesField, SelectField, SlugField, TextArea, TextField } from "@/components/admin/form/fields";
+import { ImageField } from "@/components/admin/form/image-field";
+import { PairsField } from "@/components/admin/form/pairs-field";
+import { StatusPill } from "@/components/admin/ui";
+import type { ImageRef, SocialLink } from "@/lib/db/schema";
+import { savePerson } from "@/modules/people/admin-actions";
+
+export type PersonFormValues = {
+  id: string;
+  /** Saved values (undefined for a new person). */
+  savedStatus?: string;
+  savedVisibility?: string;
+  updatedAt?: string;
+  name: string;
+  handle: string;
+  role: string;
+  discipline: string;
+  location: string;
+  bio: string;
+  bioIsDraft: boolean;
+  focus: string[];
+  focusIsDraft: boolean;
+  photo: ImageRef | null;
+  socials: SocialLink[];
+  isFounder: boolean;
+  placeholder: boolean;
+  visibility: string;
+  status: string;
+  joinedOn: string;
+  leftOn: string;
+};
+
+type Option = { value: string; label: string };
+
+const VISIBILITY: Option[] = [
+  { value: "public", label: "Public: listed on /team" },
+  { value: "unlisted", label: "Unlisted: profile page only" },
+  { value: "hidden", label: "Hidden: nowhere on the site" },
+];
+
+const STATUS: Option[] = [
+  { value: "active", label: "Active" },
+  { value: "former", label: "Former" },
+];
+
+export function PersonForm({ v, disciplines }: { v: PersonFormValues; disciplines: Option[] }) {
+  return (
+    <EditorForm action={savePerson} aria-label={v.id ? `Edit ${v.name}` : "New team member"}>
+      <input type="hidden" name="id" value={v.id} />
+      <div className="a-editor">
+        <div className="a-stack">
+          <section className="a-card" aria-label="Basics">
+            <div className="a-fields">
+              <div className="a-row2">
+                <TextField name="name" label="Name" required defaultValue={v.name} maxLength={80} />
+                <TextField name="role" label="Role" hint="Job title, e.g. Product designer." defaultValue={v.role} maxLength={80} />
+              </div>
+              <SlugField name="handle" label="Handle" from="name" prefix="/team/" defaultValue={v.handle} />
+              <div className="a-row2">
+                <SelectField name="discipline" label="Discipline" hint="Used by the Team filter." defaultValue={v.discipline} options={disciplines} />
+                <TextField name="location" label="Location" hint="City and country, or Remote." defaultValue={v.location} maxLength={80} />
+              </div>
+              <ImageField name="photo" label="Photo" hint="Portrait from the media library. Alt text describes the person." defaultValue={v.photo} />
+            </div>
+          </section>
+          <section className="a-card" aria-label="Profile">
+            <div className="a-fields">
+              <TextArea name="bio" label="Bio" hint="A few sentences for the profile page." defaultValue={v.bio} rows={5} maxLength={1200} />
+              <CheckboxField name="bioIsDraft" label="Bio is a draft" hint="Marked on the site until the person approves it." defaultChecked={v.bioIsDraft} />
+              <LinesField name="focus" label="Focus areas" hint="Short phrases. One per line." defaultValue={v.focus} />
+              <CheckboxField name="focusIsDraft" label="Focus areas are a draft" hint="Still to be confirmed by the person." defaultChecked={v.focusIsDraft} />
+              <PairsField
+                name="socials"
+                label="Links"
+                hint="Public profiles, e.g. LinkedIn or GitHub. Use full https:// links."
+                defaultValue={v.socials.map((s) => ({ title: s.label, text: s.href }))}
+                titleLabel="Label"
+                textLabel="https://"
+              />
+            </div>
+          </section>
+          <section className="a-card" aria-label="Dates and flags">
+            <div className="a-fields">
+              <div className="a-row2">
+                <TextField name="joinedOn" label="Joined on" type="date" defaultValue={v.joinedOn} />
+                <TextField name="leftOn" label="Left on" type="date" hint="Filled with today when the status changes to Former." defaultValue={v.leftOn} />
+              </div>
+              <CheckboxField name="isFounder" label="Founder" hint="Shown with the founder's site-wide links." defaultChecked={v.isFounder} />
+              <CheckboxField
+                name="placeholder"
+                label="Placeholder slot"
+                hint="A labelled empty slot, shown only while placeholders are on. It has no profile page."
+                defaultChecked={v.placeholder}
+              />
+            </div>
+          </section>
+        </div>
+        <PersonPanel v={v} />
+      </div>
+    </EditorForm>
+  );
+}
+
+/** Right-hand panel: visibility, status and one Save button (people have no draft/publish). */
+function PersonPanel({ v }: { v: PersonFormValues }) {
+  const isNew = !v.savedStatus;
+  const onSite = v.savedStatus === "active" && v.savedVisibility !== "hidden" && !v.placeholder && Boolean(v.handle);
+  return (
+    <aside className="a-card a-side-panel" aria-label="Visibility">
+      <div className="a-card-h">
+        <h2>Visibility</h2>
+        {isNew ? <StatusPill status="draft" label="New" /> : <StatusPill status={v.savedVisibility ?? "hidden"} />}
+      </div>
+      <div className="a-fields" style={{ gap: 12 }}>
+        <SelectField name="visibility" label="Who can see this profile" defaultValue={v.visibility} options={VISIBILITY} />
+        <SelectField name="status" label="Status" defaultValue={v.status} options={STATUS} />
+        <SubmitButton intent="save">{onSite ? "Save and update site" : "Save"}</SubmitButton>
+        {onSite ? (
+          <Link href={`/team/${v.handle}`} target="_blank" className="a-hint" style={{ textDecoration: "underline" }}>
+            View on the site
+          </Link>
+        ) : null}
+        {v.updatedAt ? <p className="a-hint" style={{ margin: 0 }}>Last saved {v.updatedAt}</p> : null}
+      </div>
+    </aside>
+  );
+}

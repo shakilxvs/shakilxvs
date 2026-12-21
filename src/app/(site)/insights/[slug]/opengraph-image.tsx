@@ -5,7 +5,8 @@ import { practiceName, practicePastel } from "@/modules/services";
 export const alt = "An article from shakilxvs Insights";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
-export const dynamicParams = false;
+// New slugs published from the CMS render on first request (unknown ones 404).
+export const dynamicParams = true;
 
 export async function generateStaticParams() {
   return (await listPostSlugs()).map((slug) => ({ slug }));

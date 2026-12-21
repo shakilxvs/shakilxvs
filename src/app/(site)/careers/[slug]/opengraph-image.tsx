@@ -5,7 +5,8 @@ import { getJob, listJobSlugs } from "@/modules/recruitment";
 export const alt = `A role at ${SITE.name}`;
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
-export const dynamicParams = false;
+// New slugs published from the CMS render on first request (unknown ones 404).
+export const dynamicParams = true;
 
 export async function generateStaticParams() {
   return (await listJobSlugs()).map((slug) => ({ slug }));
