@@ -1,0 +1,61 @@
+/* Inquiry detail: definition lists, the status pipeline and the notes thread. */
+@layer components {
+  .a-dl {
+    display: grid;
+    grid-template-columns: minmax(120px, 180px) minmax(0, 1fr);
+    gap: 10px 20px;
+    margin: 0;
+    padding: 20px 24px;
+    font-size: 15px;
+  }
+  .a-dl dt {
+    color: var(--ink3);
+    font-weight: 500;
+  }
+  .a-dl dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .a-msg {
+    margin: 0;
+    padding: 20px 24px;
+    font-size: 15.5px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .a-pipe {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .a-pipe .a-btn {
+    flex: 1 1 auto;
+  }
+  .a-notes {
+    list-style: none;
+    margin: 0;
+    padding: 4px 24px 8px;
+  }
+  .a-notes li {
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+  }
+  .a-notes li:first-child {
+    border-top: 0;
+  }
+  .a-notes p {
+    margin: 4px 0 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 900px) {
+    .a-dl {
+      grid-template-columns: 1fr;
+      gap: 2px 0;
+    }
+    .a-dl dd {
+      margin-bottom: 10px;
+    }
+  }
+}

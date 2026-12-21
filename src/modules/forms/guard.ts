@@ -1,6 +1,8 @@
 import "server-only";
 import { headers } from "next/headers";
-import { rateLimit } from "./rate-limit";
+import { getDb } from "@/lib/db";
+import { contentFromDb } from "@/modules/content/source";
+import { rateLimit, rateLimitDb, type RateLimitResult } from "./rate-limit";
 import { verifyTurnstile } from "./turnstile";
 
 export const HONEYPOT_FIELD = "website";
@@ -18,6 +20,29 @@ async function clientIp() {
 }
 
 /**
+ * The shared Postgres limiter when the database is the source, else (or on any database error)
+ * the in-memory one, so a database hiccup never blocks a form.
+ */
+async function limit(key: string): Promise<RateLimitResult> {
+  if (contentFromDb()) {
+    try {
+      return await rateLimitDb(getDb(), key, LIMIT, WINDOW_MS);
+    } catch (err) {
+      // No error message: driver errors echo the query params, which include the IP.
+      const code = (err as { code?: string; cause?: { code?: string } })?.cause?.code ?? (err as { code?: string })?.code;
+      console.error(
+        JSON.stringify({
+          event: "rate_limit.db_failed",
+          code: code ?? null,
+          at: new Date().toISOString(),
+        }),
+      );
+    }
+  }
+  return rateLimit(key, LIMIT, WINDOW_MS);
+}
+
+/**
  * Abuse checks shared by every public form, in order: honeypot, rate limit, Turnstile.
  * A filled honeypot returns ok with `bot: true` so the caller can fake success silently.
  */
@@ -25,13 +50,20 @@ export async function guardSubmission(form: string, formData: FormData): Promise
   if (String(formData.get(HONEYPOT_FIELD) ?? "") !== "") return { ok: true, bot: true };
 
   const ip = await clientIp();
-  const rl = rateLimit(`form:${form}:${ip}`, LIMIT, WINDOW_MS);
+  const rl = await limit(`form:${form}:${ip}`);
   if (!rl.ok) {
     const minutes = Math.max(1, Math.ceil(rl.retryAfterSec / 60));
-    return { ok: false, message: `Too many attempts. Please try again in ${minutes} minute${minutes === 1 ? "" : "s"}.` };
+    return {
+      ok: false,
+      message: `Too many attempts. Please try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`,
+    };
   }
 
   const ts = await verifyTurnstile(formData.get(TURNSTILE_FIELD) as string | null, ip);
-  if (!ts.ok) return { ok: false, message: "We could not confirm you are human. Please reload the page and try again." };
+  if (!ts.ok)
+    return {
+      ok: false,
+      message: "We could not confirm you are human. Please reload the page and try again.",
+    };
   return { ok: true };
 }

@@ -1,0 +1,94 @@
+"use client";
+
+import { EditorForm, SubmitButton } from "@/components/admin/form/editor-form";
+import { CheckboxField, TextArea, TextField } from "@/components/admin/form/fields";
+import { PairsField } from "@/components/admin/form/pairs-field";
+import type { SiteSettings } from "@/modules/settings/defaults";
+import { saveSettings } from "@/modules/settings/admin-actions";
+
+export function SettingsForm({ v, updatedAt }: { v: SiteSettings; updatedAt?: string }) {
+  return (
+    <EditorForm action={saveSettings} aria-label="Site settings">
+      <div className="a-editor">
+        <div className="a-stack">
+          <section className="a-card" aria-labelledby="set-site">
+            <div className="a-card-h">
+              <h2 id="set-site">Site</h2>
+            </div>
+            <div className="a-fields">
+              <CheckboxField
+                name="showPlaceholders"
+                label="Show sample content"
+                hint="Fills empty spots with sample client logos, testimonials and LogBook posts while the site is new. Turn it off once real ones are in."
+                defaultChecked={v.showPlaceholders}
+              />
+              <div className="a-row2">
+                <TextField
+                  name="replyWindow"
+                  label="Reply window"
+                  hint="Shown on the contact page, e.g. “one working day”. Leave empty to promise nothing."
+                  defaultValue={v.replyWindow}
+                  maxLength={60}
+                />
+                <TextField name="contactEmail" label="Contact email" type="email" required defaultValue={v.contactEmail} maxLength={200} />
+              </div>
+            </div>
+          </section>
+          <section className="a-card" aria-labelledby="set-social">
+            <div className="a-card-h">
+              <h2 id="set-social">Social links</h2>
+            </div>
+            <div className="a-fields">
+              <PairsField
+                name="socials"
+                label="Links"
+                hint="The studio's social profiles, in this order."
+                defaultValue={v.socials.map((s) => ({
+                  title: s.label,
+                  text: s.href,
+                }))}
+                titleLabel="Label"
+                textLabel="https:// link"
+              />
+            </div>
+          </section>
+          <section className="a-card" aria-labelledby="set-seo">
+            <div className="a-card-h">
+              <h2 id="set-seo">Search</h2>
+            </div>
+            <div className="a-fields">
+              <TextField
+                name="seoTitle"
+                label="Default page title"
+                hint="The title search engines show when a page sets none. Leave empty for the built-in one."
+                defaultValue={v.seoTitle}
+                maxLength={70}
+              />
+              <TextArea
+                name="seoDescription"
+                label="Default description"
+                hint="Used where a page has no description of its own. About 150 characters."
+                defaultValue={v.seoDescription}
+                rows={3}
+                maxLength={200}
+              />
+            </div>
+          </section>
+        </div>
+        <aside className="a-card a-side-panel" aria-label="Save">
+          <div className="a-fields" style={{ gap: 12 }}>
+            <SubmitButton intent="save">Save settings</SubmitButton>
+            <p className="a-hint" style={{ margin: 0 }}>
+              Saving updates every public page.
+            </p>
+            {updatedAt ? (
+              <p className="a-hint" style={{ margin: 0 }}>
+                Last saved {updatedAt}
+              </p>
+            ) : null}
+          </div>
+        </aside>
+      </div>
+    </EditorForm>
+  );
+}
