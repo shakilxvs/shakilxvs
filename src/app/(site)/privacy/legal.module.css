@@ -1,0 +1,41 @@
+/* Plain long-form text for the privacy notice and terms. */
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink3);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.prose {
+  max-width: 70ch;
+  padding-bottom: clamp(88px, 10vw, 150px);
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--ink2);
+}
+.prose h2 {
+  margin: 48px 0 12px;
+  font: 700 clamp(24px, 2.2vw, 30px) / 1.2 var(--font-display);
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.prose h2:first-child {
+  margin-top: 0;
+}
+.prose p,
+.prose ul {
+  margin: 0 0 16px;
+}
+.prose ul {
+  padding-left: 22px;
+}
+.prose li + li {
+  margin-top: 8px;
+}
+.prose strong {
+  color: var(--ink);
+}
