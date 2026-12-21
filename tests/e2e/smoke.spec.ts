@@ -8,10 +8,10 @@ function collectCspErrors(page: Page) {
   return errors;
 }
 
-test("home renders the brand, nav and placeholder content", async ({ page }) => {
+test("home renders the brand, nav and footer", async ({ page }) => {
   const cspErrors = collectCspErrors(page);
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("build and grow");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("software your");
   await expect(page.getByRole("link", { name: "shakilxvs home" }).first()).toBeVisible();
   await expect(page.getByText("Six practices")).toBeVisible();
   await expect(page.locator("footer")).toContainText("hey@shakilxvs.com");
