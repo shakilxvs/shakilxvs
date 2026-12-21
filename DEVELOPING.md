@@ -1,0 +1,23 @@
+# Developing shakilxvs (`next` branch)
+
+The live site is the legacy app on `main`. This branch is the rebuild (see `../docs/` in the project folder for the plans).
+
+```sh
+npm install
+npm run db:local                       # migrate the local PGlite database (.data/pglite)
+ADMIN_EMAILS=you@example.com npm run admin:grant -- you@example.com   # first admin (asks for a password)
+ADMIN_EMAILS=you@example.com npm run dev                              # http://localhost:3000
+```
+
+- No cloud services are needed locally: the database is PGlite, emails (magic links) print to the dev-server console.
+- Stop `npm run dev` before `db:local` or `admin:grant`: PGlite allows one process per data folder.
+- `/admin` needs the admin role, an email on `ADMIN_EMAILS`, and TOTP 2FA (set up at `/account/two-factor` on first sign-in).
+
+| Script | What it does |
+|---|---|
+| `npm run typecheck` / `lint` / `test` | TypeScript, ESLint, Vitest (unit + PGlite integration) |
+| `npm run build` then `npm run e2e` | Production build, then Playwright smoke tests against it |
+| `npm run db:generate` | New SQL migration from `src/lib/db/schema` (review it in the PR) |
+| `npm run db:migrate -- --confirm` | Apply migrations to the Neon DB in `DATABASE_URL` (owner only) |
+
+Layout: `src/app` routes, `src/modules/<domain>` domain logic, `src/lib/{auth,db,email,security,theme}`, `src/env.ts` env schema, `src/proxy.ts` route guard + nonce CSP.
