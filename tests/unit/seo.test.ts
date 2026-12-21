@@ -1,0 +1,53 @@
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { articleLd, breadcrumbLd, jobPostingLd, organizationLd, personLd, serializeLd, serviceLd } from "@/lib/seo/jsonld";
+import { pageMetadata } from "@/lib/seo/metadata";
+
+const ORIGIN = "https://example.test";
+
+describe("JSON-LD builders", () => {
+  beforeEach(() => {
+    process.env.NEXT_PUBLIC_SITE_URL = ORIGIN;
+  });
+  afterEach(() => {
+    delete process.env.NEXT_PUBLIC_SITE_URL;
+  });
+
+  it("describes the organisation with its founder and lowercase brand", () => {
+    const org = organizationLd();
+    expect(org.name).toBe("shakilxvs");
+    expect(org["@id"]).toBe(`${ORIGIN}/#organization`);
+    expect(org.founder).toEqual({ "@id": `${ORIGIN}/#founder` });
+  });
+
+  it("gives the founder profile the shared founder id", () => {
+    expect(personLd({ name: "Shakil Ahmed", path: "/team/shakil", jobTitle: "Founder" })["@id"]).toBe(`${ORIGIN}/#founder`);
+    expect(personLd({ name: "A", path: "/team/a", jobTitle: "Dev" })["@id"]).toBe(`${ORIGIN}/team/a#person`);
+  });
+
+  it("builds service, article, job and breadcrumb nodes with absolute URLs", () => {
+    expect(serviceLd({ name: "X", path: "/services/x", description: "d" }).url).toBe(`${ORIGIN}/services/x`);
+    const art = articleLd({ title: "T", path: "/insights/t", description: "d", published: "2026-01-01" });
+    expect(art.dateModified).toBe("2026-01-01");
+    const job = jobPostingLd({ title: "Dev", path: "/careers/dev", description: "d", datePosted: "2026-01-01", employmentType: "FULL_TIME", remote: true });
+    expect(job.jobLocationType).toBe("TELECOMMUTE");
+    const bc = breadcrumbLd([{ name: "Home", path: "/" }, { name: "Work", path: "/work" }]);
+    expect((bc.itemListElement as { position: number; item: string }[])[1]).toMatchObject({ position: 2, item: `${ORIGIN}/work` });
+  });
+
+  it("serialises without a script breakout", () => {
+    expect(serializeLd({ a: "</script><script>alert(1)</script>" })).not.toContain("</script>");
+  });
+});
+
+describe("pageMetadata", () => {
+  it("sets the canonical path and social cards", () => {
+    const m = pageMetadata({ title: "Work", description: "d", path: "/work" });
+    expect(m.alternates?.canonical).toBe("/work");
+    expect(m.openGraph).toMatchObject({ title: "Work", url: "/work", siteName: "shakilxvs" });
+    expect(m.robots).toBeUndefined();
+  });
+
+  it("can keep a page out of search", () => {
+    expect(pageMetadata({ title: "S", description: "d", path: "/s", noindex: true }).robots).toMatchObject({ index: false });
+  });
+});

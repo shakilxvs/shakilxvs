@@ -75,7 +75,15 @@ export function SiteFooter() {
         </div>
         <div className="flex flex-wrap justify-between gap-3 border-t border-deep-line pt-6 text-sm text-on-deep2">
           <span>© {new Date().getFullYear()} shakilxvs. Founded by Shakil Ahmed.</span>
-          <span>Everywhere as @shakilxvs</span>
+          <span className="flex flex-wrap gap-x-5 gap-y-2">
+            <Link href="/privacy" className="text-on-deep2! no-underline hover:text-on-deep! hover:underline">
+              Privacy
+            </Link>
+            <Link href="/terms" className="text-on-deep2! no-underline hover:text-on-deep! hover:underline">
+              Terms
+            </Link>
+            <span>Everywhere as @shakilxvs</span>
+          </span>
         </div>
       </div>
     </footer>

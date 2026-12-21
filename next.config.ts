@@ -10,6 +10,13 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   serverExternalPackages: ["@electric-sql/pglite"],
+  // Cloudinary resizes and re-encodes images (f_auto, q_auto); no Vercel optimiser quota.
+  images: {
+    loader: "custom",
+    loaderFile: "./src/lib/cloudinary-loader.ts",
+    deviceSizes: [390, 640, 828, 960, 1080, 1280, 1600, 2048],
+    imageSizes: [64, 128, 256, 384],
+  },
   turbopack: {
     rules: {
       "*.css": {
