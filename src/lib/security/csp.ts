@@ -14,6 +14,9 @@ const VERCEL_LIVE = {
   frame: ["https://vercel.live"],
 };
 
+/** Cloudflare Turnstile (bot check on public forms; static public policy only). */
+const TURNSTILE = "https://challenges.cloudflare.com";
+
 /**
  * Builds the Content-Security-Policy.
  * - With a nonce (admin, hub, portal, sign-in: dynamic pages): scripts need the nonce or
@@ -26,7 +29,7 @@ export function buildCsp({ nonce, dev = false, preview = false, upgrade = false 
   const live = preview ? VERCEL_LIVE : { script: [], connect: [], img: [], frame: [] };
   const script = nonce
     ? [`'self'`, `'nonce-${nonce}'`, `'strict-dynamic'`, THEME_SCRIPT_HASH]
-    : [`'self'`, `'unsafe-inline'`];
+    : [`'self'`, `'unsafe-inline'`, TURNSTILE];
   if (dev) script.push(`'unsafe-eval'`);
 
   const directives: Record<string, string[]> = {
@@ -36,8 +39,8 @@ export function buildCsp({ nonce, dev = false, preview = false, upgrade = false 
     "style-src-attr": [`'unsafe-inline'`],
     "img-src": [`'self'`, "data:", "blob:", "https://res.cloudinary.com", ...live.img],
     "font-src": [`'self'`],
-    "connect-src": [`'self'`, ...live.connect, ...(dev ? ["ws:"] : [])],
-    "frame-src": live.frame.length ? live.frame : [`'none'`],
+    "connect-src": [`'self'`, ...(nonce ? [] : [TURNSTILE]), ...live.connect, ...(dev ? ["ws:"] : [])],
+    "frame-src": nonce ? (live.frame.length ? live.frame : [`'none'`]) : [TURNSTILE, ...live.frame],
     "media-src": [`'self'`, "https://res.cloudinary.com"],
     "worker-src": [`'self'`, "blob:"],
     "manifest-src": [`'self'`],

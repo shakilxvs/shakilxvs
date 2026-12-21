@@ -30,6 +30,15 @@ describe("CSP", () => {
     }
   });
 
+  it("allows Turnstile only on the static public policy", () => {
+    const pub = buildCsp();
+    expect(directive(pub, "script-src")).toContain("https://challenges.cloudflare.com");
+    expect(directive(pub, "frame-src")).toBe("frame-src https://challenges.cloudflare.com");
+    const strict = buildCsp({ nonce: "n" });
+    expect(strict).not.toContain("challenges.cloudflare.com");
+    expect(directive(strict, "frame-src")).toBe("frame-src 'none'");
+  });
+
   it("allows eval only in development", () => {
     expect(buildCsp({ nonce: "n", dev: true })).toContain("'unsafe-eval'");
     expect(buildCsp({ nonce: "n" })).not.toContain("'unsafe-eval'");

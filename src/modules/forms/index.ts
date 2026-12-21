@@ -1,6 +1,6 @@
 /**
- * forms module: schema, queries, actions and validation for this domain.
- * Built in its roadmap phase (see docs/FEATURE-ROADMAP.md). UI never touches the DB directly:
- * it calls this module, which checks the role with requireRole() and validates input with Zod.
+ * forms module: shared plumbing for public forms (honeypot, rate limit, Turnstile, intake).
+ * Server-only parts are imported from their files directly; this barrel is client-safe.
  */
-export {};
+export { INITIAL_FORM_STATE, type FormState } from "./types";
+export { zodFieldErrors } from "./zod";
