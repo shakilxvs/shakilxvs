@@ -1,6 +1,6 @@
-ALTER TABLE "jobs" ADD COLUMN "offer" text[] DEFAULT '{}'::text[] NOT NULL;--> statement-breakpoint
+ALTER TABLE "jobs" ADD COLUMN IF NOT EXISTS "offer" text[] DEFAULT '{}'::text[] NOT NULL;--> statement-breakpoint
 -- Data: the "Social Media & Marketing Associate" role and its application form (owner request, 2026-12-22).
--- Forward-only and idempotent: fixed form id, ON CONFLICT DO NOTHING everywhere, so admin edits are never overwritten.
+-- Forward-only and idempotent (IF NOT EXISTS, fixed form id, ON CONFLICT DO NOTHING), so it is safe on a DB that already ran it and admin edits are never overwritten.
 INSERT INTO "forms" ("id", "name", "description", "status")
 VALUES ('7f3c2a10-0d6e-4c51-9b8e-2d4f6a1c0014', 'Social Media & Marketing', 'Questions for the Social Media & Marketing Associate role.', 'active')
 ON CONFLICT ("id") DO NOTHING;

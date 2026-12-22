@@ -101,12 +101,13 @@ describe("migration 0015: the Social Media & Marketing role", () => {
     for (const k of ["portfolio", "referrer-name", "referrer-phone", "social-profile-2"]) expect(byKey[k].required).toBe(false);
   });
 
-  it("is idempotent: running its inserts again changes nothing", async () => {
+  it("is idempotent: running the whole migration again changes nothing", async () => {
     const { readFileSync, readdirSync } = await import("node:fs");
     const file = readdirSync("drizzle").find((f) => f.startsWith("0015_"))!;
     const statements = readFileSync(`drizzle/${file}`, "utf8")
       .split("--> statement-breakpoint")
-      .filter((st) => /INSERT INTO/.test(st));
+      .filter((st) => /ALTER TABLE|INSERT INTO/.test(st));
+    expect(statements).toHaveLength(4);
     const before = await db.select({ id: formFields.id }).from(formFields);
     await db.update(jobs).set({ title: "Edited by the owner" }).where(eq(jobs.slug, SLUG));
     const { sql } = await import("drizzle-orm");
