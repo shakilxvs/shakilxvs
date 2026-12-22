@@ -83,7 +83,10 @@ describe("email templates", () => {
 
     expect(html).toContain("#5B4BC8"); // violet CTA / accents
     expect(html).toContain("#14112B"); // ink text
-    expect(html).toContain("#FAF8FF"); // paper background
+    expect(html).toContain("background-color:#FFFFFF"); // a plain white page
+    expect(html).not.toContain("#FAF8FF"); // no grey canvas
+    expect(html).not.toContain("#EFECFB"); // no tinted panels
+    expect(html.match(/class="sx-btn"/g)?.length ?? 0).toBeLessThanOrEqual(1); // one button at most
     expect(html).toContain("https://shakilxvs.com/icons/icon-192.png"); // logo mark
     expect(html).toMatch(/<html[^>]*lang="en"/);
     expect(html.length).toBeLessThan(102 * 1024); // Gmail clips larger messages

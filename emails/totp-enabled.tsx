@@ -1,5 +1,5 @@
 import { copyFor, defineCopy, paragraphs } from "./_components/copy";
-import { Cta, EmailLayout, Facts, P, Small } from "./_components/layout";
+import { EmailLayout, Facts, P, Small, TextLink } from "./_components/layout";
 
 export type TotpEnabledProps = {
   name?: string;
@@ -58,7 +58,7 @@ export default function TotpEnabled({ name, when, device, securityUrl }: TotpEna
       {paragraphs(t("outro", v)).map((p, i) => (
         <P key={i}>{p}</P>
       ))}
-      <Cta href={securityUrl}>{t("button", v)}</Cta>
+      <TextLink href={securityUrl}>{t("button", v)}</TextLink>
       {paragraphs(t("small", v)).map((p, i) => (
         <Small key={i}>{p}</Small>
       ))}

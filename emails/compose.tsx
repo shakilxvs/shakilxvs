@@ -14,7 +14,7 @@ export type ComposeProps = {
 /** A letter written in Admin → Email → Compose, or a saved template: the editor's blocks and a signature. */
 export default function Compose({ preheader, blocks, signature }: ComposeProps) {
   return (
-    <EmailLayout preview={preheader}>
+    <EmailLayout preview={preheader} signoff={!signature}>
       <RichBody blocks={blocks} />
       {signature ? <SignatureBlock signature={signature} /> : null}
     </EmailLayout>

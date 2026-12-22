@@ -27,8 +27,8 @@ test("template gallery previews light and dark, and test send goes only to me", 
   await expect(page).toHaveURL(/scheme=dark/);
   const dark = page.frameLocator("iframe[title='announcement preview, dark mode']");
   await expect(dark.locator("body")).toContainText("shakilxvs");
-  // The dark palette applies: the card turns from white to the dark surface.
-  const bg = await dark.locator(".sx-card").first().evaluate((el) => getComputedStyle(el).backgroundColor);
+  // The dark palette applies: the white page turns to the dark surface.
+  const bg = await dark.locator(".sx-body").first().evaluate((el) => getComputedStyle(el).backgroundColor);
   expect(bg).not.toBe("rgb(255, 255, 255)");
 
   await page.getByRole("button", { name: "Send test to me" }).click();

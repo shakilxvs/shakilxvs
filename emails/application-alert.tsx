@@ -55,7 +55,7 @@ function Answers({ items }: { items: AlertAnswer[] }) {
           <Text className="sx-muted" style={{ margin: "0 0 2px", color: brand.muted, fontSize: "13px", lineHeight: "20px" }}>
             {a.label}
           </Text>
-          <Text className="sx-ink" style={{ margin: "0 0 14px", color: brand.ink, fontSize: "14px", lineHeight: "22px", whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
+          <Text className="sx-ink" style={{ margin: "0 0 14px", color: brand.ink, fontSize: "15px", lineHeight: "24px", whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
             {a.links?.length
               ? a.links.map((l, j) => (
                   <Fragment key={l.href}>
@@ -79,7 +79,7 @@ export default function ApplicationAlert(props: ApplicationAlertProps) {
   const t = copyFor("application-alert", TEXT);
   const v = { name, role, reference };
   return (
-    <EmailLayout preview={t(general ? "preview_general" : "preview", v)} heading={t(general ? "heading_general" : "heading", v)} footerNote={t("footer_note", v)}>
+    <EmailLayout signoff={false} preview={t(general ? "preview_general" : "preview", v)} heading={t(general ? "heading_general" : "heading", v)} footerNote={t("footer_note", v)}>
       <Facts
         items={[
           [t("label_role"), role],
@@ -90,7 +90,7 @@ export default function ApplicationAlert(props: ApplicationAlertProps) {
           [t("label_reference"), reference],
         ]}
       />
-      <Text className="sx-ink" style={{ margin: "0 0 10px", color: brand.ink, fontSize: "15px", lineHeight: "22px", fontWeight: 600 }}>
+      <Text className="sx-ink" style={{ margin: "0 0 10px", color: brand.ink, fontSize: "16px", lineHeight: "26px", fontWeight: 600 }}>
         {t("answers_heading", v)}
       </Text>
       {answers.length ? <Answers items={answers} /> : paragraphs(t("no_answers", v)).map((p, i) => <P key={i}>{p}</P>)}

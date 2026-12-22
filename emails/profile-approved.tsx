@@ -1,5 +1,5 @@
 import { copyFor, defineCopy, paragraphs } from "./_components/copy";
-import { Cta, EmailLayout, P, RawLink } from "./_components/layout";
+import { EmailLayout, P, TextLink } from "./_components/layout";
 
 export type ProfileApprovedProps = {
   name: string;
@@ -38,8 +38,7 @@ export default function ProfileApproved({ name, what, where, url }: ProfileAppro
       {paragraphs(t("body", v)).map((p, i) => (
         <P key={i}>{p}</P>
       ))}
-      <Cta href={url}>{t("button", v)}</Cta>
-      <RawLink href={url} />
+      <TextLink href={url}>{t("button", v)}</TextLink>
     </EmailLayout>
   );
 }

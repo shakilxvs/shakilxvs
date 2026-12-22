@@ -74,7 +74,8 @@ describe("email footer switches", () => {
       expect(html).not.toContain(gone);
       expect(text).not.toContain(gone);
     }
-    expect(html).not.toContain(" · ");
+    expect(html).not.toContain("shakilxvs · "); // no tagline separator
+    expect(text).toMatch(/Unsubscribe.*·.*Privacy/);
     expect(text).toContain("shakilxvs");
     expect(text).toContain("Privacy");
     expect(text).toContain("Unsubscribe");

@@ -8,7 +8,7 @@ import { brand } from "./brand";
  * tables for pictures and buttons, the shared dark-mode classes. Nothing here reads raw HTML.
  */
 
-const textStyle: CSSProperties = { margin: "0 0 16px", color: brand.ink, fontSize: "15px", lineHeight: "25px" };
+const textStyle: CSSProperties = { margin: "0 0 16px", color: brand.ink, fontSize: "16px", lineHeight: "26px" };
 const linkStyle: CSSProperties = { color: brand.violet, textDecoration: "underline" };
 
 function runs(rs: Run[]): ReactNode {
@@ -77,7 +77,7 @@ export function RichBody({ blocks }: { blocks: Block[] }) {
             );
           case "quote":
             return (
-              <Section key={n} style={{ borderLeft: `3px solid ${brand.violet}`, padding: "2px 0 2px 16px", margin: "0 0 16px" }}>
+              <Section key={n} className="sx-rule" style={{ borderLeft: `2px solid ${brand.line}`, padding: "0 0 0 14px", margin: "0 0 16px" }}>
                 <Text className="sx-ink" style={{ ...textStyle, margin: 0, fontStyle: "italic" }}>
                   {runs(b.runs)}
                 </Text>
@@ -97,8 +97,8 @@ export function RichBody({ blocks }: { blocks: Block[] }) {
                   style={{
                     backgroundColor: brand.violet,
                     color: brand.white,
-                    borderRadius: "10px",
-                    padding: "13px 22px",
+                    borderRadius: "6px",
+                    padding: "12px 22px",
                     fontSize: "15px",
                     fontWeight: 600,
                     textDecoration: "none",

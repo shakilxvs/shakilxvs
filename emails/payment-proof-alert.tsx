@@ -42,7 +42,7 @@ export default function PaymentProofAlert(props: PaymentProofAlertProps) {
   const t = copyFor("payment-proof-alert", TEXT);
   const v = { invoice: invoiceNumber, client: clientName, amount, method };
   return (
-    <EmailLayout preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
+    <EmailLayout signoff={false} preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
       {paragraphs(t("intro", v)).map((p, i) => (
         <P key={i}>{p}</P>
       ))}

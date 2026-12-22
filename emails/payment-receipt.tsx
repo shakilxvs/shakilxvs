@@ -1,5 +1,5 @@
 import { copyFor, defineCopy, paragraphs } from "./_components/copy";
-import { Cta, EmailLayout, Facts, P, Small } from "./_components/layout";
+import { EmailLayout, Facts, P, Small, TextLink } from "./_components/layout";
 
 export type PaymentReceiptProps = {
   clientName: string;
@@ -74,7 +74,7 @@ export default function PaymentReceipt(props: PaymentReceiptProps) {
           [t("label_still_due"), balanceDue],
         ]}
       />
-      <Cta href={url}>{t("button", v)}</Cta>
+      <TextLink href={url}>{t("button", v)}</TextLink>
       {paragraphs(t("small", v)).map((p, i) => (
         <Small key={i}>{p}</Small>
       ))}

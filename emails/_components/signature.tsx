@@ -1,4 +1,4 @@
-import { Column, Img, Link, Row, Section, Text } from "@react-email/components";
+import { Column, Hr, Img, Link, Row, Section, Text } from "@react-email/components";
 import { Fragment } from "react";
 import { brand } from "./brand";
 
@@ -21,7 +21,7 @@ const host = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/$/, "")
 const small = { margin: 0, color: brand.muted, fontSize: "13px", lineHeight: "20px" } as const;
 const quietLink = { color: brand.muted, textDecoration: "none" } as const;
 
-/** The signature block under a letter: thin rule, optional picture, name, role and ways to reach you. */
+/** The signature block under a letter: a short hairline, optional picture, name, role and ways to reach you. */
 export function SignatureBlock({ signature: s }: { signature: EmailSignature }) {
   const contact = [
     s.phone ? { label: s.phone, href: `tel:${s.phone.replace(/[^0-9+]/g, "")}` } : null,
@@ -29,9 +29,10 @@ export function SignatureBlock({ signature: s }: { signature: EmailSignature }) 
     s.website ? { label: host(s.website), href: s.website } : null,
   ].filter((x): x is { label: string; href: string } => Boolean(x));
   const role = [s.title, s.company].filter(Boolean).join(", ");
-  const size = 64;
+  const size = 48;
   return (
-    <Section className="sx-rule" style={{ borderTop: `1px solid ${brand.line}`, marginTop: "12px", paddingTop: "20px" }}>
+    <Section style={{ paddingTop: "16px" }}>
+      <Hr className="sx-rule" data-skip-in-text="true" style={{ border: "none", borderTop: `1px solid ${brand.line}`, width: "48px", margin: "0 0 14px" }} />
       <Row>
         {s.imageUrl ? (
           <Column style={{ width: `${size + 16}px`, verticalAlign: "top" }}>
@@ -69,8 +70,8 @@ export function SignatureBlock({ signature: s }: { signature: EmailSignature }) 
             <Text style={{ ...small, marginTop: "8px" }}>
               {[...s.links, ...s.socials].map((l, i) => (
                 <Fragment key={`${l.href}-${i}`}>
-                  {i ? "   " : null}
-                  <Link href={l.href} className="sx-link" style={{ color: brand.violet, textDecoration: "none", fontWeight: 600 }}>
+                  {i ? " · " : null}
+                  <Link href={l.href} className="sx-link" style={{ color: brand.violet, textDecoration: "none" }}>
                     {l.label}
                   </Link>
                 </Fragment>

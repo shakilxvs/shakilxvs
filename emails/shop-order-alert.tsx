@@ -36,7 +36,7 @@ export default function ShopOrderAlert(props: ShopOrderAlertProps) {
   const t = copyFor("shop-order-alert", TEXT);
   const v = { order: orderRef, name, total, count: items.length };
   return (
-    <EmailLayout preview={t(items.length === 1 ? "preview_one" : "preview", v)} heading={t("heading", v)}>
+    <EmailLayout signoff={false} preview={t(items.length === 1 ? "preview_one" : "preview", v)} heading={t("heading", v)}>
       <P>{items.join(", ")}</P>
       <Facts
         items={[
