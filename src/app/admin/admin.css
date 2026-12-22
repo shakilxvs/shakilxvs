@@ -311,6 +311,17 @@
     top: calc(100% + 8px);
     translate: -50% -4px;
   }
+  /* The last top-bar tool sits at the page edge: its tip opens leftwards. Centred, the hidden tip
+     stuck out past the edge and let the whole console pan sideways on phones and tablets. */
+  .a-top-tools > .a-tip:last-child::after {
+    left: auto;
+    right: 0;
+    translate: 0 -4px;
+  }
+  .a-top-tools > .a-tip:last-child:hover::after,
+  .a-top-tools > .a-tip:last-child:focus-visible::after {
+    translate: 0 0;
+  }
   .a-tip:hover::after,
   .a-tip:focus-visible::after {
     opacity: 1;
@@ -452,6 +463,11 @@
   }
   .a-tbl-wrap {
     overflow-x: auto;
+    /* Scrolls inside its own box: it never grows to the table's width (in a flex column, min-width
+       would default to the content), and screen-reader-only labels in its cells, which are
+       absolutely positioned, stay inside it instead of widening the page. */
+    position: relative;
+    min-width: 0;
   }
   /* Row hover tints stay inside the card's rounded corners. */
   .a-card > .a-tbl-wrap:last-child {
@@ -791,6 +807,18 @@
     gap: 8px;
     align-items: center;
   }
+  /* Delivery areas: name, fee, time, on, remove. On phones the name gets its own line. */
+  .a-pair.a-zone {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr) minmax(0, 1fr) auto auto;
+  }
+  @media (max-width: 600px) {
+    .a-pair.a-zone {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) auto auto;
+    }
+    .a-pair.a-zone > :first-child {
+      grid-column: 1 / -1;
+    }
+  }
   .a-img {
     display: flex;
     gap: 14px;
@@ -890,9 +918,11 @@
   }
 
   @media (max-width: 1100px) {
+    /* minmax(0, …): a plain 1fr lets the column grow to its widest field (a variants table, an
+       image row) and push the page sideways on a phone. */
     .a-editor,
     .a-dg {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
     .a-side-panel {
       position: static;

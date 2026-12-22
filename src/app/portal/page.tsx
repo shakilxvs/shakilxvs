@@ -25,7 +25,7 @@ export default async function Page() {
           Invoices
         </h2>
         {view.invoices.length ? (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full border-collapse text-left text-[15px]">
               <thead>
                 <tr className="border-b border-line text-[13px] text-ink3">
@@ -43,8 +43,8 @@ export default async function Page() {
                   const due = i.totalMinor - i.paidMinor;
                   return (
                     <tr key={i.id} className="border-b border-line last:border-0">
-                      <td className="py-3 pr-4">
-                        <span className="font-semibold">{i.number}</span>
+                      <td className="min-w-[11rem] py-3 pr-4">
+                        <span className="font-semibold whitespace-nowrap">{i.number}</span>
                         {i.title ? <span className="block text-[13px] text-ink3">{i.title}</span> : null}
                       </td>
                       <td className="py-3 pr-4 whitespace-nowrap">

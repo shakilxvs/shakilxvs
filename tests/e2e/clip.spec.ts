@@ -1,12 +1,11 @@
 import { expect, test } from "@playwright/test";
+import { clippedText } from "./support/clip";
 
 /**
  * Two crawls of every page in the sitemap, at a phone and a desktop width.
  *
- * Clipped text: an element that hides its overflow (hidden or clip) must not be cutting off text:
- * a filter row squeezed to a 4px strip, a line mask that crops descenders, a numeral spilling out
- * of a 30px badge. Scrollers (overflow auto), line clamps and single-line ellipses cut on purpose
- * and are allowed, as is the pinned showcase tile, which hides the cards waiting to slide in.
+ * Clipped text: an element that hides its overflow must not be cutting off text (support/clip.ts,
+ * shared with the owner-console crawl in screens.admin.spec.ts).
  *
  * Section edges: a heading, or the footer logo, sits at least 24px from a visible section border
  * (a border, or a change of background from the band before or after), so nothing hugs a divider.
@@ -73,30 +72,7 @@ test.describe("clipped text and section edges", () => {
         const res = await page.goto(path, { waitUntil: "domcontentloaded" }).catch(() => page.goto(path, { waitUntil: "domcontentloaded" }));
         expect(res?.status(), path).toBeLessThan(path === "/this-page-does-not-exist" ? 500 : 400);
         await page.evaluate(() => document.fonts.ready);
-        const hits = await page.evaluate(() => {
-          const out: string[] = [];
-          for (const el of document.querySelectorAll<HTMLElement>("body *")) {
-            const s = getComputedStyle(el);
-            const clipY = s.overflowY === "hidden" || s.overflowY === "clip";
-            const clipX = s.overflowX === "hidden" || s.overflowX === "clip";
-            if (!clipY && !clipX) continue;
-            if (el.closest(".sr-only, [aria-hidden='true'], [hidden], template, dialog:not([open])")) continue;
-            if (el.closest("input[name='website'], [data-honeypot]")) continue;
-            if (el.matches(".hs-pin")) continue;
-            if (s.display === "none" || s.visibility === "hidden" || s.textOverflow === "ellipsis") continue;
-            if (s.webkitLineClamp && s.webkitLineClamp !== "none") continue;
-            const r = el.getBoundingClientRect();
-            if (r.width <= 1 || r.height <= 1) continue; // visually hidden pattern
-            if (!(el.innerText || "").trim()) continue;
-            const dy = el.scrollHeight - el.clientHeight;
-            const dx = el.scrollWidth - el.clientWidth;
-            if ((clipY && dy > 3) || (clipX && dx > 3)) {
-              const cls = String(el.className).split(/\s+/).filter(Boolean).slice(0, 2).join(".");
-              out.push(`${el.tagName.toLowerCase()}${cls ? "." + cls : ""} ${clipY && dy > 3 ? `h ${el.clientHeight}<${el.scrollHeight}` : `w ${el.clientWidth}<${el.scrollWidth}`} "${(el.innerText || "").trim().slice(0, 30).replace(/\s+/g, " ")}"`);
-            }
-          }
-          return out;
-        });
+        const hits = await page.evaluate(clippedText);
         for (const h of hits) found.push(`${path}: ${h}`);
         for (const h of await page.evaluate(edgesProbe)) edges.push(`${path}: ${h}`);
       }

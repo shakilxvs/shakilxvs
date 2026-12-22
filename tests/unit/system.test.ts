@@ -10,6 +10,7 @@ import {
   compareMigrations,
   cronHealth,
   deviceLabel,
+  shortIp,
   emailBacklog,
   lastCronRun,
   migrationStatus,
@@ -121,6 +122,13 @@ describe("cron health and devices", () => {
     );
     expect(deviceLabel("curl/8.4.0")).toBe("Script");
     expect(deviceLabel(null)).toBe("Unknown device");
+  });
+  it("short IPs", () => {
+    expect(shortIp("0000:0000:0000:0000:0000:0000:0000:0001")).toBe("::1");
+    expect(shortIp("2001:0db8:0000:0000:0000:ff00:0042:8329")).toBe("2001:db8::ff00:42:8329");
+    expect(shortIp("203.0.113.7")).toBe("203.0.113.7");
+    expect(shortIp("not:an:ip:")).toBe("not:an:ip:");
+    expect(shortIp(null)).toBeNull();
   });
 });
 

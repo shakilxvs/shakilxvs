@@ -19,7 +19,7 @@ export function ZonesField({ defaultValue }: { defaultValue: ZoneRow[] }) {
       <input type="hidden" name="zones" value={JSON.stringify(rows.filter((r) => r.name.trim()).map((r) => ({ ...r, code: r.code || codeFrom(r.name) })))} />
       <div className="a-pairs">
         {rows.map((row, i) => (
-          <div key={i} className="a-pair" style={{ gridTemplateColumns: "minmax(0,1.4fr) minmax(0,.8fr) minmax(0,1fr) auto auto" }}>
+          <div key={i} className="a-pair a-zone">
             <input className="input" aria-label={`Area ${i + 1} name`} placeholder="Inside Dhaka" value={row.name} maxLength={60} onChange={(e) => set(i, { name: e.target.value })} />
             <input className="input" aria-label={`Area ${i + 1} fee`} placeholder="Fee" inputMode="decimal" value={row.fee} onChange={(e) => set(i, { fee: e.target.value })} />
             <input className="input" aria-label={`Area ${i + 1} delivery time`} placeholder="1–2 days" value={row.eta} maxLength={40} onChange={(e) => set(i, { eta: e.target.value })} />
