@@ -110,16 +110,17 @@ test("a page's own share image replaces the site card, and removing it falls bac
 });
 
 test("system email text: edit with a live preview, save, then back to the built-in text", async ({ page }) => {
-  page.on("dialog", (d) => void d.accept());
   await page.goto("/admin/email/templates?t=password-reset");
   const form = page.getByRole("form", { name: /^Text of/ });
   const subject = page.getByTestId("email-subject");
-  // A retry starts from the built-in text.
-  const reset = form.getByRole("button", { name: "Use the built-in text" });
-  if (await reset.isEnabled()) {
-    await reset.click();
+  // Reset asks first, in the console's own dialog.
+  const backToBuiltIn = async () => {
+    await page.getByRole("form", { name: /^Text of/ }).getByRole("button", { name: "Use the built-in text" }).click();
+    await page.getByRole("alertdialog", { name: "Go back to the built-in text for this email?" }).getByRole("button", { name: "Use the built-in text" }).click();
     await expect(page.getByText("Back to the built-in text.")).toBeVisible();
-  }
+  };
+  // A retry starts from the built-in text.
+  if (await form.getByRole("button", { name: "Use the built-in text" }).isEnabled()) await backToBuiltIn();
   await expect(subject).toHaveText("Reset your shakilxvs password");
 
   await form.getByLabel("Subject").fill("Choose a new password ({minutes} min)");
@@ -138,8 +139,7 @@ test("system email text: edit with a live preview, save, then back to the built-
   await expect(page.frameLocator('[data-testid="email-preview"]').locator("body")).toContainText("Sent from the e2e studio.");
 
   await page.goto("/admin/email/templates?t=password-reset");
-  await page.getByRole("form", { name: /^Text of/ }).getByRole("button", { name: "Use the built-in text" }).click();
-  await expect(page.getByText("Back to the built-in text.")).toBeVisible();
+  await backToBuiltIn();
   await expect(subject).toHaveText("Reset your shakilxvs password");
 });
 

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, useTransition } from "react";
 import { errorMap } from "@/components/admin/cms/fields-editor";
+import { confirmDialog } from "@/components/admin/controls/confirm";
 import type { PageSnapshot } from "@/lib/db/schema";
 import { savePageDraft } from "@/modules/site/admin-actions";
 import type { SectionProblem } from "@/modules/site/admin-schema";
@@ -248,7 +249,13 @@ export function SiteEditor(props: EditorProps) {
   const go = useCallback(
     async (href: string) => {
       if (changedAreas(latest.current, saved.current).length && !(await flush())) {
-        if (!confirm("Some changes couldn't be saved. Leave anyway and lose them?")) return;
+        const leave = await confirmDialog({
+          title: "Some changes couldn't be saved.",
+          body: "Leave anyway and lose them?",
+          confirmLabel: "Leave anyway",
+          tone: "danger",
+        });
+        if (!leave) return;
       }
       router.push(href);
     },

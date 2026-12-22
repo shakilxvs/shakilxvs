@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 
 /**
  * Accepts every "are you sure?" on the page: the console's own confirm dialog (`dialog.a-confirm`)
- * and any native `window.confirm` (the site editor still uses one). Call it where a test used to
+ * and any native `window.confirm`. Call it where a test used to
  * write `page.on("dialog", d => d.accept())`. Safe to call more than once.
  */
 export async function autoConfirm(page: Page) {
