@@ -19,6 +19,7 @@ import { Navigator } from "./navigator";
 import { AREA_PREFIX, isEditorMessage, type FrameMessage, type ParentMessage } from "./protocol";
 import { Icon, I } from "./icons";
 import { HistoryDialog, NewPageDialog, PublishDialog } from "./dialogs";
+import type { TestimonialRow } from "@/modules/showcase/admin";
 
 export type EditorProps = {
   panel: Panel;
@@ -30,6 +31,7 @@ export type EditorProps = {
   pendingSite: DraftKey[];
   stringDefs: { key: string; group: string; def: string; hint?: string }[];
   history: { id: string; area: Area; label: string; note: string; at: string; when: string }[];
+  testimonials: { rows: TestimonialRow[]; link: string; origin: string };
 };
 
 const DEVICES = { desktop: { w: 1280, label: "Desktop" }, tablet: { w: 820, label: "Tablet" }, phone: { w: 390, label: "Phone" } } as const;
@@ -430,6 +432,7 @@ export function SiteEditor(props: EditorProps) {
               ["theme", "Theme", I.theme],
               ["texts", "Texts", I.texts],
               ["site", "Site", I.site],
+              ["testimonials", "Quotes", I.quote],
             ] as const
           ).map(([p, label, icon]) => (
             <button
@@ -460,6 +463,8 @@ export function SiteEditor(props: EditorProps) {
           pending={pending}
           areaErrors={areaErrors}
           setScheme={setScheme}
+          testimonials={props.testimonials}
+          onTestimonialsChanged={() => post({ sx: "refresh" })}
         />
 
         <main className="se-stage" aria-label="Preview" ref={stage}>
@@ -489,6 +494,10 @@ export function SiteEditor(props: EditorProps) {
           go={go}
           reload={reload}
           notify={setNotice}
+          openTestimonials={() => {
+            setPanel("testimonials");
+            setSel(null);
+          }}
         />
       </div>
 

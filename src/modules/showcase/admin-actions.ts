@@ -1,14 +1,16 @@
 "use server";
 
+import { randomBytes } from "node:crypto";
 import { eq } from "drizzle-orm";
-import { clientLogos, testimonials } from "@/lib/db/schema";
+import { clientLogos, siteSettings, testimonials } from "@/lib/db/schema";
 import { CONTENT_TAGS } from "@/modules/content/source";
 import { requireAdmin } from "@/modules/admin/context";
 import { formObject } from "@/modules/admin/form-data";
 import { revalidateContent } from "@/modules/admin/revalidate";
 import { fail, isUniqueViolation, ok, zodFail, type ActionState } from "@/modules/admin/state";
 import { auditAdmin, changes, moveRow, nextSortOrder } from "@/modules/admin/write";
-import { logoSchema, TESTIMONIAL_ACTIONS } from "./admin-schema";
+import { logoSchema, TESTIMONIAL_ACTIONS, type TestimonialAction } from "./admin-schema";
+import { parseTestimonial } from "./testimonial-fields";
 
 /** Create or update a "Worked with" mark. Audited, then the public pages refresh. */
 export async function saveLogo(_prev: ActionState, fd: FormData): Promise<ActionState> {
@@ -54,24 +56,90 @@ export async function moveLogo(id: string, dir: "up" | "down"): Promise<void> {
   }
 }
 
-/**
- * Publish, unpublish, archive or (un)feature a testimonial. The words, name, role and company
- * are never editable here: testimonials stay exactly as the client gave them.
- */
-export async function setTestimonial(id: string, action: (typeof TESTIMONIAL_ACTIONS)[number]): Promise<void> {
+/** What each action sets. A pending (sent-in) testimonial is published only through approve. */
+function actionSet(row: typeof testimonials.$inferSelect, action: TestimonialAction) {
+  switch (action) {
+    case "feature":
+    case "unfeature":
+      return { featured: action === "feature" };
+    case "publish":
+    case "approve":
+      return { status: "published" as const, pending: false, publishedAt: row.publishedAt ?? new Date() };
+    case "unpublish":
+    case "restore":
+      return { status: "draft" as const };
+    case "archive":
+      return { status: "archived" as const };
+    case "decline":
+      return { status: "archived" as const, pending: false };
+  }
+}
+
+/** Publish, hide, archive, restore, (un)feature, approve or decline one testimonial. Audited. */
+export async function setTestimonial(id: string, action: TestimonialAction): Promise<void> {
   const ctx = await requireAdmin("/admin/testimonials");
   if (!TESTIMONIAL_ACTIONS.includes(action)) return;
   const [row] = await ctx.db.select().from(testimonials).where(eq(testimonials.id, id)).limit(1);
   if (!row) return;
-  const set =
-    action === "feature" || action === "unfeature"
-      ? { featured: action === "feature" }
-      : action === "publish"
-        ? { status: "published" as const, publishedAt: row.publishedAt ?? new Date() }
-        : { status: action === "archive" ? ("archived" as const) : ("draft" as const) };
-  await ctx.db.update(testimonials).set({ ...set, updatedBy: ctx.actorId }).where(eq(testimonials.id, id));
+  await ctx.db.update(testimonials).set({ ...actionSet(row, action), updatedBy: ctx.actorId }).where(eq(testimonials.id, id));
   await auditAdmin(ctx, `testimonial.${action}`, "testimonial", id);
   revalidateContent(CONTENT_TAGS.showcase);
+}
+
+export type TestimonialSaveResult = { ok: true; id: string } | { ok: false; message: string; errors?: { path: string; message: string }[] };
+
+/**
+ * Add a testimonial the owner received (a new row starts hidden, so it is read once more before
+ * it goes live), or edit one. Never for made-up words: the form says so.
+ */
+export async function saveTestimonial(id: string | null, input: unknown): Promise<TestimonialSaveResult> {
+  const ctx = await requireAdmin("/admin/testimonials");
+  const r = parseTestimonial(input);
+  if (!r.ok) return { ok: false, message: "Some fields need a look.", errors: r.errors };
+  const v = r.value;
+  if (id) {
+    const [before] = await ctx.db.select().from(testimonials).where(eq(testimonials.id, id)).limit(1);
+    if (!before) return { ok: false, message: "This testimonial no longer exists." };
+    await ctx.db.update(testimonials).set({ ...v, updatedBy: ctx.actorId }).where(eq(testimonials.id, id));
+    await auditAdmin(ctx, "testimonial.update", "testimonial", id, changes(before, v));
+    revalidateContent(CONTENT_TAGS.showcase);
+    return { ok: true, id };
+  }
+  const sortOrder = await nextSortOrder(ctx.db, testimonials, testimonials.sortOrder);
+  const [row] = await ctx.db
+    .insert(testimonials)
+    .values({ ...v, source: `manual:${randomBytes(9).toString("base64url")}`, status: "draft", sortOrder, givenAt: new Date(), updatedBy: ctx.actorId })
+    .returning({ id: testimonials.id });
+  await auditAdmin(ctx, "testimonial.create", "testimonial", row.id);
+  revalidateContent(CONTENT_TAGS.showcase);
+  return { ok: true, id: row.id };
+}
+
+/** Delete one for good (the form asks first). Archive keeps it instead. */
+export async function deleteTestimonial(id: string): Promise<void> {
+  const ctx = await requireAdmin("/admin/testimonials");
+  const [row] = await ctx.db.select().from(testimonials).where(eq(testimonials.id, id)).limit(1);
+  if (!row) return;
+  await ctx.db.delete(testimonials).where(eq(testimonials.id, id));
+  // The words go with the row; the audit keeps only who it was from.
+  await auditAdmin(ctx, "testimonial.delete", "testimonial", id, { name: row.name, company: row.company });
+  revalidateContent(CONTENT_TAGS.showcase);
+}
+
+/**
+ * The "ask a client for a testimonial" link: on (keeps the current secret, or makes one),
+ * new (a fresh secret; the old link stops working) or off. Returns the secret ("" when off).
+ */
+export async function setTestimonialLink(mode: "on" | "new" | "off"): Promise<string> {
+  const ctx = await requireAdmin("/admin/testimonials");
+  const [s] = await ctx.db.select({ token: siteSettings.testimonialLink }).from(siteSettings).where(eq(siteSettings.id, 1)).limit(1);
+  const token = mode === "off" ? "" : mode === "on" && s?.token ? s.token : randomBytes(18).toString("base64url");
+  await ctx.db
+    .insert(siteSettings)
+    .values({ id: 1, testimonialLink: token, updatedBy: ctx.actorId })
+    .onConflictDoUpdate({ target: siteSettings.id, set: { testimonialLink: token, updatedBy: ctx.actorId } });
+  await auditAdmin(ctx, `testimonial.link_${mode}`, "site_settings", "1");
+  return token;
 }
 
 export async function moveTestimonial(id: string, dir: "up" | "down"): Promise<void> {

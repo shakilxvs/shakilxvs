@@ -1,7 +1,8 @@
+import type { ImageValue } from "../fields";
 import { defineSection, type SectionDef, type SystemPageSeed } from "./types";
 
 export type LogFeedProps = {
-  coverPlaceholder: string;
+  cover: ImageValue;
   bookLabel: string;
   postOne: string;
   postMany: string;
@@ -18,10 +19,10 @@ export type LogFeedProps = {
 export const logFeed = defineSection<LogFeedProps>({
   type: "log.feed",
   label: "Profile and feed",
-  description: "Cover, profile, bio and every LogBook post with a type filter (edit posts and the bio under LogBook).",
+  description: "Cover, profile, bio and every LogBook post with a type filter.",
   pages: ["log"],
   fields: [
-    { key: "coverPlaceholder", label: "Cover placeholder label (sample content only)", kind: "text", max: 80 },
+    { key: "cover", label: "Cover photo (wide, about 4:1)", kind: "image", hint: "Empty: a soft colour panel." },
     { key: "bookLabel", label: "Name of the LogBook", kind: "text", max: 40 },
     { key: "postOne", label: "Word for one post", kind: "text", max: 20 },
     { key: "postMany", label: "Word for several posts", kind: "text", max: 20 },
@@ -35,7 +36,7 @@ export const logFeed = defineSection<LogFeedProps>({
     { key: "empty", label: "Empty filter message", kind: "text", max: 160 },
   ],
   defaults: {
-    coverPlaceholder: "Cover photo, about 4:1",
+    cover: null,
     bookLabel: "LogBook",
     postOne: "post",
     postMany: "posts",

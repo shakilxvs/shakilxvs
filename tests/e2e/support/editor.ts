@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 /** Opens the site editor on a page (and panel) and waits for the live preview to be ready. */
-export async function openEditor(page: Page, slug: string, panel?: "page" | "theme" | "texts" | "site") {
+export async function openEditor(page: Page, slug: string, panel?: "page" | "theme" | "texts" | "site" | "testimonials") {
   await page.goto(`/admin/editor?page=${encodeURIComponent(slug)}${panel ? `&panel=${panel}` : ""}`);
   await expect(page.getByTestId("preview")).toBeVisible();
   await expect(page.locator('.se-frame-note[data-busy="false"]')).toBeVisible({ timeout: 20_000 });

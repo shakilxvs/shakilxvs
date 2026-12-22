@@ -19,4 +19,9 @@ export type Testimonial = {
   project: string;
   rating: number | null;
   verified: boolean;
+  featured: boolean;
+  photo: ImageRef | null;
+  logo: ImageRef | null;
+  /** Where the words can be checked, or "". */
+  sourceUrl: string;
 };

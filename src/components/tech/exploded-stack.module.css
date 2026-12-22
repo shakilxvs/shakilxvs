@@ -38,9 +38,10 @@
   }
 }
 
-/* Flow: packets fall down the pipes, start after the plates settle. */
+/* Flow: packets fall down the pipes, start after the plates settle. --flow-speed (site editor,
+   Hero → Animation speed) scales the pace: 1 is the designed 2.8 s a trip. */
 .pk {
-  animation: flow 2.8s linear infinite;
+  animation: flow calc(2.8s / var(--flow-speed, 1)) linear infinite;
   transform-box: view-box;
 }
 @keyframes flow {
@@ -57,8 +58,16 @@
     opacity: 0;
   }
 }
+/* Off-screen: the packets stop (no work while nobody can see them). */
 .fig[data-paused] .pk {
   animation-play-state: paused;
+}
+/* Animation off in the site editor: the same still frame reduced motion shows. */
+.fig[data-still] .ly {
+  animation: none;
+}
+.fig[data-still] .pk {
+  display: none;
 }
 .grid {
   opacity: 0.9;

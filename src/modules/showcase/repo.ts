@@ -19,12 +19,15 @@ export async function dbListClientMarks(db: Db): Promise<ClientMark[]> {
   return rows.map((r) => ({ name: r.name, logo: r.logo ?? null, href: r.href }));
 }
 
-/** Published testimonials, featured first. Private fields (contact email, source) never leave here. */
+/**
+ * Published, approved testimonials, featured first. Private fields (contact email, source)
+ * never leave here; a pending one (sent in, not approved) is never listed.
+ */
 export async function dbListTestimonials(db: Db): Promise<Testimonial[]> {
   const rows = await db
     .select()
     .from(testimonials)
-    .where(and(eq(testimonials.status, "published")))
+    .where(and(eq(testimonials.status, "published"), eq(testimonials.pending, false)))
     .orderBy(asc(testimonials.sortOrder), asc(testimonials.createdAt));
   return rows
     .sort((a, b) => Number(b.featured) - Number(a.featured))
@@ -38,5 +41,9 @@ export async function dbListTestimonials(db: Db): Promise<Testimonial[]> {
       project: r.project,
       rating: r.rating,
       verified: r.verified,
+      featured: r.featured,
+      photo: r.photo ?? null,
+      logo: r.logo ?? null,
+      sourceUrl: r.sourceUrl,
     }));
 }

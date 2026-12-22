@@ -4,11 +4,11 @@ import { defineSection } from "./types";
 
 /**
  * Library blocks: usable on any page, built-in or custom. The first three (logos, testimonial,
- * cta) also carry built-in pages' copy; with no logos/quote they show today's labelled
- * placeholder slots, which disappear when "Show sample content" is off.
+ * cta) also carry built-in pages' copy; with no logos of their own they show the shared
+ * collection (Admin → Logos, the testimonials), and nothing when that is empty.
  */
 
-export type LogosProps = { title: string; logos: { name: string; image: ImageValue; href: string }[]; placeholderCount: number };
+export type LogosProps = { title: string; logos: { name: string; image: ImageValue; href: string }[] };
 
 export const logos = defineSection<LogosProps>({
   type: "logos",
@@ -28,12 +28,21 @@ export const logos = defineSection<LogosProps>({
         { key: "href", label: "Link (optional)", kind: "url" },
       ],
     },
-    { key: "placeholderCount", label: "Sample slots while empty", kind: "number", min: 0, max: 12 },
   ],
-  defaults: { title: "", logos: [], placeholderCount: 8 },
+  defaults: { title: "", logos: [] },
 });
 
+export const TESTIMONIAL_LAYOUTS = [
+  { value: "one", label: "One, large" },
+  { value: "grid", label: "Several, side by side" },
+  { value: "carousel", label: "Carousel, one at a time" },
+] as const;
+
 export type TestimonialProps = {
+  layout: (typeof TESTIMONIAL_LAYOUTS)[number]["value"];
+  pick: "all" | "featured";
+  count: number;
+  title: string;
   quote: string;
   name: string;
   role: string;
@@ -44,15 +53,34 @@ export type TestimonialProps = {
 export const testimonial = defineSection<TestimonialProps>({
   type: "testimonial",
   label: "Testimonial",
-  description: "One large client quote. Left empty, it shows the featured testimonial from Admin → Testimonials. Use only with written permission.",
+  description: "Client words from your Testimonials: one large, several side by side, or a carousel. Add, approve and order them under Testimonials.",
   fields: [
-    { key: "quote", label: "Quote", kind: "textarea", max: 400, rows: 3 },
-    { key: "name", label: "Client name", kind: "text", max: 80 },
-    { key: "role", label: "Role, company", kind: "text", max: 120 },
-    { key: "photo", label: "Photo", kind: "image" },
-    { key: "logo", label: "Company logo", kind: "image" },
+    { key: "layout", label: "Show", kind: "select", options: TESTIMONIAL_LAYOUTS },
+    {
+      key: "pick",
+      label: "Which ones",
+      kind: "select",
+      options: [
+        { value: "all", label: "All published, featured first" },
+        { value: "featured", label: "Featured only" },
+      ],
+    },
+    { key: "count", label: "How many (several or carousel)", kind: "number", min: 1, max: 12 },
+    { key: "title", label: "Heading (several or carousel)", kind: "text", max: 120, hint: "Empty: no heading." },
+    {
+      key: "quote",
+      label: "Or one quote typed here",
+      kind: "textarea",
+      max: 400,
+      rows: 3,
+      hint: "Replaces the list with this one quote. Only words a client gave you, with their permission. Leave empty to use Testimonials.",
+    },
+    { key: "name", label: "Client name (typed quote)", kind: "text", max: 80 },
+    { key: "role", label: "Role, company (typed quote)", kind: "text", max: 120 },
+    { key: "photo", label: "Photo (typed quote)", kind: "image" },
+    { key: "logo", label: "Company logo (typed quote)", kind: "image" },
   ],
-  defaults: { quote: "", name: "", role: "", photo: null, logo: null },
+  defaults: { layout: "one", pick: "all", count: 3, title: "", quote: "", name: "", role: "", photo: null, logo: null },
 });
 
 export type CtaProps = { title: string; lead: string; primary: LinkValue; showEmail: boolean };

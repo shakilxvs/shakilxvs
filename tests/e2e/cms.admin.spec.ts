@@ -205,3 +205,188 @@ test("the editor preview is admin-only, framed by this origin only, never indexe
   expect(robots).toMatch(/Disallow: \/preview\//);
   expect(await (await page.request.get("/sitemap.xml")).text()).not.toContain("/preview");
 });
+
+/** A 1×1 PNG: real magic bytes, so the picker's file check passes. */
+const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+
+/**
+ * Lets this page upload without real Cloudinary keys (the e2e server has none, so other specs
+ * keep uploads off): the media library is told uploads are on, the signing endpoint answers with
+ * a dummy signature, and api.cloudinary.com is answered here as Cloudinary would. Everything
+ * after that is real: the picker's file check, saving the upload to the media library, the field,
+ * the preview and publishing. Nothing leaves the machine.
+ */
+async function fakeCloudinary(page: Page, publicId: string) {
+  await page.route("**/*", async (route) => {
+    const req = route.request();
+    if (req.method() !== "POST" || !req.headers()["next-action"]) return route.fallback();
+    const res = await route.fetch();
+    const body = await res.text();
+    if (!body.includes('"uploads":false')) return route.fulfill({ response: res, body });
+    return route.fulfill({ response: res, body: body.replace('"uploads":false', '"uploads":true') });
+  });
+  await page.route("**/api/admin/media/sign", (route) =>
+    route.fulfill({ json: { cloudName: "shakilxvs", apiKey: "e2e", folder: "site", allowedFormats: "jpg,png,webp", timestamp: 1700000000, signature: "e2e" } }),
+  );
+  await page.route("https://api.cloudinary.com/v1_1/*/auto/upload", (route) =>
+    route.fulfill({
+      headers: { "access-control-allow-origin": "*" },
+      json: {
+        public_id: publicId,
+        version: 1700000000,
+        format: "png",
+        resource_type: "image",
+        width: 1200,
+        height: 1600,
+        bytes: 68,
+        secure_url: `https://res.cloudinary.com/shakilxvs/image/upload/v1700000000/${publicId}.png`,
+      },
+    }),
+  );
+}
+
+test("replace the founder photo with an upload, set its focus, publish, then go back to the Team profile", async ({ page, browser }) => {
+  // Several publishes, each waited for on the public page: more than the default 30 s on a busy run.
+  test.setTimeout(90_000);
+  await fakeCloudinary(page, "site/e2e-founder");
+  await openEditor(page, "home");
+  await page.locator(".se-sec-main", { hasText: "Founder note" }).click();
+  await page.getByRole("checkbox", { name: /Use the Team profile/ }).uncheck();
+  await page.getByRole("button", { name: "Choose or upload Photo" }).click();
+  await page.getByLabel("Upload a file").setInputFiles({ name: "founder.png", mimeType: "image/png", buffer: PNG });
+  await expect(page.getByRole("button", { name: "Replace Photo" })).toBeVisible();
+  await page.getByRole("textbox", { name: "Name", exact: true }).fill("E2E Founder");
+  await waitSaved(page);
+  await expect(frame(page).locator('img[src*="e2e-founder"]')).toBeVisible();
+  await expect(frame(page).getByText("E2E Founder")).toBeVisible();
+
+  // Crop and focus: move the focus point with the keyboard; the preview cuts around it.
+  await page.getByRole("button", { name: "Crop and focus Photo" }).click();
+  const focus = page.getByRole("slider", { name: "Focus point" });
+  await focus.focus();
+  await focus.press("Shift+ArrowUp");
+  await page.getByRole("button", { name: "Done" }).click();
+  await waitSaved(page);
+  await expect(frame(page).locator('img[src*="c_crop"][src*="e2e-founder"]')).toBeVisible();
+
+  await publish(page);
+  const anon = await anonymous(browser);
+  const pub = await anon.newPage();
+  await expect(async () => {
+    await pub.goto("/");
+    await expect(pub.locator('img[src*="e2e-founder"]')).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 20_000 });
+
+  // Back to the Team profile: the override fields stay, unused.
+  await page.getByRole("checkbox", { name: /Use the Team profile/ }).check();
+  await page.getByRole("button", { name: "Remove Photo" }).click();
+  await page.getByRole("textbox", { name: "Name", exact: true }).fill("");
+  await publish(page);
+  await expect(async () => {
+    await pub.goto("/");
+    await expect(pub.locator('img[src*="e2e-founder"]')).toHaveCount(0, { timeout: 1000 });
+  }).toPass({ timeout: 20_000 });
+  await anon.close();
+});
+
+test("the hero drawing always plays for visitors; the editor turns it off or changes its speed", async ({ page, browser }) => {
+  // Several publishes, each waited for on the public page: more than the default 30 s on a busy run.
+  test.setTimeout(90_000);
+  const anon = await anonymous(browser);
+  const pub = await anon.newPage();
+  await pub.goto("/");
+  await expect(pub.locator("figure[data-flow]")).toBeVisible();
+  await expect(pub.locator("figure[data-flow]")).not.toHaveAttribute("data-still", "");
+  await expect(pub.getByRole("button", { name: /^(Pause|Play)/ })).toHaveCount(0);
+
+  await openEditor(page, "home");
+  await frame(page).getByRole("heading", { level: 1 }).click();
+  await page.getByRole("checkbox", { name: /Animate the drawing/ }).uncheck();
+  await waitSaved(page);
+  await expect(frame(page).locator("figure[data-flow]")).toHaveAttribute("data-still", "");
+  await page.getByRole("checkbox", { name: /Animate the drawing/ }).check();
+  await page.getByLabel("Animation speed").selectOption("fast");
+  await waitSaved(page);
+  const fig = frame(page).locator("figure[data-flow]");
+  await expect(fig).not.toHaveAttribute("data-still", "");
+  await expect(fig).toHaveAttribute("style", /--flow-speed:\s*1\.7/);
+  // Back to the designed pace.
+  await page.getByLabel("Animation speed").selectOption("normal");
+  await publish(page);
+  await anon.close();
+});
+
+test("testimonials: add, publish, archive and delete one; approve one a client sent through the request link", async ({ page, browser }) => {
+  // Several publishes, each waited for on the public page: more than the default 30 s on a busy run.
+  test.setTimeout(90_000);
+  page.on("dialog", (d) => void d.accept());
+  const anon = await anonymous(browser);
+  const pub = await anon.newPage();
+  const showsOnHome = (text: string, n: number) =>
+    expect(async () => {
+      await pub.goto("/");
+      await expect(pub.getByText(text)).toHaveCount(n, { timeout: 1000 });
+    }).toPass({ timeout: 20_000 });
+
+  // Add one the owner received: it starts hidden.
+  await openEditor(page, "home", "testimonials");
+  const panel = page.getByRole("complementary", { name: "Testimonials" });
+  await panel.getByRole("button", { name: "Add testimonial" }).click();
+  const dialog = page.getByRole("dialog", { name: "Add testimonial" });
+  await dialog.getByLabel("Their words").fill("They rebuilt our booking flow in four weeks and stayed on after launch.");
+  await dialog.getByRole("textbox", { name: "Name", exact: true }).fill("E2E Client");
+  await dialog.getByRole("textbox", { name: "Company" }).fill("E2E Co");
+  await dialog.getByTestId("testimonial-save").click();
+  const row = panel.getByTestId("testimonial-row").filter({ hasText: "E2E Client" });
+  await expect(row).toContainText("Hidden");
+  await row.getByRole("button", { name: "Publish E2E Client" }).click();
+  await expect(row).toContainText("On the site");
+  await showsOnHome("They rebuilt our booking flow", 1);
+
+  // Archive takes it off the site; delete removes it for good.
+  await row.getByRole("button", { name: "Archive E2E Client" }).click();
+  await panel.getByText(/^Archived \(/).click();
+  const archived = panel.getByTestId("testimonial-archived").filter({ hasText: "E2E Client" });
+  await expect(archived).toBeVisible();
+  await showsOnHome("They rebuilt our booking flow", 0);
+  await archived.getByRole("button", { name: "Delete E2E Client" }).click();
+  await expect(archived).toHaveCount(0);
+
+  // The request link: a client writes, it waits for the owner, approve publishes it.
+  await panel.getByRole("button", { name: "Turn on the link" }).click();
+  const link = await panel.getByTestId("request-link").inputValue();
+  const path = new URL(link).pathname;
+  expect(path).toMatch(/^\/testimonial\/[A-Za-z0-9_-]{24}$/);
+  await pub.goto(path);
+  await expect(pub.getByRole("heading", { level: 1 })).toHaveText("Share a few words");
+  await expect(pub.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  const form = pub.getByTestId("testimonial-request");
+  await form.getByLabel("Name", { exact: true }).fill("E2E Sender");
+  await form.getByRole("textbox", { name: /^Email/ }).fill("e2e-sender@example.com");
+  await form.getByLabel("Your words").fill("Clear plans, honest timelines and a site our customers actually use.");
+  await form.getByLabel(/may publish these words/).check();
+  await form.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(pub.getByRole("heading", { name: "Thank you" })).toBeVisible();
+  await showsOnHome("Clear plans, honest timelines", 0);
+  // A wrong link is a 404.
+  expect((await pub.goto("/testimonial/AAAAAAAAAAAAAAAAAAAAAAAA"))?.status()).toBe(404);
+
+  await openEditor(page, "home", "testimonials");
+  const waiting = panel.getByTestId("testimonial-pending").filter({ hasText: "E2E Sender" });
+  await expect(waiting).toContainText("e2e-sender@example.com");
+  await waiting.getByRole("button", { name: "Approve and publish E2E Sender" }).click();
+  const approved = panel.getByTestId("testimonial-row").filter({ hasText: "E2E Sender" });
+  await expect(approved).toContainText("On the site");
+  await showsOnHome("Clear plans, honest timelines", 1);
+
+  // Put things back: archive and delete it, turn the link off (the old link stops working).
+  await approved.getByRole("button", { name: "Archive E2E Sender" }).click();
+  await panel.getByText(/^Archived \(/).click();
+  await panel.getByTestId("testimonial-archived").filter({ hasText: "E2E Sender" }).getByRole("button", { name: "Delete E2E Sender" }).click();
+  await expect(panel.getByRole("status").filter({ hasText: "Deleted the testimonial from E2E Sender." })).toBeVisible();
+  await expect(panel.locator('[data-testid^="testimonial-"]').filter({ hasText: "E2E Sender" })).toHaveCount(0);
+  await panel.getByRole("button", { name: "Turn off" }).click();
+  await expect(panel.getByRole("button", { name: "Turn on the link" })).toBeVisible();
+  expect((await pub.goto(path))?.status()).toBe(404);
+  await anon.close();
+});

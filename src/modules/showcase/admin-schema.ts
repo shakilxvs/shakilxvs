@@ -17,4 +17,10 @@ export const logoSchema = z.object({
   visible: checkbox,
 });
 
-export const TESTIMONIAL_ACTIONS = ["publish", "unpublish", "archive", "feature", "unfeature"] as const;
+/**
+ * What the owner can do to one testimonial. publish/unpublish: on or off the site; archive and
+ * restore (restored = hidden, ready to publish again); approve/decline: a client's words sent in
+ * through the request link (approve publishes them, decline archives them).
+ */
+export const TESTIMONIAL_ACTIONS = ["publish", "unpublish", "archive", "restore", "feature", "unfeature", "approve", "decline"] as const;
+export type TestimonialAction = (typeof TESTIMONIAL_ACTIONS)[number];

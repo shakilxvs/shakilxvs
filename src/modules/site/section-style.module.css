@@ -1,0 +1,82 @@
+/*
+ * A section's own look, set in the site editor (Style). The wrapper adds no box
+ * (display: contents); it re-points the theme's colour tokens for everything inside, and
+ * overrides the section's background and spacing. Sections without a style get no wrapper.
+ */
+.s {
+  display: contents;
+}
+/* data-bg and data-ink are only present when set, so spacing alone never touches colours. */
+.s[data-bg] > * {
+  background: var(--sx-bg) !important;
+}
+.s[data-bg] > *,
+.s[data-ink] > * {
+  color: var(--ink);
+}
+
+/* Background presets re-point the tokens the sections already use. */
+.s[data-bg="plain"] {
+  --sx-bg: var(--bg);
+}
+.s[data-bg="soft"] {
+  --sx-bg: var(--bg2);
+}
+.s[data-bg="dark"] {
+  --sx-bg: var(--deep);
+  --bg: var(--deep);
+  --bg2: var(--deep2);
+  --surface: var(--deep2);
+  --ink: var(--on-deep);
+  --ink2: var(--on-deep2);
+  --ink3: var(--on-deep2);
+  --line: var(--deep-line);
+  --tint: var(--deep2);
+}
+.s[data-bg="accent"] {
+  --sx-bg: var(--accent);
+  --ink: var(--accent-ink);
+  --ink2: var(--accent-ink);
+  --ink3: var(--accent-ink);
+  --line: color-mix(in srgb, var(--accent-ink) 30%, transparent);
+}
+.s[data-bg="custom"] {
+  --sx-bg: var(--sx-custom);
+}
+
+/* A text colour set by hand wins over the preset's. */
+.s[data-ink] {
+  --ink: var(--sx-ink);
+  --ink2: color-mix(in srgb, var(--sx-ink) 78%, transparent);
+  --ink3: color-mix(in srgb, var(--sx-ink) 70%, transparent);
+}
+
+.s[data-space="none"] > * {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+.s[data-space="tight"] > * {
+  padding-top: clamp(28px, 4vw, 48px) !important;
+  padding-bottom: clamp(28px, 4vw, 48px) !important;
+}
+.s[data-space="roomy"] > * {
+  padding-top: clamp(96px, 12vw, 176px) !important;
+  padding-bottom: clamp(96px, 12vw, 176px) !important;
+}
+
+@media (max-width: 760px) {
+  .s[data-show="desktop"] > * {
+    display: none !important;
+  }
+}
+@media (min-width: 761px) {
+  .s[data-show="phone"] > * {
+    display: none !important;
+  }
+}
+
+/* An in-page link target; scroll-margin keeps it clear of the sticky header. */
+.anchor {
+  display: block;
+  scroll-margin-top: 96px;
+}
