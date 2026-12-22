@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmThenSubmit } from "@/components/admin/controls/confirm";
 import { EditorForm, useFormPending } from "@/components/admin/form/editor-form";
 import { inviteClientToPortal, removeClientPortalAccess, revokePortalInvite, saveClientProjects } from "@/modules/portal/admin-actions";
 
@@ -10,9 +11,7 @@ function Button({ children, variant = "bs", confirm }: { children: React.ReactNo
       type="submit"
       className={`btn ${variant} a-btn`}
       disabled={pending}
-      onClick={(e) => {
-        if (confirm && !window.confirm(confirm)) e.preventDefault();
-      }}
+      onClick={confirm ? confirmThenSubmit(confirm) : undefined}
     >
       {children}
     </button>

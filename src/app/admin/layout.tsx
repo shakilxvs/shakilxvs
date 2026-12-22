@@ -6,6 +6,7 @@ import { requireAdmin } from "@/modules/admin/context";
 import { adminCountPendingProfiles } from "@/modules/people/admin";
 import { adminCountNewApplications } from "@/modules/recruitment/applications-admin";
 import "./admin.css";
+import "./kit.css";
 
 export const metadata: Metadata = {
   title: { default: "Owner console", template: "%s · Owner console" },

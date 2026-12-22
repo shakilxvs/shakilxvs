@@ -12,7 +12,7 @@ export function SettingsForm({ v }: { v: { currency: string; lowStockAt: number;
       <div className="a-fields">
         <div className="a-row2">
           <SelectField name="currency" label="Currency" defaultValue={v.currency} options={CURRENCIES.map((c) => ({ value: c, label: c }))} />
-          <TextField name="lowStockAt" label="Low stock at" type="number" hint="Variants at or below this show “Only a few left” and appear on the dashboard." defaultValue={v.lowStockAt} />
+          <TextField name="lowStockAt" label="Low stock at" type="number" min={0} hint="Variants at or below this show “Only a few left” and appear on the dashboard." defaultValue={v.lowStockAt} />
         </div>
         <TextField
           name="codNote"

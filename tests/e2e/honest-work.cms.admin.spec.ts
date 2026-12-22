@@ -1,4 +1,5 @@
 import { expect as base, test } from "@playwright/test";
+import { autoConfirm } from "./support/confirm";
 import { openEditor, publish } from "./support/editor";
 
 // The Studio build tag is edited per project, and the /payment drawing is a choice under Texts.
@@ -7,7 +8,7 @@ const expect = base.configure({ timeout: 20_000 });
 test.describe.configure({ timeout: 120_000 });
 
 test("a project without a client: the tag is reworded, hidden, and never shown once a client is set", async ({ page, browser }) => {
-  page.on("dialog", (d) => d.accept());
+  await autoConfirm(page);
   const stamp = Date.now().toString(36);
   const slug = `tag-check-${stamp}`;
   await page.goto("/admin/projects/new");
@@ -57,19 +58,19 @@ test("a project without a client: the tag is reworded, hidden, and never shown o
   await expect(page.getByRole("textbox", { name: "Tag when there is no client" })).toHaveValue("Own product");
 
   // Hidden.
-  await page.getByRole("checkbox", { name: "Show the tag" }).uncheck();
+  await page.getByRole("switch", { name: "Show the tag" }).uncheck();
   await save();
   await tagOnPage(null);
 
   // Shown again, but a client is set: client work never carries it.
   await page.goto(editor);
-  await expect(page.getByRole("checkbox", { name: "Show the tag" })).not.toBeChecked();
-  await page.getByRole("checkbox", { name: "Show the tag" }).check();
+  await expect(page.getByRole("switch", { name: "Show the tag" })).not.toBeChecked();
+  await page.getByRole("switch", { name: "Show the tag" }).check();
   await page.getByRole("textbox", { name: "Client", exact: true }).fill("Acme Dental");
   await save();
   await page.goto(editor);
   await expect(page.getByRole("textbox", { name: "Client", exact: true })).toHaveValue("Acme Dental");
-  await expect(page.getByRole("checkbox", { name: "Show the tag" })).toBeChecked();
+  await expect(page.getByRole("switch", { name: "Show the tag" })).toBeChecked();
   await tagOnPage(null);
 
   await visitor.context().close();

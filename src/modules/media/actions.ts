@@ -81,7 +81,8 @@ export async function registerUpload(input: unknown): Promise<{ ok: true; item: 
       format: r.format ?? null,
       createdBy: ctx.actorId,
     })
-    .onConflictDoUpdate({ target: media.path, set: { alt: r.alt, updatedAt: new Date() } })
+    // Alt text is usually written after the upload: an empty one must not wipe a saved one.
+    .onConflictDoUpdate({ target: media.path, set: r.alt ? { alt: r.alt, updatedAt: new Date() } : { updatedAt: new Date() } })
     .returning();
   await auditAdmin(ctx, "media.upload", "media", row.id, { path: row.path, kind });
   return { ok: true, item: toItem(row) };
@@ -115,21 +116,36 @@ export async function addMediaByUrl(input: unknown): Promise<{ ok: true; item: M
     })
     .onConflictDoUpdate({
       target: media.path,
-      set: { alt: parsed.data.alt, width: parsed.data.width ?? null, height: parsed.data.height ?? null, updatedAt: new Date() },
+      set: {
+        ...(parsed.data.alt ? { alt: parsed.data.alt } : {}),
+        width: parsed.data.width ?? null,
+        height: parsed.data.height ?? null,
+        updatedAt: new Date(),
+      },
     })
     .returning();
   await auditAdmin(ctx, "media.add_url", "media", row.id, { path: row.path });
   return { ok: true, item: toItem(row) };
 }
 
-/** Updates alt text. */
-export async function updateMediaAlt(id: string, alt: string): Promise<{ ok: boolean }> {
+const altInput = z.object({
+  id: z.uuid(),
+  alt: z.string().trim().max(300, "Alt text can be up to 300 characters."),
+});
+
+/** Updates one file's alt text (saved inline in the picker and on the media page). Admin only, audited. */
+export async function updateMediaAlt(id: string, alt: string): Promise<{ ok: true; alt: string } | { ok: false; message: string }> {
   const ctx = await requireAdmin();
-  const parsed = z.object({ id: z.uuid(), alt: z.string().trim().max(300) }).safeParse({ id, alt });
-  if (!parsed.success) return { ok: false };
-  await ctx.db.update(media).set({ alt: parsed.data.alt }).where(eq(media.id, parsed.data.id));
-  await auditAdmin(ctx, "media.update", "media", parsed.data.id, { alt: parsed.data.alt });
-  return { ok: true };
+  const parsed = altInput.safeParse({ id, alt });
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "That alt text could not be saved." };
+  const [row] = await ctx.db
+    .update(media)
+    .set({ alt: parsed.data.alt })
+    .where(eq(media.id, parsed.data.id))
+    .returning({ id: media.id, alt: media.alt });
+  if (!row) return { ok: false, message: "That file is no longer in the library." };
+  await auditAdmin(ctx, "media.update", "media", row.id, { alt: row.alt });
+  return { ok: true, alt: row.alt };
 }
 
 /**

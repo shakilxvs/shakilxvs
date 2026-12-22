@@ -5,7 +5,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { BackIcon } from "@/components/ui/icons";
 import { KeepHyphens } from "@/components/ui/keep-hyphens";
 import { Markdown } from "@/components/ui/markdown";
-import { stripInline } from "@/lib/markdown";
+import { contentToPlainText } from "@/lib/rich-text";
 import { getShowPlaceholders } from "@/modules/settings";
 import { getSeoDefaults } from "@/modules/settings/queries";
 import { breadcrumbLd, jobPostingLd } from "@/lib/seo/jsonld";
@@ -55,11 +55,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /** Plain-text description for JobPosting structured data. */
 function postingText(job: Job, strings: Strings) {
   const list = (title: string, items: string[]) => (items.length ? `${title}: ${items.join(" ")}` : "");
-  const about = (job.description ?? "")
-    .split("\n")
-    .map((line) => stripInline(line.replace(/^(#{2,3}|>|-|\d+\.)\s+/, "")))
-    .join("\n")
-    .trim();
+  const about = contentToPlainText(job.description);
   return [
     job.summary,
     about,

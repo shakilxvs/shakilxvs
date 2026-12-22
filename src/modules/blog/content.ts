@@ -5,9 +5,10 @@
  * Edited on port: unverified numbers (project counts, countries, percentages) were removed
  * from "The AI Revolution Is Here". The owner can restore them once verified.
  */
-import type { Post } from "./types";
+import { blocksToMarkdown } from "@/lib/markdown";
+import type { Post, PostSeed } from "./types";
 
-export const POSTS: Post[] = [
+const SEEDS: PostSeed[] = [
   {
     slug: "cms-vs-custom-vibe-coding",
     title: "CMS vs Custom in the Vibe Coding Era",
@@ -161,3 +162,5 @@ export const POSTS: Post[] = [
     ]
   }
 ];
+
+export const POSTS: Post[] = SEEDS.map(({ blocks, ...p }) => ({ ...p, body: blocksToMarkdown(blocks) }));

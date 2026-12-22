@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { EMPLOYMENT_TYPES, JOB_STATUSES, REMOTE_TYPES } from "@/lib/db/schema";
-import { checkbox, isoDate, lines, pairs, required, slug, str } from "@/modules/admin/form-data";
+import { checkbox, isoDate, lines, pairs, required, richText, slug, str } from "@/modules/admin/form-data";
 import { optionalId } from "@/modules/admin/publish";
 import { withSeo } from "@/modules/admin/seo-schema";
 
@@ -20,7 +20,7 @@ export const jobSchema = withSeo(z.object({
   remote: z.enum(REMOTE_TYPES, { error: "Pick a work arrangement." }),
   employmentType: z.enum(EMPLOYMENT_TYPES, { error: "Pick an employment type." }),
   summary: str(400),
-  description: str(20000),
+  description: richText("the description", 20000),
   responsibilities: lines(20, 300),
   requirements: lines(20, 300),
   niceToHave: lines(20, 300),

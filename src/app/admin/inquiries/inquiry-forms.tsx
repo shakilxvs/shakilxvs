@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmThenSubmit } from "@/components/admin/controls/confirm";
 import { useId } from "react";
 import { EditorForm, useFieldError, useFormPending } from "@/components/admin/form/editor-form";
 import { statusLabel } from "@/components/admin/ui";
@@ -54,9 +55,7 @@ function ArchiveButton({ archived }: { archived: boolean }) {
       className="btn bs a-btn"
       disabled={pending}
       style={{ width: "100%" }}
-      onClick={(e) => {
-        if (!archived && !window.confirm("Archive this inquiry? It is hidden from the inbox but kept, with its notes.")) e.preventDefault();
-      }}
+      onClick={archived ? undefined : confirmThenSubmit("Archive this inquiry? It is hidden from the inbox but kept, with its notes.")}
     >
       {archived ? "Move back to inbox" : "Archive"}
     </button>

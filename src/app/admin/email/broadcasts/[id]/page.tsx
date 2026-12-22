@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { RichPreview } from "@/components/admin/rich-text/rich-preview";
 import { StatusPill, fmtDate, statusLabel } from "@/components/admin/ui";
 import { env } from "@/env";
 import { requireAdmin } from "@/modules/admin/context";
@@ -127,7 +128,7 @@ export default async function Page({ params, searchParams }: PageProps<"/admin/e
           ) : null}
         </dl>
         <div className="a-card-b">
-          <pre style={{ whiteSpace: "pre-wrap", margin: 0, font: "inherit" }}>{b.bodyMarkdown}</pre>
+          <RichPreview value={b.bodyMarkdown} />
         </div>
       </section>
       <aside className="a-card e-side" aria-labelledby="bs-h">

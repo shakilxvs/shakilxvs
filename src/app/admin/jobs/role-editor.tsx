@@ -315,7 +315,7 @@ function DetailsPanel({ v, departments }: { v: JobFormValues; departments: Optio
             label="Full description"
             defaultValue={v.description}
             maxLength={20000}
-            hint="Optional. Shown under the intro. ## Heading, - list, **bold**, *italic*, [link](https://…). Blank line between paragraphs."
+            hint="Optional. Shown under the intro."
           />
         </div>
       </section>
@@ -450,30 +450,35 @@ function PublishPanel({ v, view, checklist }: { v: JobFormValues; view?: RoleVie
           <div className="a-card-h">
             <h2 id="re-more">More</h2>
           </div>
-          <div className="a-fields re-more">
-            {view === "live" || view === "expired" || view === "closed" ? (
-              <Link href={`/careers/${v.slug}`} target="_blank" prefetch={false} className="btn bs a-btn">
-                View the role page
-              </Link>
-            ) : null}
-            {view === "live" ? (
-              <Link href={`/careers/${v.slug}/apply`} target="_blank" prefetch={false} className="btn bs a-btn">
-                View the apply page
-              </Link>
-            ) : null}
-            {v.status === "published" ? (
-              <SubmitButton intent="close" variant="bs" confirm="Close this role? It comes off the site; applicants and their answers are kept.">
-                Close role
-              </SubmitButton>
-            ) : null}
-            {v.status !== "archived" ? (
-              <SubmitButton intent="archive" variant="bs" confirm="Archive this role? It is hidden everywhere but kept in history.">
-                Archive
-              </SubmitButton>
-            ) : (
-              <SubmitButton intent="restore">Restore to drafts</SubmitButton>
-            )}
-            <RecordActions kind="job" id={v.id} status={v.status} noun="role" />
+          <div className="a-fields">
+            <RecordActions kind="job" id={v.id} status={v.status} noun="role">
+              {view === "live" || view === "expired" || view === "closed" ? (
+                <Link href={`/careers/${v.slug}`} target="_blank" prefetch={false} className="btn bs a-btn a-btn-sm">
+                  View the role page
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </Link>
+              ) : null}
+              {view === "live" ? (
+                <Link href={`/careers/${v.slug}/apply`} target="_blank" prefetch={false} className="btn bs a-btn a-btn-sm">
+                  View the apply page
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </Link>
+              ) : null}
+              {v.status === "published" ? (
+                <SubmitButton intent="close" variant="bs" size="sm" confirm="Close this role? It comes off the site; applicants and their answers are kept.">
+                  Close role
+                </SubmitButton>
+              ) : null}
+              {v.status !== "archived" ? (
+                <SubmitButton intent="archive" variant="bs" size="sm" confirm="Archive this role? It is hidden everywhere but kept in history.">
+                  Archive
+                </SubmitButton>
+              ) : (
+                <SubmitButton intent="restore" variant="bs" size="sm">
+                  Restore to drafts
+                </SubmitButton>
+              )}
+            </RecordActions>
           </div>
         </section>
       ) : null}

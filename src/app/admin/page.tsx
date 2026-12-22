@@ -150,6 +150,7 @@ export default async function Page() {
             <div className="a-card-h">
               <h2 id="content-sum">Content</h2>
             </div>
+            <div className="a-tbl-wrap">
             <table className="a-tbl">
               <thead>
                 <tr>
@@ -170,6 +171,7 @@ export default async function Page() {
                 ))}
               </tbody>
             </table>
+            </div>
           </section>
 
           <SamplesCard live={d.live.samplesLive} total={d.live.samplesTotal} showSamples={d.live.showSamples} />

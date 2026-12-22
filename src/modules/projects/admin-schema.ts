@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { PROJECT_STATES } from "@/lib/db/schema";
-import { checkbox, httpUrl, imageList, imageRef, required, slug, slugList, str, tags } from "@/modules/admin/form-data";
+import { checkbox, httpUrl, imageList, imageRef, required, richText, slug, slugList, str, tags } from "@/modules/admin/form-data";
 import { intentField, optionalId } from "@/modules/admin/publish";
 import { withSeo } from "@/modules/admin/seo-schema";
 
@@ -38,14 +38,14 @@ export const projectSchema = withSeo(z.object({
   practice: practiceField,
   industry: str(80),
   summary: str(300),
-  body: str(40000),
+  body: richText("the overview", 40000),
   stack: tags(30),
   tags: tags(20),
   image: imageRef,
   liveUrl: httpUrl,
   role: str(200).default(""),
-  challenges: str(20000).default(""),
-  solutions: str(20000).default(""),
+  challenges: richText("the challenges", 20000),
+  solutions: richText("the solutions", 20000),
   gallery: imageList(24),
   repoUrl: z.string().default("").pipe(httpUrl),
   projectState: projectStateField,

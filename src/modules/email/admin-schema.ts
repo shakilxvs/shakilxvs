@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { safeHref } from "@/lib/markdown";
+import { richText } from "@/modules/admin/form-data";
 import { AUDIENCE_KEYS } from "./audiences";
 
 /** Zod schemas for the email center forms. Only named fields are read. */
@@ -26,7 +27,8 @@ export const broadcastSchema = z
     id: z.union([z.uuid(), z.literal("")]).default(""),
     subject: text("a subject", 150),
     preview: optional(200),
-    bodyMarkdown: text("a message", 20_000),
+    /** Rich-text document JSON (legacy rows: markdown). The column name predates the editor. */
+    bodyMarkdown: richText("a message", 20_000, { required: true }),
     ...ctaFields,
     audiences: z.array(z.enum(AUDIENCE_KEYS)).min(1, { error: "Choose at least one audience." }),
   })

@@ -1,5 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { openEditor, publish, waitSaved } from "./support/editor";
+import { autoConfirm } from "./support/confirm";
 
 // The site editor end to end, as the signed-in admin: pick the home hero in the live preview,
 // edit its headline and see the preview follow, keep it off the public site until Publish,
@@ -168,7 +169,7 @@ test("build a custom page from library blocks, publish it, then delete it", asyn
   await anon.close();
 
   await page.getByTestId("page-settings").click();
-  page.once("dialog", (d) => void d.accept());
+  await autoConfirm(page);
   await page.getByRole("button", { name: "Delete page" }).click();
   await expect(page).toHaveURL(/\/admin\/editor$/);
 });
@@ -212,9 +213,10 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
 /**
  * Lets this page upload without real Cloudinary keys (the e2e server has none, so other specs
  * keep uploads off): the media library is told uploads are on, the signing endpoint answers with
- * a dummy signature, and api.cloudinary.com is answered here as Cloudinary would. Everything
- * after that is real: the picker's file check, saving the upload to the media library, the field,
- * the preview and publishing. Nothing leaves the machine.
+ * a dummy signature, and api.cloudinary.com is answered here as Cloudinary would (including the
+ * CORS preflight the progress-reporting upload sends). Everything after that is real: the picker's
+ * file check, saving the upload and its alt text to the media library, the field, the preview and
+ * publishing. Nothing leaves the machine.
  */
 async function fakeCloudinary(page: Page, publicId: string) {
   await page.route("**/*", async (route) => {
@@ -229,19 +231,24 @@ async function fakeCloudinary(page: Page, publicId: string) {
     route.fulfill({ json: { cloudName: "shakilxvs", apiKey: "e2e", folder: "site", allowedFormats: "jpg,png,webp", timestamp: 1700000000, signature: "e2e" } }),
   );
   await page.route("https://api.cloudinary.com/v1_1/*/auto/upload", (route) =>
-    route.fulfill({
-      headers: { "access-control-allow-origin": "*" },
-      json: {
-        public_id: publicId,
-        version: 1700000000,
-        format: "png",
-        resource_type: "image",
-        width: 1200,
-        height: 1600,
-        bytes: 68,
-        secure_url: `https://res.cloudinary.com/shakilxvs/image/upload/v1700000000/${publicId}.png`,
-      },
-    }),
+    route.request().method() === "OPTIONS"
+      ? route.fulfill({
+          status: 204,
+          headers: { "access-control-allow-origin": "*", "access-control-allow-methods": "POST", "access-control-allow-headers": "*" },
+        })
+      : route.fulfill({
+          headers: { "access-control-allow-origin": "*" },
+          json: {
+            public_id: publicId,
+            version: 1700000000,
+            format: "png",
+            resource_type: "image",
+            width: 1200,
+            height: 1600,
+            bytes: 68,
+            secure_url: `https://res.cloudinary.com/shakilxvs/image/upload/v1700000000/${publicId}.png`,
+          },
+        }),
   );
 }
 
@@ -253,7 +260,16 @@ test("replace the founder photo with an upload, set its focus, publish, then go 
   await page.locator(".se-sec-main", { hasText: "Founder note" }).click();
   await page.getByRole("checkbox", { name: /Use the Team profile/ }).uncheck();
   await page.getByRole("button", { name: "Choose or upload Photo" }).click();
-  await page.getByLabel("Upload a file").setInputFiles({ name: "founder.png", mimeType: "image/png", buffer: PNG });
+  // The media library: upload, write the alt text on the new file (it's selected for you), use it.
+  const library = page.getByRole("dialog", { name: "Media library" });
+  await library.locator('input[type="file"]').setInputFiles({ name: "founder.png", mimeType: "image/png", buffer: PNG });
+  const alt = library.getByRole("textbox", { name: "Alt text for founder.png" });
+  await alt.fill("The founder at a desk");
+  await alt.press("Enter");
+  await expect(library.getByText("Saved", { exact: true })).toBeVisible();
+  await expect(library.getByRole("option", { name: "The founder at a desk", selected: true })).toBeVisible();
+  await library.getByRole("button", { name: "Use selected" }).click();
+  await expect(library).toBeHidden();
   await expect(page.getByRole("button", { name: "Replace Photo" })).toBeVisible();
   await page.getByRole("textbox", { name: "Name", exact: true }).fill("E2E Founder");
   await waitSaved(page);
@@ -319,7 +335,7 @@ test("the hero drawing always plays for visitors; the editor turns it off or cha
 test("testimonials: add, publish, archive and delete one; approve one a client sent through the request link", async ({ page, browser }) => {
   // Several publishes, each waited for on the public page: more than the default 30 s on a busy run.
   test.setTimeout(90_000);
-  page.on("dialog", (d) => void d.accept());
+  await autoConfirm(page);
   const anon = await anonymous(browser);
   const pub = await anon.newPage();
   const showsOnHome = (text: string, n: number) =>

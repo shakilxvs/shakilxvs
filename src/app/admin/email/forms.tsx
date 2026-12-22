@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmThenSubmit } from "@/components/admin/controls/confirm";
 import { EditorForm, useFieldError, useFormPending } from "@/components/admin/form/editor-form";
 import { TextField } from "@/components/admin/form/fields";
 import { MarkdownField } from "@/components/admin/form/markdown-field";
@@ -21,9 +22,7 @@ function Submit({ children, variant = "bp", confirm, label }: { children: React.
       className={`btn ${variant} a-btn`}
       disabled={pending}
       aria-label={label}
-      onClick={(e) => {
-        if (confirm && !window.confirm(confirm)) e.preventDefault();
-      }}
+      onClick={confirm ? confirmThenSubmit(confirm) : undefined}
     >
       {pending ? "Working…" : children}
     </button>

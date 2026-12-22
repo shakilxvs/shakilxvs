@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmThenSubmit } from "@/components/admin/controls/confirm";
 import { useId, useRef, useState } from "react";
 import { EditorForm, useFieldError, useFormPending } from "@/components/admin/form/editor-form";
 import { TextArea, TextField } from "@/components/admin/form/fields";
@@ -13,9 +14,7 @@ function Submit({ children, variant = "bp", confirm }: { children: React.ReactNo
       type="submit"
       className={`btn ${variant} a-btn`}
       disabled={pending}
-      onClick={(e) => {
-        if (confirm && !window.confirm(confirm)) e.preventDefault();
-      }}
+      onClick={confirm ? confirmThenSubmit(confirm) : undefined}
     >
       {pending ? "Working…" : children}
     </button>

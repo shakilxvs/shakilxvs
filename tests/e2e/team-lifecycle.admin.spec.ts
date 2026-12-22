@@ -1,4 +1,5 @@
 import { expect, test, type Browser } from "@playwright/test";
+import { autoConfirm } from "./support/confirm";
 
 // Directive 9.2 end to end, on the local PGlite database: the owner invites someone straight
 // from Admin → Team (no job application) → they open the link, set a password and send their
@@ -98,7 +99,7 @@ test("suspend: signed out everywhere and can't sign in; reactivate lets them bac
   await expect(member.page).toHaveURL(/\/hub$/);
 
   await page.goto(personUrl);
-  page.once("dialog", (d) => d.accept());
+  await autoConfirm(page);
   await page.getByRole("region", { name: "Access" }).getByRole("button", { name: "Suspend" }).click();
   await expect(page.getByText("Suspended. They were signed out everywhere")).toBeVisible();
 

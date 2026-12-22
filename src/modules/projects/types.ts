@@ -27,8 +27,8 @@ export type Project = {
   industry: string;
   /** One line for cards and the meta description. */
   summary: string;
-  /** Case-study overview paragraphs. May be empty. */
-  body: string[];
+  /** Case-study overview: rich text (document JSON) or legacy markdown. "" = none. */
+  body: string;
   stack: string[];
   tags: string[];
   /** Full-page screenshot of the live site. */
@@ -36,10 +36,10 @@ export type Project = {
   liveUrl: string | null;
   /** Our / my role on the project. Empty = not stated. */
   role: string;
-  /** The problem, as paragraphs. May be empty. */
-  challenges: string[];
-  /** What was built, as paragraphs. May be empty. */
-  solutions: string[];
+  /** The problem: rich text or legacy markdown. "" = none. */
+  challenges: string;
+  /** What was built: rich text or legacy markdown. "" = none. */
+  solutions: string;
   /** More screenshots after the cover `image`, in order. May be empty. */
   gallery: ProjectImage[];
   /** Public repository (https). */
@@ -60,12 +60,41 @@ export type Project = {
   seo?: SeoFields | null;
 };
 
-/** Fields added in 0019 (E5) and 0031. Seed entries may leave them out; `withProjectDefaults` fills them. */
-type Optional = "role" | "challenges" | "solutions" | "gallery" | "repoUrl" | "projectState" | "relatedServices" | "studioTag" | "showStudioTag";
-export type ProjectSeed = Omit<Project, Optional> & Partial<Pick<Project, Optional>>;
+/**
+ * Seed entries write the long texts as paragraph lists, and may leave out the fields added in
+ * 0019 (E5) and 0031; `withProjectDefaults` fills them and joins the paragraphs into markdown.
+ */
+type Optional = "role" | "gallery" | "repoUrl" | "projectState" | "relatedServices" | "studioTag" | "showStudioTag";
+export type ProjectSeed = Omit<Project, "body" | "challenges" | "solutions" | Optional> & {
+  body: string[];
+  challenges?: string[];
+  solutions?: string[];
+} & Partial<Pick<Project, Optional>>;
+
+const paragraphs = (list: readonly string[] | undefined) => (list ?? []).join("\n\n");
+
+/**
+ * A case-study long text as stored now (rich text or markdown). Cached entries from before the
+ * switch hold paragraph lists, and ones from before 0019 lack the field.
+ */
+export function longText(value: string | readonly string[] | null | undefined): string {
+  return Array.isArray(value) ? paragraphs(value) : typeof value === "string" ? value : "";
+}
 
 export function withProjectDefaults(p: ProjectSeed): Project {
-  return { role: "", challenges: [], solutions: [], gallery: [], repoUrl: null, projectState: null, relatedServices: [], studioTag: "", showStudioTag: true, ...p };
+  return {
+    role: "",
+    gallery: [],
+    repoUrl: null,
+    projectState: null,
+    relatedServices: [],
+    studioTag: "",
+    showStudioTag: true,
+    ...p,
+    body: paragraphs(p.body),
+    challenges: paragraphs(p.challenges),
+    solutions: paragraphs(p.solutions),
+  };
 }
 
 /** What a project without a client is tagged when its tag text is empty. */

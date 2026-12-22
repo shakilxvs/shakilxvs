@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { withEntitySeo } from "@/lib/seo/entity-seo";
 import { notFound } from "next/navigation";
-import { markdownToBlocks } from "@/lib/markdown";
+import { RichContent } from "@/components/ui/rich-content";
 import { cld } from "@/lib/cloudinary-loader";
-import { PostBody } from "@/app/(site)/insights/_components/post-body";
 import { closedMetadata, dropNumber, priceLabel, shopMetadata, typeLabel } from "@/modules/shop/display";
 import { formatMoney } from "@/modules/shop/money";
 import { getShopConfig, getShopProduct, getShopVisible, listShopProducts } from "@/modules/shop/queries";
@@ -47,7 +46,7 @@ export default async function ProductPage({ params }: PageProps<"/shop/[slug]">)
   const [p, config, products, t] = await Promise.all([getShopProduct(slug), getShopConfig(), listShopProducts(), getStrings()]);
   if (!p) notFound();
   const sale = p.compareAt && p.compareAt > p.price;
-  const blocks = markdownToBlocks(p.description);
+  const hasDetails = p.description.trim() !== "";
   // Others from the same Drop first, then the rest, sold-out last; three at most.
   const related = products
     .filter((o) => o.id !== p.id)
@@ -125,13 +124,13 @@ export default async function ProductPage({ params }: PageProps<"/shop/[slug]">)
               <p className={s.terms}>{physical ? config.codNote || t["shop.product.terms_physical"] : t["shop.product.terms_digital"]}</p>
             </section>
           </div>
-          {blocks.length ? (
+          {hasDetails ? (
             <section className={s.details} aria-labelledby="details-h">
               <h2 id="details-h" className={s.detailsTitle}>
                 {t["shop.product.details"]}
               </h2>
               <div className={s.prose}>
-                <PostBody blocks={blocks} />
+                <RichContent value={p.description} />
               </div>
             </section>
           ) : null}

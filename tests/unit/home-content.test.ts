@@ -26,12 +26,12 @@ describe("concept projects", () => {
       expect(p.liveUrl).toBeNull();
       // Honest, but no public "concept" mark (owner, 2026-12-22): plain slug, studio-exploration copy.
       expect(p.slug).not.toMatch(/concept/i);
-      expect(p.body[0]).toMatch(/^A studio exploration\./);
-      const publicText = [p.title, p.summary, p.industry, ...p.body, ...p.stack, p.image.alt, ...p.tags.filter((t) => !isConcept({ tags: [t] }))];
+      expect(p.body).toMatch(/^A studio exploration\./);
+      const publicText = [p.title, p.summary, p.industry, p.body, ...p.stack, p.image.alt, ...p.tags.filter((t) => !isConcept({ tags: [t] }))];
       for (const text of publicText) expect(text).not.toMatch(/concept/i);
       expect(isSamplePath(p.image.path)).toBe(true);
       expect(p.image.alt.length).toBeGreaterThan(20);
-      expect(p.body.join(" ")).not.toMatch(/\d+\s?%/); // no invented metrics
+      expect(p.body).not.toMatch(/\d+\s?%/); // no invented metrics
     }
   });
 

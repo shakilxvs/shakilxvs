@@ -75,10 +75,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             </Link>
           ))}
         </nav>
-        <form role="search" action="/admin/inquiries" style={{ display: "flex", gap: 8, flex: "1 1 280px" }}>
+        <form role="search" action="/admin/inquiries" style={{ display: "flex", flexWrap: "wrap", gap: 8, flex: "1 1 280px", minWidth: 0 }}>
           {status ? <input type="hidden" name="status" value={status} /> : null}
           {archived ? <input type="hidden" name="view" value="archived" /> : null}
-          <select className="input" name="type" defaultValue={type ?? ""} aria-label="Inquiry type" style={{ flex: "0 1 220px", minWidth: 0 }}>
+          <select className="input" name="type" defaultValue={type ?? ""} aria-label="Inquiry type" style={{ flex: "1 1 160px", maxWidth: 240, minWidth: 0 }}>
             <option value="">All types</option>
             {INQUIRY_TYPES.map((t) => (
               <option key={t} value={t}>
@@ -94,7 +94,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             aria-label="Search inquiries"
             placeholder="Name, email, company or reference"
             maxLength={80}
-            style={{ flex: 1, minWidth: 0 }}
+            style={{ flex: "999 1 180px", minWidth: 0 }}
           />
           <button type="submit" className="btn bs a-btn">
             Filter

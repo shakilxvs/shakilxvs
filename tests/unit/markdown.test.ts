@@ -42,6 +42,9 @@ describe("inline", () => {
   it("refuses javascript: and protocol-relative links", () => {
     expect(safeHref("javascript:alert(1)")).toBeNull();
     expect(safeHref("//evil.example")).toBeNull();
+    expect(safeHref("/\\evil.example")).toBeNull();
+    expect(safeHref("/\t/evil.example")).toBeNull();
+    expect(safeHref("https://example.com/a b")).toBeNull();
     expect(safeHref("/work")).toBe("/work");
     expect(safeHref("mailto:hi@example.com")).toBe("mailto:hi@example.com");
     expect(parseInline("[x](javascript:alert(1))").every((p) => p.kind === "text")).toBe(true);

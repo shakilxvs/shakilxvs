@@ -4,7 +4,6 @@ import { requireAdmin } from "@/modules/admin/context";
 import { listMedia } from "@/modules/media/actions";
 import { mediaConfig } from "@/modules/media/config";
 import { MediaLibrary } from "./media-library";
-import "./media.css";
 
 export const metadata: Metadata = { title: "Media" };
 
@@ -16,7 +15,7 @@ export default async function Page() {
     <>
       <PageHead
         title="Media"
-        lead="Images and files on Cloudinary that the editors can pick from. Good alt text describes what the image shows."
+        lead="Images and files on Cloudinary that the editors pick from. Good alt text says what the image shows."
       />
       <MediaLibrary initial={items} uploads={cfg.uploads} cloud={cfg.cloud} />
     </>
