@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
+import { SYSTEM_COPY } from "@/lib/copy/system";
+
+const C = SYSTEM_COPY.error;
 
 /** 500 for any route below the root layout. Keeps the page calm and offers a retry. */
 export default function ErrorPage({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
@@ -13,23 +16,23 @@ export default function ErrorPage({ error, retry }: { error: Error & { digest?: 
     <main id="main" className="bgp">
       <section className="sec" aria-labelledby="err-h">
         <div className="w" style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 28 }}>
-          <span className="kicker">500</span>
+          <span className="kicker">{C.kicker}</span>
           <h1 id="err-h" className="h1" style={{ maxWidth: "12ch" }}>
-            Something went wrong on our side.
+            {C.title}
           </h1>
           <p className="lead">
-            The page could not load. Try again in a moment.
-            {error.digest ? ` If it keeps happening, quote reference ${error.digest} when you contact us.` : ""}
+            {C.lead}
+            {error.digest ? C.reference(error.digest) : ""}
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
             <button type="button" className="btn bp" onClick={() => retry()}>
-              Try again
+              {C.retry}
             </button>
             <Link href="/" className="btn bs">
-              Back home
+              {C.home}
             </Link>
             <Link href="/contact" className="btn bs">
-              Contact
+              {C.contact}
             </Link>
           </div>
         </div>

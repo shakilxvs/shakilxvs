@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { LEGACY_REDIRECTS, legacyProjectTarget } from "@/lib/legacy-redirects";
 import { PRODUCTION_ORIGIN, siteUrl } from "@/lib/site-url";
+import { SYSTEM_COPY } from "@/lib/copy/system";
+import { settingsSchema } from "@/modules/settings/admin-schema";
+import { seedSettings } from "@/modules/settings/defaults";
 import { placeholdersForcedOff } from "@/modules/settings/queries";
 
 describe("site origin", () => {
@@ -41,5 +44,14 @@ describe("placeholders", () => {
     expect(placeholdersForcedOff({ VERCEL_ENV: "production" })).toBe(true);
     expect(placeholdersForcedOff({ PLACEHOLDERS: "off" })).toBe(true);
     expect(placeholdersForcedOff({ VERCEL_ENV: "preview" })).toBe(false);
+  });
+});
+
+describe("Worked with heading (D-022)", () => {
+  it("is seeded from the copy module and must not be empty", () => {
+    expect(seedSettings().clientLogosTitle).toBe(SYSTEM_COPY.clientStripTitle);
+    const base = { showPlaceholders: "", replyWindow: "", contactEmail: "hey@example.com", socials: "[]", seoTitle: "", seoDescription: "", showClientLogos: "on" };
+    expect(settingsSchema.safeParse({ ...base, clientLogosTitle: "  " }).success).toBe(false);
+    expect(settingsSchema.safeParse({ ...base, clientLogosTitle: "Trusted by" }).data?.clientLogosTitle).toBe("Trusted by");
   });
 });

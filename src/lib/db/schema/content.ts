@@ -393,6 +393,8 @@ export const siteSettings = pgTable(
     shopEnabled: boolean("shop_enabled").notNull().default(false),
     /** "Worked with" strip on the home and about pages (client_logos). Off: the strip is hidden. */
     showClientLogos: boolean("show_client_logos").notNull().default(true),
+    /** Heading above the "Worked with" strip (D-022: public copy is editable in admin). */
+    clientLogosTitle: text("client_logos_title").notNull().default("Worked with"),
     ...editedBy,
     ...timestamps,
   },

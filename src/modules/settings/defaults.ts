@@ -1,5 +1,6 @@
 import { FLAGS } from "@/lib/flags";
 import { SITE } from "@/lib/site";
+import { SYSTEM_COPY } from "@/lib/copy/system";
 import type { SocialLink } from "@/lib/db/schema";
 
 /** Site-wide settings the public pages read. One row in `site_settings` when the DB is the source. */
@@ -13,6 +14,8 @@ export type SiteSettings = {
   seoDescription: string;
   /** "Worked with" strip on/off (client_logos). */
   showClientLogos: boolean;
+  /** Heading above that strip. */
+  clientLogosTitle: string;
 };
 
 /** Seed values: the code flag and the studio facts in src/lib/site.ts. */
@@ -25,5 +28,6 @@ export function seedSettings(): SiteSettings {
     seoTitle: "",
     seoDescription: "",
     showClientLogos: true,
+    clientLogosTitle: SYSTEM_COPY.clientStripTitle,
   };
 }

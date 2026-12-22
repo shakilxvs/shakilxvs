@@ -1,31 +1,35 @@
 "use client";
 
 import Link from "next/link";
+import { SYSTEM_COPY } from "@/lib/copy/system";
 import "./globals.css";
+
+const C = SYSTEM_COPY.error;
+const G = SYSTEM_COPY.globalError;
 
 /** Last-resort 500 when the root layout itself fails. Renders its own document. */
 export default function GlobalError({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
   return (
     <html lang="en">
       <body className="min-h-dvh">
-        <title>Something went wrong · shakilxvs</title>
+        <title>{G.documentTitle}</title>
         <main id="main" className="bgp">
           <section className="sec" aria-labelledby="gerr-h">
             <div className="w" style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 28 }}>
-              <span className="kicker">500</span>
+              <span className="kicker">{C.kicker}</span>
               <h1 id="gerr-h" className="h1" style={{ maxWidth: "12ch" }}>
-                Something went wrong on our side.
+                {C.title}
               </h1>
               <p className="lead">
-                Please try again in a moment.
-                {error.digest ? ` Reference: ${error.digest}.` : ""}
+                {G.lead}
+                {error.digest ? G.reference(error.digest) : ""}
               </p>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
                 <button type="button" className="btn bp" onClick={() => retry()}>
-                  Try again
+                  {C.retry}
                 </button>
                 <Link href="/" className="btn bs">
-                  Back home
+                  {C.home}
                 </Link>
               </div>
             </div>

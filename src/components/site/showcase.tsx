@@ -2,15 +2,19 @@ import Link from "next/link";
 import { CldImage } from "@/components/ui/cld-image";
 import { LogoStrip, TestimonialSlot } from "@/components/ui/placeholders";
 import { pastel } from "@/components/ui/pastel";
+import { SYSTEM_COPY } from "@/lib/copy/system";
+import { getSiteSettings } from "@/modules/settings";
 import { listClientMarks, listTestimonials } from "@/modules/showcase";
 
 /**
  * "Worked with": real case-study clients, as monochrome wordmarks (or their real logo when it is
  * in our Cloudinary). With no marks it falls back to the labelled placeholder strip, which itself
  * renders nothing when placeholders are off, so the section never shows empty.
+ * Items come from /admin/logos and the heading from /admin/settings.
  */
-export async function ClientStrip({ title = "Worked with" }: { title?: string }) {
-  const marks = await listClientMarks();
+export async function ClientStrip() {
+  const [marks, settings] = await Promise.all([listClientMarks(), getSiteSettings()]);
+  const title = settings.clientLogosTitle || SYSTEM_COPY.clientStripTitle;
   if (!marks.length) return <LogoStrip title={title} />;
   return (
     <section className="bgp" aria-labelledby="cl-h" style={{ padding: "8px 0 clamp(72px, 8vw, 112px)" }}>
@@ -49,7 +53,7 @@ export async function TestimonialSection() {
   if (!t) return <TestimonialSlot />;
   const byline = [t.role, t.company].filter(Boolean).join(", ") || t.project;
   return (
-    <section className="bgp sec" aria-label="Client testimonial">
+    <section className="bgp sec" aria-label={SYSTEM_COPY.testimonialLabel}>
       <div className="w">
         <figure className="qt pastel rv" style={pastel(1)}>
           <span className="qm" aria-hidden="true">

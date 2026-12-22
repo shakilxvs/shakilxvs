@@ -14,6 +14,7 @@ export function rowToSettings(r: SettingsRow): SiteSettings {
     seoTitle: r.seoTitle,
     seoDescription: r.seoDescription,
     showClientLogos: r.showClientLogos,
+    clientLogosTitle: r.clientLogosTitle,
   };
 }
 

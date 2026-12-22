@@ -19,7 +19,7 @@ export default async function Page() {
         lead={
           <>
             The “Worked with” strip on the home, about and work pages, in this order. The whole strip is{" "}
-            <strong>{settings.showClientLogos ? "on" : "off"}</strong> (switch it in <Link href="/admin/settings">Settings</Link>).
+            <strong>{settings.showClientLogos ? "on" : "off"}</strong> (switch it and edit its heading in <Link href="/admin/settings">Settings</Link>).
           </>
         }
       >

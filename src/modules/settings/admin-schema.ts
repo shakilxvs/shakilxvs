@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { checkbox, json, str } from "@/modules/admin/form-data";
+import { checkbox, json, required, str } from "@/modules/admin/form-data";
 
 /**
  * Social links from the PairsField on /admin/settings (rows of {title, text}) -> SocialLink[].
@@ -38,4 +38,5 @@ export const settingsSchema = z.object({
   seoTitle: str(70),
   seoDescription: str(200),
   showClientLogos: checkbox,
+  clientLogosTitle: required("a heading for the strip", 60),
 });

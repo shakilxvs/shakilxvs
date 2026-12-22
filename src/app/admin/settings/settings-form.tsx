@@ -28,6 +28,14 @@ export function SettingsForm({ v, updatedAt }: { v: SiteSettings; updatedAt?: st
                 hint="The client marks on the home, about and work pages. Edit the list in Logos."
                 defaultChecked={v.showClientLogos}
               />
+              <TextField
+                name="clientLogosTitle"
+                label="“Worked with” heading"
+                hint="The heading above the client marks."
+                required
+                defaultValue={v.clientLogosTitle}
+                maxLength={60}
+              />
               <div className="a-row2">
                 <TextField
                   name="replyWindow"
