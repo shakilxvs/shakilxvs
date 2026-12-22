@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { applicationFiles, applications } from "@/lib/db/schema";
 import { requireAdmin } from "@/modules/admin/context";
-import { fail, ok, type ActionState } from "@/modules/admin/state";
+import { fail, type ActionState } from "@/modules/admin/state";
 import { auditAdmin } from "@/modules/admin/write";
 import { destroyAsset } from "@/modules/media/admin-api";
 import { mediaConfig } from "@/modules/media/config";
@@ -24,7 +24,8 @@ export async function restoreApplication(id: string): Promise<ActionState> {
   if (!row) return fail("This application no longer exists.");
   await auditAdmin(ctx, "application.restore", "application", id);
   refresh(id);
-  return ok("Restored. It is back in the list.");
+  // The page swaps the Restore button for Archive, so the message comes from the page itself.
+  redirect(`/admin/applications/${id}?restored=1`);
 }
 
 /**

@@ -52,8 +52,15 @@ function eventText(e: Detail["events"][number]["e"]): string {
   }
 }
 
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+export default async function Page({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { id } = await params;
+  const restored = (await searchParams).restored === "1";
   const { db } = await requireAdmin(`/admin/applications/${id}`);
   const d = await adminGetApplication(db, id);
   if (!d) notFound();
@@ -252,6 +259,11 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               ) : (
                 <span>{app.jobTitle}</span>
               )}
+              {restored && !app.archivedAt ? (
+                <p className="a-banner" role="status" data-tone="ok" style={{ margin: 0 }}>
+                  Restored. It is back in the list.
+                </p>
+              ) : null}
               {app.archivedAt ? (
                 <>
                   <p className="a-hint" style={{ margin: 0 }}>
