@@ -90,31 +90,30 @@ function Media({ post }: { post: LogPost }) {
 
   if (post.type === "audio") {
     return (
-      <div className={styles.audioBox} role="img" aria-label="Placeholder: voice memo plays here once uploaded">
+      <div className={styles.audioBox} role="img" aria-label={`${post.title}, voice memo`}>
         <div className={styles.audioRow}>
           <span className={`play ${styles.bigPlay}`}>
             <PlayIcon size={30} />
           </span>
           <Wave seed={post.id} scale={1.6} />
         </div>
-        <div className={styles.slotNote}>
-          <span>Voice memo plays here once uploaded</span>
-          {post.duration ? <span>{post.duration}</span> : null}
-        </div>
+        {post.duration ? (
+          <div className={styles.slotNote}>
+            <span>{post.duration}</span>
+          </div>
+        ) : null}
       </div>
     );
   }
 
-  // Video without a file yet, or a photo without media.
-  const label = post.type === "video" ? "Clip plays here once uploaded" : "Photo shows here once uploaded";
+  // Video without a file yet, or a photo without media: a plain panel, never a "placeholder" label.
   return (
-    <div className={styles.pm} role="img" aria-label={`Placeholder: ${label}`}>
+    <div className={styles.pm} role="img" aria-label={`${post.title}, ${post.type === "video" ? "video" : "photo"}`}>
       {post.type === "video" ? (
         <span className={`play ${styles.bigPlay}`}>
           <PlayIcon size={30} />
         </span>
       ) : null}
-      <span>{label}</span>
       {post.duration ? <span className={styles.dur}>{post.duration}</span> : null}
     </div>
   );
@@ -149,7 +148,6 @@ export default async function LogPostPage({ params }: Props) {
             <div className={styles.side}>
               <div className="tags">
                 <span className="tag">{LOG_KIND_LABELS[post.type]}</span>
-                {post.sample ? <span className="tag">Sample</span> : null}
               </div>
               <h1 id="pd-h" className={`h3 ${styles.dTitle}`}>
                 {post.title}

@@ -79,7 +79,7 @@ async function variant(sku: string) {
   return v!;
 }
 async function digitalVariant() {
-  const [p] = await db.select().from(products).where(eq(products.slug, "sample-field-notes-pdf"));
+  const [p] = await db.select().from(products).where(eq(products.slug, "field-notes-pdf"));
   const [v] = await db.select().from(productVariants).where(eq(productVariants.productId, p!.id));
   return v!;
 }

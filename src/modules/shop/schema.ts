@@ -140,7 +140,7 @@ export const products = pgTable(
     seo: jsonb("seo").$type<SeoFields>(),
     sortOrder: integer("sort_order").notNull().default(0),
     status: contentStatusEnum("status").notNull().default("draft"),
-    /** Labelled sample: shown only while site_settings.show_placeholders is on. */
+    /** Sample item: Sample badge in the admin only, shown while sample content is on. */
     sample: boolean("sample").notNull().default(false),
     publishedAt: timestamp("published_at", { withTimezone: true }),
     ...editedBy,

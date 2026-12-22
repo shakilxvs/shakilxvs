@@ -191,7 +191,6 @@ export function HeroTabs({ tabs }: { tabs: HeroTab[] }) {
                 <span className="dot" />
                 <span className="dot" />
                 <span className="url">{t.url}</span>
-                <span className="tag hide-s">Sample data</span>
               </div>
               {t.panel}
             </div>

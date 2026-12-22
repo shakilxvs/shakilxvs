@@ -20,12 +20,4 @@ describe("paymentPageMethods (private /payment page)", () => {
     expect(methods.some((m) => m.key === DEFAULT_PAYMENT_METHODS[0].key)).toBe(false);
     for (const m of methods) expect(m.fields).toEqual(list.find((x) => x.key === m.key)!.fields);
   });
-
-  it("flags sample details while any placeholder remains", () => {
-    expect(paymentPageMethods(DEFAULT_PAYMENT_METHODS, fill).sample).toBe(true);
-    const real: PaymentMethodConfig[] = [
-      { ...DEFAULT_PAYMENT_METHODS[0], fields: [{ label: "Account", value: "123" }], note: "", steps: ["Send it."] },
-    ];
-    expect(paymentPageMethods(real, fill).sample).toBe(false);
-  });
 });

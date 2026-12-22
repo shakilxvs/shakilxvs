@@ -274,8 +274,8 @@ describe("shop and pay strings (D-022)", () => {
     const groups = (prefix: string) => [...new Set(keysIn(prefix).map((k) => STRING_DEFS[k].group))].sort();
     expect(groups("shop.")).toEqual(["Shop", "Shop cart", "Shop checkout", "Shop orders", "Shop product"]);
     expect(groups("pay.")).toEqual(["Pay", "Pay proof"]);
-    expect(keysIn("shop.").length).toBeGreaterThanOrEqual(170);
-    expect(keysIn("pay.").length).toBeGreaterThanOrEqual(110);
+    expect(keysIn("shop.").length).toBeGreaterThanOrEqual(169);
+    expect(keysIn("pay.").length).toBeGreaterThanOrEqual(109);
   });
 
   it("keeps today's wording as the defaults", () => {

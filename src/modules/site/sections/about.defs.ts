@@ -40,7 +40,7 @@ export type AboutStoryProps = { title: string; lead: string; yearLabel: string; 
 export const aboutStory = defineSection<AboutStoryProps>({
   type: "about.story",
   label: "How it started",
-  description: "Timeline of draft story beats. Shown only while sample content is on.",
+  description: "Timeline of draft story beats. Not shown on the site (its years are still to fill in).",
   pages: PAGES,
   fields: [
     { key: "title", label: "Heading", kind: "text", max: 120 },

@@ -5,7 +5,6 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { StackStrip } from "@/components/tech/stack-strip";
 import { BrowserFrame } from "@/components/ui/browser-frame";
 import { CldImage } from "@/components/ui/cld-image";
-import { ConceptTag } from "@/components/ui/concept-tag";
 import { CtaPanel } from "@/components/ui/cta-panel";
 import { ArrowIcon, BackIcon, ExternalIcon } from "@/components/ui/icons";
 import { InlineText } from "@/components/ui/inline-text";
@@ -65,6 +64,8 @@ export default async function CaseStudyPage({ params }: Props) {
   const hasBody = project.body.length > 0;
   // A studio concept has no client, live site, results or testimonial to show.
   const concept = isConcept(project);
+  // The Concept tag stays an admin marker: the page frames a concept as studio work in its copy.
+  const publicTags = project.tags.filter((t) => !isConcept({ tags: [t] }));
   // Screenshots taller than 4:3 scroll inside the frame instead of stretching the page.
   const tall = project.image.height / project.image.width > 0.75;
   const shot = (
@@ -96,7 +97,6 @@ export default async function CaseStudyPage({ params }: Props) {
             {t["case.back"]}
           </Link>
           <div className="tags" style={{ marginBottom: 24 }}>
-            {concept ? <ConceptTag /> : null}
             <span className="tag">{practice}</span>
             {project.industry ? <span className="tag">{project.industry}</span> : null}
             {state ? <span className="tag">{state}</span> : null}
@@ -161,7 +161,7 @@ export default async function CaseStudyPage({ params }: Props) {
             ) : null}
           </dl>
           <div className={`tile ${s.plate}`}>
-            <BrowserFrame url={hostOf(project.liveUrl, project.client || "studio concept")} sample={false} className="top rise">
+            <BrowserFrame url={hostOf(project.liveUrl, project.client || "studio concept")} className="top rise">
               {tall ? (
                 // Keyboard users can focus the region and scroll it with the arrow keys.
                 <div className={s.scroll} tabIndex={0} role="region" aria-label={fmt(t["case.scrollable"], { alt: project.image.alt })}>
@@ -181,9 +181,9 @@ export default async function CaseStudyPage({ params }: Props) {
             <h2 id="ov-h" className="h2">
               {t["case.overview"]}
             </h2>
-            {project.tags.length ? (
+            {publicTags.length ? (
               <ul className="tags" aria-label={t["case.tags_aria"]} style={{ listStyle: "none", margin: 0, padding: 0 }}>
-                {project.tags.map((t) => (
+                {publicTags.map((t) => (
                   <li key={t} className="tag">
                     {t}
                   </li>

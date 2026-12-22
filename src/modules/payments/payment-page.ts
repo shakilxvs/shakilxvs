@@ -1,4 +1,4 @@
-import { fillMethodText, hasPlaceholders, type PaymentMethodConfig } from "./methods";
+import { fillMethodText, type PaymentMethodConfig } from "./methods";
 
 /** A method as the private /payment page shows it: same shape as the pay page's ShownMethod. */
 export type PublicMethod = {
@@ -30,5 +30,5 @@ export function paymentPageMethods(all: readonly PaymentMethodConfig[], fill: { 
       txLabel: m.txLabel,
     };
   });
-  return { methods, sample: enabled.some(hasPlaceholders) };
+  return { methods };
 }

@@ -184,14 +184,6 @@
   color: var(--danger);
   font-weight: 600;
 }
-.sample {
-  display: inline-block;
-  padding: 3px 10px;
-  border-radius: 99px;
-  background: var(--bg2);
-  font: 600 12.5px/1.4 var(--font-sans);
-  color: var(--ink2);
-}
 .form {
   display: grid;
   gap: 18px;

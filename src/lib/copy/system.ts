@@ -6,8 +6,6 @@
  */
 export const SYSTEM_COPY = {
   clientStripTitle: "Worked with",
-  /** Shown beside the heading while any mark on the wall is a sample. */
-  clientStripSampleNote: "Sample marks",
   testimonialLabel: "Client testimonial",
   notFound: {
     kicker: "404",

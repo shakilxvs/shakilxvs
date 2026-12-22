@@ -1,7 +1,7 @@
 /**
  * Seed for the "Worked with" wall: sample brand marks (fictional brands, see
- * src/modules/media/samples.ts). The wall labels them "Sample marks" while any is shown, and the
- * owner replaces them with real client logos in /admin/logos.
+ * src/modules/media/samples.ts), flagged as samples in /admin/logos only, never on the wall.
+ * The owner replaces them with real client logos there.
  */
 import { SAMPLE_LOGOS, sampleImage } from "@/modules/media/samples";
 import type { ClientMark } from "./types";

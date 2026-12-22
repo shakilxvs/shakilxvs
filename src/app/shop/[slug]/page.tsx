@@ -77,7 +77,6 @@ export default async function ProductPage({ params }: PageProps<"/shop/[slug]">)
         </div>
         <div className={s.info}>
           <div className={s.infoHead}>
-            {p.sample ? <span className="tag">{t["shop.sample"]}</span> : null}
             <h1 className={s.productName}>{p.name}</h1>
             <p className={s.productPrice}>
               {sale ? (
