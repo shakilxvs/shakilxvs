@@ -1,4 +1,5 @@
 import { Logo } from "@/components/brand/logo";
+import { SiteTheme, SkipLink } from "@/components/site/site-chrome";
 import { ThemeToggle } from "@/components/site/theme-toggle";
 import { siteUrl } from "@/lib/site-url";
 import { getShopConfig, getShopEnabled } from "@/modules/shop/queries";
@@ -15,12 +16,8 @@ export default async function ShopLayout({ children }: LayoutProps<"/shop">) {
   const config = open ? await getShopConfig() : null;
   return (
     <>
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-surface focus:px-4 focus:py-2"
-      >
-        Skip to content
-      </a>
+      <SiteTheme />
+      <SkipLink />
       <header className={s.mast}>
         <div className={`w ${s.mastIn}`}>
           {open ? (

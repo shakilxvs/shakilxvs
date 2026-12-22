@@ -21,7 +21,15 @@ export default defineConfig({
     {
       name: "admin",
       testMatch: /admin\.spec\.ts/,
+      testIgnore: /cms\.admin\.spec\.ts/,
       dependencies: ["admin-setup"],
+      use: { ...devices["Desktop Chrome"], storageState: ADMIN_STATE, viewport: { width: 1440, height: 900 } },
+    },
+    // Site CMS edits change shared pages (home, theme), so they run after everything else.
+    {
+      name: "cms",
+      testMatch: /cms\.admin\.spec\.ts/,
+      dependencies: ["admin-setup", "desktop", "phone", "admin"],
       use: { ...devices["Desktop Chrome"], storageState: ADMIN_STATE, viewport: { width: 1440, height: 900 } },
     },
   ],

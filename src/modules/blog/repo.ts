@@ -22,6 +22,7 @@ export function rowToPost(r: PostRow): Post {
     cover: r.cover ?? null,
     author: r.author,
     blocks: markdownToBlocks(r.body),
+    ...(r.seo ? { seo: r.seo } : {}),
   };
 }
 

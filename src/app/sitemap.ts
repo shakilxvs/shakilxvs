@@ -8,6 +8,10 @@ import { listJobs } from "@/modules/recruitment";
 import { listPractices } from "@/modules/services";
 import { getShopEnabled, listShopDrops, listShopProducts } from "@/modules/shop/queries";
 import { shopUrl } from "@/modules/shop/urls";
+import { listLiveCustomPages } from "@/modules/site/queries";
+
+/** False when the entity's own SEO fields ask search engines to skip it. */
+const indexable = (e: { seo?: { noindex: boolean } | null }) => !e.seo?.noindex;
 
 const STATIC: { path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] }[] = [
   { path: "/", priority: 1, changeFrequency: "weekly" },
@@ -23,10 +27,10 @@ const STATIC: { path: string; priority: number; changeFrequency: MetadataRoute.S
   { path: "/terms", priority: 0.2, changeFrequency: "yearly" },
 ];
 
-/** Every indexable public URL. Samples and placeholders are left out. */
+/** Every indexable public URL. Samples, placeholders and entities set to noindex are left out. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
-  const [practices, projects, posts, log, handles, jobs, shopOn, products, drops] = await Promise.all([
+  const [practices, projects, posts, log, handles, jobs, shopOn, products, drops, custom] = await Promise.all([
     listPractices(),
     listProjects(),
     listPosts(),
@@ -36,23 +40,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getShopEnabled(),
     listShopProducts(),
     listShopDrops(),
+    listLiveCustomPages(),
   ]);
   // The shop is listed only while it is open; samples never are.
   const shop = shopOn
     ? [
         { url: shopUrl("/"), priority: 0.6 },
         ...drops.filter((d) => !d.sample).map((d) => ({ url: shopUrl(`/drops/${d.slug}`), priority: 0.5 })),
-        ...products.filter((p) => !p.sample).map((p) => ({ url: shopUrl(`/${p.slug}`), priority: 0.5 })),
+        ...products.filter((p) => !p.sample && !p.seo?.noindex).map((p) => ({ url: shopUrl(`/${p.slug}`), priority: 0.5 })),
       ]
     : [];
   return [
     ...STATIC.map((s) => ({ url: `${base}${s.path}`, priority: s.priority, changeFrequency: s.changeFrequency })),
-    ...practices.map((p) => ({ url: `${base}/services/${p.slug}`, priority: 0.8 })),
-    ...projects.map((p) => ({ url: `${base}/work/${p.slug}`, priority: 0.7 })),
-    ...posts.map((p) => ({ url: `${base}/insights/${p.slug}`, lastModified: p.updatedAt ?? p.publishedAt, priority: 0.7 })),
+    ...practices.filter(indexable).map((p) => ({ url: `${base}/services/${p.slug}`, priority: 0.8 })),
+    ...projects.filter(indexable).map((p) => ({ url: `${base}/work/${p.slug}`, priority: 0.7 })),
+    ...posts.filter(indexable).map((p) => ({ url: `${base}/insights/${p.slug}`, lastModified: p.updatedAt ?? p.publishedAt, priority: 0.7 })),
     ...log.map((p) => ({ url: `${base}/log/${p.id}`, lastModified: p.postedAt, priority: 0.3 })),
     ...handles.map((h) => ({ url: `${base}/team/${h}`, priority: 0.5 })),
-    ...jobs.filter((j) => !j.sample).map((j) => ({ url: `${base}/careers/${j.slug}`, lastModified: j.postedAt, priority: 0.6 })),
+    ...jobs.filter((j) => !j.sample && indexable(j)).map((j) => ({ url: `${base}/careers/${j.slug}`, lastModified: j.postedAt, priority: 0.6 })),
+    ...custom.filter((p) => !p.noindex).map((p) => ({ url: `${base}/${p.slug}`, lastModified: p.publishedAt ?? undefined, priority: 0.5 })),
     ...shop,
   ];
 }

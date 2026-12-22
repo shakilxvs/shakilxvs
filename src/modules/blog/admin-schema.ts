@@ -1,10 +1,11 @@
 import { z } from "zod";
 import { imageRef, int, isoDate, required, slug, str, tags } from "@/modules/admin/form-data";
 import { intentField, optionalId } from "@/modules/admin/publish";
+import { withSeo } from "@/modules/admin/seo-schema";
 import { practiceField } from "@/modules/projects/admin-schema";
 
 /** Fields the insight editor may set. Anything else in the form is ignored. */
-export const postSchema = z.object({
+export const postSchema = withSeo(z.object({
   id: optionalId,
   intent: intentField,
   title: required("a title", 140),
@@ -23,4 +24,4 @@ export const postSchema = z.object({
   readMinutes: int(0, 120).default(0),
   publishedOn: isoDate,
   revisedOn: isoDate,
-});
+}));

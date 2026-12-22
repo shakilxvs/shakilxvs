@@ -2,13 +2,14 @@ import { z } from "zod";
 import { EMPLOYMENT_TYPES, JOB_STATUSES, REMOTE_TYPES } from "@/lib/db/schema";
 import { checkbox, isoDate, lines, pairs, required, slug, str } from "@/modules/admin/form-data";
 import { optionalId } from "@/modules/admin/publish";
+import { withSeo } from "@/modules/admin/seo-schema";
 
 /** Job editor buttons. Save keeps the status chosen in the select. */
 export const JOB_INTENTS = ["save", "publish", "archive"] as const;
 export type JobIntent = (typeof JOB_INTENTS)[number];
 
 /** Fields the job editor may set. Anything else in the form is ignored. */
-export const jobSchema = z.object({
+export const jobSchema = withSeo(z.object({
   id: optionalId,
   intent: z.enum(JOB_INTENTS).default("save"),
   status: z.enum(JOB_STATUSES, { error: "Pick a status." }).optional(),
@@ -32,4 +33,4 @@ export const jobSchema = z.object({
     .union([z.literal(""), z.uuid({ error: "Pick a form from the list." })])
     .default("")
     .transform((s) => s || null),
-});
+}));

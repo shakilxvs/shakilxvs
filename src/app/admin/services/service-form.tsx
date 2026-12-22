@@ -4,6 +4,8 @@ import { EditorForm } from "@/components/admin/form/editor-form";
 import { LinesField, SelectField, SlugField, TextArea, TextField } from "@/components/admin/form/fields";
 import { PairsField } from "@/components/admin/form/pairs-field";
 import { PublishPanel } from "@/components/admin/form/publish-panel";
+import { SeoFields } from "@/components/admin/form/seo-fields";
+import type { SeoFields as SeoValue } from "@/lib/db/schema";
 import { saveService } from "@/modules/services/admin-actions";
 
 export type ServiceFormValues = {
@@ -20,6 +22,7 @@ export type ServiceFormValues = {
   deliverables: string[];
   tools: string[];
   serviceTypes: string[];
+  seo?: SeoValue | null;
 };
 
 const PASTELS = [1, 2, 3, 4, 5, 6].map((n) => ({ value: String(n), label: `Pastel ${n}` }));
@@ -52,6 +55,7 @@ export function ServiceForm({ v }: { v: ServiceFormValues }) {
               </div>
             </div>
           </section>
+          <SeoFields v={v.seo} />
         </div>
         <PublishPanel status={v.status} publicHref={v.slug ? `/services/${v.slug}` : null} updatedAt={v.updatedAt} />
       </div>

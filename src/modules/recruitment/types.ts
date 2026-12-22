@@ -1,3 +1,4 @@
+import type { SeoFields } from "@/lib/db/schema";
 /** Work arrangement for a role. */
 export type RemoteType = "remote" | "hybrid" | "onsite";
 
@@ -32,4 +33,6 @@ export type Job = {
   validThrough?: string;
   /** Prototype sample listing: shown only while `showPlaceholders` is on, never indexed. */
   sample?: boolean;
+  /** Own search fields (admin); empty = the built-in title and description. */
+  seo?: SeoFields | null;
 };

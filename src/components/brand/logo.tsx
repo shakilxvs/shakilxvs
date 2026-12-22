@@ -2,7 +2,23 @@ import { MARK_PATH } from "./mark-path";
 
 type MarkProps = { size?: number; className?: string; title?: string };
 
-/** The brand mark (brand/v4/mark.svg), inlined so it inherits `color`. */
+const MARK_ID = "sx-mark";
+
+/**
+ * The mark's path, once per document (root layout). Every <Mark> points at it with <use>, so the
+ * long path is not repeated in the HTML and the RSC payload for each logo on the page.
+ */
+export function MarkSymbol() {
+  return (
+    <svg width="0" height="0" aria-hidden="true" focusable="false" style={{ position: "absolute", overflow: "hidden" }}>
+      <symbol id={MARK_ID} viewBox="0 0 1024 1024">
+        <path fill="currentColor" fillRule="evenodd" d={MARK_PATH} />
+      </symbol>
+    </svg>
+  );
+}
+
+/** The brand mark (brand/v4/mark.svg), inline so it inherits `color`. Needs <MarkSymbol /> on the page. */
 export function Mark({ size = 32, className, title }: MarkProps) {
   return (
     <svg
@@ -15,7 +31,7 @@ export function Mark({ size = 32, className, title }: MarkProps) {
       aria-label={title}
       focusable="false"
     >
-      <path fill="currentColor" fillRule="evenodd" d={MARK_PATH} />
+      <use href={`#${MARK_ID}`} />
     </svg>
   );
 }

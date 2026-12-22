@@ -1,3 +1,4 @@
+import type { SeoFields } from "@/lib/db/schema";
 export type ProjectImage = {
   /** Cloudinary path after `/image/upload/`, e.g. `v123/portfolio/media/x.png`. */
   path: string;
@@ -26,4 +27,6 @@ export type Project = {
   order: number;
   /** Copy written for the rebuild and not yet approved by the owner. */
   draft?: boolean;
+  /** Own search fields (admin); empty = title and summary. */
+  seo?: SeoFields | null;
 };

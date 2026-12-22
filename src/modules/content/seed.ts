@@ -19,6 +19,7 @@ import { seedSettings } from "@/modules/settings/defaults";
 import { CLIENT_MARKS } from "@/modules/showcase/content";
 import { markToRow } from "@/modules/showcase/repo";
 import { seedShop } from "@/modules/shop/seed";
+import { dbSeedSystemPages } from "@/modules/site/pages-repo";
 
 export type SeedReport = Record<string, { inserted: number; total: number }>;
 
@@ -62,5 +63,6 @@ export async function seedContent(db: Db, opts: { force?: boolean } = {}): Promi
   report.site_settings = await upsert(db, siteSettings, "id", [{ id: 1, ...seedSettings() }], force);
   report.client_logos = await upsert(db, clientLogos, "name", CLIENT_MARKS.map(markToRow), force);
   report.shop_products = await seedShop(db, { force });
+  report.pages = await dbSeedSystemPages(db, { force });
   return report;
 }

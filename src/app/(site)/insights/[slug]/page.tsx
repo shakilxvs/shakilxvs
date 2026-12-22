@@ -9,6 +9,7 @@ import { SectionHead } from "@/components/ui/section-head";
 import { cldStatic } from "@/lib/cloudinary-loader";
 import { formatDate } from "@/lib/format";
 import { articleLd, breadcrumbLd } from "@/lib/seo/jsonld";
+import { withEntitySeo } from "@/lib/seo/entity-seo";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { getPost, listPostSlugs, listRelatedPosts } from "@/modules/blog";
 import { getFounder } from "@/modules/people";
@@ -30,13 +31,15 @@ export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const post = await getPost(slug);
   if (!post) return {};
-  return pageMetadata({
-    title: post.title,
-    description: post.excerpt,
-    path: `/insights/${post.slug}`,
-    type: "article",
-    publishedTime: post.publishedAt,
-  });
+  return pageMetadata(
+    withEntitySeo(post.seo, {
+      title: post.title,
+      description: post.excerpt,
+      path: `/insights/${post.slug}`,
+      type: "article" as const,
+      publishedTime: post.publishedAt,
+    }),
+  );
 }
 
 export default async function InsightPage({ params }: Props) {

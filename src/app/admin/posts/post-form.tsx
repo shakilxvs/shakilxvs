@@ -1,5 +1,7 @@
 "use client";
 
+import { SeoFields } from "@/components/admin/form/seo-fields";
+import type { SeoFields as SeoValue } from "@/lib/db/schema";
 import { EditorForm } from "@/components/admin/form/editor-form";
 import { SelectField, SlugField, TagsField, TextArea, TextField } from "@/components/admin/form/fields";
 import { ImageField } from "@/components/admin/form/image-field";
@@ -24,6 +26,7 @@ export type PostFormValues = {
   readMinutes: number;
   publishedOn: string;
   revisedOn: string;
+  seo?: SeoValue | null;
 };
 
 export function PostForm({ v, practices }: { v: PostFormValues; practices: { value: string; label: string }[] }) {
@@ -61,6 +64,7 @@ export function PostForm({ v, practices }: { v: PostFormValues; practices: { val
               </div>
             </div>
           </section>
+          <SeoFields v={v.seo} />
         </div>
         <PublishPanel status={v.status} publicHref={v.slug ? `/insights/${v.slug}` : null} updatedAt={v.updatedAt} />
       </div>

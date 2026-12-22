@@ -25,6 +25,7 @@ export function rowToJob(r: JobRow): Job {
     postedAt: r.postedOn ?? (r.publishedAt ? r.publishedAt.toISOString().slice(0, 10) : today()),
     ...(r.validThrough ? { validThrough: r.validThrough } : {}),
     ...(r.sample ? { sample: true } : {}),
+    ...(r.seo ? { seo: r.seo } : {}),
   };
 }
 

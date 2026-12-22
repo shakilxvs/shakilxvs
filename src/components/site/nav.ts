@@ -1,14 +1,9 @@
-/** Header navigation. Careers lives in the footer (Studio column), by the owner's request. */
-export const MAIN_NAV = [
-  { label: "Services", href: "/services" },
-  { label: "Work", href: "/work" },
-  { label: "About", href: "/about" },
-  { label: "Team", href: "/team" },
-  { label: "Insights", href: "/insights" },
-  { label: "Log", href: "/log" },
-] as const;
-
-export const START_PROJECT = { label: "Start a project", href: "/contact" } as const;
+/**
+ * Header navigation types. The menu itself is edited in Admin → Site (src/modules/site/globals.ts);
+ * Careers lives in the footer (Studio column), by the owner's request.
+ */
+export type MenuLink = { label: string; href: string };
+export type MenuItem = MenuLink & { children: MenuLink[] };
 
 export function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);

@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { THEME_SCRIPT } from "../theme/script";
+import { EMBED_HOSTS } from "./embed-hosts";
 
 /** sha256 of the inline theme script, so it runs under the strict nonce policy too. */
 export const THEME_SCRIPT_HASH = `'sha256-${createHash("sha256").update(THEME_SCRIPT).digest("base64")}'`;
@@ -46,7 +47,8 @@ export function buildCsp({ nonce, dev = false, preview = false, upgrade = false 
     "img-src": [`'self'`, "data:", "blob:", "https://res.cloudinary.com", ...(nonce ? [CLOUDINARY_API] : []), ...live.img],
     "font-src": [`'self'`],
     "connect-src": [`'self'`, CLOUDINARY_API, ...(nonce ? [] : [TURNSTILE]), ...live.connect, ...(dev ? ["ws:"] : [])],
-    "frame-src": nonce ? (live.frame.length ? live.frame : [`'none'`]) : [TURNSTILE, ...live.frame],
+    // Public pages may frame the page builder's Embed block hosts (src/lib/security/embed-hosts.ts).
+    "frame-src": nonce ? (live.frame.length ? live.frame : [`'none'`]) : [TURNSTILE, ...EMBED_HOSTS, ...live.frame],
     "media-src": [`'self'`, "https://res.cloudinary.com"],
     "worker-src": [`'self'`, "blob:"],
     "manifest-src": [`'self'`],

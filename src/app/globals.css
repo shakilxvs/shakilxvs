@@ -135,8 +135,9 @@
   --color-p4: var(--p4);
   --color-p5: var(--p5);
   --color-p6: var(--p6);
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-sora), var(--font-inter), system-ui, sans-serif;
+  /* --f-body / --f-display are set by the theme editor (src/modules/site/theme.ts); unset = Inter / Sora. */
+  --font-sans: var(--f-body, var(--font-inter)), system-ui, sans-serif;
+  --font-display: var(--f-display, var(--font-sora)), var(--font-inter), system-ui, sans-serif;
   --radius-r1: var(--r1);
   --radius-r2: var(--r2);
   --radius-r3: var(--r3);
@@ -190,17 +191,17 @@
     margin: 0;
   }
   .h1 {
-    font-size: clamp(46px, 8.2vw, 120px);
+    font-size: calc(clamp(46px, 8.2vw, 120px) * var(--type-scale, 1));
     line-height: 0.96;
     letter-spacing: -0.05em;
   }
   .h2 {
-    font-size: clamp(36px, 5vw, 72px);
+    font-size: calc(clamp(36px, 5vw, 72px) * var(--type-scale, 1));
     line-height: 1.02;
     letter-spacing: -0.04em;
   }
   .h3 {
-    font-size: clamp(24px, 2.4vw, 34px);
+    font-size: calc(clamp(24px, 2.4vw, 34px) * var(--type-scale, 1));
     line-height: 1.12;
     letter-spacing: -0.03em;
   }

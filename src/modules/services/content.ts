@@ -1,3 +1,4 @@
+import type { SeoFields } from "@/lib/db/schema";
 /**
  * Practice catalogue (docs/FEATURE-ROADMAP.md). Shaped like the future `services` table so
  * Phase 5 can move it to the CMS without touching pages: read it through ./queries only.
@@ -28,6 +29,8 @@ export type Practice = {
   /** Search phrases this practice answers (JSON-LD serviceType). */
   serviceTypes: string[];
   order: number;
+  /** Own search fields (admin); empty = name and lead. */
+  seo?: SeoFields | null;
 };
 
 export const PROCESS: Step[] = [

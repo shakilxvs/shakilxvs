@@ -1,5 +1,7 @@
 "use client";
 
+import { SeoFields } from "@/components/admin/form/seo-fields";
+import type { SeoFields as SeoValue } from "@/lib/db/schema";
 import { EditorForm } from "@/components/admin/form/editor-form";
 import { CheckboxField, SelectField, SlugField, TagsField, TextArea, TextField } from "@/components/admin/form/fields";
 import { ImageField } from "@/components/admin/form/image-field";
@@ -26,6 +28,7 @@ export type ProjectFormValues = {
   liveUrl: string;
   featured: boolean;
   needsReview: boolean;
+  seo?: SeoValue | null;
 };
 
 export function ProjectForm({ v, practices }: { v: ProjectFormValues; practices: { value: string; label: string }[] }) {
@@ -57,6 +60,7 @@ export function ProjectForm({ v, practices }: { v: ProjectFormValues; practices:
               </div>
             </div>
           </section>
+          <SeoFields v={v.seo} />
         </div>
         <PublishPanel status={v.status} publicHref={v.slug ? `/work/${v.slug}` : null} updatedAt={v.updatedAt}>
           <CheckboxField name="featured" label="Featured" hint="The first three featured, in order, show on the home page." defaultChecked={v.featured} />

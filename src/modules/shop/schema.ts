@@ -16,6 +16,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { users } from "../../lib/db/schema/auth";
 import { contentStatusEnum, type ImageRef } from "../../lib/db/schema/content";
+import type { SeoFields } from "../../lib/db/schema/site";
 
 /**
  * Shop tables (Phase 7b, shop.shakilxvs.com). Owned by src/modules/shop.
@@ -135,6 +136,8 @@ export const products = pgTable(
     media: jsonb("media").$type<ImageRef[]>().notNull().default([]),
     /** Physical only, for couriers. */
     weightGrams: integer("weight_grams"),
+    /** Per-product search fields (Phase 5c). */
+    seo: jsonb("seo").$type<SeoFields>(),
     sortOrder: integer("sort_order").notNull().default(0),
     status: contentStatusEnum("status").notNull().default("draft"),
     /** Labelled sample: shown only while site_settings.show_placeholders is on. */

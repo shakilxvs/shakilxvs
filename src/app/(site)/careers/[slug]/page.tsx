@@ -5,6 +5,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { BackIcon } from "@/components/ui/icons";
 import { getShowPlaceholders } from "@/modules/settings";
 import { breadcrumbLd, jobPostingLd } from "@/lib/seo/jsonld";
+import { withEntitySeo } from "@/lib/seo/entity-seo";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { departmentName, employmentLabel, getJob, type Job, listJobSlugs, remoteLabel } from "@/modules/recruitment";
 import s from "./job.module.css";
@@ -22,13 +23,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const job = await getJob(slug);
   if (!job) return {};
-  return pageMetadata({
-    title: job.sample ? `${job.title} (sample)` : job.title,
-    description: `${job.title}, ${remoteLabel(job.remote).toLowerCase()}, ${employmentLabel(job.employmentType).toLowerCase()}. ${job.summary}`,
-    path: `/careers/${job.slug}`,
-    // Sample roles stay out of search until real hiring opens.
-    noindex: job.sample,
-  });
+  return pageMetadata(
+    withEntitySeo(job.seo, {
+      title: job.sample ? `${job.title} (sample)` : job.title,
+      description: `${job.title}, ${remoteLabel(job.remote).toLowerCase()}, ${employmentLabel(job.employmentType).toLowerCase()}. ${job.summary}`,
+      path: `/careers/${job.slug}`,
+      // Sample roles stay out of search until real hiring opens.
+      noindex: job.sample,
+    }),
+  );
 }
 
 /** Plain-text description for JobPosting structured data. */

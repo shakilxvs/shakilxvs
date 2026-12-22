@@ -1,3 +1,4 @@
+import type { SeoFields } from "@/lib/db/schema";
 export type Block =
   | { type: "p" | "h2" | "h3" | "blockquote"; text: string }
   | { type: "ul" | "ol"; items: string[] };
@@ -19,4 +20,6 @@ export type Post = {
   /** Team handle of the author. */
   author: string;
   blocks: Block[];
+  /** Own search fields (admin); empty = title and excerpt. */
+  seo?: SeoFields | null;
 };

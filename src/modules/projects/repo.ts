@@ -33,6 +33,7 @@ export function rowToProject(r: ProjectRow): Project {
     featured: r.featured,
     order: r.sortOrder,
     ...(r.needsReview ? { draft: true } : {}),
+    ...(r.seo ? { seo: r.seo } : {}),
   };
 }
 

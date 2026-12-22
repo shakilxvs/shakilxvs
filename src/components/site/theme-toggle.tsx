@@ -63,7 +63,14 @@ function subscribe(cb: () => void) {
 }
 
 /** System / light / dark switch. The server renders "system"; the client corrects after hydration. */
-export function ThemeToggle({ className }: { className?: string }) {
+export type ThemeToggleLabels = {
+  group: string;
+  system: string;
+  light: string;
+  dark: string;
+};
+
+export function ThemeToggle({ className, labels }: { className?: string; labels?: ThemeToggleLabels }) {
   const mode = useSyncExternalStore(subscribe, readMode, () => "system" as ThemeMode);
 
   // Follow OS changes while in system mode.
@@ -78,33 +85,36 @@ export function ThemeToggle({ className }: { className?: string }) {
   return (
     <div
       role="group"
-      aria-label="Appearance"
+      aria-label={labels?.group ?? "Appearance"}
       className={`flex gap-0.5 rounded-full p-[3px] shadow-[inset_0_0_0_1.5px_var(--line)] ${className ?? ""}`}
     >
-      {MODES.map((m) => (
-        <button
-          key={m.mode}
-          type="button"
-          data-mode-option={m.mode}
-          aria-pressed={mode === m.mode}
-          aria-label={m.label}
-          title={m.label}
-          onClick={() => setMode(m.mode)}
-          className="inline-flex size-[38px] cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-ink2 transition-colors hover:text-ink aria-pressed:bg-ink aria-pressed:text-bg max-[560px]:size-[34px]"
-        >
-          <svg
-            width="17"
-            height="17"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            aria-hidden="true"
+      {MODES.map((m) => {
+        const label = labels?.[m.mode] ?? m.label;
+        return (
+          <button
+            key={m.mode}
+            type="button"
+            data-mode-option={m.mode}
+            aria-pressed={mode === m.mode}
+            aria-label={label}
+            title={label}
+            onClick={() => setMode(m.mode)}
+            className="inline-flex size-[38px] cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-ink2 transition-colors hover:text-ink aria-pressed:bg-ink aria-pressed:text-bg max-[560px]:size-[34px]"
           >
-            {m.icon}
-          </svg>
-        </button>
-      ))}
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              aria-hidden="true"
+            >
+              {m.icon}
+            </svg>
+          </button>
+        );
+      })}
     </div>
   );
 }

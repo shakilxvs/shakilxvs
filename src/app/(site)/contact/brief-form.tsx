@@ -1,17 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Honeypot } from "@/components/forms/honeypot";
 import { Turnstile } from "@/components/forms/turnstile";
 import { BackIcon } from "@/components/ui/icons";
 import { INITIAL_FORM_STATE, type FormState } from "@/modules/forms";
 import { BRIEF_STEPS, BUDGETS, EMPTY_BRIEF, PROJECT_TYPES, SCOPES, TIMELINES, validateBriefStep, type BriefValues } from "@/modules/inquiries";
 import { submitBrief } from "@/modules/inquiries/actions";
+import { fmt } from "@/modules/site/strings";
+import { BRIEF_LABEL_DEFAULTS, type BriefLabels } from "./brief-labels";
 import s from "./contact.module.css";
 
-/** Same text as the server schema's consent error. */
-const CONSENT_ERROR = "Please agree to the privacy notice.";
 const ERR_ID = "brief-err";
 const HEADING_ID = "brief-h";
 const STEP_COUNT = BRIEF_STEPS.length;
@@ -38,8 +38,19 @@ const Tick = () => (
  * Five-step project brief. Answers live in state and travel as hidden inputs, so every step
  * submits the same form; the server action re-validates everything with the Zod schema.
  */
-/** `replyWindow` and `showPlaceholders` come from site settings (server). */
-export function BriefForm({ replyWindow = "", showPlaceholders = false }: { replyWindow?: string; showPlaceholders?: boolean }) {
+/**
+ * `replyWindow` and `showPlaceholders` come from site settings (server); `labels` from
+ * Admin → Strings (defaults: today's copy).
+ */
+export function BriefForm({
+  replyWindow = "",
+  showPlaceholders = false,
+  labels: L = BRIEF_LABEL_DEFAULTS,
+}: {
+  replyWindow?: string;
+  showPlaceholders?: boolean;
+  labels?: BriefLabels;
+}) {
   const [state, formAction, pending] = useActionState(submitBrief, INITIAL_FORM_STATE);
   const [step, setStep] = useState(1);
   const [v, setV] = useState<BriefValues>(EMPTY_BRIEF);
@@ -103,7 +114,7 @@ export function BriefForm({ replyWindow = "", showPlaceholders = false }: { repl
       }
     }
     if (!consent) {
-      setError({ message: CONSENT_ERROR, focusId: "brief-consent" });
+      setError({ message: L["form.contact.err.consent"], focusId: "brief-consent" });
       return;
     }
     setError(null);
@@ -147,14 +158,16 @@ export function BriefForm({ replyWindow = "", showPlaceholders = false }: { repl
             </svg>
           </span>
           <h2 ref={sentRef} tabIndex={-1} className={s.stq} style={{ margin: 0, fontSize: "clamp(34px, 3.6vw, 52px)" }}>
-            {firstName ? `Thanks, ${firstName}.` : "Thanks."}
+            {firstName ? fmt(L["form.contact.success.title"], { first: firstName }) : "Thanks."}
           </h2>
           <p className="lead" style={{ margin: 0 }}>
-            We&apos;ll reply to {v.email.trim() || "your inbox"} with next steps.
+            {fmt(L["form.contact.success.reply_to"], { email: v.email.trim() || "your inbox" })}
           </p>
           {server.ref ? (
             <p style={{ margin: 0, color: "var(--ink2)" }}>
-              Your reference: <strong>{server.ref}</strong>
+              {around(L["form.contact.success.reference"], "{ref}", () => (
+                <strong>{server.ref}</strong>
+              ))}
             </p>
           ) : null}
           {replyWindow ? (
@@ -164,17 +177,17 @@ export function BriefForm({ replyWindow = "", showPlaceholders = false }: { repl
           ) : null}
           <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 8 }}>
             <Link href="/work" className="btn bp">
-              See our work
+              {L["form.contact.success.see_work"]}
             </Link>
             <button type="button" className="btn bs" onClick={restart}>
-              Start another inquiry
+              {L["form.contact.success.again"]}
             </button>
           </div>
         </div>
       ) : null}
 
-      <form onSubmit={onSubmit} noValidate hidden={sent} aria-label="Project brief">
-        <ol className={s.progress} aria-label="Progress">
+      <form onSubmit={onSubmit} noValidate hidden={sent} aria-label={L["form.contact.aria"]}>
+        <ol className={s.progress} aria-label={L["form.contact.progress_aria"]}>
           {BRIEF_STEPS.map((label, i) => {
             const n = i + 1;
             return (
@@ -189,7 +202,7 @@ export function BriefForm({ replyWindow = "", showPlaceholders = false }: { repl
         {step === 1 ? (
           <div className="swap">
             <h2 id={HEADING_ID} ref={headingRef} tabIndex={-1} className={s.stq}>
-              What do you need?
+              {L["form.contact.step.type"]}
             </h2>
             <div className={s.options} role="group" aria-labelledby={HEADING_ID} aria-describedby={describedBy}>
               {PROJECT_TYPES.map((t, i) => (
@@ -216,10 +229,10 @@ export function BriefForm({ replyWindow = "", showPlaceholders = false }: { repl
         {step === 2 ? (
           <div className="swap">
             <h2 id={HEADING_ID} ref={headingRef} tabIndex={-1} className={s.stq}>
-              What&apos;s in scope?
+              {L["form.contact.step.scope"]}
             </h2>
             <p className={s.label} id="brief-scope-l">
-              Pick any that apply
+              {L["form.contact.step.scope_hint"]}
             </p>
             <div className={s.chips} role="group" aria-labelledby="brief-scope-l">
               {SCOPES.map((scope) => {
@@ -238,7 +251,7 @@ export function BriefForm({ replyWindow = "", showPlaceholders = false }: { repl
               })}
             </div>
             <p className={s.label} id="brief-budget-l" style={{ marginTop: 32 }}>
-              Budget, in USD
+              {L["form.contact.budget_label"]}
             </p>
             <div className={s.chips} role="group" aria-labelledby="brief-budget-l" aria-describedby={describedBy}>
               {BUDGETS.map((budget, i) => (
@@ -261,7 +274,7 @@ export function BriefForm({ replyWindow = "", showPlaceholders = false }: { repl
         {step === 3 ? (
           <div className="swap">
             <h2 id={HEADING_ID} ref={headingRef} tabIndex={-1} className={s.stq}>
-              When would you like to start?
+              {L["form.contact.step.timeline"]}
             </h2>
             <div className={s.options} role="group" aria-labelledby={HEADING_ID} aria-describedby={describedBy}>
               {TIMELINES.map((t, i) => (
@@ -283,14 +296,14 @@ export function BriefForm({ replyWindow = "", showPlaceholders = false }: { repl
               ))}
             </div>
             <label className={s.label} htmlFor="brief-deadline" style={{ marginTop: 28 }}>
-              Hard deadline, if any
+              {L["form.contact.deadline_label"]}
             </label>
             <input
               id="brief-deadline"
               className={s.input}
               type="text"
               maxLength={60}
-              placeholder="For example, a launch event on 1 June"
+              placeholder={L["form.contact.deadline_placeholder"]}
               value={v.deadline}
               onChange={(e) => update({ deadline: e.target.value })}
             />
@@ -300,12 +313,12 @@ export function BriefForm({ replyWindow = "", showPlaceholders = false }: { repl
         {step === 4 ? (
           <div className="swap">
             <h2 id={HEADING_ID} ref={headingRef} tabIndex={-1} className={s.stq}>
-              How do we reach you?
+              {L["form.contact.step.details"]}
             </h2>
             <div className={s.pair}>
               <div>
                 <label className={s.label} htmlFor="brief-name">
-                  Name
+                  {L["form.common.name"]}
                 </label>
                 <input
                   id="brief-name"
@@ -322,7 +335,7 @@ export function BriefForm({ replyWindow = "", showPlaceholders = false }: { repl
               </div>
               <div>
                 <label className={s.label} htmlFor="brief-email">
-                  Email
+                  {L["form.common.email"]}
                 </label>
                 <input
                   id="brief-email"
@@ -340,7 +353,7 @@ export function BriefForm({ replyWindow = "", showPlaceholders = false }: { repl
               </div>
             </div>
             <label className={s.label} htmlFor="brief-company" style={{ marginTop: 16 }}>
-              Company, optional
+              {L["form.contact.company"]}
             </label>
             <input
               id="brief-company"
@@ -352,7 +365,7 @@ export function BriefForm({ replyWindow = "", showPlaceholders = false }: { repl
               onChange={(e) => update({ company: e.target.value })}
             />
             <label className={s.label} htmlFor="brief-message" style={{ marginTop: 16 }}>
-              Anything else we should know?
+              {L["form.contact.message"]}
             </label>
             <textarea id="brief-message" className={s.input} maxLength={4000} value={v.message} onChange={(e) => update({ message: e.target.value })} />
           </div>
@@ -361,15 +374,15 @@ export function BriefForm({ replyWindow = "", showPlaceholders = false }: { repl
         {step === 5 ? (
           <div className="swap">
             <h2 id={HEADING_ID} ref={headingRef} tabIndex={-1} className={s.stq}>
-              Check and send
+              {L["form.contact.step.review"]}
             </h2>
             <dl className={s.summary}>
               {summary.map(([label, value, n]) => (
                 <div key={label}>
                   <dt>{label}</dt>
                   <dd>{value}</dd>
-                  <button type="button" className={s.edit} onClick={() => go(n)} aria-label={`Edit ${label.toLowerCase()}`}>
-                    Edit
+                  <button type="button" className={s.edit} onClick={() => go(n)} aria-label={`${L["form.common.edit"]} ${label.toLowerCase()}`}>
+                    {L["form.common.edit"]}
                   </button>
                 </div>
               ))}
@@ -389,7 +402,9 @@ export function BriefForm({ replyWindow = "", showPlaceholders = false }: { repl
                 }}
               />
               <label htmlFor="brief-consent">
-                I agree to the <Link href="/privacy">privacy notice</Link>. We use these answers only to reply to this inquiry.
+                {around(L["form.contact.consent"], "privacy notice", (m) => (
+                  <Link href="/privacy">{m}</Link>
+                ))}
               </label>
             </div>
             <div className={s.consent} style={{ borderTop: 0, paddingTop: 0, marginTop: 14 }}>
@@ -427,7 +442,7 @@ export function BriefForm({ replyWindow = "", showPlaceholders = false }: { repl
           <div ref={serverErrRef} tabIndex={-1} className={s.error} role="alert">
             <ErrorIcon />
             <div>
-              {serverError.message ?? "Something went wrong. Please try again."}
+              {serverError.message ?? L["form.common.err.generic"]}
               {serverError.fieldErrors ? (
                 <ul>
                   {Object.entries(serverError.fieldErrors).map(([field, msg]) => (
@@ -447,18 +462,29 @@ export function BriefForm({ replyWindow = "", showPlaceholders = false }: { repl
           {step > 1 ? (
             <button type="button" className="btn bs" onClick={() => go(step - 1)}>
               <BackIcon />
-              Back
+              {L["form.common.back"]}
             </button>
           ) : null}
-          <span className={s.note}>
-            Step {step} of {STEP_COUNT}
-          </span>
+          <span className={s.note}>{fmt(L["form.contact.step_counter"], { n: step, total: STEP_COUNT })}</span>
           <button type="submit" className="btn bp" disabled={pending}>
-            {step < STEP_COUNT ? "Continue" : pending ? "Sending..." : "Send inquiry"}
+            {step < STEP_COUNT ? L["form.common.continue"] : pending ? "Sending..." : L["form.contact.submit"]}
           </button>
         </div>
       </form>
     </div>
+  );
+}
+
+/** `text` with its first `marker` swapped for `wrap(marker)` (a link, bold); no marker: the text alone. */
+function around(text: string, marker: string, wrap: (m: string) => ReactNode): ReactNode {
+  const i = text.indexOf(marker);
+  if (i < 0) return text;
+  return (
+    <>
+      {text.slice(0, i)}
+      {wrap(marker)}
+      {text.slice(i + marker.length)}
+    </>
   );
 }
 
