@@ -48,10 +48,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   ]);
   const total = Object.values(counts).reduce((a, b) => a + (b ?? 0), 0);
   const keep = { job, q };
+  const csvParams = new URLSearchParams(Object.entries({ job, q, stage: view === "list" ? stage : undefined }).filter((e): e is [string, string] => Boolean(e[1])));
+  const csv = `/api/admin/applications.csv${csvParams.size ? `?${csvParams}` : ""}`;
 
   return (
     <>
       <PageHead title="Applications" lead="Everyone who applied, by stage. Open one to read the answers, move it along and email the applicant.">
+        <a className="btn bs a-btn" href={csv} download>
+          Export CSV
+        </a>
         <Link className="btn bs a-btn" href="/admin/forms">
           Application forms
         </Link>

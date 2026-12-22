@@ -106,6 +106,13 @@
       "when": 1797925051255,
       "tag": "0014_nav_drop_team",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1797926728258,
+      "tag": "0015_job_offer_social_media",
+      "breakpoints": true
     }
   ]
 }

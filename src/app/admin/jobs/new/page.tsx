@@ -30,6 +30,7 @@ export default async function Page() {
           responsibilities: [],
           requirements: [],
           niceToHave: [],
+          offer: [],
           process: HIRING_STEPS.map((s) => ({ ...s })),
           pay: "",
           postedOn: "",

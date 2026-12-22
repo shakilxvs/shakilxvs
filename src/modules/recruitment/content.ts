@@ -23,15 +23,6 @@ export const HIRING_STEPS: HiringStep[] = [
   { title: "Offer", text: "Then onboarding in the team hub." },
 ];
 
-/** After you apply: the stages an application moves through. */
-export const APPLICATION_PIPELINE: HiringStep[] = [
-  { title: "Applied", text: "Your answers are with us." },
-  { title: "Screening", text: "We reply either way." },
-  { title: "Interview", text: "Talk with the people you would work with." },
-  { title: "Offer", text: "Terms agreed in writing." },
-  { title: "Onboarding", text: "An invite to the team hub." },
-];
-
 const SAMPLE = {
   location: "Remote",
   remote: "remote",

@@ -44,6 +44,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           responsibilities: r.responsibilities,
           requirements: r.requirements,
           niceToHave: r.niceToHave,
+          offer: r.offer,
           process: r.process,
           pay: r.pay ?? "",
           postedOn: r.postedOn ?? "",

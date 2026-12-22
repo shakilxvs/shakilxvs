@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHead, fmtDate } from "@/components/admin/ui";
-import type { AnswerSnapshot } from "@/lib/db/schema";
 import { requireAdmin } from "@/modules/admin/context";
 import { inviteState } from "@/modules/people/invite-token";
 import { adminGetApplication } from "@/modules/recruitment/applications-admin";
+import { answerText } from "@/modules/recruitment/applications-csv";
 import { STAGE_LABELS } from "@/modules/recruitment/stages";
 import {
   ArchiveForm,
@@ -23,13 +23,6 @@ import "../applications.css";
 export const metadata: Metadata = { title: "Application" };
 
 const fmtBytes = (n: number) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
-
-function answerText(a: AnswerSnapshot): string {
-  if (a.value === null || a.value === "") return "";
-  if (a.type === "consent") return a.value ? "Agreed" : "Not agreed";
-  if (Array.isArray(a.value)) return a.value.join(", ");
-  return String(a.value);
-}
 
 type Detail = NonNullable<Awaited<ReturnType<typeof adminGetApplication>>>;
 

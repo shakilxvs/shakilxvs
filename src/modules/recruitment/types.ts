@@ -25,6 +25,8 @@ export type Job = {
   responsibilities: string[];
   requirements: string[];
   niceToHave: string[];
+  /** What the studio provides. Optional in the seed; empty hides the section. */
+  offer?: string[];
   process: HiringStep[];
   /** Verified pay band. Never invent one: leave it out until the owner sets it. */
   pay?: string;
