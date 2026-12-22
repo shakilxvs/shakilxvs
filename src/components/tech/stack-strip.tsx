@@ -1,14 +1,14 @@
-import { TECH_ICON_PATHS } from "@/modules/tech/icons";
+import { TECH_ICON_FILES } from "@/modules/tech/icon-files";
 import { resolveStack, type Tech } from "@/modules/tech/registry";
 import x from "./stack-strip.module.css";
 
 /** A technology's logo (Simple Icons, CC0), drawn in currentColor. Nothing when it has none. */
 export function TechLogo({ tech, size = 18, className }: { tech: Tech | undefined; size?: number; className?: string }) {
-  const d = tech?.icon ? TECH_ICON_PATHS[tech.icon] : undefined;
-  if (!d) return null;
+  const file = tech?.icon ? TECH_ICON_FILES[tech.icon] : undefined;
+  if (!file) return null;
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} className={className} aria-hidden="true" focusable="false">
-      <path d={d} fill="currentColor" />
+      <use href={`${file}#i`} fill="currentColor" />
     </svg>
   );
 }
