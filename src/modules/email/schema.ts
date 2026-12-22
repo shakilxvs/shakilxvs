@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { index, integer, jsonb, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 // Relative path: drizzle-kit doesn't read tsconfig aliases.
 import { users } from "../../lib/db/schema/auth";
 
@@ -23,6 +23,8 @@ export const EMAIL_STATUSES = [
   "complained",
   "failed",
   "suppressed", // not sent: the address is on email_suppressions (bounce, complaint, unsubscribe, manual)
+  "scheduled", // accepted by Resend with a send time (composer "Schedule"); webhooks move it on
+  "cancelled", // a scheduled email cancelled before its time
 ] as const;
 export type EmailStatus = (typeof EMAIL_STATUSES)[number];
 export const emailStatusEnum = pgEnum("email_status", EMAIL_STATUSES);
@@ -42,6 +44,8 @@ export const emailLog = pgTable(
     toHash: text("to_hash").notNull(),
     toDomain: text("to_domain").notNull(),
     status: emailStatusEnum("status").notNull(),
+    /** People this one message went to (to + cc + bcc). The daily cap counts each of them. */
+    recipientCount: integer("recipient_count").notNull().default(1),
     idempotencyKey: text("idempotency_key").notNull(),
     tags: jsonb("tags").$type<Record<string, string>>().notNull().default(sql`'{}'::jsonb`),
     events: jsonb("events").$type<EmailLogEvent[]>().notNull().default(sql`'[]'::jsonb`),
@@ -72,7 +76,15 @@ export type EmailQueuePayload = {
   tags?: Record<string, string>;
   /** Extra headers (List-Unsubscribe on broadcasts). */
   headers?: Record<string, string>;
+  /** More "To" addresses after the first (to_address), and copies. */
+  to?: string[];
+  cc?: string[];
+  bcc?: string[];
+  attachments?: EmailAttachment[];
 };
+
+/** A file sent with an email. Resend fetches it from `url` (a media library file). */
+export type EmailAttachment = { filename: string; url: string; bytes: number };
 
 /** Overflow past the daily free-tier cap. Drained by drainEmailQueue(); rows are deleted once sent. */
 export const emailQueue = pgTable(
@@ -199,4 +211,67 @@ export const broadcasts = pgTable(
     ...timestamps,
   },
   (t) => [index("broadcasts_created_at_idx").on(t.createdAt)],
+);
+
+// ---------------------------------------------------------------- composer
+
+/** A saved signature (Admin → Email → Signatures). One may be the default for new emails. */
+export const emailSignatures = pgTable(
+  "email_signatures",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** What the admin calls it, e.g. "Founder" or "Billing". */
+    label: text("label").notNull(),
+    fullName: text("full_name").notNull(),
+    title: text("title").notNull().default(""),
+    company: text("company").notNull().default(""),
+    imageUrl: text("image_url").notNull().default(""),
+    imageShape: text("image_shape").$type<"round" | "square">().notNull().default("round"),
+    phone: text("phone").notNull().default(""),
+    email: text("email").notNull().default(""),
+    website: text("website").notNull().default(""),
+    links: jsonb("links").$type<{ label: string; href: string }[]>().notNull().default(sql`'[]'::jsonb`),
+    socials: jsonb("socials").$type<{ label: string; href: string }[]>().notNull().default(sql`'[]'::jsonb`),
+    isDefault: boolean("is_default").notNull().default(false),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    ...timestamps,
+  },
+  (t) => [uniqueIndex("email_signatures_one_default").on(t.isDefault).where(sql`${t.isDefault}`)],
+);
+
+export const COMPOSITION_KINDS = ["draft", "template"] as const;
+export type CompositionKind = (typeof COMPOSITION_KINDS)[number];
+export const compositionKindEnum = pgEnum("email_composition_kind", COMPOSITION_KINDS);
+export const COMPOSITION_STATES = ["open", "scheduled", "cancelled"] as const;
+export type CompositionState = (typeof COMPOSITION_STATES)[number];
+export const compositionStateEnum = pgEnum("email_composition_state", COMPOSITION_STATES);
+
+/**
+ * Composer drafts and saved templates. Body is the editor's blocks (src/modules/email/rich.ts).
+ * A draft is deleted once it is sent; a scheduled one stays (state "scheduled") so it can be
+ * cancelled until its time.
+ */
+export const emailCompositions = pgTable(
+  "email_compositions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    kind: compositionKindEnum("kind").notNull(),
+    state: compositionStateEnum("state").notNull().default("open"),
+    /** Template name (templates only). */
+    name: text("name").notNull().default(""),
+    subject: text("subject").notNull().default(""),
+    preheader: text("preheader").notNull().default(""),
+    toList: text("to_list").array().notNull().default(sql`'{}'::text[]`),
+    ccList: text("cc_list").array().notNull().default(sql`'{}'::text[]`),
+    bccList: text("bcc_list").array().notNull().default(sql`'{}'::text[]`),
+    body: jsonb("body").$type<unknown[]>().notNull().default(sql`'[]'::jsonb`),
+    /** null = no signature. */
+    signatureId: uuid("signature_id").references(() => emailSignatures.id, { onDelete: "set null" }),
+    attachments: jsonb("attachments").$type<EmailAttachment[]>().notNull().default(sql`'[]'::jsonb`),
+    scheduledFor: timestamp("scheduled_for", { withTimezone: true }),
+    providerMessageId: text("provider_message_id"),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    ...timestamps,
+  },
+  (t) => [index("email_compositions_kind_idx").on(t.kind, t.state, t.updatedAt)],
 );

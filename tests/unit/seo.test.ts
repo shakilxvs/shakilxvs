@@ -53,6 +53,12 @@ describe("pageMetadata", () => {
     expect(images(pageMetadata({ title: "T", description: "d", path: "/t", image: "/x.png" }))?.[0]).toMatchObject({ url: "/x.png" });
   });
 
+  it("leaves images out for routes with their own opengraph-image file, unless the CMS sets one", () => {
+    const og = (m: ReturnType<typeof pageMetadata>) => m.openGraph as { images?: { url: string }[] };
+    expect(og(pageMetadata({ title: "T", description: "d", path: "/work/x", fileImage: true }))).not.toHaveProperty("images");
+    expect(og(pageMetadata({ title: "T", description: "d", path: "/work/x", fileImage: true, image: "/cms.png" })).images?.[0]).toMatchObject({ url: "/cms.png" });
+  });
+
   it("can keep a page out of search", () => {
     expect(pageMetadata({ title: "S", description: "d", path: "/s", noindex: true }).robots).toMatchObject({ index: false });
   });

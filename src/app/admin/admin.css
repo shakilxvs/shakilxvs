@@ -3,42 +3,61 @@
  * tables). Every class is prefixed `a-` so nothing leaks into or from the public site.
  */
 @layer components {
+  /* ---- Chrome: sidebar, top bar, drawer ---- */
   .a-shell {
+    --a-side-w: 256px;
     display: grid;
-    grid-template-columns: 264px minmax(0, 1fr);
+    grid-template-columns: var(--a-side-w) minmax(0, 1fr);
     min-height: 100dvh;
     font-size: 15px;
     line-height: 1.5;
-    /* The sidebar column stays tinted below the sticky sidebar on long pages. */
-    background: linear-gradient(to right, var(--bg2) 264px, var(--bg) 264px);
+    /* The sidebar colour runs the full page height, even past a short sticky column. */
+    background: linear-gradient(to right, var(--bg2) var(--a-side-w), var(--bg) 0);
   }
+  .a-col {
+    min-width: 0;
+  }
+  /* Full-height column: brand, then the nav list (the only part that scrolls), then the account. */
   .a-side {
-    position: sticky;
-    top: 0;
-    align-self: start;
-    height: 100dvh;
-    overflow-y: auto;
-    background: var(--bg2);
     display: flex;
     flex-direction: column;
-    gap: 24px;
-    padding: 20px 14px 18px;
+    min-height: 0;
+    background: var(--bg2);
+  }
+  .a-side-desk {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    border-right: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
   }
   .a-brand {
+    flex: none;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 2px 8px;
+    min-height: 64px;
+    padding: 0 22px;
   }
   .a-brand a {
     color: var(--ink);
     text-decoration: none;
+    border-radius: 8px;
+  }
+  .a-nav-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 4px 12px 16px;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--ink3) 35%, transparent)
+      transparent;
+    /* Soft edge where the list runs under the pinned account block. */
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent);
   }
   .a-nav {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 1px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -46,105 +65,140 @@
   .a-ni {
     display: flex;
     align-items: center;
-    gap: 12px;
-    min-height: 42px;
-    padding: 0 12px;
-    border-radius: var(--r1);
+    gap: 11px;
+    min-height: 38px;
+    padding: 0 10px;
+    border-radius: 10px;
     text-decoration: none;
-    font-size: 15px;
+    font-size: 14.5px;
     font-weight: 500;
     color: var(--ink2);
     transition:
       background-color var(--d1),
       color var(--d1);
   }
-  .a-ni:hover {
-    background: var(--surface);
-    color: var(--ink);
-  }
-  .a-ni[aria-current="page"] {
-    background: var(--accent-soft);
-    color: var(--accent);
-    font-weight: 600;
-  }
   .a-ni svg {
     flex: none;
+    width: 18px;
+    height: 18px;
+    color: var(--ink3);
+    transition: color var(--d1);
+  }
+  .a-ni:hover {
+    background: color-mix(in srgb, var(--surface) 70%, transparent);
+    color: var(--ink);
+  }
+  .a-ni:hover svg {
+    color: var(--ink2);
+  }
+  .a-ni[aria-current="page"] {
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow:
+      0 1px 2px rgba(20, 17, 43, 0.06),
+      inset 0 0 0 1px color-mix(in srgb, var(--line) 60%, transparent);
+  }
+  .a-ni[aria-current="page"] svg {
+    color: var(--accent);
   }
   .a-cnt {
     margin-left: auto;
-    min-width: 24px;
-    padding: 2px 8px;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 7px;
     border-radius: 999px;
-    background: var(--surface);
-    color: var(--ink2);
-    font-size: 12.5px;
-    font-weight: 600;
-    text-align: center;
-  }
-  .a-ni[aria-current="page"] .a-cnt {
-    color: var(--accent);
-  }
-  .a-group {
-    margin: 10px 12px 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent);
+    color: var(--accent-ink);
     font-size: 12px;
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+  }
+  .a-group {
+    margin: 18px 10px 6px;
+    font-size: 12.5px;
+    font-weight: 600;
     color: var(--ink3);
   }
-  .a-foot {
-    margin-top: auto;
+  /* Pinned account: never scrolls with the list. */
+  .a-acct {
+    flex: none;
     display: flex;
-    flex-direction: column;
-    gap: 14px;
+    align-items: center;
+    gap: 4px;
+    margin: 0 10px 10px;
+    padding: 8px 6px 8px 8px;
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 70%, transparent);
   }
-  .a-who {
+  .a-acct-id {
+    flex: 1;
+    min-width: 0;
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 12px 6px 0;
-    border-top: 1px solid var(--line);
+    padding: 2px;
+    border-radius: 10px;
+    color: var(--ink);
+    text-decoration: none;
   }
   .a-av {
     flex: none;
-    width: 38px;
-    height: 38px;
+    width: 34px;
+    height: 34px;
     border-radius: 999px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     background: var(--ink);
     color: var(--bg);
-    font: 600 13px/1 var(--font-sans);
+    font: 600 12.5px/1 var(--font-sans);
   }
-  .a-who-t {
+  .a-acct-t {
     min-width: 0;
-    flex: 1;
     display: flex;
     flex-direction: column;
-    font-size: 13px;
+    font-size: 12.5px;
     line-height: 1.35;
+    color: var(--ink3);
   }
-  .a-who-t strong {
-    font-size: 14px;
+  .a-acct-t strong {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .a-who-t span {
-    color: var(--ink3);
+  .a-acct-2fa {
+    color: var(--ok);
+    font-weight: 600;
   }
+  .a-acct-id:hover strong {
+    color: var(--accent);
+  }
+
   .a-top {
     position: sticky;
     top: 0;
-    z-index: 5;
+    z-index: 20;
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 14px 40px;
-    min-height: 72px;
-    border-bottom: 1px solid var(--line);
-    background: var(--bg);
+    min-height: 64px;
+    padding: 10px 32px;
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    backdrop-filter: saturate(1.4) blur(12px);
+  }
+  .a-top-tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
   }
   .a-crumb {
     flex: 1;
@@ -154,6 +208,11 @@
     gap: 8px;
     font-size: 14px;
     color: var(--ink3);
+    white-space: nowrap;
+  }
+  .a-crumb > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .a-crumb a {
     color: var(--ink3);
@@ -167,72 +226,171 @@
     font-weight: 600;
   }
   .a-srch {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    min-height: 44px;
-    padding: 0 16px;
+    min-height: 40px;
+    min-width: 232px;
+    padding: 0 8px 0 14px;
     border: 0;
     border-radius: 999px;
     background: var(--bg2);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 60%, transparent);
     color: var(--ink3);
-    font: 500 15px var(--font-sans);
+    font: 500 14.5px var(--font-sans);
     cursor: pointer;
-    min-width: 220px;
+    transition: color var(--d1);
   }
   .a-srch:hover {
     color: var(--ink);
   }
   .a-srch kbd {
     margin-left: auto;
-    font: 500 12px var(--font-sans);
-    padding: 2px 6px;
-    border: 1px solid var(--line);
-    border-radius: 6px;
+    font: 600 11.5px/1 var(--font-sans);
+    padding: 5px 7px;
+    border-radius: 7px;
+    background: var(--surface);
+    color: var(--ink3);
+    box-shadow: inset 0 0 0 1px var(--line);
   }
   .a-ib {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    height: 44px;
+    flex: none;
+    width: 40px;
+    height: 40px;
     border: 0;
     border-radius: 999px;
     background: transparent;
     color: var(--ink2);
     cursor: pointer;
     text-decoration: none;
+    transition:
+      background-color var(--d1),
+      color var(--d1);
   }
-  .a-ib:hover {
+  .a-ib:hover:not(:disabled) {
     background: var(--bg2);
     color: var(--ink);
   }
+  .a-acct .a-ib:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--danger) 10%, transparent);
+    color: var(--danger);
+  }
+  .a-ib:disabled {
+    opacity: 0.5;
+    cursor: progress;
+  }
+  /* Small label on hover and keyboard focus. The accessible name comes from aria-label. */
+  .a-tip {
+    position: relative;
+  }
+  .a-tip::after {
+    content: attr(data-tip);
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 8px);
+    translate: -50% 4px;
+    padding: 5px 9px;
+    border-radius: 8px;
+    background: var(--ink);
+    color: var(--bg);
+    font: 600 12.5px/1.2 var(--font-sans);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition:
+      opacity var(--d1),
+      translate var(--d1);
+    z-index: 30;
+  }
+  .a-top .a-tip::after {
+    bottom: auto;
+    top: calc(100% + 8px);
+    translate: -50% -4px;
+  }
+  .a-tip:hover::after,
+  .a-tip:focus-visible::after {
+    opacity: 1;
+    translate: -50% 0;
+  }
+  .a-menu,
+  .a-drawer {
+    display: none;
+  }
+  .a-drawer[open] {
+    display: block;
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(300px, 86vw);
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    transition:
+      translate 220ms var(--ease),
+      overlay 220ms allow-discrete,
+      display 220ms allow-discrete;
+    @starting-style {
+      translate: -100% 0;
+    }
+  }
+  .a-drawer::backdrop {
+    background: rgba(10, 8, 30, 0.45);
+  }
+  .a-side-drawer {
+    position: relative;
+    height: 100%;
+    box-shadow: var(--sh2);
+  }
+  .a-drawer-x {
+    position: absolute;
+    top: 12px;
+    right: 10px;
+  }
+
   .a-main {
     width: 100%;
     max-width: 1280px;
-    padding: 40px 40px 88px;
+    padding: 36px 40px 88px;
   }
   .a-head {
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
-    gap: 24px;
+    gap: 16px 24px;
     flex-wrap: wrap;
     margin-bottom: 28px;
+  }
+  .a-head > div:first-child {
+    min-width: 0;
+    flex: 1 1 320px;
+  }
+  .a-head-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
   }
   .a-title {
     font-family: var(--font-display);
     font-weight: 700;
-    font-size: clamp(34px, 4vw, 52px);
-    line-height: 1.02;
-    letter-spacing: -0.04em;
+    font-size: clamp(30px, 2.6vw, 40px);
+    line-height: 1.08;
+    letter-spacing: -0.035em;
     margin: 0;
+    overflow-wrap: anywhere;
   }
   .a-lead {
-    margin: 10px 0 0;
-    font-size: 17px;
+    margin: 8px 0 0;
+    font-size: 16px;
     color: var(--ink2);
-    max-width: 62ch;
+    max-width: 66ch;
   }
   .a-card {
     background: var(--surface);
@@ -244,18 +402,22 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 20px 24px;
+    min-height: 64px;
+    padding: 14px 22px;
     border-bottom: 1px solid var(--line);
   }
   .a-card-h h2 {
     margin: 0;
     font-family: var(--font-display);
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 700;
     letter-spacing: -0.02em;
   }
+  .a-card-h .a-hint {
+    font-weight: 500;
+  }
   .a-card-b {
-    padding: 20px 24px;
+    padding: 20px 22px;
   }
   .a-kp {
     display: grid;
@@ -291,6 +453,13 @@
   .a-tbl-wrap {
     overflow-x: auto;
   }
+  /* Row hover tints stay inside the card's rounded corners. */
+  .a-card > .a-tbl-wrap:last-child {
+    border-radius: 0 0 var(--r2) var(--r2);
+  }
+  .a-card > .a-tbl-wrap:only-child {
+    border-radius: var(--r2);
+  }
   /* A fieldset is min-content wide by default, which defeats the scroll wrapper above. */
   .a-shell fieldset {
     min-width: 0;
@@ -307,17 +476,25 @@
   }
   .a-tbl th {
     text-align: left;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 600;
     color: var(--ink3);
-    padding: 12px 20px;
+    padding: 11px 20px;
     border-bottom: 1px solid var(--line);
     white-space: nowrap;
   }
   .a-tbl td {
-    padding: 14px 20px;
-    border-bottom: 1px solid var(--line);
+    padding: 13px 20px;
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
     vertical-align: middle;
+    transition: background-color var(--d1);
+  }
+  .a-tbl tbody tr:hover td {
+    background: color-mix(in srgb, var(--bg2) 55%, transparent);
+  }
+  .a-tbl td:first-child,
+  .a-tbl th:first-child {
+    padding-left: 22px;
   }
   .a-tbl tr:last-child td {
     border-bottom: 0;
@@ -341,9 +518,9 @@
     white-space: nowrap;
   }
   .a-btn {
-    min-height: 44px;
+    min-height: 42px;
     padding: 0 20px;
-    font-size: 15px;
+    font-size: 14.5px;
   }
   .a-btn-sm {
     min-height: 36px;
@@ -407,12 +584,46 @@
     margin-bottom: 16px;
   }
   .a-filters .input {
-    min-height: 44px;
+    min-height: 42px;
+    font-size: 15px;
   }
   .a-empty {
-    padding: 48px 24px;
+    padding: 52px 24px;
     text-align: center;
-    color: var(--ink3);
+    color: var(--ink2);
+    text-wrap: balance;
+  }
+  /* Segmented tabs (status filters, Active/Archived). Links need flex to centre like buttons. */
+  .a-shell .seg {
+    max-width: 100%;
+    padding: 4px;
+    gap: 2px;
+    align-items: center;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .a-shell .sg {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 14px;
+    font-size: 14.5px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .a-shell .sg .a-hint {
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .a-shell .sg:focus-visible {
+    outline-offset: 0;
+  }
+  .a-ni:focus-visible,
+  .a-acct-id:focus-visible {
+    outline-offset: -2px;
   }
 
   /* Editor */
@@ -451,8 +662,12 @@
     margin-top: 0;
   }
   .a-fields .input {
-    min-height: 46px;
+    min-height: 44px;
     font-size: 15px;
+  }
+  /* A label's hint sits close to it; the control gets a little more room. */
+  .a-shell .field > .a-hint {
+    margin-top: -4px;
   }
   .a-fields textarea.input {
     min-height: 120px;
@@ -478,6 +693,7 @@
     font: 500 15px/1.4 var(--font-sans);
   }
   .a-check input {
+    flex: none;
     width: 20px;
     height: 20px;
     margin: 1px 0 0;
@@ -508,7 +724,11 @@
   }
   .a-md textarea.input {
     min-height: 360px;
-    font: 400 14.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+    font:
+      400 14.5px/1.6 ui-monospace,
+      SFMono-Regular,
+      Menlo,
+      monospace;
   }
   .a-preview {
     min-height: 360px;
@@ -553,7 +773,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
     gap: 8px;
-    align-items: start;
+    align-items: center;
   }
   .a-img {
     display: flex;
@@ -657,6 +877,33 @@
     color: var(--ink3);
     font-size: 13px;
   }
+  .a-cmd-list a[aria-selected="true"] small {
+    color: inherit;
+  }
+  .a-cmd-empty {
+    margin: 0;
+    padding: 36px 24px;
+    text-align: center;
+    color: var(--ink2);
+  }
+  .a-cmd-foot {
+    display: flex;
+    gap: 18px;
+    margin: 0;
+    padding: 10px 18px;
+    border-top: 1px solid var(--line);
+    font-size: 12.5px;
+    color: var(--ink3);
+  }
+  .a-cmd-foot kbd {
+    display: inline-block;
+    min-width: 20px;
+    padding: 2px 5px;
+    border-radius: 5px;
+    background: var(--bg2);
+    font: 600 11.5px/1.2 var(--font-sans);
+    text-align: center;
+  }
 
   @media (max-width: 1100px) {
     .a-editor,
@@ -675,41 +922,66 @@
       grid-template-columns: 1fr;
       background: var(--bg);
     }
-    .a-side {
-      position: static;
-      height: auto;
-      padding: 14px 16px;
-      gap: 12px;
+    .a-side-desk {
+      display: none;
     }
-    .a-nav {
-      flex-direction: row;
-      overflow-x: auto;
-      gap: 4px;
-      padding-bottom: 6px;
+    .a-menu {
+      display: inline-flex;
+      margin-left: -6px;
     }
     .a-ni {
-      flex: none;
       min-height: 44px;
     }
-    .a-group,
-    .a-who,
-    .a-hm {
+    .a-hm,
+    .a-crumb-mid,
+    .a-crumb-sep {
       display: none !important;
     }
-    .a-foot {
-      flex-direction: row;
-      margin: 0;
-    }
     .a-top {
-      position: static;
-      padding: 10px 16px;
-      min-height: 0;
+      gap: 4px;
+      min-height: 56px;
+      padding: 8px 12px;
+    }
+    .a-top-tools {
+      gap: 2px;
     }
     .a-srch {
       min-width: 0;
+      width: 40px;
+      padding: 0;
+      justify-content: center;
+      background: transparent;
+      box-shadow: none;
+      color: var(--ink2);
+    }
+    /* Icon only on phones; the word stays as the button's name. */
+    .a-srch-t {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .a-srch-k {
+      display: none;
     }
     .a-main {
-      padding: 24px 16px 56px;
+      padding: 24px 16px 64px;
+    }
+    .a-btn {
+      min-height: 44px;
+    }
+    /* Narrow tables scroll sideways inside their card instead of squeezing every column. */
+    .a-tbl td:not(:first-child),
+    .a-tbl th {
+      white-space: nowrap;
+    }
+    .a-tbl td:first-child {
+      min-width: 168px;
+    }
+    .a-cmd-foot {
+      display: none;
     }
     .a-kp {
       grid-template-columns: 1fr 1fr;
@@ -746,4 +1018,29 @@
   .a-feed li:first-child {
     border-top: 0;
   }
+}
+
+@layer components {
+  /* Code, JSON and keys: one monospace stack instead of the browser's Courier. */
+  .a-shell :where(code, kbd, pre, samp) {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+  }
+}
+
+/*
+ * Outside the layers on purpose: the shared appearance button styles itself with utilities, and in the
+ * top bar it should look like the other icon buttons (no ring, same 40px size).
+ */
+.a-top .a-theme > button[data-theme-button] {
+  width: 40px;
+  height: 40px;
+  box-shadow: none;
+}
+.a-top .a-theme > button[data-theme-button]:hover {
+  background: var(--bg2);
+}
+.a-top .a-theme > button[data-theme-button][aria-expanded="true"] {
+  background: var(--ink);
+  color: var(--bg);
 }

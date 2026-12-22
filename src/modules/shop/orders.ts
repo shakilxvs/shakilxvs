@@ -1,6 +1,7 @@
 import { and, asc, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import type { Db } from "@/lib/db";
 import { isUniqueViolation } from "@/modules/admin/state";
+import { t } from "@/modules/site/strings";
 import { priceCart, type CartIssue, type CartLine, type PricedCart } from "./cart";
 import { dbCatalogueFor, type ShopConfig } from "./repo";
 import { orderEvents, orderItems, orders, productVariants, type OrderStatus, type ShippingAddress } from "./schema";
@@ -29,25 +30,27 @@ export type PlaceResult =
 export async function placeOrder(
   db: Db,
   input: { lines: CartLine[]; customer: Customer },
-  opts: { includeSamples: boolean; config: ShopConfig; expectedTotal?: number },
+  /** `strings`: the buyer-facing messages (Admin → Texts); defaults when omitted. */
+  opts: { includeSamples: boolean; config: ShopConfig; expectedTotal?: number; strings?: Partial<Record<string, string>> },
 ): Promise<PlaceResult> {
+  const s = opts.strings ?? {};
   const catalogue = await dbCatalogueFor(db, input.lines.map((l) => l.variantId), { includeSamples: opts.includeSamples });
-  const cart = priceCart(input.lines, catalogue);
-  if (cart.issues.length) return { ok: false, message: "Your cart changed. Please check it and try again.", issues: cart.issues };
-  if (!cart.lines.length) return { ok: false, message: "Your cart is empty." };
+  const cart = priceCart(input.lines, catalogue, s);
+  if (cart.issues.length) return { ok: false, message: t(s, "shop.checkout.err.cart_changed"), issues: cart.issues };
+  if (!cart.lines.length) return { ok: false, message: t(s, "shop.cart.empty") };
 
   const c = input.customer;
   let zone: ShopConfig["zones"][number] | null = null;
   if (cart.hasPhysical) {
-    if (!c.address) return { ok: false, message: "Add a delivery address.", field: "line1" };
+    if (!c.address) return { ok: false, message: t(s, "shop.checkout.err.address"), field: "line1" };
     zone = opts.config.zones.find((z) => z.code === c.zoneCode) ?? null;
-    if (!zone) return { ok: false, message: "Choose a delivery area.", field: "zone" };
+    if (!zone) return { ok: false, message: t(s, "shop.checkout.err.zone"), field: "zone" };
   }
   const shippingFee = zone?.fee ?? 0;
   const total = cart.subtotal + shippingFee;
-  if (total > MAX_ORDER_MINOR) return { ok: false, message: "That order is too large to place online. Please contact us instead." };
+  if (total > MAX_ORDER_MINOR) return { ok: false, message: t(s, "shop.checkout.err.too_large") };
   if (opts.expectedTotal !== undefined && opts.expectedTotal !== total) {
-    return { ok: false, message: "The total changed since you opened checkout. Please check it and try again." };
+    return { ok: false, message: t(s, "shop.checkout.err.total_changed") };
   }
   const free = total === 0;
   const grantNow = free && !cart.hasPhysical;

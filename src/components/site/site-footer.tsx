@@ -25,7 +25,7 @@ export async function SiteFooter() {
   const email = settings.contactEmail;
   return (
     <footer className="dk overflow-hidden border-t border-deep-line">
-      <div className="mx-auto flex max-w-[1280px] flex-col gap-16 px-10 pt-[88px] pb-9 max-[900px]:gap-14 max-[900px]:px-5 max-[900px]:pt-[72px] max-[900px]:pb-8">
+      <div className="mx-auto flex max-w-[1280px] flex-col gap-16 px-10 pt-[88px] pb-9 max-[900px]:gap-14 max-[900px]:px-5 max-[900px]:pt-[72px] max-[900px]:pb-8 max-[640px]:pb-[92px]">
         <div className="grid grid-cols-[1.1fr_1.25fr] gap-14 max-[900px]:grid-cols-1">
           <div className="flex flex-col items-start gap-6">
             <Link href="/" aria-label={s["nav.home_aria"]} className="text-on-deep! no-underline">
@@ -33,7 +33,7 @@ export async function SiteFooter() {
             </Link>
             <a
               href={`mailto:${email}`}
-              className="font-display text-[clamp(28px,3.3vw,48px)] leading-[1.05] font-bold tracking-[-0.04em] text-on-deep! no-underline hover:underline hover:decoration-lilac hover:decoration-4 hover:underline-offset-8"
+              className="inline-block max-w-full py-2 font-display text-[clamp(28px,3.3vw,48px)] leading-[1.05] font-bold [overflow-wrap:anywhere] tracking-[-0.04em] text-on-deep! no-underline hover:underline hover:decoration-lilac hover:decoration-4 hover:underline-offset-8"
             >
               {email}
             </a>
@@ -61,7 +61,7 @@ export async function SiteFooter() {
                     <li key={l.href}>
                       <Link
                         href={l.href}
-                        className="flex min-h-[38px] items-center py-1.5 text-base leading-[1.35] text-on-deep2! no-underline hover:text-on-deep! hover:underline hover:underline-offset-4"
+                        className="flex min-h-[38px] items-center py-1.5 max-[900px]:min-h-[44px] text-base leading-[1.35] text-on-deep2! no-underline hover:text-on-deep! hover:underline hover:underline-offset-4"
                       >
                         {l.label}
                       </Link>
@@ -74,12 +74,12 @@ export async function SiteFooter() {
         </div>
         <div className="flex flex-wrap justify-between gap-3 border-t border-deep-line pt-6 text-sm text-on-deep2">
           <span>{copyrightLine(footer.copyright)}</span>
-          <span className="flex flex-wrap gap-x-5 gap-y-2">
+          <span className="flex flex-wrap items-center gap-x-5 gap-y-2 max-[900px]:gap-y-0">
             {footer.legal.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
-                className="text-on-deep2! no-underline hover:text-on-deep! hover:underline"
+                className="text-on-deep2! no-underline hover:text-on-deep! hover:underline max-[900px]:inline-flex max-[900px]:min-h-[44px] max-[900px]:items-center"
               >
                 {l.label}
               </Link>

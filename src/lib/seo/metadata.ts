@@ -21,13 +21,23 @@ type PageMeta = {
   publishedTime?: string;
   /** Keep the page out of search results (samples, placeholder steps). */
   noindex?: boolean;
+  /**
+   * The route has its own `opengraph-image` file. Without an explicit `image`, `images` is left
+   * out so that file is used: in Next 16 any `openGraph.images` in page metadata, the site card
+   * included, overrides a colocated image file.
+   */
+  fileImage?: boolean;
 };
 
 /** Per-page metadata with canonical URL, Open Graph and Twitter card. */
-export function pageMetadata({ title, description, path, image, type = "website", publishedTime, noindex }: PageMeta): Metadata {
-  // A route's own opengraph-image file still wins over this (file metadata has priority), but
-  // without a default here, pages that set openGraph would ship no share image at all.
-  const images = [image ? { url: image, width: 1200, height: 630, alt: title } : { url: DEFAULT_OG.url, width: 1200, height: 630, alt: DEFAULT_OG.alt }];
+export function pageMetadata({ title, description, path, image, type = "website", publishedTime, noindex, fileImage }: PageMeta): Metadata {
+  // Page metadata beats image files, so the site card is set only for routes without their own
+  // opengraph-image file; without a default, pages that set openGraph would ship no share image.
+  const images = image
+    ? [{ url: image, width: 1200, height: 630, alt: title }]
+    : fileImage
+      ? undefined
+      : [{ url: DEFAULT_OG.url, width: 1200, height: 630, alt: DEFAULT_OG.alt }];
   return {
     title,
     description,
@@ -39,7 +49,7 @@ export function pageMetadata({ title, description, path, image, type = "website"
       siteName: SITE.name,
       locale: "en",
       type,
-      images,
+      ...(images ? { images } : {}),
       ...(publishedTime ? { publishedTime } : {}),
     },
     twitter: {

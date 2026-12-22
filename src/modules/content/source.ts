@@ -19,6 +19,15 @@ export function contentFromDb(source: Record<string, string | undefined> = proce
   return Boolean(source.DATABASE_URL);
 }
 
+/**
+ * Scopes cached content to one deployment. Vercel keeps `unstable_cache` entries across
+ * deployments, so without this a deploy whose migration or seed changed rows would keep serving
+ * the previous deployment's copy until an admin edit. Admin writes still revalidate by tag.
+ */
+export function contentCacheScope(source: Record<string, string | undefined> = process.env): string {
+  return source.VERCEL_DEPLOYMENT_ID || source.VERCEL_GIT_COMMIT_SHA || "local";
+}
+
 /** Cache tags, one per table. Admin writes call revalidateTag on them. */
 export const CONTENT_TAGS = {
   services: "content:services",
@@ -52,7 +61,7 @@ export async function readContent<T>(opts: {
 }): Promise<T> {
   if (!contentFromDb()) return opts.seed();
   try {
-    const cached = unstable_cache(() => opts.db(getDb()), [opts.tag, ...opts.key], { tags: [opts.tag] });
+    const cached = unstable_cache(() => opts.db(getDb()), [contentCacheScope(), opts.tag, ...opts.key], { tags: [opts.tag] });
     return await cached();
   } catch (err) {
     console.error(

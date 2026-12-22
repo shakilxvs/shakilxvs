@@ -4,10 +4,14 @@
  *
  * Text and screenshots are the owner's published content. Outcome numbers are not
  * included: none were verified, so case studies show "[Verified figure]" slots instead.
+ *
+ * The home page features the studio's concept projects (./concepts.ts); these client projects
+ * stay in the Work archive, unfeatured.
  */
+import { CONCEPT_PROJECTS } from "./concepts";
 import type { Project } from "./types";
 
-export const PROJECTS: Project[] = [
+const LEGACY_PROJECTS: Project[] = [
   {
     slug: "waypoint-dentistry-website",
     title: "Waypoint Dentistry Website Revamp",
@@ -34,7 +38,7 @@ export const PROJECTS: Project[] = [
       height: 1646
     },
     liveUrl: "https://waypointdentistry.com/",
-    featured: true,
+    featured: false,
     order: 1
   },
   {
@@ -58,7 +62,7 @@ export const PROJECTS: Project[] = [
       height: 1664
     },
     liveUrl: "https://foolproofdoctor.com/",
-    featured: true,
+    featured: false,
     order: 2,
     draft: true
   },
@@ -87,7 +91,7 @@ export const PROJECTS: Project[] = [
       height: 1672
     },
     liveUrl: "https://rosaliaboutiquecharleston.com/",
-    featured: true,
+    featured: false,
     order: 3
   },
   {
@@ -603,3 +607,5 @@ export const PROJECTS: Project[] = [
     order: 20
   }
 ];
+
+export const PROJECTS: Project[] = [...LEGACY_PROJECTS, ...CONCEPT_PROJECTS];

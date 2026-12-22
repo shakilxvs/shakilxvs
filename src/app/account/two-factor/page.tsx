@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthCard } from "@/components/auth/auth-card";
+import { NewBackupCodes } from "@/components/auth/backup-codes";
 import { TwoFactorSetup } from "@/components/auth/two-factor-setup";
 import { getSession } from "@/lib/auth/guard";
 import { safeNext } from "@/lib/auth/roles";
@@ -16,10 +17,13 @@ export default async function TwoFactorSetupPage({ searchParams }: PageProps<"/a
 
   if (session.user.twoFactorEnabled) {
     return (
-      <AuthCard title="Two-factor is on" lead="Your account asks for an authenticator code at sign-in.">
-        <Link href={next} className="btn bp">
-          Continue
-        </Link>
+      <AuthCard title="Two-factor is on" lead="Your account asks for an authenticator code at sign-in. Lost your backup codes? Make a new set here.">
+        <div className="flex flex-col gap-3">
+          <Link href={next} className="btn bp">
+            Continue
+          </Link>
+          <NewBackupCodes />
+        </div>
       </AuthCard>
     );
   }

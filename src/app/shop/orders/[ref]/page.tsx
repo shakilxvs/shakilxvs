@@ -6,15 +6,22 @@ import { downloadsFor } from "@/modules/shop/notify";
 import { formatMoney } from "@/modules/shop/money";
 import { orderWithDetails } from "@/modules/shop/orders";
 import { getShopEnabled } from "@/modules/shop/queries";
-import { STATUS_LABEL, STATUS_LINE, stepsFor } from "@/modules/shop/status";
+import type { OrderStatus } from "@/modules/shop/schema";
+import { stepsFor } from "@/modules/shop/status";
 import { verifyToken } from "@/modules/shop/tokens";
+import { getStrings } from "@/modules/site/site-queries";
+import { fmt, pick } from "@/modules/site/strings";
+import { TRACK_KEYS } from "../../_components/labels";
 import { OpeningSoon } from "../../_components/opening-soon";
 import { ShopLink } from "../../_components/shop-link";
 import s from "../../shop.module.css";
 import { TrackForm } from "../track-form";
 import { ClearCart } from "./clear-cart";
 
-export const metadata: Metadata = { title: "Your order", robots: { index: false, follow: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getStrings();
+  return { title: t["shop.order.meta_title"], robots: { index: false, follow: false } };
+}
 
 const when = (d: Date) =>
   d.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Dhaka" });
@@ -31,16 +38,19 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/sh
   const isNew = q.new === "1";
   const upper = ref.toUpperCase();
   const ok = t && contentFromDb() ? verifyToken(env().authSecret, "order", t) === upper : false;
-  const details = ok ? await orderWithDetails(getDb(), { ref: upper }) : null;
+  const [details, L] = await Promise.all([ok ? orderWithDetails(getDb(), { ref: upper }) : null, getStrings()]);
+  const label = (st: OrderStatus) => L[`shop.order.status.${st}`];
+  const line = (st: OrderStatus) => L[`shop.order.line.${st}`];
+  const price = (n: number, currency: string) => (n ? formatMoney(n, currency) : L["shop.free"]);
 
   if (!details) {
     if (!(await getShopEnabled())) return <OpeningSoon />;
     return (
       <section className={`w ${s.page} ${s.narrow}`} aria-labelledby="tr-h">
         <h1 id="tr-h" className={s.title}>
-          Track an order
+          {L["shop.track.title"]}
         </h1>
-        <TrackForm defaultRef={/^SX-[0-9A-Z]{8}$/.test(upper) ? upper : ""} expired={Boolean(t)} />
+        <TrackForm defaultRef={/^SX-[0-9A-Z]{8}$/.test(upper) ? upper : ""} expired={Boolean(t)} labels={pick(L, [...TRACK_KEYS])} />
       </section>
     );
   }
@@ -57,24 +67,22 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/sh
     <section className={`w ${s.page}`} aria-labelledby="order-h">
       {isNew ? <ClearCart /> : null}
       <p className={s.issueMeta}>
-        <span>Order {o.ref}</span>
+        <span>{fmt(L["shop.order.number"], { ref: o.ref })}</span>
         <span>{when(o.createdAt)}</span>
       </p>
       <h1 id="order-h" className={s.title}>
-        {isNew ? `Thanks, ${first}. Your order is in.` : STATUS_LABEL[o.status]}
+        {isNew ? fmt(L["shop.order.thanks"], { first }) : label(o.status)}
       </h1>
-      <p className="lead">
-        {isNew ? `We sent a confirmation to ${o.email}. ${STATUS_LINE[o.status]}` : STATUS_LINE[o.status]}
-      </p>
+      <p className="lead">{isNew ? fmt(L["shop.order.sent_to"], { email: o.email, status: line(o.status) }) : line(o.status)}</p>
 
       {stopped ? (
-        <p className={s.notice}>{STATUS_LINE[o.status]}</p>
+        <p className={s.notice}>{line(o.status)}</p>
       ) : (
-        <ol className={s.progress} aria-label="Order progress">
+        <ol className={s.progress} aria-label={L["shop.order.progress_aria"]}>
           {steps.map((st, i) => (
             <li key={st} data-done={i <= at || undefined} aria-current={i === at ? "step" : undefined}>
               <span className={s.dot} aria-hidden="true" />
-              {STATUS_LABEL[st]}
+              {label(st)}
             </li>
           ))}
         </ol>
@@ -82,14 +90,14 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/sh
 
       {downloads.length ? (
         <div className={s.downloads}>
-          <h2 className={s.subTitle}>Your downloads</h2>
+          <h2 className={s.subTitle}>{L["shop.order.downloads"]}</h2>
           <ul>
             {downloads.map((d) => (
               <li key={d.id}>
                 <a href={d.url} className="btn bs" rel="nofollow">
-                  Download {d.name}
+                  {fmt(L["shop.order.download"], { name: d.name })}
                 </a>
-                <span className={s.lineSub}>{d.product}. The link works for 7 days.</span>
+                <span className={s.lineSub}>{fmt(L["shop.order.download_note"], { product: d.product })}</span>
               </li>
             ))}
           </ul>
@@ -98,59 +106,65 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/sh
 
       <div className={s.cartGrid}>
         <div>
-          <h2 className={s.subTitle}>Items</h2>
+          <h2 className={s.subTitle}>{L["shop.order.items"]}</h2>
           <ul className={s.lines}>
             {items.map((i) => (
               <li key={i.id} className={s.line}>
                 <div className={s.lineInfo}>
                   <span className={s.lineName}>{i.productName}</span>
                   {i.variantLabel ? <span className={s.lineSub}>{i.variantLabel}</span> : null}
-                  <span className={s.lineSub}>
-                    {i.qty} × {i.unitPrice ? formatMoney(i.unitPrice, o.currency) : "Free"}
-                  </span>
+                  <span className={s.lineSub}>{fmt(L["shop.order.qty_price"], { qty: i.qty, price: price(i.unitPrice, o.currency) })}</span>
                 </div>
-                <span className={s.lineTotal}>{i.lineTotal ? formatMoney(i.lineTotal, o.currency) : "Free"}</span>
+                <span className={s.lineTotal}>{price(i.lineTotal, o.currency)}</span>
               </li>
             ))}
           </ul>
           {publicEvents.length ? (
             <>
-              <h2 className={s.subTitle}>History</h2>
+              <h2 className={s.subTitle}>{L["shop.order.history"]}</h2>
               <ol className={s.history}>
                 {publicEvents.map((e) => (
                   <li key={e.id}>
                     <time dateTime={e.createdAt.toISOString()}>{when(e.createdAt)}</time>
-                    <span>{e.note || (e.status ? STATUS_LABEL[e.status] : "")}</span>
+                    <span>{e.note || (e.status ? label(e.status) : "")}</span>
                   </li>
                 ))}
               </ol>
             </>
           ) : null}
         </div>
-        <aside className={s.summary} aria-label="Order summary">
+        <aside className={s.summary} aria-label={L["shop.summary.aria"]}>
           <dl>
             <div>
-              <dt>Subtotal</dt>
+              <dt>{L["shop.summary.subtotal"]}</dt>
               <dd>{formatMoney(o.subtotal, o.currency)}</dd>
             </div>
             {o.hasPhysical ? (
               <div>
-                <dt>Delivery{o.zoneName ? `, ${o.zoneName}` : ""}</dt>
+                <dt>{o.zoneName ? fmt(L["shop.order.delivery_zone"], { zone: o.zoneName }) : L["shop.summary.delivery"]}</dt>
                 <dd>{formatMoney(o.shippingFee, o.currency)}</dd>
               </div>
             ) : null}
             <div className={s.totalRow}>
-              <dt>Total</dt>
+              <dt>{L["shop.summary.total"]}</dt>
               <dd>{formatMoney(o.total, o.currency)}</dd>
             </div>
             <div>
-              <dt>Payment</dt>
-              <dd>{o.paymentStatus === "paid" ? (o.total ? "Paid" : "Free") : o.hasPhysical ? "Cash on delivery" : "Awaiting payment"}</dd>
+              <dt>{L["shop.order.payment"]}</dt>
+              <dd>
+                {o.paymentStatus === "paid"
+                  ? o.total
+                    ? L["shop.order.paid"]
+                    : L["shop.free"]
+                  : o.hasPhysical
+                    ? L["shop.order.cod"]
+                    : L["shop.order.awaiting"]}
+              </dd>
             </div>
           </dl>
           {o.address ? (
             <div className={s.addr}>
-              <h2 className={s.lineSub}>Delivering to</h2>
+              <h2 className={s.lineSub}>{L["shop.order.delivering_to"]}</h2>
               <p>
                 {o.name}
                 <br />
@@ -163,7 +177,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/sh
             </div>
           ) : null}
           <ShopLink href="/shop" className="btn bs" style={{ width: "100%" }}>
-            Keep browsing
+            {L["shop.order.keep_browsing"]}
           </ShopLink>
         </aside>
       </div>

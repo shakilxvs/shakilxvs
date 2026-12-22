@@ -37,7 +37,7 @@ export default async function Page() {
       </PageHead>
       <ShopTabs current="Overview" />
 
-      <section className="a-card" aria-label="Open or closed">
+      <section className="a-card a-card-b" aria-label="Open or closed">
         <SwitchForm enabled={enabled} />
       </section>
 
@@ -46,7 +46,7 @@ export default async function Page() {
           <div className="a-card-h">
             <h2 id="shop-now">Right now</h2>
           </div>
-          <ul className="a-list" style={{ margin: 0, paddingLeft: 18, lineHeight: 1.9 }}>
+          <ul className="a-list a-card-b" style={{ margin: 0, paddingLeft: 40, lineHeight: 1.9 }}>
             <li>
               <Link href="/admin/shop/orders?status=placed">{open}</Link> {open === 1 ? "order needs" : "orders need"} you (placed, confirmed or packed)
             </li>
@@ -63,7 +63,7 @@ export default async function Page() {
             <h2 id="shop-low">Low stock</h2>
           </div>
           {low.length ? (
-            <ul className="a-list" style={{ margin: 0, paddingLeft: 18, lineHeight: 1.9 }}>
+            <ul className="a-list a-card-b" style={{ margin: 0, paddingLeft: 40, lineHeight: 1.9 }}>
               {low.map((r, i) => (
                 <li key={i}>
                   <Link href={`/admin/shop/products/${r.productId}`}>{r.name}</Link>
@@ -72,7 +72,7 @@ export default async function Page() {
               ))}
             </ul>
           ) : (
-            <p className="a-hint" style={{ margin: 0 }}>
+            <p className="a-hint a-card-b" style={{ margin: 0 }}>
               Nothing is running low.
             </p>
           )}

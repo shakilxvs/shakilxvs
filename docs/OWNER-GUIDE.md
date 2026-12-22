@@ -26,10 +26,9 @@ Good to know:
 
 ## 2. Find your way around
 
-The left sidebar has everything. Press the search box at the top to jump anywhere by name.
+The left sidebar has everything (on a phone, tap the menu button at the top left). Press the search box at the top, or Ctrl K (⌘K on a Mac), to jump anywhere by name. The sun/moon button beside it switches light and dark. Your account and **Sign out** stay at the bottom of the sidebar.
 
-Two names that are easy to mix up:
-- **Work** (under Content) = your case studies on the public /work page.
+- **Case studies** (under Content) = the projects on the public /work page.
 - **Tasks** = the task tool that replaces XVSTask.
 
 ---
@@ -65,9 +64,9 @@ Light and dark: visitors choose **System, Light or Dark** with the switch on the
 
 ---
 
-## 5. Work (case studies) and services
+## 5. Case studies and services
 
-- **Work** = case studies at /work.
+- **Case studies** = the projects at /work.
 - **22 case studies came from the old site. They are drafts marked "needs review".** Check each one (client name, practice, industry, summary), then publish.
 - Results figures stay hidden until a client confirms them. Add only numbers the client agreed to.
 - **Services** = the practices at /services.
@@ -102,7 +101,16 @@ How someone joins the team:
 
 - Client words are shown **exactly as given**. You can publish, hide or feature them. You can't edit the words.
 - The **featured** one shows on the home page. Pick it.
+- Right now it's Yassin's review (Electric Gadget).
 - 18 came from the old site's approved reviews. Check the published set.
+
+---
+
+## 8b. Selected work and sample photos
+
+- The home page shows six **concept** projects: studio ideas, one per service, each tagged **Concept**. They are not client work. Your client projects are all still in **Work**, just not featured.
+- To change what the home page shows, tick or untick **Featured** on a project in **Work**.
+- Concept covers and the two About photos are **sample photos** (free stock photos). Replace them with your own when you have them.
 
 ---
 
@@ -110,11 +118,13 @@ How someone joins the team:
 
 The strip on the home, about and work pages.
 
-**Right now these are text placeholders**: client names from the case studies, shown as plain text. Replace them with real logos.
+**Right now these are 12 sample marks**: made-up brands, drawn for the site. The wall says "Sample marks" until none is left. Replace them with real logos.
 
-1. **Logos** → open a client (or **New mark**).
+1. **Logos** → open a mark (or **New mark**).
 2. Pick the logo from Media. Use only the client's real logo, and only if they're happy to be named.
-3. Untick **Show on the site** to hide a client.
+3. Untick **Show on the site** to hide a mark. Hide every sample mark once your real ones are in.
+
+The old text-only client names are still there, hidden. Tick **Show on the site** to bring one back.
 
 Turn the whole strip on or off, and change its heading, in **Settings**.
 
@@ -240,7 +250,7 @@ This undoes code only. Your content in the admin is not changed. The old site (b
 ## 19. Your to-do list
 
 Content:
-- [ ] Review and publish the **22 draft case studies** (Work).
+- [ ] Review and publish the **22 draft case studies** (Case studies).
 - [ ] Pick the **featured testimonial** and check the published ones.
 - [ ] Replace the **"Worked with" text placeholders** with real logos, or hide clients who shouldn't be named.
 - [ ] Add **verified results** to case studies.

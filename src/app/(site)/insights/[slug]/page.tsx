@@ -38,6 +38,7 @@ export async function generateMetadata({ params }: Props) {
       path: `/insights/${post.slug}`,
       type: "article" as const,
       publishedTime: post.publishedAt,
+      fileImage: true,
     }),
   );
 }

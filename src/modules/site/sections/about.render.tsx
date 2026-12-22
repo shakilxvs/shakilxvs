@@ -10,9 +10,27 @@ import { getFounder } from "@/modules/people";
 import { listPractices } from "@/modules/services";
 import { getShowPlaceholders } from "@/modules/settings";
 import type { AboutFounderProps, AboutHeroProps, AboutPrinciplesProps, AboutRemoteProps, AboutStoryProps } from "./about.defs";
+import type { ImageValue } from "../fields";
 import type { HeadProps } from "./home.defs";
 import { action } from "./home.render";
 import type { SectionComponent } from "./types";
+
+/** A section photo cropped to a fixed frame, in place of the labelled slot. */
+function Photo({ image, ratio, sizes, className = "", priority = false }: { image: NonNullable<ImageValue>; ratio: string; sizes: string; className?: string; priority?: boolean }) {
+  return (
+    <div className={className} style={{ aspectRatio: ratio, overflow: "hidden", borderRadius: "var(--r3)", background: "var(--tint)" }}>
+      <CldImage
+        path={image.path}
+        alt={image.alt}
+        width={image.width}
+        height={image.height}
+        sizes={sizes}
+        priority={priority}
+        style={{ display: "block", width: "100%", height: "100%", objectFit: "cover" }}
+      />
+    </div>
+  );
+}
 
 const Hero: SectionComponent<AboutHeroProps> = ({ props: p, ctx }) => (
   <section className="bgp hero" aria-labelledby={ctx.id("ab-h")}>
@@ -41,7 +59,11 @@ const Hero: SectionComponent<AboutHeroProps> = ({ props: p, ctx }) => (
           ) : null}
         </div>
       </div>
-      <PhotoSlot label={p.photoLabel} ratio="21 / 9" className={`${s.heroPhoto} up`} />
+      {p.photo ? (
+        <Photo image={p.photo} ratio="21 / 9" sizes="(max-width: 1240px) 94vw, 1200px" className={`${s.heroPhoto} up`} priority />
+      ) : (
+        <PhotoSlot label={p.photoLabel} ratio="21 / 9" className={`${s.heroPhoto} up`} />
+      )}
     </div>
   </section>
 );
@@ -191,7 +213,11 @@ const Remote: SectionComponent<AboutRemoteProps> = ({ props: p, ctx }) => (
           </Link>
         ) : null}
       </div>
-      <PhotoSlot label={p.photoLabel} ratio="3 / 2" />
+      {p.photo ? (
+        <Photo image={p.photo} ratio="3 / 2" sizes="(max-width: 900px) 92vw, 560px" />
+      ) : (
+        <PhotoSlot label={p.photoLabel} ratio="3 / 2" />
+      )}
     </div>
   </section>
 );

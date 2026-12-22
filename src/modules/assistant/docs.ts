@@ -1,7 +1,7 @@
 import "server-only";
 import { SITE } from "@/lib/site";
 import { listPosts, postText } from "@/modules/blog";
-import { listProjects } from "@/modules/projects";
+import { isConcept, listProjects } from "@/modules/projects";
 import { departmentName, listJobs } from "@/modules/recruitment";
 import { getServiceExtras, listPractices, practiceName } from "@/modules/services";
 import { getShopEnabled, listShopProducts } from "@/modules/shop/queries";
@@ -42,7 +42,10 @@ export async function collectDocs(): Promise<AssistantDoc[]> {
       title: p.title,
       url: `/work/${p.slug}`,
       summary: p.summary,
-      text: [`Client: ${p.client}. Industry: ${p.industry}. Practice: ${practiceName(p.practice)}.`, ...p.body].join("\n"),
+      text: [
+        `${isConcept(p) ? "Studio concept, not a client project." : `Client: ${p.client}.`} Industry: ${p.industry}. Practice: ${practiceName(p.practice)}.`,
+        ...p.body,
+      ].join("\n"),
       keywords: [...p.stack, ...p.tags, p.industry],
     });
   }
