@@ -96,8 +96,8 @@ test("review the application and move to Hired", async ({ page }) => {
   await expect(page.getByText("https://example.com/tanvir")).toBeVisible();
 
   const stage = page.getByRole("complementary", { name: "Stage" });
-  await stage.getByRole("button", { name: "Offer", exact: true }).click();
-  await expect(page.getByText("Moved to Offer.")).toBeVisible();
+  await stage.getByRole("button", { name: "Offer sent", exact: true }).click();
+  await expect(page.getByText("Moved to Offer sent.")).toBeVisible();
   await page.getByRole("complementary", { name: "Stage" }).getByRole("button", { name: "Hired", exact: true }).click();
   await expect(page.getByText("Moved to Hired.")).toBeVisible();
 

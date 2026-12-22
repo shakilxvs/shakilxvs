@@ -546,7 +546,7 @@ function ApplicantsPanel({ jobId, applicants, isNew }: { jobId: string; applican
   return (
     <div className="a-stack">
       <section className="a-card" aria-labelledby="re-pipe">
-        <div className="a-card-h">
+        <div className="a-card-h re-apps-h">
           <h2 id="re-pipe">
             {applicants.total} {applicants.total === 1 ? "applicant" : "applicants"}
           </h2>

@@ -74,7 +74,7 @@ export function StageControl({ id, stage, previous }: { id: string; stage: Appli
             <CheckboxField
               name="notify"
               label="Email the applicant"
-              hint="For Screening (we're reviewing), Shortlisted and Rejected. Other stages have their own emails below."
+              hint="For Initial screening (we're reviewing), Shortlisted and Rejected. Other stages have their own emails below."
             />
             <TextArea name="note" label="Note in the email (optional)" rows={2} maxLength={600} />
           </>
