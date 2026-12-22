@@ -833,7 +833,9 @@
     background: var(--bg2) center / cover no-repeat;
   }
   /* Dialogs (command search, media picker) */
+  /* Tailwind's reset zeroes the UA margin that centres a modal dialog: put it back. */
   .a-dialog {
+    margin: auto;
     width: min(640px, calc(100vw - 32px));
     max-height: min(640px, calc(100dvh - 64px));
     padding: 0;

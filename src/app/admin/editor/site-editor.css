@@ -840,7 +840,9 @@
   }
 
   /* Dialogs */
+  /* Tailwind's reset zeroes the UA margin that centres a modal dialog: put it back. */
   .se-dialog {
+    margin: auto;
     width: min(460px, calc(100vw - 24px));
     max-height: min(80vh, 720px);
     padding: 0;
