@@ -67,7 +67,7 @@ scripts/               vercel-build, db-migrate, db-seed, db-local, grant-admin,
 tests/                 unit/ (Vitest, incl. PGlite integration), e2e/ (Playwright), fixtures/
 ```
 
-Main admin areas (sidebar in `src/components/admin/nav.ts`): Inquiries, Payments (+ invoices), Clients, Email, Pages, Site, Texts, Theme, Services, **Case studies** (`/admin/projects`), Insights (`/admin/posts`), LogBook, Testimonials, Logos, Team (`/admin/people`), Careers (`/admin/jobs`), Shop, Applications, Forms, Announcements, Assistant, Media, Audit log, Settings.
+Main admin areas (sidebar in `src/components/admin/nav.ts`): Inquiries, Payments (+ invoices), Clients, Email, Pages, Site, Texts, Theme, Services, **Case studies** (`/admin/projects`), Insights (`/admin/posts`), LogBook, Testimonials, Logos, Team (`/admin/people`), Careers (`/admin/jobs`), Shop, Applications, Forms, Announcements, Assistant, Media, Audit log, System, Settings.
 
 ---
 
@@ -262,7 +262,7 @@ Vercel Hobby allows only daily crons. That is why finer schedules go through a C
 - **CSP:** public pages get a static CSP (`script-src 'self' 'unsafe-inline'`, no framing). Dynamic areas (`/admin`, `/hub`, `/portal`, `/account`, sign-in pages) get a per-request nonce CSP with `'strict-dynamic'` from the proxy. All routes send HSTS (2 years, preload), `nosniff`, `X-Frame-Options: DENY`, a referrer policy, Permissions-Policy and COOP. Previews also send `X-Robots-Tag: noindex`.
 - **Bots:** public forms have a honeypot, DB-backed rate limits, and Turnstile if keyed, else **Vercel BotID** on production POSTs (fails closed).
 - **Payments:** a client's proof never pays an invoice (D-019). Only the admin's Verify or Record payment writes a payment. Proof files are private Cloudinary assets, opened through a logged 5-minute signed link.
-- **Audit log:** `audit_log` records every admin write, sign-in event and export. It is append-only in the app; viewer and CSV at `/admin/audit`. Applications export as CSV from `/admin/applications` (audited with the row count and filters, never the search text).
+- **Audit log:** `audit_log` records every admin write and export (sign-ins aren't audited: open sessions are listed on `/admin/system`). It is append-only in the app; viewer and CSV at `/admin/audit`. Applications export as CSV from `/admin/applications` (audited with the row count and filters, never the search text).
 - Uploads are signed server-side with a fixed folder. Proofs and photos are size- and type-checked on the server.
 - Production origin is pinned to `https://shakilxvs.com` for canonicals, the sitemap and robots.
 

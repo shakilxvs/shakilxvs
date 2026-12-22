@@ -245,8 +245,9 @@ Newsletter: people sign up in the site footer and must click a confirm link. Onl
 
 ## 16. Audit log
 
-- **Audit log** (sidebar) = every admin change, sign-in and export: who, what and when.
+- **Audit log** (sidebar) = every admin change and export: who, what and when.
 - Filter it, or download it as CSV. Entries can't be edited or removed.
+- **System** (sidebar) = is everything working? Database and migrations, which services are set up (shown as on or off, never the keys), the daily job's last run, email waiting to send, recent errors, owner accounts with two-factor, and who is signed in now.
 
 ---
 
