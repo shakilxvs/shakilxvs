@@ -1,5 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { beforeAll, describe, expect, it } from "vitest";
 import { cardTitle, kindOf, starter, KINDS } from "@/components/admin/form-builder/field-types";
+import { createPgliteDb } from "@/lib/db/client";
+import { migratePglite } from "@/lib/db/migrate";
+import { forms } from "@/lib/db/schema";
 import { answerText } from "@/modules/recruitment/applications-csv";
 import {
   applicationInput,
@@ -179,5 +184,22 @@ describe("saving the new kinds from the builder", () => {
     expect(parsed.success).toBe(true);
     expect(parsed.data!.fields[0].config).toEqual({});
     expect(parsed.data!.fields[1].config).toEqual({ parts: "city" });
+  });
+});
+
+describe("migration 0026", () => {
+  const made = createPgliteDb();
+  beforeAll(async () => {
+    await migratePglite(made.client);
+  });
+
+  it("adds address, money and text block, and the template flag, and can run twice", async () => {
+    const sql = readFileSync(path.join(process.cwd(), "drizzle", "0026_form_kinds.sql"), "utf8");
+    for (const stmt of sql.split("--> statement-breakpoint")) if (stmt.trim()) await made.client.exec(stmt);
+    const types = await made.client.query<{ v: string }>("select unnest(enum_range(null::form_field_type))::text as v");
+    expect(types.rows.map((r) => r.v)).toEqual(expect.arrayContaining(["address", "money", "note"]));
+    const rows = await made.db.select().from(forms);
+    expect(rows.length).toBeGreaterThan(0);
+    for (const f of rows) expect(f.template).toBe(false);
   });
 });

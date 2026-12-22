@@ -22,7 +22,8 @@ export type BuilderField = {
 };
 
 /** Another form to copy questions from (another role's, or one in the library). */
-export type CopySource = { id: string; label: string; fields: BuilderField[] };
+/** A form to start from: a saved template, or another role's form. */
+export type CopySource = { id: string; kind?: "template" | "role"; label: string; fields: BuilderField[] };
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 const RESERVED = new Set(["name", "email", "consent"]);
@@ -143,9 +144,11 @@ export function FormBuilder({
   extraDirty = false,
   onSaved,
   notice,
+  onSaveTemplate,
+  staged,
 }: {
   fields: BuilderField[];
-  onSave: (fields: BuilderField[]) => Promise<ActionState>;
+  onSave?: (fields: BuilderField[]) => Promise<ActionState>;
   sources?: CopySource[];
   role: string;
   labels?: Partial<Record<string, string>>;
@@ -154,6 +157,13 @@ export function FormBuilder({
   onSaved?: (result: ActionState) => void;
   /** A save result to show on mount: the builder remounts when a save gives the role its own form. */
   notice?: ActionState;
+  /** Saves the questions on screen as a new reusable template. */
+  onSaveTemplate?: (name: string, fields: BuilderField[]) => Promise<ActionState>;
+  /**
+   * The questions are saved with something else (a role not saved yet): the builder reports
+   * every change and shows that thing's own save buttons instead of Save form.
+   */
+  staged?: { onChange: (fields: BuilderField[]) => void; actions: React.ReactNode; note: string };
 }) {
   const router = useRouter();
   const id = useId();
@@ -164,6 +174,8 @@ export function FormBuilder({
   const [phone, setPhone] = useState(false);
   const [state, setState] = useState<ActionState>(() => notice ?? { status: "idle" });
   const [said, setSaid] = useState("");
+  const [naming, setNaming] = useState<string | null>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
   const [pending, start] = useTransition();
   const [saved, setSaved] = useState(() => JSON.stringify(serialize(rows)));
   const listRef = useRef<HTMLOListElement>(null);
@@ -173,6 +185,10 @@ export function FormBuilder({
   const current = useMemo(() => serialize(rows), [rows]);
   const dirty = extraDirty || JSON.stringify(current) !== saved;
   const issues = useMemo(() => problems(rows), [rows]);
+  const report = staged?.onChange;
+  useEffect(() => {
+    report?.(current);
+  }, [current, report]);
 
   // A builder remounted after a save takes focus back to its banner, where the old one left it.
   const carried = useRef(Boolean(notice));
@@ -263,13 +279,7 @@ export function FormBuilder({
   };
 
   const save = () => {
-    if (issues.size) {
-      const first = rows.find((r) => issues.has(r.uid))!;
-      setOpen(first.uid);
-      setState({ status: "error", message: `${issues.size} question${issues.size === 1 ? " needs" : "s need"} a look before saving.` });
-      requestAnimationFrame(() => document.getElementById(`fb-card-${first.uid}`)?.scrollIntoView({ block: "center" }));
-      return;
-    }
+    if (blocked() || !onSave) return;
     start(async () => {
       const res = await onSave(current);
       setState(res);
@@ -277,6 +287,34 @@ export function FormBuilder({
         setSaved(JSON.stringify(current));
         setRows((list) => list.map((r) => ({ ...r, autoKey: false })));
         onSaved?.(res);
+        router.refresh();
+      }
+      requestAnimationFrame(() => banner.current?.focus());
+    });
+  };
+
+  /** The first question that needs a look, opened and scrolled to; false when all are fine. */
+  const blocked = () => {
+    if (!issues.size) return false;
+    const first = rows.find((r) => issues.has(r.uid))!;
+    setOpen(first.uid);
+    setState({ status: "error", message: `${issues.size} question${issues.size === 1 ? " needs" : "s need"} a look before saving.` });
+    requestAnimationFrame(() => document.getElementById(`fb-card-${first.uid}`)?.scrollIntoView({ block: "center" }));
+    return true;
+  };
+
+  const saveTemplate = () => {
+    if (naming === null || !onSaveTemplate) return;
+    if (!naming.trim()) {
+      nameRef.current?.focus();
+      return;
+    }
+    if (blocked()) return;
+    start(async () => {
+      const res = await onSaveTemplate(naming.trim(), current);
+      setState(res);
+      if (res.status === "ok") {
+        setNaming(null);
         router.refresh();
       }
       requestAnimationFrame(() => banner.current?.focus());
@@ -325,28 +363,84 @@ export function FormBuilder({
               const tpl = FORM_TEMPLATES.find((t) => `t:${t.id}` === v);
               if (tpl) return replaceWith(tpl.fields, `the ${tpl.name} template`);
               const src = sources.find((s) => `s:${s.id}` === v);
-              if (src) replaceWith(src.fields, `the questions from ${src.label}`);
+              if (src) replaceWith(src.fields, src.kind === "template" ? `the ${src.label} template` : `the questions from ${src.label}`);
             }}
           >
             <option value="">A template or another role…</option>
-            <optgroup label="Templates">
+            <optgroup label="Built-in templates">
               {FORM_TEMPLATES.map((t) => (
                 <option key={t.id} value={`t:${t.id}`}>
                   {t.name}: {t.description}
                 </option>
               ))}
             </optgroup>
-            {sources.length ? (
-              <optgroup label="Copy another role’s form">
-                {sources.map((s) => (
-                  <option key={s.id} value={`s:${s.id}`}>
-                    {s.label} ({s.fields.length} question{s.fields.length === 1 ? "" : "s"})
-                  </option>
-                ))}
-              </optgroup>
-            ) : null}
+            {[
+              { kind: "template", label: "Your templates" },
+              { kind: "role", label: "Copy another role’s form" },
+            ].map((g) => {
+              const list = sources.filter((s) => (s.kind ?? "role") === g.kind);
+              return list.length ? (
+                <optgroup key={g.kind} label={g.label}>
+                  {list.map((s) => (
+                    <option key={s.id} value={`s:${s.id}`}>
+                      {s.label} ({s.fields.length} question{s.fields.length === 1 ? "" : "s"})
+                    </option>
+                  ))}
+                </optgroup>
+              ) : null;
+            })}
           </select>
+          {onSaveTemplate && naming === null ? (
+            <button
+              type="button"
+              className="btn bs a-btn a-btn-sm fb-tpl-btn"
+              disabled={!rows.length}
+              title={rows.length ? undefined : "Add a question first"}
+              onClick={() => {
+                setNaming(role && role !== "this role" ? role : "");
+                requestAnimationFrame(() => nameRef.current?.select());
+              }}
+            >
+              Save as template
+            </button>
+          ) : null}
         </div>
+
+        {onSaveTemplate && naming !== null ? (
+          <div className="fb-tpl" role="group" aria-labelledby={`${id}-tpl-l`}>
+            <label id={`${id}-tpl-l`} htmlFor={`${id}-tpl`} className="fb-tools-l">
+              Template name
+            </label>
+            <input
+              ref={nameRef}
+              id={`${id}-tpl`}
+              className="input"
+              value={naming}
+              maxLength={120}
+              placeholder="e.g. Marketing roles"
+              aria-describedby={`${id}-tpl-h`}
+              onChange={(e) => setNaming(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  saveTemplate();
+                }
+                if (e.key === "Escape") setNaming(null);
+              }}
+            />
+            <p id={`${id}-tpl-h`} className="a-hint">
+              Saves a copy of these {rows.length} question{rows.length === 1 ? "" : "s"}. Any role can start from it; changing it later never changes a role.
+            </p>
+            <div className="fb-tpl-acts">
+              <button type="button" className="btn bp a-btn a-btn-sm" disabled={pending} aria-disabled={!naming.trim() || undefined} onClick={saveTemplate}>
+                {pending ? "Saving…" : "Save template"}
+              </button>
+              <button type="button" className="btn bs a-btn a-btn-sm" onClick={() => setNaming(null)}>
+                Cancel
+              </button>
+            </div>
+          </div>
+        ) : null}
 
         <div className="fb-fixed" aria-label="Always asked first">
           <Icon d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0" />
@@ -505,23 +599,38 @@ export function FormBuilder({
         </div>
       </aside>
 
-      <div className="fb-bar" data-dirty={dirty || undefined}>
+      <div className="fb-bar" data-dirty={(dirty && !staged) || undefined}>
         <span className="fb-bar-t" aria-live="polite">
-          {pending ? "Saving…" : dirty ? "Unsaved changes" : "All changes saved"}
-          <span className="a-hint">
-            {" "}
-            · {rows.length} question{rows.length === 1 ? "" : "s"}
-          </span>
+          {staged ? (
+            <>
+              {rows.length} question{rows.length === 1 ? "" : "s"}
+              <span className="a-hint"> · {staged.note}</span>
+            </>
+          ) : (
+            <>
+              {pending ? "Saving…" : dirty ? "Unsaved changes" : "All changes saved"}
+              <span className="a-hint">
+                {" "}
+                · {rows.length} question{rows.length === 1 ? "" : "s"}
+              </span>
+            </>
+          )}
         </span>
         <span className="sr-only" aria-live="polite">
           {said}
         </span>
-        <button type="button" className="btn bs a-btn" disabled={!dirty || pending} onClick={discard}>
-          Discard
-        </button>
-        <button type="button" className="btn bp a-btn" disabled={!dirty || pending} onClick={save}>
-          Save form
-        </button>
+        {staged ? (
+          staged.actions
+        ) : (
+          <>
+            <button type="button" className="btn bs a-btn" disabled={!dirty || pending} onClick={discard}>
+              Discard
+            </button>
+            <button type="button" className="btn bp a-btn" disabled={!dirty || pending} onClick={save}>
+              Save form
+            </button>
+          </>
+        )}
       </div>
     </div>
   );

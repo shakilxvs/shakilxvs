@@ -22,6 +22,8 @@ export function EditorForm({
   className,
   "aria-label": label,
   onState,
+  id,
+  onPending,
 }: {
   action: Action;
   children: React.ReactNode;
@@ -29,6 +31,10 @@ export function EditorForm({
   "aria-label"?: string;
   /** Told about every result (e.g. to show the tab with the field that has an error). */
   onState?: (state: ActionState) => void;
+  /** Lets submit buttons outside the form (form={id}) post it. */
+  id?: string;
+  /** Told when a save starts and ends, for buttons outside the form. */
+  onPending?: (pending: boolean) => void;
 }) {
   const [state, formAction, pending] = useActionState(action, IDLE);
   const router = useRouter();
@@ -42,9 +48,14 @@ export function EditorForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state, router]);
 
+  useEffect(() => {
+    onPending?.(pending);
+    // A callback prop: only a change in pending should call it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pending]);
   const errors = state.status === "error" ? (state.fieldErrors ?? {}) : {};
   return (
-    <form action={formAction} className={className} aria-label={label} noValidate>
+    <form id={id} action={formAction} className={className} aria-label={label} noValidate>
       <div ref={banner} tabIndex={-1} role={state.status === "error" ? "alert" : "status"} style={{ outline: "none" }}>
         {state.status !== "idle" ? (
           <p className="a-banner" data-tone={state.status === "ok" ? "ok" : "error"} style={{ margin: "0 0 16px" }}>
@@ -65,20 +76,27 @@ export function SubmitButton({
   children,
   variant = "bp",
   confirm,
+  form,
+  busy = false,
 }: {
   intent: string;
   children: React.ReactNode;
   variant?: "bp" | "bs";
   confirm?: string;
+  /** The form's id, for a button placed outside it. */
+  form?: string;
+  /** Saving, for a button outside the form (inside, the form tells it). */
+  busy?: boolean;
 }) {
   const pending = useFormPending();
   return (
     <button
       type="submit"
+      form={form}
       name="intent"
       value={intent}
       className={`btn ${variant} a-btn`}
-      disabled={pending}
+      disabled={pending || busy}
       onClick={(e) => {
         if (confirm && !window.confirm(confirm)) e.preventDefault();
       }}
