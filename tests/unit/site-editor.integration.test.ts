@@ -84,7 +84,7 @@ beforeEach(() => {
 
 const homePage = async () => (await repo.dbGetPageBySlug(db, "home"))!;
 
-describe("migration 0020 (site drafts)", () => {
+describe("migration 0021 (site drafts)", () => {
   const file = readdirSync("drizzle").find((f) => /^\d{4}_site_drafts\.sql$/.test(f))!;
   const text = readFileSync(`drizzle/${file}`, "utf8");
 
