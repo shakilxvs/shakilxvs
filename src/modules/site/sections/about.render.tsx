@@ -2,7 +2,7 @@ import Link from "next/link";
 import s from "@/app/(site)/about/about.module.css";
 import t from "@/app/(site)/team/team.module.css";
 import { MemberCard } from "@/components/cards/member-card";
-import { PracticeCard } from "@/components/cards/practice-card";
+import { PracticeCard, practiceItemClass } from "@/components/cards/practice-card";
 import { CldImage } from "@/components/ui/cld-image";
 import { pastel, type PastelIndex } from "@/components/ui/pastel";
 import { PhotoSlot } from "@/components/ui/placeholders";
@@ -15,6 +15,28 @@ import type { ImageValue } from "../fields";
 import type { HeadProps } from "./home.defs";
 import { action, founderFor, FounderPhoto } from "./home.render";
 import type { SectionComponent } from "./types";
+
+/**
+ * `sizes` for a photo shown object-fit: cover in frames of other shapes. A photo wider than its
+ * frame is scaled by its height and cropped at the sides, so it has to be fetched that much wider
+ * than the frame. `delivered` is the shape the image arrives in (deliveredRatio). Each entry:
+ * media query ("" for the last), frame ratio, frame width in CSS.
+ */
+function coverSizes(delivered: number, entries: [media: string, ratio: number, width: string][]) {
+  return entries
+    .map(([media, ratio, width]) => {
+      const k = Math.round(Math.max(1, delivered / ratio) * 100) / 100;
+      const len = k === 1 ? `calc(${width})` : `calc((${width}) * ${k})`;
+      return media ? `${media} ${len}` : len;
+    })
+    .join(", ");
+}
+
+/** The shape a Photo arrives in: cut to its frame when it has a crop or focus point, else as uploaded. */
+function deliveredRatio(image: NonNullable<ImageValue>, frame: number) {
+  if (image.crop || image.focus) return frame;
+  return image.width && image.height ? image.width / image.height : 1;
+}
 
 /** A section photo cropped to a fixed frame (around its focus point, when one is set). */
 function Photo({ image, ratio, sizes, className = "", priority = false }: { image: NonNullable<ImageValue>; ratio: string; sizes: string; className?: string; priority?: boolean }) {
@@ -63,7 +85,18 @@ const Hero: SectionComponent<AboutHeroProps> = ({ props: p, ctx }) => (
         </div>
       </div>
       {p.photo ? (
-        <Photo image={p.photo} ratio="21 / 9" sizes="(max-width: 1240px) 94vw, 1200px" className={`${s.heroPhoto} up`} priority />
+        <Photo
+          image={p.photo}
+          ratio="21 / 9"
+          // Phones crop the frame to 4:3 (about.module.css); wider, it spans the 1296px container.
+          sizes={coverSizes(deliveredRatio(p.photo, 21 / 9), [
+            ["(max-width: 760px)", 4 / 3, "100vw - 40px"],
+            ["(max-width: 1440px)", 21 / 9, "90vw"],
+            ["", 21 / 9, "1296px"],
+          ])}
+          className={`${s.heroPhoto} up`}
+          priority
+        />
       ) : (
         <PhotoSlot ratio="21 / 9" className={`${s.heroPhoto} up`} />
       )}
@@ -118,7 +151,10 @@ const Principles: SectionComponent<AboutPrinciplesProps> = ({ props: p, ctx }) =
       <ul className={s.principles}>
         {p.items.map((it, i) => (
           <li key={i} className="pastel rv" style={pastel(it.pastel as PastelIndex)}>
-            <h3 className="h3">{it.title}</h3>
+            {/* A notch under the shared h3 size, so a three-word title fits the narrow top-row card. */}
+            <h3 className="h3" style={{ fontSize: "calc(clamp(21px, 1.85vw, 27px) * var(--type-scale, 1))" }}>
+              {it.title}
+            </h3>
             <p style={{ margin: 0, color: "var(--ink2)" }}>{it.text}</p>
           </li>
         ))}
@@ -135,7 +171,7 @@ const Practices: SectionComponent<HeadProps> = async ({ props: p, ctx }) => {
         <SectionHead id={ctx.id("px-h")} title={p.title} lead={p.lead || undefined} action={action(p.action)} />
         <ul className="pg">
           {practices.map((pr) => (
-            <li key={pr.slug}>
+            <li key={pr.slug} className={practiceItemClass}>
               <PracticeCard practice={pr} />
             </li>
           ))}
@@ -217,7 +253,16 @@ const Remote: SectionComponent<AboutRemoteProps> = ({ props: p, ctx }) => (
         ) : null}
       </div>
       {p.photo ? (
-        <Photo image={p.photo} ratio="3 / 2" sizes="(max-width: 900px) 92vw, 560px" />
+        <Photo
+          image={p.photo}
+          ratio="3 / 2"
+          // One column up to 1000px; then half the container, less the 80px column gap.
+          sizes={coverSizes(deliveredRatio(p.photo, 3 / 2), [
+            ["(max-width: 1000px)", 3 / 2, "100vw - 40px"],
+            ["(max-width: 1440px)", 3 / 2, "45vw - 40px"],
+            ["", 3 / 2, "608px"],
+          ])}
+        />
       ) : (
         <PhotoSlot ratio="3 / 2" />
       )}

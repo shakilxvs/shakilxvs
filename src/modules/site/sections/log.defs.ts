@@ -22,7 +22,7 @@ export const logFeed = defineSection<LogFeedProps>({
   description: "Cover, profile, bio and every LogBook post with a type filter.",
   pages: ["log"],
   fields: [
-    { key: "cover", label: "Cover photo (wide, about 4:1)", kind: "image", hint: "Empty: a soft colour panel." },
+    { key: "cover", label: "Cover photo (wide, about 4:1)", kind: "image", hint: "Optional. Without one, the LogBook shows its own patterned band." },
     { key: "bookLabel", label: "Name of the LogBook", kind: "text", max: 40 },
     { key: "postOne", label: "Word for one post", kind: "text", max: 20 },
     { key: "postMany", label: "Word for several posts", kind: "text", max: 20 },

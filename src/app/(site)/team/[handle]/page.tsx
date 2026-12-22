@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { WorkCard } from "@/components/cards/work-card";
 import { JsonLd } from "@/components/seo/json-ld";
 import { CldImage } from "@/components/ui/cld-image";
+import { CtaPanel } from "@/components/ui/cta-panel";
 import { ArrowCircle, BackIcon } from "@/components/ui/icons";
 import { PhotoSlot } from "@/components/ui/placeholders";
 import { cldStatic } from "@/lib/cloudinary-loader";
@@ -17,10 +18,31 @@ import { portfolioUrl } from "@/modules/portfolio/urls";
 import { listFeaturedProjects } from "@/modules/projects";
 import { getSiteSettings, getSocialProfiles } from "@/modules/settings";
 import { getStrings } from "@/modules/site/site-queries";
-import { fmt } from "@/modules/site/strings";
+import { fmt, type Strings } from "@/modules/site/strings";
 import s from "./profile.module.css";
 
 type Props = { params: Promise<{ handle: string }> };
+
+/** "Remote", "Anywhere"… are not places: "based in Remote" reads wrong, so those get their own wording. */
+const NOT_A_PLACE = /^(remote|anywhere|worldwide|distributed|global)\b/i;
+
+function placeOf(location: string): { kind: "city"; city: string } | { kind: "remote" | "none" } {
+  const city = location.split(",")[0].trim();
+  if (!city) return { kind: "none" };
+  return NOT_A_PLACE.test(city) ? { kind: "remote" } : { kind: "city", city };
+}
+
+function aboutLead(t: Strings, role: string, location: string) {
+  const place = placeOf(location);
+  if (place.kind === "city") return fmt(t["team.about_lead"], { role, city: place.city });
+  return fmt(t[place.kind === "remote" ? "team.about_lead_remote" : "team.about_lead_plain"], { role });
+}
+
+function metaDescription(t: Strings, name: string, role: string, location: string) {
+  const kind = placeOf(location).kind;
+  const key = kind === "city" ? "team.meta_description" : kind === "remote" ? "team.meta_description_remote" : "team.meta_description_plain";
+  return fmt(t[key], { name, role: role.toLowerCase(), location: location.trim() });
+}
 
 // New slugs published from the CMS render on first request (unknown ones 404).
 export const dynamicParams = true;
@@ -35,7 +57,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!p) return {};
   return pageMetadata({
     title: p.name,
-    description: fmt(t["team.meta_description"], { name: p.name, role: p.role.toLowerCase(), location: p.location }),
+    description: metaDescription(t, p.name, p.role, p.location),
     path: `/team/${p.handle}`,
     type: "profile",
     fileImage: true,
@@ -61,6 +83,10 @@ export default async function ProfilePage({ params }: Props) {
   ]);
   const email = settings.contactEmail;
   const sameAs = p.isFounder ? studioProfiles.map((x) => x.href) : p.socials.map((x) => x.href);
+  // The bands under the hero alternate tint / page colour by what actually renders, so two bands
+  // of one colour never meet with a doubled gap. A member with no posts gets no Writing band.
+  const bands = ["about", ...(projects.length ? ["work"] : []), ...(posts.length ? ["writing"] : [])];
+  const band = (key: string) => (bands.indexOf(key) % 2 === 0 ? { className: "sec", style: { background: "var(--bg2)" } } : { className: "bgp sec" });
 
   return (
     <>
@@ -144,7 +170,7 @@ export default async function ProfilePage({ params }: Props) {
               alt={p.photo.alt}
               width={840}
               height={1050}
-              sizes="(max-width: 760px) 240px, (max-width: 1000px) 360px, 420px"
+              sizes="(max-width: 560px) calc(100vw - 40px), (max-width: 1000px) 36vw, 420px"
               priority
               className={`${s.photo} rise`}
             />
@@ -154,13 +180,13 @@ export default async function ProfilePage({ params }: Props) {
         </div>
       </section>
 
-      <section className="sec" aria-labelledby="ab-h" style={{ background: "var(--bg2)" }}>
+      <section {...band("about")} aria-labelledby="ab-h">
         <div className="w">
           <div className="shd">
             <h2 id="ab-h" className="h2">
               {t["team.about_title"]}
             </h2>
-            <p className="lead">{fmt(t["team.about_lead"], { role: p.role, city: p.location.split(",")[0] })}</p>
+            <p className="lead">{aboutLead(t, p.role, p.location)}</p>
           </div>
           <div className={s.ab}>
             <div className={s.bx}>
@@ -183,7 +209,7 @@ export default async function ProfilePage({ params }: Props) {
       </section>
 
       {projects.length ? (
-        <section className="bgp sec" aria-labelledby="wk-h">
+        <section {...band("work")} aria-labelledby="wk-h">
           <div className="w">
             <div className="shd">
               <h2 id="wk-h" className="h2">
@@ -202,15 +228,15 @@ export default async function ProfilePage({ params }: Props) {
         </section>
       ) : null}
 
-      <section className="sec" aria-labelledby="wr-h" style={{ background: "var(--bg2)" }}>
-        <div className="w">
-          <div className="shd">
-            <h2 id="wr-h" className="h2">
-              {t["team.writing_title"]}
-            </h2>
-            <p className="lead">{t["team.writing_lead"]}</p>
-          </div>
-          {posts.length ? (
+      {posts.length ? (
+        <section {...band("writing")} aria-labelledby="wr-h">
+          <div className="w">
+            <div className="shd">
+              <h2 id="wr-h" className="h2">
+                {t["team.writing_title"]}
+              </h2>
+              <p className="lead">{t["team.writing_lead"]}</p>
+            </div>
             <ul role="list" className={s.wl}>
               {posts.map((post) => (
                 <li key={post.slug}>
@@ -228,46 +254,24 @@ export default async function ProfilePage({ params }: Props) {
                 </li>
               ))}
             </ul>
-          ) : (
-            <div className={s.emp}>
-              <h3 className="h3" style={{ fontSize: 22 }}>
-                {t["team.writing_empty"]}
-              </h3>
-              <Link href="/insights" className="btn bs">
-                {t["team.writing_empty_cta"]}
-              </Link>
-            </div>
-          )}
-        </div>
-      </section>
-
-      <section className="bgp sec" aria-labelledby="ct-h">
-        <div className="w">
-          <div className="cta dk">
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 24 }}>
-              <h2 id="ct-h" className="h1" style={{ fontSize: "clamp(44px, 6.4vw, 96px)", maxWidth: "11ch" }}>
-                {fmt(t["team.closing_title"], { first })}
-              </h2>
-              <p className="lead">{t["team.closing_lead"]}</p>
-            </div>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-              <Link href="/contact" className="btn bl">
-                {t["team.closing_cta"]}
-              </Link>
-              {email ? (
-                <a href={`mailto:${email}`} className="btn bo">
-                  {email}
-                </a>
-              ) : null}
-              {folio ? (
-                <a href={portfolioUrl(folio)} className="btn bs" data-portfolio-link>
-                  {portfolioUrl(folio).replace(/^https?:\/\//, "")}
-                </a>
-              ) : null}
-            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      ) : null}
+
+      <CtaPanel
+        id="ct-h"
+        title={fmt(t["team.closing_title"], { first })}
+        lead={t["team.closing_lead"]}
+        primary={{ label: t["team.closing_cta"], href: "/contact" }}
+        email={email}
+        flush={bands.length % 2 === 0}
+      >
+        {folio ? (
+          <a href={portfolioUrl(folio)} className="btn bo" data-portfolio-link>
+            {portfolioUrl(folio).replace(/^https?:\/\//, "")}
+          </a>
+        ) : null}
+      </CtaPanel>
     </>
   );
 }

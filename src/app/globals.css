@@ -94,7 +94,14 @@
   --grid: #2a2560;
   --sh1: 0 1px 0 rgba(0, 0, 0, 0.3), 0 12px 30px -12px rgba(0, 0, 0, 0.6);
   --sh2: 0 40px 90px -30px rgba(0, 0, 0, 0.8);
-  --mix: 17%;
+  /* Dark pastels are their own deep tones: mixing the light pastels into navy came out grey-violet. */
+  --p1: #2b2573;
+  --p2: #1d2e6b;
+  --p3: #133d50;
+  --p4: #2e2862;
+  --p5: #3b2f1a;
+  --p6: #3a2357;
+  --mix: 100%;
 }
 
 /* No-JS fallback: follow the OS when the theme script could not run. */
@@ -130,7 +137,13 @@
     --grid: #2a2560;
     --sh1: 0 1px 0 rgba(0, 0, 0, 0.3), 0 12px 30px -12px rgba(0, 0, 0, 0.6);
     --sh2: 0 40px 90px -30px rgba(0, 0, 0, 0.8);
-    --mix: 17%;
+    --p1: #2b2573;
+    --p2: #1d2e6b;
+    --p3: #133d50;
+    --p4: #2e2862;
+    --p5: #3b2f1a;
+    --p6: #3a2357;
+    --mix: 100%;
   }
 }
 
@@ -218,6 +231,83 @@
     outline: 3px solid var(--accent);
     outline-offset: 3px;
     border-radius: 6px;
+  }
+  /* Running text: no one-word last lines. */
+  :where(main, footer) :where(p, li, dd, figcaption, blockquote) {
+    text-wrap: pretty;
+  }
+  /* A hyphenated word in a title stays on one line ("Full-stack", not "Full-" / "stack"). */
+  .nw {
+    white-space: nowrap;
+  }
+  /* Checkboxes and radios on the public site and shop: one drawn control in both themes, not the browser's. */
+  :where(#main, footer.dk) input:where([type="checkbox"], [type="radio"]) {
+    --cb-bg: var(--surface);
+    --cb-line: var(--ink3);
+    --cb-on: var(--accent);
+    --cb-tick: var(--accent-ink);
+    appearance: none;
+    flex: none;
+    display: inline-grid;
+    place-content: center;
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    border: 1.5px solid var(--cb-line);
+    border-radius: 6px;
+    background: var(--cb-bg);
+    cursor: pointer;
+    transition:
+      background-color var(--d1) var(--ease),
+      border-color var(--d1) var(--ease);
+  }
+  :where(.dk) input:where([type="checkbox"], [type="radio"]) {
+    --cb-bg: transparent;
+    --cb-line: var(--on-deep2);
+    --cb-on: var(--lilac);
+    --cb-tick: var(--deep);
+  }
+  :where(#main, footer.dk)
+    input:where([type="checkbox"], [type="radio"])::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    background: var(--cb-tick);
+    clip-path: polygon(14% 44%, 0 65%, 43% 100%, 100% 18%, 82% 2%, 41% 62%);
+    transform: scale(0);
+    transition: transform var(--d1) var(--ease);
+  }
+  :where(#main, footer.dk) input:where([type="radio"]) {
+    border-radius: 50%;
+  }
+  :where(#main, footer.dk) input:where([type="radio"])::before {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    clip-path: none;
+  }
+  :where(#main, footer.dk)
+    input:where([type="checkbox"], [type="radio"]):checked {
+    background: var(--cb-on);
+    border-color: var(--cb-on);
+  }
+  :where(#main, footer.dk)
+    input:where([type="checkbox"], [type="radio"]):checked::before {
+    transform: scale(1);
+  }
+  :where(#main, footer.dk)
+    input:where([type="checkbox"], [type="radio"])[aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+  :where(#main, footer.dk)
+    input:where([type="checkbox"], [type="radio"]):disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  @media (forced-colors: active) {
+    :where(#main, footer.dk) input:where([type="checkbox"], [type="radio"]) {
+      appearance: auto;
+    }
   }
 }
 
@@ -894,6 +984,11 @@
       right: -34px;
       border-top: 1.5px dashed color-mix(in srgb, var(--accent) 60%, transparent);
     }
+    /* Steps without a drawing (text only): the pipe joins the number badges, clear of the text. */
+    .sq > li:not(:has(> .sqd)):not(:last-child)::after {
+      top: 15px;
+      left: 42px;
+    }
   }
   /* Article cards. */
   .ig {
@@ -1173,6 +1268,13 @@
   .hs-card .phn {
     align-self: stretch !important;
   }
+  /* On a short screen the cap above crops the preview: it fades out at the cut rather than ending
+     mid-row, so it reads as a glimpse of a longer screen. */
+  @media (max-height: 760px) {
+    .hs-card {
+      mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), transparent);
+    }
+  }
   .hs[data-mode="scroll"] .hs-card {
     will-change: transform;
   }
@@ -1329,204 +1431,213 @@
   }
 }
 
-@media (max-width: 1100px) {
-  .lgs {
-    grid-template-columns: repeat(4, 1fr);
+/* Responsive component rules live inside the components layer. Unlayered, they outranked every
+   Tailwind utility: on phones `.w { padding: 0 20px }` wiped the footer's pt-[96px]. */
+@layer components {
+  @media (max-width: 1100px) {
+    .lgs {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .lg {
+      grid-template-columns: 1fr 1fr;
+    }
   }
-  .lg {
-    grid-template-columns: 1fr 1fr;
+  @media (max-width: 1000px) {
+    .shd {
+      grid-template-columns: 1fr;
+    }
+    .pg,
+    .wg {
+      grid-template-columns: 1fr 1fr;
+    }
+    .sq {
+      grid-template-columns: 1fr 1fr;
+    }
+    .ig {
+      grid-template-columns: 1fr;
+    }
+    .m1,
+    .m2,
+    .m3,
+    .fd {
+      grid-template-columns: 1fr;
+      gap: 36px;
+    }
+    .side,
+    .cx {
+      display: none !important;
+    }
+    .m2 .cart {
+      border-left: 0 !important;
+      border-top: 1px solid var(--line);
+    }
+    .tile {
+      padding: 28px 24px 0;
+    }
+    .fd .ph,
+    .fd .photo {
+      max-width: 360px;
+    }
   }
-}
-@media (max-width: 1000px) {
-  .shd {
-    grid-template-columns: 1fr;
+  @media (max-width: 760px) {
+    /* Swipe row: grid becomes a sideways-scrolling row of 82% cards. */
+    .sw {
+      display: grid !important;
+      grid-template-columns: none !important;
+      grid-auto-flow: column;
+      grid-auto-columns: 82%;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      margin: -8px -20px 0;
+      padding: 8px 20px 12px;
+      scroll-padding: 0 20px;
+      overscroll-behavior-x: contain;
+    }
+    .sw > * {
+      scroll-snap-align: start;
+    }
+    .sw::-webkit-scrollbar {
+      display: none;
+    }
+    .shd {
+      margin-bottom: 32px;
+      gap: 16px;
+    }
+    .pg {
+      grid-template-columns: 1fr;
+    }
+    /* Phone: glyph beside the name, tools underneath. */
+    .pc {
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr);
+      align-items: start;
+      gap: 14px 16px;
+      padding: 22px;
+    }
+    .pcg {
+      width: 56px;
+      height: 56px;
+      margin: -4px 0 0 -6px;
+    }
+    .pcs {
+      grid-column: 1 / -1;
+    }
+    .pcn {
+      font-size: 23px;
+      margin-bottom: 6px;
+    }
+    /* The large card keeps its plate band on top, just shorter. */
+    .pcl {
+      display: flex;
+      padding: 0;
+      gap: 0;
+    }
+    .pcp {
+      height: 132px;
+    }
+    .pcp svg {
+      width: 92px;
+      height: 92px;
+    }
+    .pcl .pcb {
+      padding: 20px 22px 14px;
+    }
+    .pcl .pcs {
+      padding: 0 22px 22px;
+    }
+    .sq {
+      gap: 32px 16px;
+    }
+    .ic {
+      min-height: 200px;
+    }
+    .kv {
+      font-size: 22px;
+    }
+    .lgs {
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .logoslot {
+      min-height: 56px;
+    }
+    .qt {
+      grid-template-columns: 1fr;
+    }
+    .qm {
+      font-size: 72px;
+    }
+    .wt {
+      padding: 14px;
+    }
+    .hide-s,
+    .side-c,
+    .ks {
+      display: none !important;
+    }
+    .mb {
+      min-height: 0;
+    }
+    .tile {
+      padding: 20px 12px 0;
+      border-radius: var(--r3);
+    }
+    .tabs {
+      margin-bottom: 20px;
+    }
+    .sq .h3 {
+      font-size: 21px !important;
+    }
+    .fd .ph,
+    .fd .photo {
+      max-width: 220px;
+    }
+    .lt {
+      min-height: 240px;
+    }
   }
-  .pg,
-  .wg {
-    grid-template-columns: 1fr 1fr;
-  }
-  .sq {
-    grid-template-columns: 1fr 1fr;
-  }
-  .ig {
-    grid-template-columns: 1fr;
-  }
-  .m1,
-  .m2,
-  .m3,
-  .fd {
-    grid-template-columns: 1fr;
-    gap: 36px;
-  }
-  .side,
-  .cx {
-    display: none !important;
-  }
-  .m2 .cart {
-    border-left: 0 !important;
-    border-top: 1px solid var(--line);
-  }
-  .tile {
-    padding: 28px 24px 0;
-  }
-  .fd .ph,
-  .fd .photo {
-    max-width: 360px;
-  }
-}
-@media (max-width: 760px) {
-  /* Swipe row: grid becomes a sideways-scrolling row of 82% cards. */
-  .sw {
-    display: grid !important;
-    grid-template-columns: none !important;
-    grid-auto-flow: column;
-    grid-auto-columns: 82%;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-    margin: -8px -20px 0;
-    padding: 8px 20px 12px;
-    scroll-padding: 0 20px;
-    overscroll-behavior-x: contain;
-  }
-  .sw > * {
-    scroll-snap-align: start;
-  }
-  .sw::-webkit-scrollbar {
-    display: none;
-  }
-  .shd {
-    margin-bottom: 32px;
-    gap: 16px;
-  }
-  .pg {
-    grid-template-columns: 1fr;
-  }
-  /* Phone: glyph beside the name, tools underneath. */
-  .pc {
-    display: grid;
-    grid-template-columns: 52px minmax(0, 1fr);
-    align-items: start;
-    gap: 14px 16px;
-    padding: 22px;
-  }
-  .pcg {
-    width: 56px;
-    height: 56px;
-    margin: -4px 0 0 -6px;
-  }
-  .pcs {
-    grid-column: 1 / -1;
-  }
-  .pcn {
-    font-size: 23px;
-    margin-bottom: 6px;
-  }
-  /* The large card keeps its plate band on top, just shorter. */
-  .pcl {
-    display: flex;
-    padding: 0;
-    gap: 0;
-  }
-  .pcp {
-    height: 132px;
-  }
-  .pcp svg {
-    width: 92px;
-    height: 92px;
-  }
-  .pcl .pcb {
-    padding: 20px 22px 14px;
-  }
-  .pcl .pcs {
-    padding: 0 22px 22px;
-  }
-  .sq {
-    gap: 32px 16px;
-  }
-  .ic {
-    min-height: 200px;
-  }
-  .kv {
-    font-size: 22px;
-  }
-  .lgs {
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-  .logoslot {
-    min-height: 56px;
-  }
-  .qt {
-    grid-template-columns: 1fr;
-  }
-  .qm {
-    font-size: 72px;
-  }
-  .wt {
-    padding: 14px;
-  }
-  .hide-s,
-  .side-c,
-  .ks {
-    display: none !important;
-  }
-  .mb {
-    min-height: 0;
-  }
-  .tile {
-    padding: 20px 12px 0;
-    border-radius: var(--r3);
-  }
-  .tabs {
-    margin-bottom: 20px;
-  }
-  .sq .h3 {
-    font-size: 21px !important;
-  }
-  .fd .ph,
-  .fd .photo {
-    max-width: 220px;
-  }
-  .lt {
-    min-height: 240px;
-  }
-}
-/* Touch screens: no hover lift (a tap would leave the card stuck raised and clipped). */
-@media (hover: none) {
-  .lift:hover {
-    transform: none;
-    box-shadow: none;
-  }
-  .pc:hover,
-  .ic:hover,
-  .wk:hover .wt .fr {
-    transform: none;
+  /* Touch screens: no hover lift (a tap would leave the card stuck raised and clipped). */
+  @media (hover: none) {
+    .lift:hover {
+      transform: none;
+      box-shadow: none;
+    }
+    .pc:hover,
+    .ic:hover,
+    .wk:hover .wt .fr {
+      transform: none;
+    }
   }
 }
 
 /* Motion: one moment per page, plus feedback. Final states live in base styles. */
 @layer utilities {
+  /* Line reveal. The wrapper masks the line while it rises, then opens fully: an overflow clip would
+     keep cutting descenders (g, y, p, commas) after the reveal, since headlines set line-height under 1.
+     The mask and the line share one duration and delay, so the mask opens as the line lands. */
   .lnw {
+    --ln-dur: 450ms;
+    --ln-delay: 0ms;
     display: block;
-    overflow: hidden;
-    padding-bottom: 0.06em;
-    margin-bottom: -0.06em;
+    animation: ln-mask var(--ln-dur) var(--ease) var(--ln-delay) both;
   }
+  /* The headline is the LCP element: each line starts only 0.32em low, so it reads from the first frame,
+     and settles into its mask in under half a second. CSS only, no hydration needed. */
   .ln {
     display: block;
-    animation: ln-up var(--d3) var(--ease) both;
+    animation: ln-up var(--ln-dur) var(--ease) var(--ln-delay) both;
   }
-  .lnw:nth-child(2) .ln {
-    animation-delay: 90ms;
+  .lnw:nth-child(2) {
+    --ln-delay: 60ms;
   }
-  .lnw:nth-child(3) .ln {
-    animation-delay: 180ms;
+  .lnw:nth-child(3) {
+    --ln-delay: 120ms;
   }
-  /* Rise in from below. */
+  /* Rise in from below. Above the fold (hero mocks, team photos), so it moves but never starts hidden. */
   .rise,
   .up {
-    animation: up-in 1000ms var(--ease) 240ms both;
+    animation: up-in 600ms var(--ease) 60ms both;
   }
   .swap {
     animation: swap-in var(--d2) var(--ease) both;
@@ -1540,14 +1651,22 @@
    Animations (no classes, so late-hydrating sections still match their server HTML). */
 @keyframes up-in {
   from {
-    opacity: 0;
-    transform: translateY(80px);
+    transform: translateY(32px);
+  }
+}
+
+@keyframes ln-mask {
+  from {
+    clip-path: inset(-0.4em -0.4em 0 -0.4em);
+  }
+  to {
+    clip-path: inset(-0.4em);
   }
 }
 
 @keyframes ln-up {
   from {
-    transform: translateY(108%);
+    transform: translateY(0.32em);
   }
 }
 @keyframes menu-in {
@@ -1563,31 +1682,26 @@
   }
 }
 
-/* Phone gutter for .w, in the components layer and side-only, so pt-/pb- utilities on a .w still
-   apply (unlayered it reset the footer's top padding to 0 on phones). */
 @layer components {
   @media (max-width: 760px) {
     .w {
       padding-inline: 20px;
     }
-  }
-}
-
-@media (max-width: 760px) {
-  .seg {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    max-width: 100%;
-  }
-  .sg {
-    white-space: nowrap;
-    padding: 0 14px;
-  }
-  /* The showcase tabs wrap instead of scrolling, so every tab stays in sight. */
-  .hs-seg {
-    flex-wrap: wrap;
-    justify-content: center;
-    overflow: visible;
+    .seg {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+    .sg {
+      white-space: nowrap;
+      padding: 0 14px;
+    }
+    /* The showcase tabs wrap instead of scrolling, so every tab stays in sight. */
+    .hs-seg {
+      flex-wrap: wrap;
+      justify-content: center;
+      overflow: visible;
+    }
   }
 }
 

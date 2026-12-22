@@ -128,6 +128,11 @@ export function SiteEditor(props: EditorProps) {
     return () => window.removeEventListener("message", onMessage);
   }, [post, targetOf]);
 
+  // The frame says "ready" once when it starts. If it started before the listener above was
+  // attached, that message is gone and the preview would stay "Updating…". So ask once the
+  // listener is in place. Any later start of the frame is heard directly.
+  useEffect(() => post({ sx: "hello" }), [post]);
+
   // Outline what is chosen and scroll the preview to it when the choice changes; edits to the
   // chosen section (its label can change with them) only redraw the outline.
   const lastSel = useRef<Selection | null>(null);

@@ -20,6 +20,7 @@ export const BRIEF_LABEL_KEYS = [
   "form.contact.step.review",
   "form.contact.consent",
   "form.contact.step_counter",
+  "form.contact.step_named",
   "form.contact.submit",
   "form.contact.err.consent",
   "form.contact.success.title",

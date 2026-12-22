@@ -1,0 +1,38 @@
+/* Work card extras. The base card lives in globals.css (.wk, .wt, .wkf, .wki, .wm). */
+
+/* A card without a live address keeps an invisible address pill, so every frame bar has the same
+   height and the tags and titles of a row line up. */
+.ghost {
+  visibility: hidden;
+}
+
+/* The screenshot box: 3:2 keeps a desktop page's headline whole (see work-card.tsx). */
+.thumb {
+  aspect-ratio: 3 / 2;
+}
+/* A live site's screenshot keeps the top-left of the page (logo, headline, first button) in frame. */
+.shot {
+  object-position: left top;
+}
+
+/* Rows of work cards that are not full: two cards share the row, a lone card runs wide. */
+@media (min-width: 1001px) {
+  .two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 761px) {
+  .one {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* The lone card: screenshot left, tags and title right, like a featured case study. */
+  .wide {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 24px clamp(28px, 4vw, 56px);
+  }
+  .wide .title {
+    font-size: clamp(26px, 2.6vw, 36px);
+  }
+}

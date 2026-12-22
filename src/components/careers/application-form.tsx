@@ -1090,8 +1090,14 @@ function FileDrop({
     next.forEach((x, i) => void upload(take[i], x.uid));
   }
 
+  // Uploads switched off (no media storage configured): the drop zone stays, disabled, with the
+  // reason in it, so the field doesn't look half-removed.
   if (!uploads && !preview)
-    return <p className={s.help}>{l("apply.file.unavailable")}</p>;
+    return (
+      <div className={s.drop} data-off="" aria-disabled="true">
+        <span className={s.help}>{l("apply.file.unavailable")}</span>
+      </div>
+    );
 
   const done = items.flatMap((x) => (x.ref ? [x.ref] : []));
   const full =

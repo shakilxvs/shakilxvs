@@ -18,7 +18,7 @@ const SocialPresence: SectionComponent<SocialPresenceProps> = async ({ props: p,
   if (!profiles.length) return null;
   const headingId = ctx.id("so-h");
   return (
-    <section className="bgp sec" aria-labelledby={p.title ? headingId : undefined} aria-label={p.title ? undefined : "Social profiles"}>
+    <section className={`bgp sec ${s.root}`} aria-labelledby={p.title ? headingId : undefined} aria-label={p.title ? undefined : "Social profiles"}>
       <div className="w">
         {p.title ? (
           <h2 id={headingId} className="h2" style={{ margin: 0 }}>
@@ -30,12 +30,15 @@ const SocialPresence: SectionComponent<SocialPresenceProps> = async ({ props: p,
           {profiles.map((x) => (
             <li key={x.href}>
               <a href={x.href} rel="me noopener" target="_blank" className={s.item} data-platform={x.platform}>
-                <TechLogo tech={findTech(x.platform)} size={22} className={s.logo} />
+                {/* Always there, so the text lines up even for a profile with no logo. */}
+                <span className={s.logo}>
+                  <TechLogo tech={findTech(x.platform)} size={22} />
+                </span>
                 <span className={s.text}>
                   <span className={s.label}>{x.label}</span>
                   <span className={s.url}>{shortUrl(x.href)}</span>
                 </span>
-                <ArrowIcon size={20} />
+                <ArrowIcon size={20} className={s.arrow} />
                 <span className={s.sr}> (opens in a new tab)</span>
               </a>
             </li>

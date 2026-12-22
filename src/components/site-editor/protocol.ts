@@ -7,6 +7,9 @@
 export const AREA_PREFIX = "area:";
 
 export type ParentMessage =
+  // "Are you there?": the frame answers with "ready". The frame also says "ready" once on its own
+  // when it starts, but that can land before the editor is listening, so the editor asks too.
+  | { sx: "hello" }
   | { sx: "refresh" }
   | { sx: "select"; target: string | null; label: string; scroll: boolean }
   | { sx: "theme"; css: string }

@@ -124,6 +124,42 @@ test("sections blur-fade in once as they enter", async ({ page, isMobile }) => {
   await expect(head).toHaveCSS("opacity", "1");
 });
 
+test("the home headline is readable within a second on a phone", async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 375, height: 812 } });
+  await page.addInitScript(() => {
+    (window as unknown as { __lnEnd: number[] }).__lnEnd = [];
+    document.addEventListener(
+      "animationend",
+      (e) => {
+        if (e.animationName === "ln-up") (window as unknown as { __lnEnd: number[] }).__lnEnd.push(performance.now());
+      },
+      true,
+    );
+  });
+  await page.goto("/");
+  const lines = page.locator("h1 .ln");
+  await expect(lines.first()).toBeVisible();
+  // Settled: every line sits fully inside its mask.
+  await expect
+    .poll(() =>
+      lines.evaluateAll((els) =>
+        els.every((el) => {
+          const a = el.getBoundingClientRect(),
+            w = el.parentElement!.getBoundingClientRect();
+          return a.top >= w.top - 1 && a.bottom <= w.bottom + 1;
+        }),
+      ),
+    )
+    .toBe(true);
+  // And it got there within 1s of first paint.
+  const { fcp, end } = await page.evaluate(() => ({
+    fcp: performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? 0,
+    end: Math.max(0, ...(window as unknown as { __lnEnd: number[] }).__lnEnd),
+  }));
+  expect(end - fcp).toBeLessThan(1000);
+  await page.close();
+});
+
 test("nav links reach their pages", async ({ page, isMobile }) => {
   test.skip(isMobile, "desktop nav");
   await page.goto("/");

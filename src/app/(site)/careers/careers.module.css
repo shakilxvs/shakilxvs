@@ -101,12 +101,8 @@
 }
 
 /* Open roles. */
-.bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+/* Department filter above the roles (named apart from the upload progress .bar below). */
+.rolesFilter {
   margin-bottom: 24px;
 }
 
@@ -671,6 +667,13 @@ textarea.input {
   cursor: not-allowed;
 }
 
+.drop[data-off] {
+  cursor: default;
+}
+.drop[data-off]:hover {
+  border-color: var(--line);
+}
+
 .fileInput {
   position: absolute;
   width: 1px;
@@ -850,11 +853,6 @@ textarea.input {
   }
   .hub {
     padding: 16px;
-  }
-  .bar :global(.seg) {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    max-width: 100%;
   }
 }
 

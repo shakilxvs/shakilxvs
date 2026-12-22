@@ -5,6 +5,12 @@ import { PhotoSlot } from "@/components/ui/placeholders";
 import { disciplineName } from "@/modules/people";
 import type { Person } from "@/modules/people/types";
 
+/**
+ * The photo's width in the team grid (team.module.css): three columns over 1000px, two below,
+ * less the card padding. Capped at the 1296px container.
+ */
+const MEMBER_PHOTO_SIZES = "(max-width: 760px) calc(50vw - 36px), (max-width: 1000px) calc(45vw - 44px), (max-width: 1440px) calc(30vw - 48px), 384px";
+
 /** A team member's card (Team directory, About team): photo, name, role, discipline. */
 export function MemberCard({ person: m, photoLabel }: { person: Person; photoLabel: string }) {
   return (
@@ -16,7 +22,7 @@ export function MemberCard({ person: m, photoLabel }: { person: Person; photoLab
           alt={m.photo.alt}
           width={480}
           height={480}
-          sizes="(max-width: 760px) 45vw, 280px"
+          sizes={MEMBER_PHOTO_SIZES}
           className={s.memberPhoto}
         />
       ) : (
@@ -27,7 +33,7 @@ export function MemberCard({ person: m, photoLabel }: { person: Person; photoLab
           {m.name}
         </h3>
         <span style={{ color: "var(--ink2)" }}>{m.role}</span>
-        <span style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+        <span className={s.memberTags}>
           <span className="tag">{disciplineName(m.discipline)}</span>
         </span>
       </div>

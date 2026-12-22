@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { HandoffDrawing } from "@/components/tech/glyphs";
 import { getSiteSettings } from "@/modules/settings/queries";
 import { getStrings } from "@/modules/site/site-queries";
@@ -12,18 +13,22 @@ type Props = {
   /** The studio email as a second button. */
   showEmail?: boolean;
   email?: string;
+  /** Extra buttons after the email (use `btn bo` on the ink panel). */
+  children?: ReactNode;
+  /** The band above is also page-coloured: drop the top padding so the gap isn't doubled. */
+  flush?: boolean;
 };
 
 /**
  * Closing ink panel: one question, two actions, and the hand-off drawing on wide screens.
  * Anything not passed comes from Admin → Texts (Closing panel) and Settings → Contact email.
  */
-export async function CtaPanel({ title, lead, id = "cta-h", primary, showEmail = true, email }: Props) {
+export async function CtaPanel({ title, lead, id = "cta-h", primary, showEmail = true, email, children, flush = false }: Props) {
   const [t, settings] = await Promise.all([getStrings(), getSiteSettings()]);
   const button = primary === undefined ? { label: t["cta.primary"], href: "/contact" } : primary;
   const mail = email ?? settings.contactEmail;
   return (
-    <section className="bgp sec" aria-labelledby={id}>
+    <section className="bgp sec" aria-labelledby={id} style={flush ? { paddingTop: 0 } : undefined}>
       <div className="w">
         <div className="cta ctag dk rv">
           <div className="ctac">
@@ -42,6 +47,7 @@ export async function CtaPanel({ title, lead, id = "cta-h", primary, showEmail =
                   {mail}
                 </a>
               ) : null}
+              {children}
             </div>
           </div>
           <HandoffDrawing className="ctad" />

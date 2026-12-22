@@ -1,0 +1,65 @@
+/* Home LogBook tile extras (the tile frame is the global .lt). */
+
+/* Photo or still filling the tile. */
+.fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Play button over a picture. */
+.center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* A clip with no picture: an ink tile on the dotted plate, play button in the free space, title below. */
+.clip {
+  padding: 24px;
+  gap: 16px;
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--on-deep) 14%, transparent) 1.1px, transparent 1.4px) 0 0 / 18px 18px,
+    linear-gradient(160deg, var(--deep2), var(--deep));
+  box-shadow: inset 0 0 0 1px var(--deep-line);
+}
+/* The global .lt sets its ink colour as a layered !important, which an override on the tile cannot
+   beat, so the clip's text gets its light colour on its own elements. */
+.clip .foot {
+  color: var(--on-deep);
+}
+.clip .center {
+  position: static;
+  transform: none;
+  margin: auto;
+}
+.foot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+}
+.center + .foot {
+  margin-top: 0;
+}
+.title {
+  font: 700 24px/1.2 var(--font-display);
+  letter-spacing: -0.025em;
+}
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--on-deep2);
+  font-size: 15px;
+  font-weight: 600;
+}
+.dur {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--on-deep) 14%, transparent);
+  color: var(--on-deep);
+  font-size: 13px;
+}

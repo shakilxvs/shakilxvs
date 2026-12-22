@@ -8,6 +8,9 @@ import { formatDate } from "@/lib/format";
 import { breadcrumbLd } from "@/lib/seo/jsonld";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { LOG_KIND_LABELS, getLogNeighbours, getLogPost, listLogPostIds, type LogPost } from "@/modules/log";
+import { getStrings } from "@/modules/site/site-queries";
+import { fmt } from "@/modules/site/strings";
+import { videoStill } from "@/components/cards/log-tile";
 import { Wave } from "../_components/log-card";
 import styles from "../log.module.css";
 
@@ -41,6 +44,12 @@ export async function generateMetadata({ params }: Props) {
   });
 }
 
+/** Loose text for comparing a title with a note: lower case, no punctuation or extra spaces. */
+const plain = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+/** A note whose text opens with its title: the note itself is the heading, shown once. */
+const noteIsTitle = (post: LogPost) => post.type === "text" && plain(post.caption).startsWith(plain(post.title));
+
 function Media({ post }: { post: LogPost }) {
   if (post.type === "photo" && post.media) {
     const width = 1200;
@@ -65,7 +74,7 @@ function Media({ post }: { post: LogPost }) {
         preload="none"
         playsInline
         src={post.src}
-        poster={post.media ? cld(post.media.path, "f_auto,q_auto,w_1280,c_limit") : undefined}
+        poster={post.media ? cld(post.media.path, "f_auto,q_auto,w_1280,c_limit") : (videoStill(post.src, "w_1280,c_limit,f_auto,q_auto") ?? undefined)}
         aria-label={post.title}
       />
     );
@@ -83,7 +92,13 @@ function Media({ post }: { post: LogPost }) {
   if (post.type === "text") {
     return (
       <div className={styles.noteBox}>
-        <p className={styles.noteBig}>{post.caption}</p>
+        {noteIsTitle(post) ? (
+          <h1 id="pd-h" className={styles.noteBig}>
+            {post.caption}
+          </h1>
+        ) : (
+          <p className={styles.noteBig}>{post.caption}</p>
+        )}
       </div>
     );
   }
@@ -106,9 +121,9 @@ function Media({ post }: { post: LogPost }) {
     );
   }
 
-  // Video without a file yet, or a photo without media: a plain panel, never a "placeholder" label.
+  // Video without a file yet, or a photo without media: the ink clip frame, never a "placeholder" label.
   return (
-    <div className={styles.pm} role="img" aria-label={`${post.title}, ${post.type === "video" ? "video" : "photo"}`}>
+    <div className={`${styles.pm} ${styles.clip}`} role="img" aria-label={`${post.title}, ${LOG_KIND_LABELS[post.type].toLowerCase()}`}>
       {post.type === "video" ? (
         <span className={`play ${styles.bigPlay}`}>
           <PlayIcon size={30} />
@@ -121,10 +136,14 @@ function Media({ post }: { post: LogPost }) {
 
 export default async function LogPostPage({ params }: Props) {
   const { id } = await params;
-  const [post, around] = await Promise.all([getLogPost(id), getLogNeighbours(id)]);
+  const [post, around, t] = await Promise.all([getLogPost(id), getLogNeighbours(id), getStrings()]);
   if (!post || !around) notFound();
   const path = `/log/${post.id}`;
-  const paragraphs = post.type === "text" ? [] : post.caption.split(/\n{2,}/).filter((t) => t.trim());
+  const paragraphs = post.type === "text" ? [] : post.caption.split(/\n{2,}/).filter((p) => p.trim());
+  const kind = LOG_KIND_LABELS[post.type];
+  // Tags that only repeat the post's type ("note" on a Note) would sit right under the type chip.
+  const tags = post.tags.filter((tag) => ![plain(kind), post.type].includes(plain(tag)));
+  const titleInNote = noteIsTitle(post);
 
   return (
     <>
@@ -138,7 +157,7 @@ export default async function LogPostPage({ params }: Props) {
       <section className="bgp" aria-labelledby="pd-h" style={{ padding: "32px 0 clamp(88px, 10vw, 140px)" }}>
         <div className="w">
           <Link href="/log" className={styles.bk}>
-            <BackIcon /> Back to LogBook
+            <BackIcon /> {t["log.back"]}
           </Link>
 
           <div className={styles.dlg}>
@@ -147,54 +166,61 @@ export default async function LogPostPage({ params }: Props) {
             </div>
             <div className={styles.side}>
               <div className="tags">
-                <span className="tag">{LOG_KIND_LABELS[post.type]}</span>
+                <span className="tag">{kind}</span>
               </div>
-              <h1 id="pd-h" className={`h3 ${styles.dTitle}`}>
-                {post.title}
-              </h1>
+              {titleInNote ? null : (
+                <h1 id="pd-h" className={`h3 ${styles.dTitle}`}>
+                  {post.title}
+                </h1>
+              )}
               <p className={styles.when}>
                 <time dateTime={post.postedAt}>{formatDate(post.postedAt)}</time>
                 {post.place ? <span>{post.place}</span> : null}
               </p>
               {paragraphs.length ? (
                 <div className={styles.caption}>
-                  {paragraphs.map((t, i) => (
-                    <p key={i}>{t}</p>
+                  {paragraphs.map((p, i) => (
+                    <p key={i}>{p}</p>
                   ))}
                 </div>
               ) : null}
-              {post.tags.length ? (
-                <ul className={styles.kws} aria-label="Tags">
-                  {post.tags.map((t) => (
-                    <li key={t}>
-                      <span className={styles.kw}>{t}</span>
+              {tags.length ? (
+                <ul className={styles.kws} aria-label={t["log.tags_aria"]}>
+                  {tags.map((tag) => (
+                    <li key={tag}>
+                      <span className={styles.kw}>{tag}</span>
                     </li>
                   ))}
                 </ul>
               ) : null}
 
-              <nav className={styles.nav} aria-label="More posts">
-                {around.prev ? (
-                  <Link href={`/log/${around.prev.id}`} className={styles.nb} rel="prev" aria-label={`Previous post: ${around.prev.title}`}>
-                    <BackIcon /> Previous
-                  </Link>
-                ) : (
-                  <span className={`${styles.nb} ${styles.nbOff}`} aria-hidden="true">
-                    <BackIcon /> Previous
-                  </span>
-                )}
-                <span className={styles.pos}>
-                  {around.position} of {around.total}
+              {/* Three slots, the counter always in the middle one; a missing link keeps its slot. */}
+              <nav className={styles.nav} aria-label={t["log.more_aria"]}>
+                <span className={styles.navSlot}>
+                  {around.prev ? (
+                    <Link
+                      href={`/log/${around.prev.id}`}
+                      className={styles.nb}
+                      rel="prev"
+                      aria-label={fmt(t["log.previous_aria"], { title: around.prev.title })}
+                    >
+                      <BackIcon /> {t["log.previous"]}
+                    </Link>
+                  ) : null}
                 </span>
-                {around.next ? (
-                  <Link href={`/log/${around.next.id}`} className={styles.nb} rel="next" aria-label={`Next post: ${around.next.title}`}>
-                    Next <ArrowIcon size={18} />
-                  </Link>
-                ) : (
-                  <span className={`${styles.nb} ${styles.nbOff}`} aria-hidden="true">
-                    Next <ArrowIcon size={18} />
-                  </span>
-                )}
+                <span className={styles.pos}>{fmt(t["log.position"], { position: around.position, total: around.total })}</span>
+                <span className={`${styles.navSlot} ${styles.navEnd}`}>
+                  {around.next ? (
+                    <Link
+                      href={`/log/${around.next.id}`}
+                      className={styles.nb}
+                      rel="next"
+                      aria-label={fmt(t["log.next_aria"], { title: around.next.title })}
+                    >
+                      {t["log.next"]} <ArrowIcon size={18} />
+                    </Link>
+                  ) : null}
+                </span>
               </nav>
             </div>
           </div>

@@ -89,11 +89,21 @@ a.member {
 }
 
 .memberText {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 8px;
   padding: 0 8px;
+}
+
+/* Pinned to the card's foot, so the tags line up across a row when a name or role wraps. */
+.memberTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 4px;
 }
 
 .bar {
@@ -105,16 +115,10 @@ a.member {
   margin-bottom: 32px;
 }
 
-.bar :global(.seg) {
-  background: var(--surface);
-}
-
 @media (max-width: 1000px) {
+  /* Tablet: the portrait stays beside the name (stacked, the card's right half sat empty). */
   .founder {
-    grid-template-columns: 1fr;
-  }
-  .founder > :first-child {
-    max-width: 280px;
+    grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
   }
   .grid {
     grid-template-columns: 1fr 1fr;
@@ -132,12 +136,10 @@ a.member {
   .member h3 {
     font-size: 19px !important;
   }
+  .founder {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .founder > :first-child {
     max-width: 200px;
-  }
-  .bar :global(.seg) {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    max-width: 100%;
   }
 }

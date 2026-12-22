@@ -54,7 +54,7 @@ const Main: SectionComponent<ContactMainProps> = async ({ props: p, ctx }) => {
               </a>
             </div>
             {routes.length ? (
-              <nav aria-label={p.routesLabel} className={s.routes} style={{ padding: "0 8px" }}>
+              <nav aria-label={p.routesLabel} className={s.routes}>
                 {routes.map((r) => (
                   <Link key={r.href} href={r.href}>
                     {r.label}
@@ -63,7 +63,7 @@ const Main: SectionComponent<ContactMainProps> = async ({ props: p, ctx }) => {
                 ))}
               </nav>
             ) : null}
-            {p.location ? <p style={{ margin: 0, padding: "0 8px", color: "var(--ink3)", fontSize: 15 }}>{p.location}</p> : null}
+            {p.location ? <p style={{ margin: 0, color: "var(--ink3)", fontSize: 15 }}>{p.location}</p> : null}
           </aside>
         </div>
       </div>

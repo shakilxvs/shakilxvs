@@ -30,10 +30,19 @@
   font-weight: 600;
   color: var(--ink2);
 }
+/* The arrow sits on the pastel panel: give it the surface fill of the tags beside it, so it reads on
+   every pastel in both themes, and the accent fill on hover like other whole-card links. */
 .ftMeta :global(.arr) {
   align-self: center;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 18%, transparent);
 }
-.ft:hover :global(.arr) {
+.ft:hover :global(.arr),
+.ft:focus-visible :global(.arr) {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: none;
   transform: rotate(-45deg);
 }
 .ftImg {
@@ -80,6 +89,16 @@
   display: none;
 }
 
+/* "Keep reading" head: heading left, the way back to every article on the right (under it on a phone). */
+.krHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 32px;
+  margin-bottom: clamp(32px, 4vw, 56px);
+}
+
 /* Article cards: two up, so a short list still fills the row. */
 .grid {
   display: grid;
@@ -100,13 +119,57 @@
   background: var(--tint);
   margin-bottom: 6px;
 }
+.cardBody {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
 .topic {
   color: var(--accent);
   font-weight: 700;
   font-size: 15px;
 }
+/* "pretty", not the heading default "balance": balance wraps early and leaves the card half empty. */
 .cardTitle {
   font-size: 27px;
+  text-wrap: pretty;
+}
+.cardLead {
+  color: var(--ink2);
+  font-size: 17px;
+  line-height: 1.5;
+}
+/* One card across the whole row (a lone related article): cover left, text right. */
+.full {
+  grid-column: 1 / -1;
+}
+@media (min-width: 761px) {
+  .wide {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 36px;
+  }
+  /* The cover fills its column at the row's height (set by the text or this minimum). A fixed
+     aspect ratio here would widen the cover past its column whenever the text runs taller. */
+  .wide .thumb {
+    position: relative;
+    min-width: 0;
+    min-height: clamp(240px, 24vw, 360px);
+    margin: 0;
+    aspect-ratio: auto;
+  }
+  .wide .thumb img {
+    position: absolute;
+    inset: 0;
+  }
+  .wide .cardBody {
+    padding: 8px 0 0;
+  }
+  .wide .cardTitle {
+    font-size: clamp(27px, 2.5vw, 36px);
+  }
 }
 .icm {
   display: flex;
@@ -165,35 +228,60 @@
   letter-spacing: -0.045em;
 }
 .byline {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px 20px;
+  gap: 14px;
+  max-width: 100%;
   margin-top: 6px;
-  color: var(--ink2);
-  font-size: 15px;
+}
+.byText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
 }
 .author {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
   color: var(--ink) !important;
   font-weight: 600;
   text-decoration: none;
 }
-.author:hover {
+/* The whole byline (avatar included) is the author link's tap area. */
+.author::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+}
+.byline:hover .author {
   color: var(--accent) !important;
 }
+.byMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  color: var(--ink2);
+  font-size: 15px;
+}
+.byMeta > * + *::before {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  margin: 0 9px;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: middle;
+  opacity: 0.6;
+}
 .avatar {
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   object-fit: cover;
   flex: none;
 }
 .cover {
-  max-width: 960px;
-  margin: clamp(32px, 4vw, 56px) auto 0;
+  margin: clamp(32px, 4vw, 56px) 0 0;
   border-radius: var(--r3);
   overflow: hidden;
   background: var(--tint);
@@ -203,7 +291,7 @@
    comes to about 70 characters of running text per line. */
 .prose {
   max-width: 56ch;
-  margin: 0 auto;
+  margin: 0;
   padding: clamp(8px, 2vw, 24px) 0 clamp(72px, 8vw, 120px);
   font-size: clamp(17px, 1.3vw, 19px);
   line-height: 1.7;
@@ -252,13 +340,13 @@
   color: var(--ink);
   font-weight: 600;
 }
-.postTags {
+.prose .postTags {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   list-style: none;
   padding: 0;
-  margin-top: 2.2em !important;
+  margin-top: 2.2em;
 }
 .postTags li {
   margin: 0 !important;
@@ -270,6 +358,7 @@
   padding: 0 12px;
   border-radius: 999px;
   background: var(--bg2);
+  box-shadow: inset 0 0 0 1px var(--line);
   color: var(--ink2);
   font-size: 14px;
   font-weight: 600;

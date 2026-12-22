@@ -2,7 +2,9 @@
  * The technologies the site can name: languages, frameworks, data, cloud, APIs, platforms, social
  * channels and tools. Pure data, safe on server and client. Logos are drawn from Simple Icons (CC0;
  * see icons.ts) and used only to name the technology. A brand Simple Icons no longer carries has no
- * `icon` and renders as its name alone: never a redrawn logo.
+ * `icon` and renders as its name alone: never a redrawn logo. The one exception is `glyph`, a plain
+ * in-house mark for a social channel the studio links its own profile to (LinkedIn), so a profile
+ * link reads like its neighbours.
  */
 
 export const TECH_CATEGORIES = {
@@ -28,17 +30,24 @@ export type Tech = {
   category: TechCategory;
   /** Simple Icons slug, when the logo exists there. */
   icon?: string;
+  /** A plain monochrome mark (one 24×24 path, even-odd fill) for a channel with no `icon`. */
+  glyph?: string;
   /** Other spellings people type (matched case- and punctuation-insensitively). */
   aliases?: readonly string[];
 };
 
-const t = (key: string, name: string, category: TechCategory, opts: { icon?: string | false; aliases?: string[] } = {}): Tech => ({
+const t = (key: string, name: string, category: TechCategory, opts: { icon?: string | false; glyph?: string; aliases?: string[] } = {}): Tech => ({
   key,
   name,
   category,
   ...(opts.icon === false ? {} : { icon: opts.icon ?? key }),
+  ...(opts.glyph ? { glyph: opts.glyph } : {}),
   ...(opts.aliases ? { aliases: opts.aliases } : {}),
 });
+
+/** LinkedIn's "in" square, drawn plainly (Simple Icons no longer carries it). */
+const LINKEDIN_GLYPH =
+  "M3 0h18a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3zM4.75 9.25h3.5V20h-3.5zM6.5 4.25a2 2 0 1 0 0 4 2 2 0 1 0 0-4zM10.25 9.25h3.35v1.5c.6-1 1.7-1.75 3.15-1.75 2.25 0 3.5 1.45 3.5 4.2V20h-3.5v-6.15c0-1.3-.55-2-1.55-2-1.05 0-1.6.75-1.6 2.05V20h-3.35z";
 
 export const TECH: readonly Tech[] = [
   // Languages
@@ -129,7 +138,7 @@ export const TECH: readonly Tech[] = [
   t("messenger", "Messenger", "social"),
   t("youtube", "YouTube", "social"),
   t("x", "X", "social", { aliases: ["twitter"] }),
-  t("linkedin", "LinkedIn", "social", { icon: false }),
+  t("linkedin", "LinkedIn", "social", { icon: false, glyph: LINKEDIN_GLYPH }),
   t("threads", "Threads", "social"),
   t("pinterest", "Pinterest", "social"),
   t("telegram", "Telegram", "social"),

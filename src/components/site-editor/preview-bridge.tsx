@@ -133,7 +133,9 @@ export function PreviewBridge() {
     const onMessage = (e: MessageEvent) => {
       if (e.origin !== window.location.origin || e.source !== parent || !isEditorMessage(e.data)) return;
       const m = e.data as ParentMessage;
-      if (m.sx === "refresh") {
+      if (m.sx === "hello") {
+        send({ sx: "ready" });
+      } else if (m.sx === "refresh") {
         wasPending.current = true;
         start(() => router.refresh());
       } else if (m.sx === "select") {

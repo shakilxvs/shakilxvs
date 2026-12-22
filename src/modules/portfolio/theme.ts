@@ -22,7 +22,7 @@ export const PRESET_INFO: Record<PortfolioTheme["preset"], { label: string; pane
 };
 
 export const FONT_LABELS: Record<PortfolioTheme["font"], { label: string; family: string }> = {
-  sora: { label: "Sora", family: "var(--font-sora)" },
+  sora: { label: "Sora", family: "var(--font-sora-text)" },
   inter: { label: "Inter", family: "var(--font-inter)" },
   manrope: { label: "Manrope", family: `"Manrope","Manrope Fallback"` },
   "dm-sans": { label: "DM Sans", family: `"DM Sans","DM Sans Fallback"` },

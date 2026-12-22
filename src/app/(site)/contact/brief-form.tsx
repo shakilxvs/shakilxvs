@@ -198,6 +198,11 @@ export function BriefForm({
             );
           })}
         </ol>
+        {/* Phones: the bars have no room for names, so the current step is named here. Screen
+            readers already get it from the list above. */}
+        <p className={s.stepNow} aria-hidden="true">
+          {fmt(L["form.contact.step_named"], { n: step, total: STEP_COUNT, step: BRIEF_STEPS[step - 1] })}
+        </p>
 
         {step === 1 ? (
           <div className="swap">

@@ -321,6 +321,11 @@
 .closed {
   padding-top: 32px;
 }
+/* Closed shop: the bottom row is the whole footer, so no divider above it. */
+.closed .base {
+  padding-top: 0;
+  border-top: 0;
+}
 .legal {
   display: flex;
   flex-wrap: wrap;

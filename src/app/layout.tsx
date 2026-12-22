@@ -1,18 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Mona_Sans, Sora } from "next/font/google";
 import { MarkSymbol } from "@/components/brand/logo";
 import { THEME_SCRIPT } from "@/lib/theme/script";
 import { siteUrl } from "@/lib/site-url";
+import { fontVars } from "./_fonts";
 import "./globals.css";
 
-// Mona Sans is the site's one family; its width axis (75–125) sets display type wide and labels narrow.
-const mona = Mona_Sans({ subsets: ["latin"], axes: ["wdth"], variable: "--font-mona", display: "swap" });
-// Sora draws the "shakilxvs" wordmark, so the logo stays exactly as it was (and is a theme option).
-const sora = Sora({ subsets: ["latin"], variable: "--font-sora", display: "swap" });
-// Inter is a theme-editor option: declared, but not preloaded, so the default pages never fetch it.
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap", preload: false });
-// Other theme fonts are self-hosted and load only when a theme picks them (src/modules/site/theme-fonts.ts).
-const fontVars = `${mona.variable} ${sora.variable} ${inter.variable}`;
+// Fonts: src/app/_fonts (self-hosted Mona Sans and the Sora wordmark, plus the theme options).
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
