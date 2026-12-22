@@ -4,3 +4,4 @@ export * from "./work";
 export * from "./content";
 // Domain-owned tables (kept next to their module). Relative path: drizzle-kit doesn't read tsconfig aliases.
 export * from "../../../modules/email/schema";
+export * from "../../../modules/payments/schema";

@@ -239,6 +239,38 @@ shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.
 }
 `;
 
+exports[`email templates > invoice-reminder renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "Reminder: invoice SX-0031, USD 2,400.00 overdue",
+  "text": "shakilxvs
+
+
+Invoice SX-0031 is overdue
+
+Hi Ayesha, a quick reminder that invoice SX-0031 was due on 5 Jan 2027. Payment details and the upload for your payment proof are on the invoice page.
+
+Invoice
+
+SX-0031
+
+Amount due
+
+USD 2,400.00
+
+Due
+
+5 Jan 2027
+
+View and pay https://shakilxvs.com/pay/abcdefghijklmnopqrstuvwx
+
+Already paid? Upload your proof on the invoice page, or reply to this email, and ignore this reminder.
+
+You're getting this because you're a shakilxvs client.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
 exports[`email templates > magic-link renders on-brand HTML and a plain-text version 1`] = `
 {
   "subject": "Your shakilxvs sign-in link",
@@ -323,6 +355,50 @@ shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.
 }
 `;
 
+exports[`email templates > payment-proof-alert renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "Payment proof to check: SX-0031 (USD 2,400.00)",
+  "text": "shakilxvs
+
+
+Payment proof to check
+
+A proof is a claim, not a payment. Check that the money is in the account before you confirm it.
+
+Invoice
+
+SX-0031
+
+Client
+
+Ayesha Rahman
+
+Reported
+
+USD 2,400.00
+
+Method
+
+Wise
+
+Transaction ID
+
+TW-88213
+
+Sent on
+
+22 Dec 2026
+
+Sent from our business account.
+
+Review the proof https://shakilxvs.com/admin/payments?inv=00000000-0000-0000-0000-000000000000
+
+Admin alert. The invoice stays unpaid until you confirm the money has arrived.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
 exports[`email templates > payment-proof-received renders on-brand HTML and a plain-text version 1`] = `
 {
   "subject": "Payment proof received for INV-2026-031",
@@ -352,6 +428,36 @@ Waiting for verification
 View invoice https://shakilxvs.com/portal/invoices/INV-2026-031
 
 Bank and crypto transfers can take a little longer to arrive. Nothing more is needed from you.
+
+You're getting this because you're a shakilxvs client.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
+exports[`email templates > payment-proof-rejected renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "We couldn't confirm your payment for SX-0031 yet",
+  "text": "shakilxvs
+
+
+We couldn't confirm your payment yet
+
+Hi Ayesha, we checked the proof you sent for invoice SX-0031 and couldn't match it yet.
+
+This payment has not arrived yet. Please send new proof once it shows as completed.
+
+Invoice
+
+SX-0031
+
+Still due
+
+USD 2,400.00
+
+Send new proof https://shakilxvs.com/pay/abcdefghijklmnopqrstuvwx
+
+If you think this is a mistake, reply to this email and we'll look again.
 
 You're getting this because you're a shakilxvs client.
 
@@ -389,7 +495,7 @@ Paid on
 
 28 Dec 2026
 
-Download receipt https://shakilxvs.com/portal/invoices/INV-2026-031/receipt
+View invoice https://shakilxvs.com/portal/invoices/INV-2026-031/receipt
 
 Need a different billing name or address on the receipt? Reply to this email.
 

@@ -31,6 +31,16 @@ const TONES: Record<string, "ok" | "warn" | "accent" | "danger" | undefined> = {
   hidden: undefined,
   unlisted: "accent",
   public: "ok",
+  // invoices and payment proofs
+  sent: undefined,
+  proof_received: "accent",
+  partially_paid: "warn",
+  overdue: "danger",
+  paid: "ok",
+  void: undefined,
+  pending: "accent",
+  accepted: "ok",
+  rejected: "danger",
 };
 
 export function statusLabel(s: string) {

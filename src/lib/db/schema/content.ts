@@ -331,6 +331,26 @@ export const media = pgTable(
 
 export type SocialLink = { label: string; href: string };
 
+/** One way to pay, configured in the owner console. Values are shown to clients as typed. */
+export type PaymentMethodConfig = {
+  /** Stable key, e.g. "bkash". Stored on proofs and payments. */
+  key: string;
+  label: string;
+  /** Currencies this method takes. */
+  currencies: ("USD" | "BDT")[];
+  enabled: boolean;
+  /** Steps shown to the client, in order. `{ref}` and `{amount}` are filled in. */
+  steps: string[];
+  /** Copyable details (account name, number, SWIFT...). */
+  fields: { label: string; value: string }[];
+  /** Short note under the steps (fees, timing). */
+  note: string;
+  /** What to call the transaction ID on the proof form, e.g. "Wise transfer ID". */
+  txLabel: string;
+  /** A warning shown in its own box (e.g. "check the network"). */
+  warning: string;
+};
+
 export const siteSettings = pgTable(
   "site_settings",
   {
@@ -344,6 +364,8 @@ export const siteSettings = pgTable(
     socials: jsonb("socials").$type<SocialLink[]>().notNull().default([]),
     seoTitle: text("seo_title").notNull().default(""),
     seoDescription: text("seo_description").notNull().default(""),
+    /** Phase 7: how clients can pay, shown on /pay/<ref> (see src/modules/payments/methods.ts). */
+    paymentMethods: jsonb("payment_methods").$type<PaymentMethodConfig[]>(),
     ...editedBy,
     ...timestamps,
   },
