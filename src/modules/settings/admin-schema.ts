@@ -37,4 +37,5 @@ export const settingsSchema = z.object({
   socials,
   seoTitle: str(70),
   seoDescription: str(200),
+  showClientLogos: checkbox,
 });

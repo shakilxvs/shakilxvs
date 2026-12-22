@@ -83,6 +83,21 @@ export const ADMIN_NAV: AdminNavItem[] = [
     newHref: "/admin/log/new",
   },
   {
+    label: "Testimonials",
+    href: "/admin/testimonials",
+    icon: "M5 5h14v10H9l-4 4zM9 9h6M9 12h4",
+    group: "Content",
+    keywords: "reviews quotes clients feedback",
+  },
+  {
+    label: "Logos",
+    href: "/admin/logos",
+    icon: "M4 7h4v4H4zM10 7h4v4h-4zM16 7h4v4h-4zM4 14h4v4H4zM10 14h4v4h-4z",
+    group: "Content",
+    keywords: "worked with clients brands strip trusted by",
+    newHref: "/admin/logos/new",
+  },
+  {
     label: "Team",
     href: "/admin/people",
     icon: "M4 5h16v14H4zM11 10a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM6 16a3 3 0 0 1 6 0M15 9h3M15 13h3",

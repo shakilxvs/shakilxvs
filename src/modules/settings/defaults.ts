@@ -11,6 +11,8 @@ export type SiteSettings = {
   socials: SocialLink[];
   seoTitle: string;
   seoDescription: string;
+  /** "Worked with" strip on/off (client_logos). */
+  showClientLogos: boolean;
 };
 
 /** Seed values: the code flag and the studio facts in src/lib/site.ts. */
@@ -22,5 +24,6 @@ export function seedSettings(): SiteSettings {
     socials: SITE.socials.map((s) => ({ label: s.label, href: s.href })),
     seoTitle: "",
     seoDescription: "",
+    showClientLogos: true,
   };
 }

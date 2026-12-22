@@ -1,0 +1,45 @@
+import { and, asc, eq } from "drizzle-orm";
+import type { Db } from "@/lib/db";
+import { clientLogos, siteSettings, testimonials } from "@/lib/db/schema";
+import type { ClientMark, Testimonial } from "./types";
+
+export type ClientLogoRow = typeof clientLogos.$inferSelect;
+export type TestimonialRow = typeof testimonials.$inferSelect;
+
+export function markToRow(m: ClientMark, i: number) {
+  return { name: m.name, logo: m.logo, href: m.href, visible: true, sortOrder: i + 1 };
+}
+
+/** Visible marks in order, or [] when the strip is switched off in Settings. */
+export async function dbListClientMarks(db: Db): Promise<ClientMark[]> {
+  const [s] = await db.select({ on: siteSettings.showClientLogos }).from(siteSettings).where(eq(siteSettings.id, 1)).limit(1);
+  if (s && !s.on) return [];
+  const rows = await db
+    .select()
+    .from(clientLogos)
+    .where(eq(clientLogos.visible, true))
+    .orderBy(asc(clientLogos.sortOrder), asc(clientLogos.name));
+  return rows.map((r) => ({ name: r.name, logo: r.logo ?? null, href: r.href }));
+}
+
+/** Published testimonials, featured first. Private fields (contact email, source) never leave here. */
+export async function dbListTestimonials(db: Db): Promise<Testimonial[]> {
+  const rows = await db
+    .select()
+    .from(testimonials)
+    .where(and(eq(testimonials.status, "published")))
+    .orderBy(asc(testimonials.sortOrder), asc(testimonials.createdAt));
+  return rows
+    .sort((a, b) => Number(b.featured) - Number(a.featured))
+    .map((r) => ({
+      id: r.id,
+      quote: r.quote,
+      name: r.name,
+      role: r.role,
+      company: r.company,
+      country: r.country,
+      project: r.project,
+      rating: r.rating,
+      verified: r.verified,
+    }));
+}

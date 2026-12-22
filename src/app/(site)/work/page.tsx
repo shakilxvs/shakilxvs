@@ -4,7 +4,7 @@ import { WorkCard } from "@/components/cards/work-card";
 import { JsonLd } from "@/components/seo/json-ld";
 import { CtaPanel } from "@/components/ui/cta-panel";
 import { FilterBar, type FilterOption } from "@/components/ui/filter-bar";
-import { LogoStrip } from "@/components/ui/placeholders";
+import { ClientStrip } from "@/components/site/showcase";
 import { breadcrumbLd } from "@/lib/seo/jsonld";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { listProjects } from "@/modules/projects";
@@ -73,7 +73,7 @@ export default async function WorkPage() {
         </div>
       </section>
 
-      <LogoStrip title="Trusted by" />
+      <ClientStrip />
 
       <CtaPanel title="Your project could be next." />
     </>

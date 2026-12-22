@@ -13,6 +13,7 @@ export function rowToSettings(r: SettingsRow): SiteSettings {
     socials: r.socials ?? [],
     seoTitle: r.seoTitle,
     seoDescription: r.seoDescription,
+    showClientLogos: r.showClientLogos,
   };
 }
 

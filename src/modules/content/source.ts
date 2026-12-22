@@ -30,6 +30,7 @@ export const CONTENT_TAGS = {
   settings: "content:settings",
   shop: "content:shop",
   assistant: "content:assistant",
+  showcase: "content:showcase",
 } as const;
 
 export type ContentTag = (typeof CONTENT_TAGS)[keyof typeof CONTENT_TAGS];
