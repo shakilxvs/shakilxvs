@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { getStrings } from "@/modules/site/site-queries";
+import { CartSkeleton } from "../cart/cart-view";
 import s from "../shop.module.css";
 
 /** One grey block, sized like the text or control it stands in for. */
@@ -9,7 +10,9 @@ function Sk({ w = "100%", h = 16, r, className, style }: { w?: number | string; 
 
 /**
  * A page streaming in: the same boxes as the real layout, so nothing moves when it arrives. The
- * spoken status is from Admin → Texts ("shop.loading").
+ * spoken status is from Admin → Texts ("shop.loading"). Only for routes that never answer 404:
+ * a loading boundary starts the response with 200, so a missing product or Drop would lose its
+ * 404 (those pages are cached and render at once anyway).
  */
 async function Loading({ children, className }: { children: ReactNode; className?: string }) {
   const t = await getStrings();
@@ -20,91 +23,6 @@ async function Loading({ children, className }: { children: ReactNode; className
       </p>
       <div aria-hidden="true">{children}</div>
     </div>
-  );
-}
-
-const Crumbs = () => (
-  <div className={s.crumbs}>
-    <ol>
-      <li>
-        <Sk w={150} h={16} style={{ margin: "14px 0" }} />
-      </li>
-    </ol>
-  </div>
-);
-
-/** Product page: crumbs, the photo on its plate, and the buy column. */
-export function ProductSkeleton() {
-  return (
-    <Loading className={`w ${s.product}`}>
-      <Crumbs />
-      <div className={s.productGrid}>
-        <div className={s.gallery}>
-          <div className={`${s.media} ${s.sk}`} />
-        </div>
-        <div className={s.info}>
-          <div className={s.infoHead}>
-            <Sk w={140} h={18} />
-            <Sk w="80%" h={52} r={10} />
-            <Sk w={110} h={26} />
-            <Sk w="95%" />
-            <Sk w="70%" />
-          </div>
-          <div className={s.buy}>
-            <Sk w={60} />
-            <span style={{ display: "flex", gap: 8 }}>
-              <Sk w={56} h={48} r={10} />
-              <Sk w={56} h={48} r={10} />
-              <Sk w={56} h={48} r={10} />
-            </span>
-            <Sk w={120} />
-            <Sk h={52} r={10} />
-          </div>
-          <div className={s.deliver}>
-            <Sk w={180} h={18} />
-            <Sk />
-            <Sk w="80%" />
-          </div>
-        </div>
-      </div>
-    </Loading>
-  );
-}
-
-/** Drop page: the head beside its cover, then three cards. */
-export function DropSkeleton() {
-  return (
-    <Loading>
-      <div className={`w ${s.dropHead}`}>
-        <div className={s.dropCopy}>
-          <Crumbs />
-          <Sk w={220} h={18} />
-          <Sk w="70%" h={64} r={10} />
-          <Sk w="90%" />
-          <Sk w="60%" />
-        </div>
-        <div className={s.cover}>
-          <span className={`${s.coverPlate} ${s.sk}`} />
-        </div>
-      </div>
-      <div className={`w ${s.gridSec}`}>
-        <ul className={s.grid}>
-          {[0, 1, 2].map((i) => (
-            <li key={i}>
-              <span className={s.card}>
-                <span className={s.frame}>
-                  <span className={`${s.media} ${s.sk}`} style={{ display: "block" }} />
-                </span>
-                <span className={s.cardBody}>
-                  <Sk w="60%" h={22} />
-                  <Sk w="40%" />
-                </span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </Loading>
   );
 }
 
@@ -139,6 +57,49 @@ export function OrderSkeleton() {
           <Sk />
           <Sk w="70%" />
           <Sk h={52} r={10} />
+        </div>
+      </div>
+    </Loading>
+  );
+}
+
+/**
+ * Cart and checkout: the real heading, then the very skeleton the page shows while it reads the
+ * saved cart, so nothing moves between the two.
+ */
+export async function CartPageSkeleton({ title, lines }: { title: "shop.cart.title" | "shop.checkout.title"; lines: number }) {
+  const t = await getStrings();
+  return (
+    <section className={`w ${s.page}`}>
+      <div className={s.pageHead}>
+        <h1 className={s.title}>{t[title]}</h1>
+      </div>
+      <CartSkeleton label={t["shop.cart.checking"]} lines={lines} />
+    </section>
+  );
+}
+
+/** Order lookup: heading and lead, the form panel and the help panel beside it. */
+export async function TrackSkeleton() {
+  const t = await getStrings();
+  return (
+    <Loading className={`w ${s.page}`}>
+      <div className={s.pageHead}>
+        <p className={s.title}>{t["shop.track.title"]}</p>
+        <Sk w="min(520px, 90%)" h={22} />
+      </div>
+      <div className={s.trackGrid}>
+        <div className={s.track}>
+          <Sk w={140} />
+          <Sk h={52} r={10} />
+          <Sk w={180} />
+          <Sk h={52} r={10} />
+          <Sk w={160} h={52} r={10} />
+        </div>
+        <div className={s.help}>
+          <Sk w={180} h={21} />
+          <Sk w="90%" />
+          <Sk w="70%" />
         </div>
       </div>
     </Loading>
