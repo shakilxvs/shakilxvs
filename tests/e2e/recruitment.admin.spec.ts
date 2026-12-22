@@ -1,34 +1,16 @@
-import { createHash } from "node:crypto";
-import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { E2E_CLOUDINARY } from "./support/admin";
+import { expect, test, type BrowserContext } from "@playwright/test";
 
 // Phase 6 end to end, on the local PGlite database:
-// build a form → attach it to a role → apply with a CV → move to Hired → team invite →
+// build a form → attach it to a role → apply → move to Hired → team invite →
 // accept it → fill in the profile → approve → the profile is live on /team.
-// Cloudinary is never called: the browser's upload request is answered here, signed with
-// the fake secret the e2e server runs with.
+// The e2e server has no Cloudinary keys, so nothing is uploaded and the CV question is
+// optional; signed private uploads are covered by the unit tests.
 
 const ROLE = { slug: "motion-designer", title: "Motion Designer" };
 const APPLICANT = { name: "Tanvir Hasan", email: "tanvir.e2e@example.com" };
 const HANDLE = "tanvir-e2e";
 
 test.describe.configure({ mode: "serial" });
-
-/** Stands in for Cloudinary's upload API: echoes the signed public id with a valid response signature. */
-async function fakeCloudinary(page: Page) {
-  await page.route("https://api.cloudinary.com/**", async (route) => {
-    const body = route.request().postData() ?? "";
-    const publicId = /name="public_id"\r\n\r\n([^\r]+)\r\n/.exec(body)?.[1] ?? "";
-    const version = 1766400000;
-    const signature = createHash("sha1").update(`public_id=${publicId}&version=${version}${E2E_CLOUDINARY.apiSecret}`).digest("hex");
-    await route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      headers: { "access-control-allow-origin": "*" },
-      body: JSON.stringify({ public_id: publicId, version, signature, resource_type: "raw", format: "pdf", bytes: 2048, type: "authenticated" }),
-    });
-  });
-}
 
 let inviteUrl = "";
 let applicationUrl = "";
@@ -57,10 +39,9 @@ test("build a form and attach it to a role", async ({ page }) => {
   }).toPass({ timeout: 15_000 });
 });
 
-test("apply with a CV and the role's questions", async ({ browser }) => {
+test("apply with the role's questions", async ({ browser }) => {
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
-  await fakeCloudinary(page);
   // On-demand revalidation: the apply page picks up the attached form on a following request.
   await expect(async () => {
     await page.goto(`/careers/${ROLE.slug}/apply`);
@@ -69,8 +50,8 @@ test("apply with a CV and the role's questions", async ({ browser }) => {
   const form = page.getByRole("form", { name: `Apply for ${ROLE.title}` });
   await form.getByLabel("Full name").fill(APPLICANT.name);
   await form.getByLabel("Email").fill(APPLICANT.email);
-  await form.getByLabel("CV", { exact: true }).setInputFiles({ name: "tanvir-cv.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n% e2e test CV\n") });
-  await expect(form.getByText("tanvir-cv.pdf uploaded")).toBeVisible();
+  // Without upload keys the CV question is optional and shows no file input.
+  await expect(form.locator('input[type="file"]')).toHaveCount(0);
   await form.getByLabel("Portfolio, GitHub or LinkedIn").fill("https://example.com/tanvir");
   await form.getByRole("radio", { name: "Rive" }).check();
   await form.getByRole("checkbox", { name: /I agree that shakilxvs may store my application/ }).check();
@@ -80,21 +61,14 @@ test("apply with a CV and the role's questions", async ({ browser }) => {
   await ctx.close();
 });
 
-test("review, open the private CV and move to Hired", async ({ page }) => {
+test("review the application and move to Hired", async ({ page }) => {
   await page.goto("/admin/applications");
   await page.getByRole("link", { name: APPLICANT.name }).click();
   await expect(page).toHaveURL(/\/admin\/applications\/[0-9a-f-]{36}$/);
   applicationUrl = page.url();
   await expect(page.getByText("Rive")).toBeVisible();
 
-  // The CV opens through our route: admin check, audit, then a 5-minute signed Cloudinary link.
-  const href = await page.getByRole("link", { name: "tanvir-cv.pdf" }).getAttribute("href");
-  const res = await page.request.get(href!, { maxRedirects: 0 });
-  expect(res.status()).toBe(303);
-  const location = new URL(res.headers().location);
-  expect(location.hostname).toBe("api.cloudinary.com");
-  expect(location.searchParams.get("type")).toBe("authenticated");
-  expect(location.searchParams.get("expires_at")).toMatch(/^\d+$/);
+  await expect(page.getByText("https://example.com/tanvir")).toBeVisible();
 
   const stage = page.getByRole("complementary", { name: "Stage" });
   await stage.getByRole("button", { name: "Offer", exact: true }).click();

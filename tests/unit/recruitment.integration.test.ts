@@ -3,7 +3,8 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createAuth, type Auth } from "@/lib/auth/config";
 import { createPgliteDb, type Db } from "@/lib/db/client";
 import { migratePglite } from "@/lib/db/migrate";
-import { applicationEvents, applications, auditLog, invites, jobs, people, roles, sessions, users } from "@/lib/db/schema";
+import { resetEnvCache } from "@/env";
+import { applicationEvents, applicationFiles, applications, auditLog, invites, jobs, people, roles, sessions, users } from "@/lib/db/schema";
 
 // Recruitment and onboarding end to end on in-memory Postgres (PGlite), with the real
 // requireRole. Only the session lookup and Next's request/cache APIs are stubbed.
@@ -46,6 +47,7 @@ const { saveMyProfile } = await import("@/modules/people/hub-actions");
 const { savePerson } = await import("@/modules/people/admin-actions");
 const { acceptInvite, claimInvite, createInvite, InviteError } = await import("@/modules/people/invites");
 const { dbListPeople } = await import("@/modules/people/repo");
+const { GET: openFile } = await import("@/app/api/admin/applications/files/[id]/route");
 
 let db: Db;
 let auth: Auth;
@@ -268,5 +270,42 @@ describe("hire → invite → profile → approval", () => {
     const { invite } = await createInvite(db, { email: "x@example.com", name: "", role: "", applicationId: null, invitedBy: ownerId });
     expect(await cancelTeamInvite(IDLE, form({ inviteId: invite.id }))).toMatchObject({ status: "ok" });
     expect(await cancelTeamInvite(IDLE, form({ inviteId: invite.id }))).toMatchObject({ status: "error" });
+  });
+});
+
+describe("private applicant files", () => {
+  const call = (id: string) => openFile(new Request(`http://localhost/api/admin/applications/files/${id}`), { params: Promise.resolve({ id }) });
+
+  it("opens only for admins, is logged, and redirects to a 5-minute signed link", async () => {
+    const [file] = await db
+      .insert(applicationFiles)
+      .values({ applicationId: appId, fieldKey: "cv", publicId: "site/applications/cv-1", resourceType: "raw", format: "pdf", bytes: 2048, originalName: "cv.pdf" })
+      .returning();
+    await expect(call(file.id)).rejects.toBeInstanceOf(RedirectError);
+    signIn(clientId, "client@example.com");
+    await expect(call(file.id)).rejects.toBeInstanceOf(NotFoundError);
+
+    asOwner();
+    expect((await call(file.id)).status).toBe(503); // no Cloudinary keys: nothing to sign with
+
+    process.env.CLOUDINARY_API_KEY = "k";
+    process.env.CLOUDINARY_API_SECRET = "s".repeat(20);
+    resetEnvCache();
+    try {
+      const res = await call(file.id);
+      expect(res.status).toBe(303);
+      expect(res.headers.get("cache-control")).toBe("no-store");
+      const url = new URL(res.headers.get("location")!);
+      expect(url.hostname).toBe("api.cloudinary.com");
+      expect(url.searchParams.get("type")).toBe("authenticated");
+      expect(url.searchParams.get("public_id")).toBe("site/applications/cv-1");
+      expect(Number(url.searchParams.get("expires_at")) - Number(url.searchParams.get("timestamp"))).toBe(300);
+      expect(await db.select().from(auditLog).where(eq(auditLog.action, "application.file_view"))).toHaveLength(1);
+      expect((await call(crypto.randomUUID())).status).toBe(404);
+    } finally {
+      delete process.env.CLOUDINARY_API_KEY;
+      delete process.env.CLOUDINARY_API_SECRET;
+      resetEnvCache();
+    }
   });
 });

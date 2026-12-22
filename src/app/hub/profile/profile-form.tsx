@@ -2,10 +2,11 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import type { PendingProfile } from "@/lib/db/schema";
+import { CLOUD_BASE } from "@/lib/cloudinary-cloud";
 import { IDLE, type ActionState } from "@/modules/admin/state";
 import { saveMyProfile } from "@/modules/people/hub-actions";
 
-const CLOUD = "https://res.cloudinary.com/dot2ulzin/image/upload";
+const CLOUD = CLOUD_BASE;
 const MAX_PHOTO = 5 * 1024 * 1024;
 
 async function isImage(file: File) {

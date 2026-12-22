@@ -8,9 +8,6 @@ export const E2E_ADMIN = {
 
 export const ADMIN_STATE = "test-results/.auth/admin.json";
 
-/** Fake Cloudinary keys for the e2e server. Tests stand in for Cloudinary with page.route. */
-export const E2E_CLOUDINARY = { apiKey: "e2e-cloudinary-key", apiSecret: "e2e-cloudinary-secret" };
-
 /** RFC 6238 TOTP (SHA-1, 6 digits, 30 s) from a base32 secret, like an authenticator app. */
 export function totp(base32: string, now = Date.now()): string {
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
