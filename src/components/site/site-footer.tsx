@@ -44,7 +44,9 @@ export async function SiteFooter() {
             </a>
             {footer.tagline ? <p className="m-0 max-w-[44ch] text-[17px] text-on-deep2">{footer.tagline}</p> : null}
             {profiles.length ? (
-              <ul aria-label="Social profiles" className="m-0 flex list-none flex-wrap gap-x-5 gap-y-1 p-0">
+              // -my-2: the links' 44px tap rows leave spare space above and below the labels, so the
+              // list sits closer than the gap to keep the column's rhythm even.
+              <ul aria-label="Social profiles" className="-my-2 flex list-none flex-wrap gap-x-5 gap-y-1 p-0">
                 {profiles.map((p) => (
                   <li key={p.href}>
                     <a

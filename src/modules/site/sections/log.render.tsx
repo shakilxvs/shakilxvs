@@ -15,11 +15,12 @@ const BARS = Array.from({ length: 72 }, (_, i) => 0.16 + 0.84 * Math.abs(Math.si
 function Band() {
   return (
     <div className={`${styles.cov} ${styles.band}`} aria-hidden="true">
-      <svg className={styles.bandWave} viewBox="0 0 720 100" preserveAspectRatio="none" focusable="false">
+      {/* Bars as boxes, not a stretched SVG: they keep their width and rounded ends at any size. */}
+      <span className={styles.bandWave}>
         {BARS.map((h, i) => (
-          <rect key={i} x={i * 10 + 3} y={(100 - h * 100) / 2} width={4} height={h * 100} rx={2} />
+          <span key={i} style={{ height: `${Math.round(h * 100)}%` }} />
         ))}
-      </svg>
+      </span>
     </div>
   );
 }

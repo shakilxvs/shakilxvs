@@ -29,8 +29,8 @@ async function expectCardFillsFrame(page: Page) {
   expect(Math.abs(box.img.width - box.frame.width)).toBeLessThanOrEqual(1);
   expect(Math.abs(box.img.top - box.bar.bottom)).toBeLessThanOrEqual(1);
   expect(Math.abs(box.img.bottom - box.frame.bottom)).toBeLessThanOrEqual(1);
-  // 4:3 screenshot, not squashed or stretched.
-  expect(box.img.width / box.img.height).toBeCloseTo(4 / 3, 1);
+  // 3:2 cover, not squashed or stretched.
+  expect(box.img.width / box.img.height).toBeCloseTo(3 / 2, 1);
 }
 
 for (const width of WIDTHS) {

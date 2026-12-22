@@ -37,10 +37,27 @@
   width: min(60%, 720px);
   height: 58%;
   transform: translateY(-50%);
-  fill: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   opacity: 0.32;
   -webkit-mask-image: linear-gradient(to right, transparent, #000 40%);
   mask-image: linear-gradient(to right, transparent, #000 40%);
+}
+.bandWave > span {
+  flex: none;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+/* Phones: half the bars, so they stay spaced like a voice memo instead of packing into a block. */
+@media (max-width: 760px) {
+  .bandWave > span {
+    width: 3px;
+  }
+  .bandWave > span:nth-child(n + 37) {
+    display: none;
+  }
 }
 .pf {
   --av: 168px;

@@ -119,9 +119,12 @@
   background: var(--tint);
   overflow: hidden;
 }
+/* The drawing keeps its own 4:5 shape inside a portrait or square tile. */
 .art svg {
-  width: 86%;
   height: 86%;
+  width: auto;
+  max-width: 86%;
+  aspect-ratio: 120 / 150;
 }
 .pname {
   margin-top: 10px;
