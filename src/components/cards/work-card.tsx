@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { CldImage } from "@/components/ui/cld-image";
+import { ConceptTag } from "@/components/ui/concept-tag";
 import { ArrowCircle } from "@/components/ui/icons";
 import { pastel } from "@/components/ui/pastel";
 import type { Project } from "@/modules/projects";
+import { isConcept } from "@/modules/projects/concepts";
 import { practiceName, practicePastel } from "@/modules/services";
 
 type Props = {
@@ -39,6 +41,7 @@ export function WorkCard({ project, as: H = "h3", priority = false }: Props) {
       <div className="wm">
         <span>
           <span className="tags" style={{ marginBottom: 12 }}>
+            {isConcept(project) ? <ConceptTag /> : null}
             <span className="tag">{practiceName(project.practice)}</span>
             <span className="tag">{project.industry}</span>
           </span>

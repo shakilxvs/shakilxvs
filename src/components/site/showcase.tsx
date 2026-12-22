@@ -1,15 +1,20 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { CldImage } from "@/components/ui/cld-image";
 import { LogoStrip, TestimonialSlot } from "@/components/ui/placeholders";
 import { pastel } from "@/components/ui/pastel";
 import { SYSTEM_COPY } from "@/lib/copy/system";
 import { getSiteSettings } from "@/modules/settings";
+import { isSamplePath } from "@/modules/media/samples";
 import { listClientMarks, listTestimonials } from "@/modules/showcase";
+import { markScale } from "@/modules/showcase/mark-scale";
+import s from "./showcase.module.css";
 
 /**
- * "Worked with": real case-study clients, as monochrome wordmarks (or their real logo when it is
- * in our Cloudinary). With no marks it falls back to the labelled placeholder strip, which itself
- * renders nothing when placeholders are off, so the section never shows empty.
+ * "Worked with": a ruled wall of monochrome client marks (a logo from our Cloudinary, else the
+ * name as a wordmark). While any mark is a sample (src/modules/media/samples.ts) the wall says so.
+ * With no marks it falls back to the labelled placeholder strip, which itself renders nothing
+ * when placeholders are off, so the section never shows empty.
  * Items come from /admin/logos; the heading from the page's "Logo strip" section, else /admin/settings.
  * Rendered by that section (src/modules/site/sections/blocks.render.tsx) when it has no logos of its own.
  */
@@ -17,23 +22,35 @@ export async function ClientStrip({ title: heading = "", count }: { title?: stri
   const [marks, settings] = await Promise.all([listClientMarks(), getSiteSettings()]);
   const title = heading || settings.clientLogosTitle || SYSTEM_COPY.clientStripTitle;
   if (!marks.length) return <LogoStrip title={title} count={count} />;
+  const samples = marks.some((m) => isSamplePath(m.logo?.path));
   return (
     <section className="bgp" aria-labelledby="cl-h" style={{ padding: "8px 0 clamp(72px, 8vw, 112px)" }}>
       <div className="w">
-        <h2 id="cl-h" className="d" style={{ margin: "0 0 20px", fontSize: 18, fontWeight: 700, color: "var(--ink2)" }}>
-          {title}
-        </h2>
-        <ul className="cmk">
+        <div className={s.head}>
+          <h2 id="cl-h" className={s.title}>
+            {title}
+          </h2>
+          {samples ? <span className={s.note}>{SYSTEM_COPY.clientStripSampleNote}</span> : null}
+        </div>
+        <ul className={s.wall}>
           {marks.map((m) => {
             const mark = m.logo ? (
-              <CldImage path={m.logo.path} alt={m.logo.alt || m.name} width={m.logo.width} height={m.logo.height} sizes="160px" className="cmk-img" />
+              <CldImage
+                path={m.logo.path}
+                alt={m.logo.alt || m.name}
+                width={m.logo.width}
+                height={m.logo.height}
+                sizes="(max-width: 640px) 30vw, 200px"
+                className={s.img}
+                style={{ "--s": markScale(m.logo.width, m.logo.height) } as CSSProperties}
+              />
             ) : (
-              <span className="cmk-word">{m.name}</span>
+              <span className={s.word}>{m.name}</span>
             );
             return (
-              <li key={m.name}>
+              <li key={m.name} className={s.cell}>
                 {m.href ? (
-                  <Link href={m.href} className="cmk-a" aria-label={m.logo ? undefined : `${m.name} case study`}>
+                  <Link href={m.href} className={s.link} aria-label={m.logo ? undefined : `${m.name} case study`}>
                     {mark}
                   </Link>
                 ) : (

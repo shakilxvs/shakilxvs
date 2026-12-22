@@ -1,10 +1,11 @@
-import type { Field, LinkValue } from "../fields";
+import { SAMPLE_PHOTOS, sampleImage } from "@/modules/media/samples";
+import type { Field, ImageValue, LinkValue } from "../fields";
 import { headFields, type HeadProps } from "./home.defs";
 import { defineSection, type SectionDef, type SystemPageSeed } from "./types";
 
 const PAGES = ["about"] as const;
 
-export type AboutHeroProps = { lines: string[]; lead: string; primary: LinkValue; secondary: LinkValue; photoLabel: string };
+export type AboutHeroProps = { lines: string[]; lead: string; primary: LinkValue; secondary: LinkValue; photo: ImageValue; photoLabel: string };
 
 export const aboutHero = defineSection<AboutHeroProps>({
   type: "about.hero",
@@ -16,13 +17,15 @@ export const aboutHero = defineSection<AboutHeroProps>({
     { key: "lead", label: "Intro", kind: "textarea", max: 300, rows: 2 },
     { key: "primary", label: "Main button", kind: "link" },
     { key: "secondary", label: "Second button", kind: "link" },
-    { key: "photoLabel", label: "Photo slot label", kind: "text", max: 80 },
+    { key: "photo", label: "Studio photo (wide, 21:9)", kind: "image", hint: "Starts as a sample photo. Replace it with your own, or clear it to show the labelled slot." },
+    { key: "photoLabel", label: "Photo slot label", kind: "text", max: 80, hint: "Shown only when there is no photo." },
   ],
   defaults: {
     lines: ["A small studio", "for serious", "software."],
     lead: "Based in Dhaka. One team from strategy to code.",
     primary: { label: "Start a project", href: "/contact" },
     secondary: { label: "Meet the team", href: "/team" },
+    photo: sampleImage(SAMPLE_PHOTOS.studio),
     photoLabel: "Studio photo, 21:9",
   },
 });
@@ -119,7 +122,7 @@ export const aboutFounder = defineSection<AboutFounderProps>({
   },
 });
 
-export type AboutRemoteProps = { title: string; lead: string; action: LinkValue; photoLabel: string; showDraftTag: boolean };
+export type AboutRemoteProps = { title: string; lead: string; action: LinkValue; photo: ImageValue; photoLabel: string; showDraftTag: boolean };
 
 export const aboutRemote = defineSection<AboutRemoteProps>({
   type: "about.remote",
@@ -130,13 +133,15 @@ export const aboutRemote = defineSection<AboutRemoteProps>({
     { key: "title", label: "Heading", kind: "text", max: 120 },
     { key: "lead", label: "Text", kind: "textarea", max: 300, rows: 2 },
     { key: "action", label: "Button", kind: "link" },
-    { key: "photoLabel", label: "Photo slot label", kind: "text", max: 80 },
+    { key: "photo", label: "Team photo (3:2)", kind: "image", hint: "Starts as a sample photo. Replace it with your own, or clear it to show the labelled slot." },
+    { key: "photoLabel", label: "Photo slot label", kind: "text", max: 80, hint: "Shown only when there is no photo." },
     { key: "showDraftTag", label: "Show the “draft” tag (only while sample content is on)", kind: "bool" },
   ],
   defaults: {
     title: "Remote-first, based in Dhaka",
     lead: "UTC+6. We agree overlap hours with every client at kickoff.",
     action: { label: "See open roles", href: "/careers" },
+    photo: sampleImage(SAMPLE_PHOTOS.remote),
     photoLabel: "Team photo, 3:2",
     showDraftTag: true,
   },

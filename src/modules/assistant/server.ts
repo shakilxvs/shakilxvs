@@ -2,7 +2,7 @@ import "server-only";
 import { createHmac } from "node:crypto";
 import { unstable_cache } from "next/cache";
 import { env } from "@/env";
-import { CONTENT_TAGS, readContent } from "@/modules/content/source";
+import { CONTENT_TAGS, contentCacheScope, readContent } from "@/modules/content/source";
 import { collectDocs } from "./docs";
 import { resolveCopy } from "./copy";
 import { buildIndex, type SearchIndex } from "./search";
@@ -23,7 +23,7 @@ export const INDEX_TAGS = [
  * The search index as plain JSON: computed once at build (the /assistant-index.json route is
  * prerendered) and kept in the data cache until a publish expires one of INDEX_TAGS.
  */
-export const getAssistantIndex: () => Promise<SearchIndex> = unstable_cache(async () => buildIndex(await collectDocs()), ["assistant-index", "v1"], {
+export const getAssistantIndex: () => Promise<SearchIndex> = unstable_cache(async () => buildIndex(await collectDocs()), ["assistant-index", "v1", contentCacheScope()], {
   tags: INDEX_TAGS,
 });
 
