@@ -7,6 +7,7 @@ import {
   integer,
   pgEnum,
   pgTable,
+  primaryKey,
   smallint,
   text,
   timestamp,
@@ -15,7 +16,7 @@ import {
 } from "drizzle-orm/pg-core";
 // Relative paths: drizzle-kit doesn't read tsconfig aliases.
 import { users } from "../../lib/db/schema/auth";
-import { inquiries } from "../../lib/db/schema/content";
+import { inquiries, projects } from "../../lib/db/schema/content";
 import { CURRENCIES } from "./money";
 import { INVOICE_STATUSES, SUBMISSION_STATUSES } from "./status";
 
@@ -54,11 +55,50 @@ export const clients = pgTable(
     notes: text("notes").notNull().default(""),
     /** The inquiry this client came from, if any. */
     inquiryId: uuid("inquiry_id").references(() => inquiries.id, { onDelete: "set null" }),
+    /** The portal account (client role) that sees this client's invoices and projects. Set by an accepted invite. */
+    userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
     archivedAt: timestamp("archived_at", { withTimezone: true }),
     createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
     ...timestamps,
   },
-  (t) => [index("clients_email_idx").on(t.email), index("clients_name_idx").on(t.name)],
+  (t) => [index("clients_email_idx").on(t.email), index("clients_name_idx").on(t.name), index("clients_user_idx").on(t.userId)],
+);
+
+/**
+ * Client portal invites: single use, 72 hours, only the SHA-256 of the token is stored. Accepting
+ * one makes or links a passwordless account with the `client` role (clients sign in by magic link).
+ */
+export const clientInvites = pgTable(
+  "client_invites",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    clientId: uuid("client_id")
+      .notNull()
+      .references(() => clients.id, { onDelete: "cascade" }),
+    email: text("email").notNull(),
+    tokenHash: text("token_hash").notNull(),
+    invitedBy: uuid("invited_by").references(() => users.id, { onDelete: "set null" }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    acceptedAt: timestamp("accepted_at", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [uniqueIndex("client_invites_token_key").on(t.tokenHash), index("client_invites_client_idx").on(t.clientId)],
+);
+
+/** Case studies a client sees in their portal. */
+export const clientProjects = pgTable(
+  "client_projects",
+  {
+    clientId: uuid("client_id")
+      .notNull()
+      .references(() => clients.id, { onDelete: "cascade" }),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+  },
+  (t) => [primaryKey({ columns: [t.clientId, t.projectId] }), index("client_projects_project_idx").on(t.projectId)],
 );
 
 // ---------------------------------------------------------------- invoices

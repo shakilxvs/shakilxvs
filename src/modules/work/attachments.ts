@@ -101,8 +101,14 @@ export type RemoteAsset = { assetId: string; publicId: string; bytes: number; fo
 const basic = (cfg: CloudinaryCfg) => `Basic ${Buffer.from(`${cfg.apiKey}:${cfg.apiSecret}`).toString("base64")}`;
 
 /** Admin API (read-only): the asset as Cloudinary stored it, or null when it doesn't exist. */
-export async function fetchAsset(cfg: CloudinaryCfg, resource: ResourceType, publicId: string, fetchImpl: typeof fetch = fetch): Promise<RemoteAsset | null> {
-  const url = `https://api.cloudinary.com/v1_1/${cfg.cloud}/resources/${resource}/authenticated/${publicId.split("/").map(encodeURIComponent).join("/")}`;
+export async function fetchAsset(
+  cfg: CloudinaryCfg,
+  resource: ResourceType,
+  publicId: string,
+  fetchImpl: typeof fetch = fetch,
+  delivery: "authenticated" | "upload" = "authenticated",
+): Promise<RemoteAsset | null> {
+  const url = `https://api.cloudinary.com/v1_1/${cfg.cloud}/resources/${resource}/${delivery}/${publicId.split("/").map(encodeURIComponent).join("/")}`;
   const res = await fetchImpl(url, { headers: { Authorization: basic(cfg) }, signal: AbortSignal.timeout(15_000) });
   if (res.status === 404) return null;
   if (!res.ok) throw new AttachmentError(`Cloudinary could not be checked (${res.status}). Try again.`);
@@ -164,8 +170,13 @@ export async function fetchHead(url: string, max = 4096, fetchImpl: typeof fetch
 }
 
 /** Deletes a private asset. True when Cloudinary confirms it is gone ("ok" or "not found"). */
-export async function destroyAsset(cfg: CloudinaryCfg, a: { publicId: string; resourceType: string }, fetchImpl: typeof fetch = fetch): Promise<boolean> {
-  const params = { invalidate: "true", public_id: a.publicId, timestamp: Math.floor(Date.now() / 1000), type: "authenticated" };
+export async function destroyAsset(
+  cfg: CloudinaryCfg,
+  a: { publicId: string; resourceType: string },
+  fetchImpl: typeof fetch = fetch,
+  delivery: "authenticated" | "upload" = "authenticated",
+): Promise<boolean> {
+  const params = { invalidate: "true", public_id: a.publicId, timestamp: Math.floor(Date.now() / 1000), type: delivery };
   const body = new URLSearchParams({ ...Object.fromEntries(Object.entries(params).map(([k, v]) => [k, String(v)])), api_key: cfg.apiKey, signature: signParams(params, cfg.apiSecret) });
   try {
     const res = await fetchImpl(`https://api.cloudinary.com/v1_1/${cfg.cloud}/${a.resourceType === "raw" ? "raw" : "image"}/destroy`, {

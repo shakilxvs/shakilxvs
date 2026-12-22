@@ -51,9 +51,9 @@ password and TOTP.
 | 20 | Links in running text on the shop overview were told apart by colour only (axe `link-in-text-block`). | Low | Underlined. | Fixed |
 | 21 | The applications board scrolls sideways but couldn't get keyboard focus (axe `scrollable-region-focusable`). | Low | `tabIndex=0` on the board. | Fixed |
 | 22 | A member who creates a Work business can set any notification email on it. | Low | By design, matching XVSTask: members are invited, and the owner sees all activity. | Won't fix |
-| 23 | Hub photo uploads have no server-side size cap. The format is signed. | Low | Admin-approved, and only shown after review. | Open, noted |
-| 24 | `/portal` and the public "Client login" link lead to a sign-in no client can pass. No client accounts exist, and the portal page still says "arrive in Phase 7". Clients pay through pay links today. | Info | Product decision. The public link belongs to `fix/qa-public`. | Open, for the lead |
-| 25 | There is no audit log viewer. Audit rows are only shown per invoice. | Info | Planned in the roadmap ("Security: sessions, audit log, system health"). | Open, feature gap |
+| 23 | Hub photo uploads have no server-side size cap. The format is signed. | Low | Before saving, the stored photo is read back from Cloudinary; one over 5 MB is refused and deleted (`src/modules/people/photo-check.ts`), as the other uploads are. | Fixed, tested (`fix/qa-admin-2`) |
+| 24 | `/portal` and the public "Client login" link lead to a sign-in no client can pass. No client accounts exist, and the portal page still says "arrive in Phase 7". Clients pay through pay links today. | Info | "Invite to portal" on a client record: a single-use, hashed, 72-hour invite makes or links a passwordless `client` account tied to that client, then signs them in with a Better Auth magic link. `/portal` lists only their issued invoices (with pay links) and linked projects. Accepting an invite or removing access expires the people tag, so qa-public's `getClientPortalOpen()` shows the public "Client login" link only while a client account exists. | Fixed, tested (`fix/qa-admin-2`) |
+| 25 | There is no audit log viewer. Audit rows are only shown per invoice. | Info | `/admin/audit`: read-only, filters by who, action, record type and dates, 50 a page, CSV export (formula-safe, up to 10,000 rows, the export itself logged). | Fixed, tested (`fix/qa-admin-2`) |
 
 ## Checked and fine
 

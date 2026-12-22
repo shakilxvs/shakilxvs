@@ -92,6 +92,13 @@
       "when": 1797911323066,
       "tag": "0012_qa_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797913570543,
+      "tag": "0013_client_portal",
+      "breakpoints": true
     }
   ]
 }

@@ -54,6 +54,7 @@ describe("email templates", () => {
         "payment-proof-received",
         "payment-proof-rejected",
         "payment-receipt",
+        "portal-invite",
         "security-alert",
         "shop-download-ready",
         "shop-order-alert",

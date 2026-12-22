@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { betterAuth } from "better-auth";
 import { eq } from "drizzle-orm";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
@@ -21,6 +22,14 @@ export type AuthDeps = {
   /** Google sign-in, only when both values are configured (GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET). */
   google?: { clientId: string; clientSecret: string };
 };
+
+/**
+ * One-off sign-in links issued on the server (an accepted portal invite signs the client in).
+ * The magic-link endpoint hands the link to sendMagicLink; a call that carries one of these
+ * random keys in its metadata gets the link back here instead of by email. A request from
+ * outside can't know a live key, so it always gets the normal email.
+ */
+const serverLinks = new Map<string, (url: string) => void>();
 
 export const GOOGLE_ADMIN_REFUSED = "Google sign-in isn't available for owner accounts. Use your password and authenticator.";
 
@@ -130,12 +139,15 @@ export function createAuth(deps: AuthDeps) {
         disableSignUp: true,
         expiresIn: 60 * 10,
         storeToken: "hashed",
-        sendMagicLink: async ({ email, url }) => {
+        sendMagicLink: async ({ email, url, metadata }) => {
           // Same response either way, so admin emails can't be discovered from this endpoint.
           if (isAllowListedAdmin(email, deps.adminEmails)) return;
           // Two-factor accounts sign in with password + code only (the session hook refuses a link anyway).
           const [user] = await deps.db.select({ twoFactorEnabled: users.twoFactorEnabled }).from(users).where(eq(users.email, normalizeEmail(email))).limit(1);
           if (user?.twoFactorEnabled) return;
+          const key = (metadata as { serverLink?: unknown } | undefined)?.serverLink;
+          const sink = typeof key === "string" ? serverLinks.get(key) : undefined;
+          if (sink) return sink(url);
           await deps.sendEmail({ template: "magic-link", to: email, props: { url, expiresInMinutes: 10 } });
         },
       }),
@@ -145,3 +157,22 @@ export function createAuth(deps: AuthDeps) {
 }
 
 export type Auth = ReturnType<typeof createAuth>;
+
+/**
+ * A single-use Better Auth sign-in link (the magic-link verify URL, 10 minutes) for `email`,
+ * returned instead of emailed. Null when Better Auth wouldn't send one: allow-listed admins and
+ * two-factor accounts must sign in with password + code.
+ */
+export async function issueSignInLink(auth: Auth, email: string, callbackURL: string): Promise<string | null> {
+  const key = randomBytes(24).toString("base64url");
+  let url: string | null = null;
+  serverLinks.set(key, (u) => {
+    url = u;
+  });
+  try {
+    await auth.api.signInMagicLink({ body: { email, callbackURL, metadata: { serverLink: key } }, headers: new Headers() });
+  } finally {
+    serverLinks.delete(key);
+  }
+  return url;
+}
