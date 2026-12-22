@@ -59,6 +59,21 @@ async function problems(page: Page): Promise<Problem[]> {
       if (el.offsetParent === null) continue;
       if (el.scrollWidth > el.clientWidth + 2) out.push(`heading clipped: ${label(el)} (${el.scrollWidth} > ${el.clientWidth})`);
     }
+    // The floating header bar is always wholly on screen, inside the page margins.
+    const bar = document.querySelector("[data-site-header] > div > div");
+    if (bar) {
+      const r = bar.getBoundingClientRect();
+      if (r.top < 0 || r.left < 0 || r.right > vw || r.bottom > window.innerHeight) out.push(`header bar off screen (${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)})`);
+      for (const c of bar.querySelectorAll("a, button")) {
+        const b = c.getBoundingClientRect();
+        if (b.width && (b.top < r.top - 1 || b.bottom > r.bottom + 1)) out.push(`header control clipped: ${label(c)}`);
+      }
+    }
+    // Filter chips stay on one row (they scroll sideways when there are too many).
+    for (const row of document.querySelectorAll("main [role=group]")) {
+      const tops = new Set(Array.from(row.children).map((c) => Math.round((c as HTMLElement).offsetTop)));
+      if (row.children.length > 1 && tops.size > 1 && getComputedStyle(row).display === "flex" && getComputedStyle(row).flexWrap === "nowrap") out.push(`filter row wraps: ${label(row)}`);
+    }
     for (const svg of document.querySelectorAll("main svg[viewBox]")) {
       const r = svg.getBoundingClientRect();
       if (getComputedStyle(svg).display === "none" || r.width === 0) continue;
@@ -94,6 +109,14 @@ for (const path of PAGES) {
           });
         }
       }
+      // Scrolled: the header stays on screen, wholly visible.
+      await page.evaluate(() => window.scrollTo(0, 900));
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      const bar = await page.evaluate(() => {
+        const b = document.querySelector("[data-site-header] > div > div")?.getBoundingClientRect();
+        return b ? { top: b.top, bottom: b.bottom } : null;
+      });
+      if (bar && (bar.top < 0 || bar.bottom > 120)) found.push(`scrolled: header bar at ${bar.top}..${bar.bottom}`);
       expect(found).toEqual([]);
     });
   }

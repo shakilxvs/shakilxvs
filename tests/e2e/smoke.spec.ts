@@ -42,6 +42,16 @@ test("phone menu opens and closes", async ({ page, isMobile }) => {
   await expect(menu.getByRole("link", { name: "Insights" })).toBeVisible();
   await expect(menu.getByRole("link", { name: "Careers" })).toHaveCount(0);
   await expect(menu.getByRole("link", { name: "Team" })).toHaveCount(0);
+  // While open: focus moves into the menu, the page behind neither scrolls nor takes focus,
+  // and the assistant launcher steps aside.
+  await expect(menu.getByRole("link").first()).toBeFocused();
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe("hidden");
+  expect(await page.evaluate(() => (document.getElementById("main") as HTMLElement & { inert: boolean }).inert)).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Open menu" })).toBeFocused();
+  expect(await page.evaluate(() => (document.getElementById("main") as HTMLElement & { inert: boolean }).inert)).toBe(false);
+  await page.getByRole("button", { name: "Open menu" }).click();
   await page.getByRole("button", { name: "Close menu" }).click();
   await expect(menu).toHaveCount(0);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
