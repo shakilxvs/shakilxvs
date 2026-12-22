@@ -9,7 +9,6 @@
     border-radius: 999px;
     background: var(--surface);
     box-shadow: inset 0 0 0 1.5px var(--line);
-    font-variant-numeric: tabular-nums;
   }
   .e-quota strong {
     font: 700 22px / 1 var(--font-display);
@@ -109,7 +108,6 @@
     font: 700 48px / 1.05 var(--font-display);
     letter-spacing: -0.045em;
     color: var(--accent);
-    font-variant-numeric: tabular-nums;
   }
   .e-big small {
     font: 500 17px var(--font-sans, inherit);
@@ -158,7 +156,6 @@
   .e-id {
     font-size: 12.5px;
     color: var(--ink3);
-    font-variant-numeric: tabular-nums;
   }
   .e-side h3 {
     margin: 18px 0 12px;

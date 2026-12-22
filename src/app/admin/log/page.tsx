@@ -69,7 +69,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                       </span>
                     </td>
                     <td>{LOG_KIND_LABELS[r.type]}</td>
-                    <td>{fmtDate(r.postedAt)}</td>
+                    <td className="a-date">{fmtDate(r.postedAt)}</td>
                     <td>
                       <LiveStatusPill status={r.status} sample={r.sample} showSamples={showSamples} />
                     </td>

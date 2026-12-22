@@ -89,7 +89,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                     <td>
                       <LiveStatusPill status={p.status} sample={p.sample} showSamples={showSamples} />
                     </td>
-                    <td>{fmtDate(p.updatedAt)}</td>
+                    <td className="a-date">{fmtDate(p.updatedAt)}</td>
                   </tr>
                 ))}
               </tbody>

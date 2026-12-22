@@ -5,7 +5,7 @@ import { AccountBlock } from "./account";
 import { CommandSearch } from "./command-search";
 import { AdminIcon } from "./icon";
 import { MobileNav } from "./mobile-nav";
-import { Crumbs, SideNav } from "./side-nav";
+import { Crumbs, SideNav, SelectedTabsInView } from "./side-nav";
 
 /** Brand, the scrolling nav list and the pinned account block. Used by the sidebar and the phone drawer. */
 function SidebarBody({ email, counts }: { email: string; counts: Record<string, number> }) {
@@ -35,6 +35,7 @@ export function AdminShell({ email, counts, children }: { email: string; counts:
       <aside className="a-side a-side-desk">
         <SidebarBody email={email} counts={counts} />
       </aside>
+      <SelectedTabsInView />
       <div className="a-shell-col">
         <header className="a-top">
           <MobileNav>

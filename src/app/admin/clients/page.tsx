@@ -67,7 +67,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                     <td>{r.email}</td>
                     <td>{Number(r.invoices)}</td>
                     <td>{Number(r.open)}</td>
-                    <td>{fmtDate(r.createdAt)}</td>
+                    <td className="a-date">{fmtDate(r.createdAt)}</td>
                   </tr>
                 ))}
               </tbody>

@@ -58,11 +58,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                       <span className="a-sub">/insights/{r.slug}</span>
                     </td>
                     <td>{practiceName.get(r.practice) ?? r.practice}</td>
-                    <td>{r.publishedOn ? fmtDate(r.publishedOn) : <span className="a-hint">Not set</span>}</td>
+                    <td className="a-date">{r.publishedOn ? fmtDate(r.publishedOn) : <span className="a-hint">Not set</span>}</td>
                     <td>
                       <StatusPill status={r.status} />
                     </td>
-                    <td>{fmtDate(r.updatedAt)}</td>
+                    <td className="a-date">{fmtDate(r.updatedAt)}</td>
                   </tr>
                 ))}
               </tbody>

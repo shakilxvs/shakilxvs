@@ -38,7 +38,6 @@
     font-size: 22px;
     font-weight: 700;
     letter-spacing: -0.02em;
-    font-variant-numeric: tabular-nums;
   }
   .p-stat dd small {
     display: block;
@@ -63,7 +62,6 @@
   }
   .p-num {
     text-align: right;
-    font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
   .p-panel .a-card-b {
@@ -75,7 +73,6 @@
     font-size: 30px;
     font-weight: 700;
     letter-spacing: -0.02em;
-    font-variant-numeric: tabular-nums;
   }
   .p-sec {
     padding: 18px 24px;
@@ -203,7 +200,6 @@
   .p-totals dd {
     margin: 0;
     text-align: right;
-    font-variant-numeric: tabular-nums;
   }
   .p-totals .p-grand {
     font-weight: 700;
@@ -255,6 +251,12 @@
     background: #fff;
     box-shadow: inset 0 0 0 1px var(--line);
     overflow: hidden;
+  }
+  /* No logo yet: an outline, not a bright white tile. */
+  .p-thumb:not(:has(img)) {
+    background: transparent;
+    box-shadow: none;
+    border: 1px dashed color-mix(in srgb, var(--ink3) 40%, var(--line));
   }
   .p-thumb img {
     max-width: 60px;

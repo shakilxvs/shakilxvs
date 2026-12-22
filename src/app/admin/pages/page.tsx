@@ -76,7 +76,7 @@ function PageTable({ title, rows }: { title: string; rows: Awaited<ReturnType<ty
                     </>
                   ) : null}
                 </td>
-                <td>{fmtDate(r.updatedAt)}</td>
+                <td className="a-date">{fmtDate(r.updatedAt)}</td>
               </tr>
             ))}
           </tbody>

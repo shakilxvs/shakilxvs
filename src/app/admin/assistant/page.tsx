@@ -158,7 +158,7 @@ export default async function Page() {
                           <td>
                             <code title="Daily-salted IP hash">{c.ipHash.slice(0, 8)}</code>
                           </td>
-                          <td>{fmtDate(c.updatedAt, true)}</td>
+                          <td className="a-date">{fmtDate(c.updatedAt, true)}</td>
                         </tr>
                       );
                     })}

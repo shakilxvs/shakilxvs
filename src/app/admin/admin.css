@@ -63,7 +63,7 @@
     scrollbar-color: color-mix(in srgb, var(--ink3) 35%, transparent)
       transparent;
     /* Soft edge where the list runs under the pinned account block. */
-    mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent);
   }
   .a-nav {
     display: flex;
@@ -126,7 +126,6 @@
     color: var(--accent-ink);
     font-size: 12px;
     font-weight: 600;
-    font-variant-numeric: tabular-nums;
   }
   .a-group {
     margin: 18px 10px 6px;
@@ -205,8 +204,9 @@
     width: 100%;
     height: var(--a-bar-h);
     margin: 0;
-    /* Lines up with the page below: 40px in, and past 1280px the tools end where the content does. */
-    padding: 0 max(40px, calc(100% - 1240px)) 0 40px;
+    /* Lines up with the page below: 40px in, and past 1280px the crumbs and tools start and end
+       where the centred content does. */
+    padding: 0 max(40px, calc((100% - 1200px) / 2));
     border: 0;
     border-bottom: 1px solid var(--a-rule);
     border-radius: 0;
@@ -387,10 +387,21 @@
     right: 10px;
   }
 
+  /* Centred in the column past 1280px, so a wide screen has even gutters on both sides. */
   .a-main {
     width: 100%;
     max-width: 1280px;
+    margin-inline: auto;
     padding: 32px 40px 88px;
+  }
+  /* A plain form inside a card body: fields spaced like the editors, buttons at their own width. */
+  .a-form-col {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .a-form-col > .btn {
+    align-self: flex-start;
   }
   .a-head {
     display: flex;
@@ -470,6 +481,11 @@
     letter-spacing: -0.04em;
     line-height: 1.1;
   }
+  .a-kp .a-num .a-pill {
+    font-family: var(--font-sans);
+    letter-spacing: 0;
+    vertical-align: middle;
+  }
   .a-kp .a-num small {
     font-size: 16px;
     color: var(--ink3);
@@ -484,6 +500,14 @@
   }
   .a-tbl-wrap {
     overflow-x: auto;
+    /* A soft shadow on whichever edge has more table beyond it, so a cut-off column reads as
+       "scroll", not as missing. The surface-coloured covers scroll with the table and hide the
+       shadows once an edge is reached. */
+    background:
+      linear-gradient(to right, var(--surface) 40%, transparent) left center / 32px 100% no-repeat local,
+      linear-gradient(to left, var(--surface) 40%, transparent) right center / 32px 100% no-repeat local,
+      linear-gradient(to right, color-mix(in srgb, var(--ink) 12%, transparent), transparent) left center / 14px 100% no-repeat scroll,
+      linear-gradient(to left, color-mix(in srgb, var(--ink) 12%, transparent), transparent) right center / 14px 100% no-repeat scroll;
     /* Scrolls inside its own box: it never grows to the table's width (in a flex column, min-width
        would default to the content), and screen-reader-only labels in its cells, which are
        absolutely positioned, stay inside it instead of widening the page. */
@@ -533,7 +557,16 @@
   .a-tbl th:first-child {
     padding-left: 22px;
   }
-  .a-tbl tr:last-child td {
+  /* Row headers (th scope="row") read like the other cells, not like column labels. */
+  .a-tbl tbody th {
+    padding: 13px 20px;
+    border-bottom-color: color-mix(in srgb, var(--line) 75%, transparent);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink2);
+    white-space: normal;
+  }
+  .a-tbl tbody tr:last-child > * {
     border-bottom: 0;
   }
   .a-tbl td a {
@@ -543,6 +576,10 @@
   }
   .a-tbl td a:hover {
     color: var(--accent);
+  }
+  /* A date never breaks across lines ("23 Dec" / "2026"). */
+  .a-tbl .a-date {
+    white-space: nowrap;
   }
   .a-tbl .a-sub {
     display: block;
@@ -655,13 +692,27 @@
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
+    /* Same scroll cue as tables: a shadow on the edge with more tabs beyond it. */
+    background:
+      linear-gradient(to right, var(--bg2) 40%, transparent) left center / 24px 100% no-repeat local,
+      linear-gradient(to left, var(--bg2) 40%, transparent) right center / 24px 100% no-repeat local,
+      linear-gradient(to right, color-mix(in srgb, var(--ink) 16%, transparent), transparent) left center / 10px 100% no-repeat scroll,
+      linear-gradient(to left, color-mix(in srgb, var(--ink) 16%, transparent), transparent) right center / 10px 100% no-repeat scroll,
+      var(--bg2);
+  }
+  /* The selected tab keeps a hairline so it still stands off the track in dark. */
+  .a-shell .seg .sg:is([aria-pressed="true"], [aria-selected="true"], [aria-current="page"]) {
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--line) 85%, transparent),
+      var(--sh1);
   }
   .a-shell .sg {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    min-height: 36px;
+    /* With the track's 4px padding the bar is exactly one control tall, like the search beside it. */
+    min-height: calc(var(--k-h) - 8px);
     padding: 0 14px;
     font-size: 14.5px;
     text-decoration: none;
@@ -669,7 +720,6 @@
   }
   .a-shell .sg .a-hint {
     font-size: 12.5px;
-    font-variant-numeric: tabular-nums;
   }
   .a-shell .sg:focus-visible {
     outline-offset: 0;
@@ -701,6 +751,8 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 16px;
+    /* A hint under one label must not push its control below its neighbour's. */
+    align-items: end;
   }
   /* Group heading inside a long form (e.g. assistant text). */
   .a-sub-h {
@@ -852,6 +904,59 @@
     border-radius: 10px;
     border: 1px solid var(--line);
     background: var(--bg2) center / cover no-repeat;
+  }
+  .a-img-side {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+  }
+  .a-img-btns {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .a-img-meta {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  /* No image yet: one clear target instead of a blank box beside a small button. */
+  .a-img-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 360px;
+    min-height: 84px;
+    border: 1.5px dashed color-mix(in srgb, var(--ink3) 45%, var(--line));
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--bg2) 60%, transparent);
+    color: var(--ink2);
+    font: 600 14px/1.2 var(--font-sans);
+    cursor: pointer;
+    transition:
+      border-color var(--d1),
+      color var(--d1),
+      background-color var(--d1);
+  }
+  .a-img-empty:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .a-img-empty svg {
+    flex: none;
+  }
+  @media (max-width: 600px) {
+    .a-img {
+      flex-direction: column;
+    }
+    .a-img > :not(.a-img-thumb) {
+      align-self: stretch;
+    }
   }
   /* Dialogs (command search, media picker) */
   /* Tailwind's reset zeroes the UA margin that centres a modal dialog: put it back. */
@@ -1009,13 +1114,21 @@
     .a-btn {
       min-height: 44px;
     }
-    /* Narrow tables scroll sideways inside their card instead of squeezing every column. */
-    .a-tbl td:not(:first-child),
+    /* Narrow tables scroll sideways inside their card instead of squeezing every column. Each
+       column keeps to one line except the record's name, which wraps inside a readable width. A
+       leading checkbox or order column stays as narrow as its control. */
+    .a-tbl td,
     .a-tbl th {
       white-space: nowrap;
     }
-    .a-tbl td:first-child {
+    .a-tbl
+      :is(
+        td:first-child:not(.a-check-col, .a-num-col),
+        td:is(.a-check-col, .a-num-col):first-child + td:not(.a-num-col),
+        td.a-check-col:first-child + td.a-num-col + td
+      ) {
       min-width: 168px;
+      white-space: normal;
     }
     .a-cmd-foot {
       display: none;
@@ -1029,9 +1142,22 @@
     .a-kp > div:nth-child(n + 3) {
       border-top: 1px solid var(--line);
     }
-    .a-row2,
-    .a-pair {
+    .a-row2 {
       grid-template-columns: 1fr;
+    }
+  }
+  /* Pairs keep both inputs and their remove button on one row down to phone width. Below it the
+     two inputs stack and the button stays beside them, so it is clear which row it removes. */
+  @media (max-width: 600px) {
+    .a-pairs {
+      gap: 14px;
+    }
+    .a-pair:not(.a-zone, [style]) {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .a-pair:not(.a-zone, [style]) > button:last-child {
+      grid-column: 2;
+      grid-row: 1 / span 2;
     }
   }
 }
