@@ -42,6 +42,8 @@ export type ProjectFormValues = {
   projectState: string;
   relatedServices: string[];
   featured: boolean;
+  studioTag: string;
+  showStudioTag: boolean;
   needsReview: boolean;
   seo?: SeoValue | null;
 };
@@ -57,8 +59,19 @@ export function ProjectForm({ v, practices }: { v: ProjectFormValues; practices:
               <TextField name="title" label="Title" required defaultValue={v.title} maxLength={120} />
               <SlugField from="title" prefix="/work/" defaultValue={v.slug} />
               <div className="a-row2">
-                <TextField name="client" label="Client" defaultValue={v.client} maxLength={120} />
+                <TextField name="client" label="Client" hint="Leave empty for the studio's own builds." defaultValue={v.client} maxLength={120} />
                 <TextField name="industry" label="Industry" defaultValue={v.industry} maxLength={80} />
+              </div>
+              <div className="a-row2">
+                <TextField
+                  name="studioTag"
+                  label="Tag when there is no client"
+                  hint="A small tag on the card and the case study, shown only while Client is empty. Leave empty for “Studio build”."
+                  placeholder="Studio build"
+                  defaultValue={v.studioTag}
+                  maxLength={40}
+                />
+                <CheckboxField name="showStudioTag" label="Show the tag" hint="Untick to show no tag on this project." defaultChecked={v.showStudioTag} />
               </div>
               <SelectField name="practice" label="Practice" required hint="The service this work sits under." defaultValue={v.practice} options={practices} />
               <TextArea name="summary" label="Summary" hint="One line for cards. Also the meta description." defaultValue={v.summary} rows={2} maxLength={300} />

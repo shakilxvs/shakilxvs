@@ -432,11 +432,20 @@ function TextsInspector(p: Props & { group: string; back: () => void }) {
             const v = p.doc.strings[d.key] ?? "";
             const long = d.def.length > 70;
             const id = `str-${d.key}`;
+            const name = d.label ?? (d.def.length > 64 ? `${d.def.slice(0, 62)}…` : d.def);
             return (
               <div key={d.key} className="field">
-                <label htmlFor={id}>{d.def.length > 64 ? `${d.def.slice(0, 62)}…` : d.def}</label>
+                <label htmlFor={id}>{name}</label>
                 {d.hint || needle ? <span className="a-hint">{[needle ? d.group : "", d.hint ?? ""].filter(Boolean).join(". ")}</span> : null}
-                {long ? (
+                {d.options ? (
+                  <select id={id} className="input" value={v || d.def} data-string-key={d.key} onChange={(e) => set(d.key, e.target.value === d.def ? "" : e.target.value)}>
+                    {d.options.map((o) => (
+                      <option key={o.value} value={o.value}>
+                        {o.label}
+                      </option>
+                    ))}
+                  </select>
+                ) : long ? (
                   <textarea id={id} className="input" rows={3} value={v} placeholder={d.def} data-string-key={d.key} onChange={(e) => set(d.key, e.target.value)} />
                 ) : (
                   <input id={id} className="input" value={v} placeholder={d.def} data-string-key={d.key} onChange={(e) => set(d.key, e.target.value)} />

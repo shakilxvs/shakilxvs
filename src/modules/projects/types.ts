@@ -49,6 +49,10 @@ export type Project = {
   /** Related service slugs besides `practice`, in order. Unknown slugs are the renderer's to skip. */
   relatedServices: string[];
   featured: boolean;
+  /** Tag wording for a project without a client; empty = "Studio build". See studioTagOf(). */
+  studioTag: string;
+  /** Off: no tag, even without a client. */
+  showStudioTag: boolean;
   order: number;
   /** Copy written for the rebuild and not yet approved by the owner. */
   draft?: boolean;
@@ -56,10 +60,22 @@ export type Project = {
   seo?: SeoFields | null;
 };
 
-/** Fields added in 0019 (E5). Seed entries may leave them out; `withProjectDefaults` fills them. */
-export type ProjectSeed = Omit<Project, "role" | "challenges" | "solutions" | "gallery" | "repoUrl" | "projectState" | "relatedServices"> &
-  Partial<Pick<Project, "role" | "challenges" | "solutions" | "gallery" | "repoUrl" | "projectState" | "relatedServices">>;
+/** Fields added in 0019 (E5) and 0031. Seed entries may leave them out; `withProjectDefaults` fills them. */
+type Optional = "role" | "challenges" | "solutions" | "gallery" | "repoUrl" | "projectState" | "relatedServices" | "studioTag" | "showStudioTag";
+export type ProjectSeed = Omit<Project, Optional> & Partial<Pick<Project, Optional>>;
 
 export function withProjectDefaults(p: ProjectSeed): Project {
-  return { role: "", challenges: [], solutions: [], gallery: [], repoUrl: null, projectState: null, relatedServices: [], ...p };
+  return { role: "", challenges: [], solutions: [], gallery: [], repoUrl: null, projectState: null, relatedServices: [], studioTag: "", showStudioTag: true, ...p };
+}
+
+/** What a project without a client is tagged when its tag text is empty. */
+export const DEFAULT_STUDIO_TAG = "Studio build";
+
+/**
+ * The neutral tag on a card and a case study: only for a project with no client, unless the
+ * owner hid it. Entries cached before 0031 have neither field and read as the defaults.
+ */
+export function studioTagOf(p: Pick<Project, "client"> & Partial<Pick<Project, "studioTag" | "showStudioTag">>): string | null {
+  if (p.client.trim() || p.showStudioTag === false) return null;
+  return p.studioTag?.trim() || DEFAULT_STUDIO_TAG;
 }

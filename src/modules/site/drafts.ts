@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { GLOBAL_KEYS, parseGlobal, type GlobalKey } from "./globals";
-import { isStringKey, STRING_DEFS } from "./strings";
+import { isStringKey, STRING_DEFS, stringValueOk } from "./strings";
 import { themeSchema, type Theme } from "./theme";
 
 /**
@@ -60,7 +60,7 @@ export function cleanStrings(input: Record<string, string>): Record<string, stri
   for (const [k, v] of Object.entries(input)) {
     if (!isStringKey(k)) continue;
     const t = v.trim();
-    if (t && t !== STRING_DEFS[k].default) out[k] = t;
+    if (t && t !== STRING_DEFS[k].default && stringValueOk(k, t)) out[k] = t;
   }
   return out;
 }

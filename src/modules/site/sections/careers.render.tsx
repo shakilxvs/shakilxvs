@@ -1,3 +1,4 @@
+import { HeroArt } from "@/components/tech/hero-art";
 import { StackStrip } from "@/components/tech/stack-strip";
 import { stackKeys } from "@/modules/tech/fields";
 import Link from "next/link";
@@ -89,32 +90,38 @@ const Hero: SectionComponent<CareersHeroProps> = ({ props: p, ctx }) => (
         </div>
       </div>
 
-      <div className={`${s.hub} pastel rise`} style={pastel(1)}>
-        <div className="fr" role="img" aria-label={p.hubLabel}>
-          <div className={s.hubHead} aria-hidden="true">
-            <strong style={{ font: "700 16px/1 var(--font-display)" }}>{p.hubTitle}</strong>
-            {p.hubTag ? <span className="tag">{p.hubTag}</span> : null}
-          </div>
-          <div className={s.hubBody} aria-hidden="true">
-            <div style={{ font: "700 22px/1.2 var(--font-display)", letterSpacing: "-0.02em", marginBottom: 4 }}>{p.hubWelcome}</div>
-            <div style={{ color: "var(--ink3)", marginBottom: 14 }}>{p.hubSubtitle}</div>
-            {p.checklist.map((c, i) => (
-              <div key={i} className={s.check}>
-                {c.status === "done" ? (
-                  <span className={`${s.box} ${s.boxOn}`}>
-                    <Tick />
-                  </span>
-                ) : (
-                  <span className={s.box} />
-                )}
-                <span style={{ flex: 1 }}>{c.text}</span>
-                {c.status === "done" ? <span className="pill p-ok">{p.doneLabel}</span> : null}
-                {c.status === "today" ? <span className="pill p-a">{p.todayLabel}</span> : null}
-              </div>
-            ))}
+      {p.art === "hub" ? (
+        <div className={`${s.hub} pastel rise`} style={pastel(1)}>
+          <div className="fr" role="img" aria-label={p.hubLabel}>
+            <div className={s.hubHead} aria-hidden="true">
+              <strong style={{ font: "700 16px/1 var(--font-display)" }}>{p.hubTitle}</strong>
+              {p.hubTag ? <span className="tag">{p.hubTag}</span> : null}
+            </div>
+            <div className={s.hubBody} aria-hidden="true">
+              <div style={{ font: "700 22px/1.2 var(--font-display)", letterSpacing: "-0.02em", marginBottom: 4 }}>{p.hubWelcome}</div>
+              <div style={{ color: "var(--ink3)", marginBottom: 14 }}>{p.hubSubtitle}</div>
+              {p.checklist.map((c, i) => (
+                <div key={i} className={s.check}>
+                  {c.status === "done" ? (
+                    <span className={`${s.box} ${s.boxOn}`}>
+                      <Tick />
+                    </span>
+                  ) : (
+                    <span className={s.box} />
+                  )}
+                  <span style={{ flex: 1 }}>{c.text}</span>
+                  {c.status === "done" ? <span className="pill p-ok">{p.doneLabel}</span> : null}
+                  {c.status === "today" ? <span className="pill p-a">{p.todayLabel}</span> : null}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
+      ) : p.art !== "none" ? (
+        <div className="hart">
+          <HeroArt kind={p.art} stack={stackKeys(p.artStack)} />
+        </div>
+      ) : null}
     </div>
   </section>
 );

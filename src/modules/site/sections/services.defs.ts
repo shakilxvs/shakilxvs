@@ -1,21 +1,24 @@
 import type { LinkValue } from "../fields";
+import { stackOf } from "@/modules/tech/fields";
+import { heroArtFields, type HeroArtProps } from "./hero-art.defs";
 import { DEFAULT_DRAWINGS, drawingsField, headFields, type HeadProps, type HomeProcessProps } from "./home.defs";
 import { defineSection, type SectionDef, type SystemPageSeed } from "./types";
 
 const PAGES = ["services"] as const;
 
-export type ServicesHeroProps = { lines: string[]; lead: string; primary: LinkValue; secondary: LinkValue; gridLabel: string };
+export type ServicesHeroProps = { lines: string[]; lead: string; primary: LinkValue; secondary: LinkValue; gridLabel: string } & HeroArtProps;
 
 export const servicesHero = defineSection<ServicesHeroProps>({
   type: "services.hero",
   label: "Hero and practices",
-  description: "Headline, intro, two buttons and the practice cards (edit practices under Services).",
+  description: "Headline, intro, two buttons, the drawing and the practice cards (edit practices under Services).",
   pages: PAGES,
   fields: [
     { key: "lines", label: "Headline lines", kind: "lines", max: 5, hint: "One line per row." },
     { key: "lead", label: "Intro", kind: "textarea", max: 300, rows: 2 },
     { key: "primary", label: "Main button", kind: "link" },
     { key: "secondary", label: "Second button", kind: "link" },
+    ...heroArtFields(),
     { key: "gridLabel", label: "Card list label (screen readers)", kind: "text", max: 80 },
   ],
   defaults: {
@@ -23,6 +26,8 @@ export const servicesHero = defineSection<ServicesHeroProps>({
     lead: "Six practices under one roof. Use one, or combine a few.",
     primary: { label: "Start a project", href: "/contact" },
     secondary: { label: "See our work", href: "/work" },
+    art: "build",
+    artStack: stackOf("typescript", "nextdotjs", "vercel", "googleanalytics"),
     gridLabel: "Practices",
   },
 });

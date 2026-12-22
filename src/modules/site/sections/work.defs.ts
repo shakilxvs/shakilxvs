@@ -25,7 +25,7 @@ export const workGrid = defineSection<WorkGridProps>({
   ],
   defaults: {
     lines: ["Selected", "work"],
-    lead: "Sites, stores and software, live for real clients.",
+    lead: "Client launches and studio builds.",
     primary: { label: "Start a project", href: "/contact" },
     filterLabel: "Filter projects by practice",
     allLabel: "All",
@@ -40,7 +40,7 @@ export const pages: SystemPageSeed[] = [
     slug: "work",
     path: "/work",
     title: "Work",
-    seo: { title: "Work", description: "Selected work: websites, Shopify stores and custom software, live for real clients." },
+    seo: { title: "Work", description: "Selected work: client launches and studio builds, from websites and Shopify stores to custom software." },
     sections: [{ type: "work.grid" }, { type: "testimonials" }, { type: "logos" }, { type: "cta", props: { title: "Your project could be next." } }],
   },
 ];

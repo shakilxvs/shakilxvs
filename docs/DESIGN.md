@@ -93,10 +93,11 @@ Twilio, Playwright, CapCut) render as name-only chips, never as a redrawn logo.
 | Piece | Where | What it shows |
 | --- | --- | --- |
 | `ExplodedStack` | Home hero | Channels → Apps → API → Services → Data, each plate with its chosen logos |
+| `HeroArt` | Services, Contact, Careers, /payment heroes (`.htop.has-art` + `.hart`) | Page drawings: `build` (three rising plates), `brief` (a form piped to a chat), `team` (desks joined to a hub), `payment` (invoice, card, coins). Picked per page in the hero's **Drawing** field (`heroArtFields` in `sections/hero-art.defs.ts`); /payment reads the `payment.art` text, a show or hide choice |
 | `StackStrip` | Practice cards, case studies, practice pages, careers | Logo and name chips |
 | `ProcessSteps` + `ProcessStation` | Home, Services, practice pages | Four numbered plates joined by a pipe; each step's drawing and logos are CMS fields ("Step drawings") |
 | `PracticeCard` | Home (small), Services (large) | Practice glyph, name, line, tools |
-| `WorkCard` | Home, Work | Screenshot on a dotted plate, tags, "Built with" strip |
+| `WorkCard` | Home, Work | Screenshot on a dotted plate, tags (a project with no client adds the quiet `.tag.tq` "Studio build" tag), "Built with" strip |
 | `CtaPanel` + `HandoffDrawing` | Closing panel on most pages, Team | Dark dotted panel, the hand-off drawing from 1001 px up |
 | `MissingPlateDrawing`, `ParcelsDrawing` | 404, closed shop | Small drawings beside the copy (`.art` / `.artd`) |
 

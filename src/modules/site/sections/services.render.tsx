@@ -4,7 +4,9 @@ import { PracticeCard, practiceItemClass } from "@/components/cards/practice-car
 import { SectionHead } from "@/components/ui/section-head";
 import { getServiceExtras, listPractices } from "@/modules/services";
 import s from "@/app/(site)/services/services.module.css";
+import { HeroArt } from "@/components/tech/hero-art";
 import { ProcessSteps } from "@/components/tech/process-steps";
+import { stackKeys } from "@/modules/tech/fields";
 import { action, drawingsOf } from "./home.render";
 import type { HomeProcessProps } from "./home.defs";
 import type { ServicesHeroProps, ServicesModelsProps } from "./services.defs";
@@ -34,33 +36,57 @@ const ICONS: Record<string, ReactNode> = {
 
 const Hero: SectionComponent<ServicesHeroProps> = async ({ props: p, ctx }) => {
   const practices = await listPractices();
+  const heading = (
+    <h1 id={ctx.id("sv-h")} className="h1" style={{ maxWidth: "11ch" }}>
+      {p.lines.map((line, i) => (
+        <span key={i} className="lnw">
+          <span className="ln">{line}</span>
+        </span>
+      ))}
+    </h1>
+  );
+  const lead = (
+    <p className="lead" style={{ fontSize: "clamp(18px, 1.5vw, 21px)" }}>
+      {p.lead}
+    </p>
+  );
+  const buttons = (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
+      {p.primary.label && p.primary.href ? (
+        <Link href={p.primary.href} className="btn bp">
+          {p.primary.label}
+        </Link>
+      ) : null}
+      {p.secondary.label && p.secondary.href ? (
+        <Link href={p.secondary.href} className="btn bs">
+          {p.secondary.label}
+        </Link>
+      ) : null}
+    </div>
+  );
   return (
     <section className="bgp hero" aria-labelledby={ctx.id("sv-h")}>
       <div className="w">
-        <h1 id={ctx.id("sv-h")} className="h1" style={{ maxWidth: "11ch" }}>
-          {p.lines.map((line, i) => (
-            <span key={i} className="lnw">
-              <span className="ln">{line}</span>
-            </span>
-          ))}
-        </h1>
-        <div className="hrow">
-          <p className="lead" style={{ fontSize: "clamp(18px, 1.5vw, 21px)" }}>
-            {p.lead}
-          </p>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-            {p.primary.label && p.primary.href ? (
-              <Link href={p.primary.href} className="btn bp">
-                {p.primary.label}
-              </Link>
-            ) : null}
-            {p.secondary.label && p.secondary.href ? (
-              <Link href={p.secondary.href} className="btn bs">
-                {p.secondary.label}
-              </Link>
-            ) : null}
+        {p.art !== "none" ? (
+          <div className="htop has-art">
+            <div className="hcopy">
+              {heading}
+              {lead}
+              {buttons}
+            </div>
+            <div className="hart">
+              <HeroArt kind={p.art} stack={stackKeys(p.artStack)} />
+            </div>
           </div>
-        </div>
+        ) : (
+          <>
+            {heading}
+            <div className="hrow">
+              {lead}
+              {buttons}
+            </div>
+          </>
+        )}
 
         <ul className={`pg ${s.grid}`} aria-label={p.gridLabel}>
           {practices.map((pr, i) => (
