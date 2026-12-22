@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { siteUrl } from "@/lib/site-url";
-import { SITE } from "@/lib/site";
 import { runChat } from "@/modules/assistant/engine";
 import { createModel } from "@/modules/assistant/provider";
 import { getAssistantConfig, getAssistantIndex, hashIp } from "@/modules/assistant/server";
@@ -66,7 +65,6 @@ export async function POST(req: Request) {
     model: createModel()?.model ?? null,
     db,
     settings,
-    site: SITE.name,
     sessionId: parsed.data.sessionId,
     ipHash: hashIp(ip),
     siteOrigin: siteUrl(),

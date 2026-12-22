@@ -4,7 +4,8 @@ import { users } from "../../lib/db/schema/auth";
 
 /**
  * Site assistant (Phase 10). Three small tables:
- * - assistant_settings: one row, the owner's switches (on/off, daily cap, answer length, log retention).
+ * - assistant_settings: one row, the owner's switches (on/off, daily cap, answer length, log retention)
+ *   and the widget's editable text.
  * - assistant_usage: one row per day (Asia/Dhaka). The daily cap is enforced here with one
  *   atomic upsert, so every instance shares it and the free provider quota is never exceeded.
  * - assistant_conversations: an opt-out log for the owner, keyed by an anonymous session id,
@@ -24,6 +25,11 @@ export const assistantSettings = pgTable(
     /** Keep conversation logs at all. Off: nothing is stored beyond the daily counters. */
     logConversations: boolean("log_conversations").notNull().default(true),
     retentionDays: integer("retention_days").notNull().default(30),
+    /**
+     * Visitor-facing text, the model's tone block and the widget accent (D-022: editable in
+     * admin). Partial JSON: missing or invalid fields fall back to DEFAULT_COPY in ./copy.ts.
+     */
+    copy: jsonb("copy").$type<Record<string, unknown>>().notNull().default({}),
     updatedBy: uuid("updated_by").references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true })

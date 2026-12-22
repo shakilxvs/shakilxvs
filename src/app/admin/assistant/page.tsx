@@ -5,7 +5,7 @@ import { requireAdmin } from "@/modules/admin/context";
 import { providerInfo } from "@/modules/assistant/provider";
 import { dhakaDay, getAssistantSettings, listConversations, listUsage } from "@/modules/assistant/store";
 import { contentFromDb } from "@/modules/content/source";
-import { AssistantSettingsForm, DeleteAllConversations } from "./assistant-forms";
+import { AssistantSettingsForm, AssistantTextForm, DeleteAllConversations } from "./assistant-forms";
 
 export const metadata: Metadata = { title: "Assistant" };
 
@@ -184,6 +184,23 @@ export default async function Page() {
           </section>
         </div>
       </div>
+
+      <section className="a-card" aria-labelledby="as-text" style={{ marginTop: 20 }}>
+        <div className="a-card-h">
+          <h2 id="as-text">Widget text and look</h2>
+        </div>
+        <div className="a-card-b">
+          <AssistantTextForm c={settings.copy} version={textVersion(settings.copy)} />
+        </div>
+      </section>
     </>
   );
+}
+
+/** Short fingerprint of the saved text, to remount the form fields after a save or reset. */
+function textVersion(copy: object): string {
+  const json = JSON.stringify(copy);
+  let h = 0;
+  for (let i = 0; i < json.length; i++) h = (h * 31 + json.charCodeAt(i)) | 0;
+  return String(h);
 }

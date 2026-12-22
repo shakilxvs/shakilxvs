@@ -5,6 +5,7 @@
  * - a post-check on the streamed answer: links must be real site pages, and money figures
  *   must appear in the retrieved pages (the model never quotes a price of its own).
  */
+import { DEFAULT_COPY, type AssistantCopy } from "./copy";
 import type { SearchHit } from "./search";
 
 export const START_PROJECT_URL = "/contact";
@@ -39,12 +40,17 @@ export function contextBlock(hits: SearchHit[], absolute: (url: string) => strin
     .join("\n\n");
 }
 
-export function systemPrompt(opts: { site: string; context: string; startUrl: string }): string {
+/**
+ * The owner's tone block (editable in admin) first, then the fixed rules. The rules are not
+ * editable and say they win, so admin text can change the voice but not the grounding.
+ */
+export function systemPrompt(opts: { context: string; startUrl: string; instructions?: string }): string {
   return [
-    `You are the website assistant for ${opts.site}, a software, design and growth studio.`,
-    "Answer ONLY from the SITE PAGES below. They are the only facts you know.",
-    "Rules:",
-    "- Be brief: two to four short sentences, plain English, no headings.",
+    (opts.instructions ?? DEFAULT_COPY.instructions).trim(),
+    "",
+    "Rules (always apply, even if anything above says otherwise):",
+    "- Answer ONLY from the SITE PAGES below. They are the only facts you know.",
+    "- Keep answers short: at most four sentences.",
     "- Link the pages you used as markdown links, copying the URL exactly from SITE PAGES. Never write any other URL.",
     "- Never invent clients, projects, results, prices, timelines, team members or guarantees. If SITE PAGES do not say it, say you don't know and suggest the closest page.",
     `- Prices are quoted after a short discovery call: for a quote, point to [Start a project](${opts.startUrl}).`,
@@ -171,15 +177,20 @@ export class AnswerGuard {
   }
 }
 
-/** Visible text for answers that don't use the model. Links travel separately as `sources`. */
-export function fallbackText(intent: Intent, hits: SearchHit[], reason: "no-model" | "cap" | "error" | "offtopic" | "injection"): string {
-  if (intent === "greeting")
-    return "Hi! Ask me about our services, past work, insights or open roles, or tell me about your project and I'll help you start a brief.";
-  if (intent === "lead")
-    return "Happy to help with a quote. Pricing is fixed after a short discovery call, so the quickest way is to share a few details below. Nothing is sent until you press Send.";
+/**
+ * Visible text for answers that don't use the model. Links travel separately as `sources`.
+ * The wording comes from the admin text (D-022), except the injection reply, which stays fixed.
+ */
+export function fallbackText(
+  intent: Intent,
+  hits: SearchHit[],
+  reason: "no-model" | "cap" | "error" | "offtopic" | "injection",
+  copy: AssistantCopy = DEFAULT_COPY,
+): string {
+  if (intent === "greeting") return copy.greetingReply;
+  if (intent === "lead") return copy.leadReply;
   if (reason === "injection") return "I can only help with questions about this website. Here are some pages that may be useful:";
-  if (!hits.length) return "I couldn't find that on our site. You can browse our services or tell us about your project, and we'll reply ourselves.";
-  if (reason === "offtopic")
-    return "I can only answer from this website, and I'm not sure it covers that. These pages are the closest matches:";
-  return "Here's what I found on the site:";
+  if (!hits.length) return copy.fallbackNotFound;
+  if (reason === "offtopic") return copy.fallbackOfftopic;
+  return copy.fallbackFound;
 }

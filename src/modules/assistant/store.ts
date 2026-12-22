@@ -1,5 +1,6 @@
 import { and, desc, eq, gte, lt, sql } from "drizzle-orm";
 import type { Db } from "@/lib/db";
+import { DEFAULT_COPY, resolveCopy, type AssistantCopy } from "./copy";
 import { assistantConversations, assistantSettings, assistantUsage, type AssistantTurn } from "./schema";
 
 /**
@@ -13,7 +14,11 @@ export type AssistantSettings = {
   maxOutputTokens: number;
   logConversations: boolean;
   retentionDays: number;
+  copy: AssistantCopy;
 };
+
+/** The switches the settings form edits (the text has its own form). */
+export type AssistantSwitches = Omit<AssistantSettings, "copy">;
 
 export const DEFAULT_SETTINGS: AssistantSettings = {
   enabled: true,
@@ -21,6 +26,7 @@ export const DEFAULT_SETTINGS: AssistantSettings = {
   maxOutputTokens: 400,
   logConversations: true,
   retentionDays: 30,
+  copy: DEFAULT_COPY,
 };
 
 /** Bounds the admin form also enforces. The cap never goes above what the free tiers cover. */
@@ -44,14 +50,27 @@ export async function getAssistantSettings(db: Db): Promise<AssistantSettings> {
     maxOutputTokens: row.maxOutputTokens,
     logConversations: row.logConversations,
     retentionDays: row.retentionDays,
+    copy: resolveCopy(row.copy),
   };
 }
 
-export async function saveAssistantSettings(db: Db, values: AssistantSettings, actorId: string | null) {
+export async function saveAssistantSettings(db: Db, input: AssistantSwitches, actorId: string | null) {
+  // Only the switches: the text is saved by saveAssistantCopy.
+  const { enabled, dailyCap, maxOutputTokens, logConversations, retentionDays } = input;
+  const values = { enabled, dailyCap, maxOutputTokens, logConversations, retentionDays };
   await db
     .insert(assistantSettings)
     .values({ id: 1, ...values, updatedBy: actorId })
     .onConflictDoUpdate({ target: assistantSettings.id, set: { ...values, updatedBy: actorId, updatedAt: new Date() } });
+}
+
+/** Saves the widget text in full (pass DEFAULT_COPY to reset). */
+export async function saveAssistantCopy(db: Db, copy: AssistantCopy, actorId: string | null) {
+  const value = copy as unknown as Record<string, unknown>;
+  await db
+    .insert(assistantSettings)
+    .values({ id: 1, copy: value, updatedBy: actorId })
+    .onConflictDoUpdate({ target: assistantSettings.id, set: { copy: value, updatedBy: actorId, updatedAt: new Date() } });
 }
 
 /**

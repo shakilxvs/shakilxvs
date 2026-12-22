@@ -6,6 +6,7 @@ import { createPgliteDb, type Db } from "@/lib/db/client";
 import { migratePglite } from "@/lib/db/migrate";
 import { assistantConversations, assistantUsage } from "@/lib/db/schema";
 import { chat, normaliseUrl, retrievalQuery, runChat, type ChatEvent, type ChatMessage, type EngineDeps } from "@/modules/assistant/engine";
+import { DEFAULT_COPY } from "@/modules/assistant/copy";
 import { DEFAULT_SETTINGS, getConversation, listUsage } from "@/modules/assistant/store";
 import { index } from "../support/assistant-fixtures";
 
@@ -48,7 +49,6 @@ const deps = (over: Partial<EngineDeps> = {}): EngineDeps => ({
   model: null,
   db,
   settings: DEFAULT_SETTINGS,
-  site: "shakilxvs",
   sessionId: randomUUID(),
   ipHash: "hash",
   siteOrigin: "https://shakilxvs.com",
@@ -134,6 +134,13 @@ describe("fallback mode (no provider)", () => {
     expect(calls).toHaveLength(0);
   });
 
+  it("uses the admin text for search answers and the handoff label", async () => {
+    const settings = { ...DEFAULT_SETTINGS, copy: { ...DEFAULT_COPY, fallbackFound: "Pages for you:", handoffLabel: "Brief us" } };
+    const r = await ask("Do you build mobile apps?", deps({ settings }));
+    expect(r.text).toBe("Pages for you:");
+    expect(r.meta.handoff).toEqual({ label: "Brief us", url: "/contact" });
+  });
+
   it("logs the turn with the IP hash only", async () => {
     const d = deps();
     await ask("Show me SaaS work", d);
@@ -179,6 +186,14 @@ describe("model mode", () => {
     expect(o.prompt[0].role).toBe("system");
     expect(JSON.stringify(o.prompt[0].content)).toContain("/services/mobile");
     expect(JSON.stringify(o.prompt)).not.toContain("hash"); // no IP hash or session id
+  });
+
+  it("sends the admin tone block, followed by the fixed rules", async () => {
+    const { model, calls } = mockModel(["Yes. "]);
+    const settings = { ...DEFAULT_SETTINGS, copy: { ...DEFAULT_COPY, instructions: "Answer like a friendly Dhaka studio." } };
+    await ask("Do you build mobile apps?", deps({ model, settings }));
+    const system = JSON.stringify((calls[0] as { prompt: { content: unknown }[] }).prompt[0].content);
+    expect(system.indexOf("friendly Dhaka studio")).toBeLessThan(system.indexOf("Rules (always apply"));
   });
 
   it("falls back to site search once the daily cap is reached", async () => {

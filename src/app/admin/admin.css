@@ -428,6 +428,18 @@
     grid-template-columns: 1fr 1fr;
     gap: 16px;
   }
+  /* Group heading inside a long form (e.g. assistant text). */
+  .a-sub-h {
+    margin: 8px 0 -6px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink3);
+  }
+  .a-sub-h:first-child {
+    margin-top: 0;
+  }
   .a-fields .input {
     min-height: 46px;
     font-size: 15px;

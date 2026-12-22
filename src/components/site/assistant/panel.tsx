@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
+import type { PublicCopy } from "@/modules/assistant/copy";
 import s from "./panel.module.css";
 
 type Source = { title: string; url: string; excerpt: string; kind: string };
@@ -19,7 +20,6 @@ type Wire =
   | { type: "text"; delta: string }
   | { type: "done"; links: string[] };
 
-const CHIPS = ["Which service fits my project?", "Show me SaaS work", "Are you hiring?", "I'd like a quote"];
 const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 const KIND_LABEL: Record<string, string> = {
   service: "Service",
@@ -111,7 +111,7 @@ function TurnstileBox() {
   return <div ref={ref} />;
 }
 
-function LeadForm({ session, seed, onDone }: { session: string; seed: string; onDone: (ref: string, name: string) => void }) {
+function LeadForm({ session, seed, copy, onDone }: { session: string; seed: string; copy: PublicCopy; onDone: (ref: string, name: string) => void }) {
   const [state, setState] = useState<{ busy: boolean; error?: string; fields?: Record<string, string> }>({ busy: false });
   const uid = useId();
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -137,7 +137,7 @@ function LeadForm({ session, seed, onDone }: { session: string; seed: string; on
   const described = (k: string) => (state.fields?.[k] ? `${uid}-${k}-err` : undefined);
   return (
     <form className={s.lead} onSubmit={submit} aria-label="Project brief" noValidate>
-      <strong className={s.leadTitle}>Tell us about your project</strong>
+      <strong className={s.leadTitle}>{copy.leadTitle}</strong>
       <label>
         Name
         <input name="name" autoComplete="name" required maxLength={120} aria-invalid={!!state.fields?.name} aria-describedby={described("name")} />
@@ -176,10 +176,10 @@ function LeadForm({ session, seed, onDone }: { session: string; seed: string; on
         </p>
       ) : null}
       <button type="submit" className={s.primary} disabled={state.busy}>
-        {state.busy ? "Sending…" : "Send brief"}
+        {state.busy ? "Sending…" : copy.sendBriefLabel}
       </button>
       <p className={s.fine}>
-        Nothing is sent until you press Send. Prefer the full form? <Link href="/contact">Start a project</Link>.
+        Nothing is sent until you press {copy.sendBriefLabel}. Prefer the full form? <Link href="/contact">Open the contact page</Link>.
       </p>
     </form>
   );
@@ -190,8 +190,10 @@ export default function Panel({
   onClose,
   mark,
   keepDays,
+  copy,
 }: {
   open: boolean;
+  copy: PublicCopy;
   onClose: () => void;
   mark: React.ReactNode;
   /** Days chats are kept (0: not kept). */
@@ -273,7 +275,7 @@ export default function Panel({
       className={s.panel}
       role="dialog"
       aria-modal="false"
-      aria-label="Ask shakilxvs"
+      aria-label={copy.launcherLabel}
       hidden={!open}
       onKeyDown={(e) => {
         if (e.key === "Escape") onClose();
@@ -282,8 +284,8 @@ export default function Panel({
       <header className={s.head}>
         <span className={s.badge}>{mark}</span>
         <span className={s.headText}>
-          <strong>Ask shakilxvs</strong>
-          <span>Answers from our public pages</span>
+          <strong>{copy.launcherLabel}</strong>
+          <span>{copy.subtitle}</span>
         </span>
         <button type="button" className={s.close} onClick={onClose} aria-label="Close assistant">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
@@ -293,10 +295,10 @@ export default function Panel({
       </header>
 
       <div className={s.log} ref={log} aria-live="polite" aria-busy={busy}>
-        <p className={s.bot}>Hi, I can help you find the right service, show related work, or start a project brief. What are you working on?</p>
+        <p className={s.bot}>{copy.greeting}</p>
         {msgs.length === 0 ? (
           <div className={s.chips}>
-            {CHIPS.map((c) => (
+            {copy.suggestions.map((c) => (
               <button key={c} type="button" className={s.chip} onClick={() => ask(c)}>
                 {c}
               </button>
@@ -326,7 +328,7 @@ export default function Panel({
               {!m.pending && m.sources?.length ? <SourceList sources={m.sources} /> : null}
               {!m.pending && m.mode === "fallback" && !m.lead && !leadSent ? (
                 <button type="button" className={s.handoff} onClick={() => setLeadOpen(true)}>
-                  Start a project
+                  {copy.handoffLabel}
                 </button>
               ) : null}
             </div>
@@ -335,6 +337,7 @@ export default function Panel({
         {leadOpen && !leadSent ? (
           <LeadForm
             session={session.current}
+            copy={copy}
             seed={/quote|price|cost|project/i.test(lastQuestion) && lastQuestion.length > 24 ? lastQuestion : ""}
             onDone={(ref, name) => {
               setLeadSent(true);
@@ -364,7 +367,7 @@ export default function Panel({
         <label htmlFor="assistant-input" className={s.sr}>
           Message
         </label>
-        <input id="assistant-input" ref={input} className={s.input} placeholder="Ask about services, work or careers" maxLength={500} autoComplete="off" />
+        <input id="assistant-input" ref={input} className={s.input} placeholder={copy.placeholder} maxLength={500} autoComplete="off" />
         <button type="submit" className={s.send} disabled={busy} aria-label="Send">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
             <path d="M4 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
@@ -372,7 +375,7 @@ export default function Panel({
         </button>
       </form>
       <p className={s.note}>
-        Answers come from our public pages and can be wrong. Please don&apos;t share passwords or payment details.{" "}
+        {copy.privacyNotice}{" "}
         {keepDays > 0 ? `Chats are kept for ${keepDays} days, without your IP address. ` : "Chats are not stored. "}
         <Link href="/privacy#assistant">Privacy</Link>
       </p>
