@@ -120,6 +120,13 @@
       "when": 1797928895335,
       "tag": "0016_home_content",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797931608915,
+      "tag": "0017_email_composer",
+      "breakpoints": true
     }
   ]
 }

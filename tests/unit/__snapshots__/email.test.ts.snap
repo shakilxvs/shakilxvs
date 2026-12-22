@@ -5,7 +5,6 @@ exports[`email templates > announcement renders on-brand HTML and a plain-text v
   "subject": "Studio hours over the holidays",
   "text": "shakilxvs
 
-
 Studio hours over the holidays
 
 We're taking a short break from 30 December to 2 January.
@@ -21,7 +20,15 @@ You're getting this because you're a shakilxvs client.
 
 Don't want these? Unsubscribe https://shakilxvs.com/unsubscribe?t=preview. It takes one click.
 
-shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -29,7 +36,6 @@ exports[`email templates > application-received renders on-brand HTML and a plai
 {
   "subject": "Application received: Product designer [APP-2026-0142]",
   "text": "shakilxvs
-
 
 Thanks for applying, Nusrat
 
@@ -47,7 +53,15 @@ To add or correct anything, reply to this email and keep the reference in the su
 
 You're getting this because you applied on shakilxvs.com/careers.
 
-shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -55,7 +69,6 @@ exports[`email templates > application-status renders on-brand HTML and a plain-
 {
   "subject": "Your application for Product designer | shakilxvs",
   "text": "shakilxvs
-
 
 You're on the shortlist
 
@@ -73,7 +86,63 @@ Questions? Reply to this email.
 
 You're getting this because you applied on shakilxvs.com/careers.
 
-shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+}
+`;
+
+exports[`email templates > compose renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "Kick-off notes and next steps",
+  "text": "shakilxvs
+
+Hi Ayesha,
+
+Thanks for the time today. Here is what we agreed, so we're working from the same page.
+
+Next two weeks
+
+•
+
+Design sprint: flows and first screens
+
+•
+
+Technical spike on the payment provider
+
+•
+
+Weekly check-in, Thursdays at 4 pm
+
+Open the project board https://shakilxvs.com/portal
+
+Talk soon.
+
+Shakil Ahmed
+
+Founder, shakilxvs
+
+hey@shakilxvs.com
+shakilxvs.com https://shakilxvs.com
+
+Book a call https://shakilxvs.com/contact LinkedIn https://linkedin.com/in/shakilxvs
+
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -81,7 +150,6 @@ exports[`email templates > inquiry-alert renders on-brand HTML and a plain-text 
 {
   "subject": "New brief: Ayesha Rahman (Northwind)",
   "text": "shakilxvs
-
 
 New project brief
 
@@ -124,7 +192,15 @@ Open in admin https://shakilxvs.com/admin/inquiries/preview
 
 Admin alert. Reply to this email to answer the client directly.
 
-shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -132,7 +208,6 @@ exports[`email templates > inquiry-received renders on-brand HTML and a plain-te
 {
   "subject": "We have your brief | shakilxvs",
   "text": "shakilxvs
-
 
 Thanks, Ayesha. We have your brief.
 
@@ -156,7 +231,15 @@ shakilxvs works from Dhaka (UTC+6), Sunday to Thursday.
 
 You're getting this because you sent a project brief on shakilxvs.com.
 
-shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -164,7 +247,6 @@ exports[`email templates > interview-invite renders on-brand HTML and a plain-te
 {
   "subject": "Interview invite: Product designer | shakilxvs",
   "text": "shakilxvs
-
 
 Let's talk, Nusrat
 
@@ -196,35 +278,38 @@ No preparation needed beyond your portfolio or past work. Bring your questions t
 
 You're getting this because you applied on shakilxvs.com/careers.
 
-shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
 }
 `;
 
 exports[`email templates > invoice-issued renders on-brand HTML and a plain-text version 1`] = `
 {
-  "subject": "Invoice INV-2026-031: USD 2,400.00, due 5 Jan 2027",
+  "subject": "Invoice INV-2026-031: USD 2,592.00, due 5 Jan 2027",
   "text": "shakilxvs
 
+Hi Ayesha,
 
-Invoice INV-2026-031
+Here is invoice INV-2026-031 for Northwind customer portal. The summary is below, and the button takes you to the invoice page with the payment details.
 
-Hi Ayesha, here is your invoice. Payment methods and the upload for your payment proof are on the invoice page.
+Thanks for a great first sprint. Milestone 2 starts on Monday.
 
-Invoice
+Amount due
 
-INV-2026-031
-
-Project
-
-Northwind customer portal
-
-Total
-
-USD 2,400.00
+USD 2,592.00
 
 Due
 
 5 Jan 2027
+
+INV-2026-031, issued 22 Dec 2026
 
 Design sprint (milestone 1)
 
@@ -234,13 +319,35 @@ Prototype build
 
 USD 800.00
 
-View and pay invoice https://shakilxvs.com/portal/invoices/INV-2026-031
+Subtotal
 
-Already paid? Upload your proof on the invoice page and we'll confirm within one working day.
+USD 2,400.00
 
-You're getting this because you're a shakilxvs client.
+Tax
 
-shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+USD 192.00
+
+Total
+
+USD 2,592.00
+
+Pay invoice https://shakilxvs.com/pay/INV-2026-031
+
+If the button doesn't work, paste this link into your browser: https://shakilxvs.com/pay/INV-2026-031
+
+Already paid? Upload your payment proof on the invoice page and we'll confirm it within one working day.
+
+You're getting this because shakilxvs sent you an invoice.
+
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -248,7 +355,6 @@ exports[`email templates > invoice-reminder renders on-brand HTML and a plain-te
 {
   "subject": "Reminder: invoice SX-0031, USD 2,400.00 overdue",
   "text": "shakilxvs
-
 
 Invoice SX-0031 is overdue
 
@@ -272,7 +378,15 @@ Already paid? Upload your proof on the invoice page, or reply to this email, and
 
 You're getting this because you're a shakilxvs client.
 
-shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -280,7 +394,6 @@ exports[`email templates > magic-link renders on-brand HTML and a plain-text ver
 {
   "subject": "Your shakilxvs sign-in link",
   "text": "shakilxvs
-
 
 Sign in to shakilxvs
 
@@ -294,7 +407,15 @@ If you didn't ask for this, you can ignore this email. Nobody can sign in withou
 
 You're getting this because someone asked for a sign-in link for this address.
 
-shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -302,7 +423,6 @@ exports[`email templates > offer renders on-brand HTML and a plain-text version 
 {
   "subject": "Your offer: Product designer at shakilxvs",
   "text": "shakilxvs
-
 
 Nusrat, we'd love you to join us
 
@@ -334,7 +454,15 @@ Questions about the terms? Reply to this email and we'll set up a call.
 
 You're getting this because you interviewed with shakilxvs.
 
-shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -342,7 +470,6 @@ exports[`email templates > password-reset renders on-brand HTML and a plain-text
 {
   "subject": "Reset your shakilxvs password",
   "text": "shakilxvs
-
 
 Reset your password
 
@@ -356,7 +483,15 @@ If you didn't ask for this, ignore this email and your password stays the same. 
 
 You're getting this because someone asked to reset the password for this address.
 
-shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -364,7 +499,6 @@ exports[`email templates > payment-proof-alert renders on-brand HTML and a plain
 {
   "subject": "Payment proof to check: SX-0031 (USD 2,400.00)",
   "text": "shakilxvs
-
 
 Payment proof to check
 
@@ -400,7 +534,15 @@ Review the proof https://shakilxvs.com/admin/payments?inv=00000000-0000-0000-000
 
 Admin alert. The invoice stays unpaid until you confirm the money has arrived.
 
-shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -408,7 +550,6 @@ exports[`email templates > payment-proof-received renders on-brand HTML and a pl
 {
   "subject": "Payment proof received for INV-2026-031",
   "text": "shakilxvs
-
 
 We received your payment proof
 
@@ -436,7 +577,15 @@ Bank and crypto transfers can take a little longer to arrive. Nothing more is ne
 
 You're getting this because you're a shakilxvs client.
 
-shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -444,7 +593,6 @@ exports[`email templates > payment-proof-rejected renders on-brand HTML and a pl
 {
   "subject": "We couldn't confirm your payment for SX-0031 yet",
   "text": "shakilxvs
-
 
 We couldn't confirm your payment yet
 
@@ -466,7 +614,15 @@ If you think this is a mistake, reply to this email and we'll look again.
 
 You're getting this because you're a shakilxvs client.
 
-shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -474,7 +630,6 @@ exports[`email templates > payment-receipt renders on-brand HTML and a plain-tex
 {
   "subject": "Receipt RCT-2026-019: payment verified",
   "text": "shakilxvs
-
 
 Payment received. Thank you.
 
@@ -506,7 +661,15 @@ Need a different billing name or address on the receipt? Reply to this email.
 
 Keep this email for your records.
 
-shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -514,7 +677,6 @@ exports[`email templates > portal-invite renders on-brand HTML and a plain-text 
 {
   "subject": "Shakil Ahmed invited you to your shakilxvs client portal",
   "text": "shakilxvs
-
 
 Nadia, your client portal is ready
 
@@ -540,7 +702,15 @@ If you weren't expecting this, you can ignore it. The invite expires on its own.
 
 You're getting this because shakilxvs invited this billing address to the client portal.
 
-shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -548,7 +718,6 @@ exports[`email templates > security-alert renders on-brand HTML and a plain-text
 {
   "subject": "Security alert: new sign-in | shakilxvs",
   "text": "shakilxvs
-
 
 New sign-in to your account
 
@@ -572,7 +741,15 @@ If this wasn't you, reset your password and sign out other sessions from your se
 
 Security notice. We send these for every change to how you sign in.
 
-shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -580,7 +757,6 @@ exports[`email templates > shop-download-ready renders on-brand HTML and a plain
 {
   "subject": "Your download for SX-7K2P9QXA | shakilxvs shop",
   "text": "shakilxvs
-
 
 Your download is ready
 
@@ -594,7 +770,15 @@ Your order: https://shop.shakilxvs.com/orders/SX-7K2P9QXA?t=preview
 
 You're getting this because you ordered a digital product in the shakilxvs shop.
 
-shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -602,7 +786,6 @@ exports[`email templates > shop-order-alert renders on-brand HTML and a plain-te
 {
   "subject": "New order SX-7K2P9QXA: ৳1,570",
   "text": "shakilxvs
-
 
 New order SX-7K2P9QXA
 
@@ -634,7 +817,15 @@ Open the order https://shakilxvs.com/admin/shop/orders/00000000-0000-0000-0000-0
 
 If the button doesn't work, paste this link into your browser: https://shakilxvs.com/admin/shop/orders/00000000-0000-0000-0000-000000000000
 
-shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -642,7 +833,6 @@ exports[`email templates > shop-order-placed renders on-brand HTML and a plain-t
 {
   "subject": "Order SX-7K2P9QXA received | shakilxvs shop",
   "text": "shakilxvs
-
 
 Thanks, Ayesha. Your order is in.
 
@@ -690,7 +880,15 @@ Questions about your order? Reply to this email and mention SX-7K2P9QXA.
 
 You're getting this because you placed an order in the shakilxvs shop.
 
-shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -698,7 +896,6 @@ exports[`email templates > shop-order-status renders on-brand HTML and a plain-t
 {
   "subject": "Shipped: order SX-7K2P9QXA | shakilxvs shop",
   "text": "shakilxvs
-
 
 Shipped: order SX-7K2P9QXA
 
@@ -720,7 +917,15 @@ Questions? Reply to this email and mention SX-7K2P9QXA.
 
 You're getting this because you placed an order in the shakilxvs shop.
 
-shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -728,7 +933,6 @@ exports[`email templates > subscribe-confirm renders on-brand HTML and a plain-t
 {
   "subject": "Confirm your shakilxvs subscription",
   "text": "shakilxvs
-
 
 Confirm your subscription, Ayesha
 
@@ -742,7 +946,15 @@ The link works for 7 days. If you didn't ask for this, ignore this email and you
 
 You're getting this because this address was entered to receive shakilxvs updates.
 
-shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -750,7 +962,6 @@ exports[`email templates > team-invite renders on-brand HTML and a plain-text ve
 {
   "subject": "Shakil Ahmed invited you to join shakilxvs",
   "text": "shakilxvs
-
 
 Rafi, you're invited to the team
 
@@ -776,7 +987,15 @@ If you weren't expecting this, you can ignore it. The invite expires on its own.
 
 You're getting this because a shakilxvs admin invited this address.
 
-shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -784,7 +1003,6 @@ exports[`email templates > totp-enabled renders on-brand HTML and a plain-text v
 {
   "subject": "Two-step verification is on | shakilxvs",
   "text": "shakilxvs
-
 
 Two-step verification is on
 
@@ -806,7 +1024,15 @@ If this wasn't you, reset your password now and reply to this email.
 
 Security notice. We send these for every change to how you sign in.
 
-shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -814,7 +1040,6 @@ exports[`email templates > work-activity renders on-brand HTML and a plain-text 
 {
   "subject": "Work: Rafi, Updated task Refresh the winter banners",
   "text": "shakilxvs
-
 
 Updated task Refresh the winter banners
 
@@ -832,7 +1057,15 @@ Open Work https://shakilxvs.com/admin/work
 
 Owner activity alert. Turn these off in Work settings.
 
-shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -840,7 +1073,6 @@ exports[`email templates > work-comment renders on-brand HTML and a plain-text v
 {
   "subject": "Rafi commented on Winter banners",
   "text": "shakilxvs
-
 
 New comment on Winter banners
 
@@ -852,7 +1084,15 @@ Reply in Work https://shakilxvs.com/hub/work?task=00000000-0000-4000-8000-000000
 
 You're getting this because you're on this task.
 
-shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -860,7 +1100,6 @@ exports[`email templates > work-deadline-digest renders on-brand HTML and a plai
 {
   "subject": "2 days left: 2 deadline tasks",
   "text": "shakilxvs
-
 
 2 days left
 
@@ -884,7 +1123,15 @@ You can turn deadline reminders off in Work settings.
 
 Private owner reminder. Time zone: America/New_York.
 
-shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -892,7 +1139,6 @@ exports[`email templates > work-task-assigned renders on-brand HTML and a plain-
 {
   "subject": "You're on: Winter banners (Pellishoes)",
   "text": "shakilxvs
-
 
 You're on: Winter banners
 
@@ -914,7 +1160,15 @@ Open the task https://shakilxvs.com/hub/work?task=00000000-0000-4000-8000-000000
 
 You're getting this because you use shakilxvs Work.
 
-shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -922,7 +1176,6 @@ exports[`email templates > work-task-update renders on-brand HTML and a plain-te
 {
   "subject": "[Pellishoes] Task done: Refresh the winter collection banners",
   "text": "shakilxvs
-
 
 Task completed: Refresh the winter collection banners
 
@@ -952,6 +1205,14 @@ Open the task https://shakilxvs.com/hub/work?task=00000000-0000-4000-8000-000000
 
 You're getting this because your address is on the Pellishoes notification list.
 
-shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
 }
 `;

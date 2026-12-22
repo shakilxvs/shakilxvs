@@ -8,7 +8,7 @@ import { payUrl } from "@/modules/payments/notify";
 import { getInvoiceDetail, getPaymentMethods, invoiceHistory } from "@/modules/payments/queries";
 import { REMINDER_GAP_DAYS, REMINDER_LIMIT } from "@/modules/payments/service";
 import { STATUS_LABELS, blockedReason, isOpen } from "@/modules/payments/status";
-import { CopyLink, IssueForm, RecordPaymentForm, RejectForm, ReminderForm, VerifyForm, VoidForm } from "./payment-forms";
+import { CopyLink, EmailInvoiceForm, IssueForm, RecordPaymentForm, RejectForm, ReminderForm, VerifyForm, VoidForm } from "./payment-forms";
 
 /** What each audit action reads as in an invoice's history. */
 export function historyLabel(action: string, diff: unknown, actor: string | null): string {
@@ -25,6 +25,10 @@ export function historyLabel(action: string, diff: unknown, actor: string | null
       return `Voided${by}${d.reason ? `: ${String(d.reason)}` : ""}`;
     case "invoice.overdue":
       return "Marked overdue (daily check)";
+    case "invoice.email": {
+      const n = Number(d.recipients) || 1;
+      return `${d.mode === "link" ? "Pay link" : "Invoice"} emailed to ${n} address${n === 1 ? "" : "es"}${by}`;
+    }
     case "invoice.reminder":
       return d.auto ? "Reminder sent (daily check)" : `Reminder sent${by}`;
     case "payment.proof_submitted":
@@ -184,6 +188,7 @@ export async function InvoicePanel({ db, id, closeHref }: { db: Db; id: string; 
           <div className="p-actions" style={{ marginTop: 12 }}>
             <CopyLink url={payUrl(inv.ref)} />
             <ReminderForm id={inv.id} disabled={reminderBlocked} />
+            <EmailInvoiceForm id={inv.id} clientEmail={client.email ?? ""} sentBefore={history.some((h) => h.action === "invoice.email")} />
             <RecordPaymentForm invoiceId={inv.id} currency={inv.currency} due={formatMinor(due, inv.currency)} today={today} methods={methodOptions} />
           </div>
           <p className="a-hint" style={{ margin: "12px 0 0" }}>
