@@ -192,6 +192,8 @@ test("application: arrives, archive, restore, archive and delete", async ({ page
   await expect(page.getByRole("button", { name: "Archive", exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: "Archive", exact: true }).click();
+  // Archive asks first (an in-app dialog), so wait for it to land before leaving the page.
+  await expect(page).toHaveURL(/\/admin\/applications$/);
   await page.goto(appUrl);
   await danger(page).getByRole("button", { name: "Delete permanently" }).click();
   await expect(page).toHaveURL(/\/admin\/applications\?archived=1&deleted=1$/);
