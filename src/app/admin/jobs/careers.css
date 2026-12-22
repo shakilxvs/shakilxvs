@@ -333,9 +333,17 @@
     align-items: center;
     gap: 10px;
   }
+  /* The count stays on one line; the buttons wrap under it on a phone. */
+  .re-apps-h {
+    flex-wrap: wrap;
+  }
+  .re-apps-h h2 {
+    white-space: nowrap;
+  }
+  /* Eight stages (seven open plus Hired): two even rows of four, two columns on a phone. */
   .re-pipe {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 10px;
     margin: 0;
     padding: 20px 24px 24px;
@@ -343,6 +351,8 @@
   }
   .re-pipe a {
     display: grid;
+    grid-template-rows: auto 1fr auto;
+    height: 100%;
     gap: 6px;
     padding: 14px 16px;
     border: 1px solid var(--line);
@@ -1095,6 +1105,9 @@
     .fb-bar {
       padding: 12px 14px;
       margin-inline: -4px;
+    }
+    .re-pipe {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .re-pipe,
     .re-check {

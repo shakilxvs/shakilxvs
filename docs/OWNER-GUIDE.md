@@ -105,7 +105,7 @@ How someone joins the team:
 - **Form templates:** Careers → **Form templates**. **Save as template** on any role's form keeps a copy of its questions; **Start from** on every role lists your published templates beside the built-in ones and other roles' forms. A role always gets its own copy, so changing a template never changes a role. On a template you can **Publish** or **Unpublish** it (unpublished templates are hidden from Start from), **Duplicate** it, or start a **New role from this template**.
 - **Applicants tab:** how many people are at each stage, the latest ones, and a link to all of them.
 - **Forms** (in the menu) lists every form saved on the site, and marks templates. Job forms are edited in Careers: on a role's Application form tab, or in Form templates.
-- **Applications** = everyone who applied, as a list or a board by stage. Open one to read answers, move it to the next stage and email the applicant. **Export CSV** downloads the applications you are looking at (same role, stage and search), with one column per question.
+- **Applications** = everyone who applied, as a list or a board by stage: Applied → Initial screening → Shortlisted → Interview → Technical assessment → Final review → Offer sent → Hired, or Rejected / Withdrawn from any open stage. Open one to read every answer, move it along, add private notes (only admins see them) and email the applicant; its timeline lists each stage change, note, email and invite. **Export CSV** downloads the applications you are looking at (same role, stage and search), with one column per question.
 - The wording on the apply page (buttons, the "What happens next" steps, error messages) is in **Texts → Apply page**.
 
 ---

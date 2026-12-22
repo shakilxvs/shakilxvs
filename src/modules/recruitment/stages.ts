@@ -2,7 +2,8 @@ import type { ApplicationStage } from "@/lib/db/schema";
 
 /**
  * Application pipeline rules (pure, client-safe):
- * applied → screening → shortlisted → interview → assessment → final → offer → hired,
+ * Applied → Initial screening → Shortlisted → Interview → Technical assessment → Final review →
+ * Offer sent → Hired (the directive's names; the stored values stay short),
  * with rejected and withdrawn reachable from any open stage.
  */
 
@@ -14,12 +15,12 @@ export const CLOSED_STAGES = ["rejected", "withdrawn"] as const;
 
 export const STAGE_LABELS: Record<ApplicationStage, string> = {
   applied: "Applied",
-  screening: "Screening",
+  screening: "Initial screening",
   shortlisted: "Shortlisted",
   interview: "Interview",
-  assessment: "Assessment",
-  final: "Final",
-  offer: "Offer",
+  assessment: "Technical assessment",
+  final: "Final review",
+  offer: "Offer sent",
   hired: "Hired",
   rejected: "Rejected",
   withdrawn: "Withdrawn",
