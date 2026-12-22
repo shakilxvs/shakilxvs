@@ -15,6 +15,7 @@ export const INDEX_TAGS = [
   CONTENT_TAGS.projects,
   CONTENT_TAGS.posts,
   CONTENT_TAGS.jobs,
+  CONTENT_TAGS.people,
   CONTENT_TAGS.shop,
   CONTENT_TAGS.settings,
 ];

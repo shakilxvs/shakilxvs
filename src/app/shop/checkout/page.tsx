@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { siteUrl } from "@/lib/site-url";
 import { closedMetadata, shopMetadata } from "@/modules/shop/display";
-import { getShopEnabled } from "@/modules/shop/queries";
+import { getShopVisible } from "@/modules/shop/queries";
 import { getStrings } from "@/modules/site/site-queries";
 import { pick } from "@/modules/site/strings";
 import { CHECKOUT_KEYS } from "../_components/labels";
@@ -11,12 +11,12 @@ import { CheckoutForm } from "./checkout-form";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getStrings();
-  if (!(await getShopEnabled())) return closedMetadata(t);
+  if (!(await getShopVisible())) return closedMetadata(t);
   return shopMetadata({ title: t["shop.checkout.title"], description: t["shop.checkout.meta_description"], path: "/checkout", noindex: true });
 }
 
 export default async function CheckoutPage() {
-  if (!(await getShopEnabled())) return <OpeningSoon />;
+  if (!(await getShopVisible())) return <OpeningSoon />;
   const t = await getStrings();
   return (
     <section className={`w ${s.page}`} aria-labelledby="co-h">

@@ -7,21 +7,58 @@ const abs = (path: string) => (path.startsWith("http") ? path : `${siteUrl()}${p
 export const ORG_ID = () => `${siteUrl()}/#organization`;
 export const FOUNDER_ID = () => `${siteUrl()}/#founder`;
 
-/** `sameAs`: the profile links, from getSocialProfiles() (Settings); default: SITE.socials. */
-export function organizationLd(sameAs: readonly string[] = SITE.socials.map((s) => s.href)): Json {
+/** A published service, as the organisation's offer catalogue lists it. */
+export type OfferedService = { slug: string; name: string; description: string };
+
+/**
+ * The studio: an Organization that is also a ProfessionalService (one node, one @id), serving
+ * clients worldwide. `sameAs`: the profile links, from getSocialProfiles() (Settings); default:
+ * SITE.socials. `services` (the published practices) become its offer catalogue. No prices,
+ * ratings, reviews or phone numbers: only what the site itself states.
+ */
+export function organizationLd(
+  sameAs: readonly string[] = SITE.socials.map((s) => s.href),
+  services: readonly OfferedService[] = [],
+): Json {
   return {
     "@context": "https://schema.org",
-    "@type": "Organization",
+    "@type": ["Organization", "ProfessionalService"],
     "@id": ORG_ID(),
     name: SITE.name,
     url: siteUrl(),
     logo: abs("/icons/icon-512.png"),
+    image: abs("/icons/icon-512.png"),
     email: SITE.email,
     description: SITE.description,
     address: { "@type": "PostalAddress", addressLocality: SITE.location.city, addressCountry: SITE.location.countryCode },
+    areaServed: { "@type": "Place", name: "Worldwide" },
     founder: { "@id": FOUNDER_ID() },
     sameAs: [...sameAs],
+    ...(services.length
+      ? {
+          hasOfferCatalog: {
+            "@type": "OfferCatalog",
+            name: `${SITE.name} services`,
+            url: abs("/services"),
+            itemListElement: services.map((s) => ({
+              "@type": "Offer",
+              itemOffered: {
+                "@type": "Service",
+                name: s.name,
+                url: abs(`/services/${s.slug}`),
+                ...(s.description ? { description: s.description } : {}),
+                provider: { "@id": ORG_ID() },
+              },
+            })),
+          },
+        }
+      : {}),
   };
+}
+
+/** Published practices as the offer catalogue's services. */
+export function offeredServices(practices: readonly { slug: string; name: string; lead: string }[]): OfferedService[] {
+  return practices.map((p) => ({ slug: p.slug, name: p.name, description: p.lead }));
 }
 
 export function websiteLd(): Json {

@@ -2,7 +2,7 @@ import { Logo } from "@/components/brand/logo";
 import { SiteTheme, SkipLink } from "@/components/site/site-chrome";
 import { ThemeToggle } from "@/components/site/theme-toggle";
 import { siteUrl } from "@/lib/site-url";
-import { getShopConfig, getShopEnabled } from "@/modules/shop/queries";
+import { getShopConfig, getShopVisible } from "@/modules/shop/queries";
 import { getStrings } from "@/modules/site/site-queries";
 import { pick } from "@/modules/site/strings";
 import { CartCount } from "./_components/cart-count";
@@ -16,7 +16,7 @@ import s from "./shop.module.css";
  * Words come from Admin → Texts (defaults: today's copy).
  */
 export default async function ShopLayout({ children }: LayoutProps<"/shop">) {
-  const [open, t] = await Promise.all([getShopEnabled(), getStrings()]);
+  const [open, t] = await Promise.all([getShopVisible(), getStrings()]);
   const config = open ? await getShopConfig() : null;
   const themeLabels = {
     group: t["theme_toggle.group"],

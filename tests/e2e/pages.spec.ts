@@ -195,11 +195,19 @@ test("SEO files are served", async ({ request }) => {
   expect(og.headers()["content-type"]).toContain("image/png");
 });
 
-test("home publishes Organization JSON-LD", async ({ page }) => {
+test("home publishes Organization (ProfessionalService) JSON-LD", async ({ page }) => {
   await page.goto("/");
   const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
-  const types = blocks.flatMap((b) => [JSON.parse(b)].flat().map((n: { "@type": string }) => n["@type"]));
-  expect(types).toEqual(expect.arrayContaining(["Organization", "WebSite"]));
+  const nodes = blocks.flatMap((b) => [JSON.parse(b)].flat() as { "@type": string | string[]; hasOfferCatalog?: { itemListElement: unknown[] } }[]);
+  const types = nodes.flatMap((n) => [n["@type"]].flat());
+  expect(types).toEqual(expect.arrayContaining(["Organization", "ProfessionalService", "WebSite"]));
+  const org = nodes.find((n) => [n["@type"]].flat().includes("ProfessionalService"));
+  expect(org?.hasOfferCatalog?.itemListElement.length).toBeGreaterThan(0);
+});
+
+test("the assistant index links team profiles", async ({ request }) => {
+  const index = (await (await request.get("/api/assistant/index")).json()) as { urls: string[] };
+  expect(index.urls).toContain("/team/shakil");
 });
 
 // Accessibility: no serious or critical axe violations, in light and dark.
