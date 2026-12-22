@@ -7,7 +7,7 @@ export const brand = {
   /** Secondary text on paper/white (contrast above 6:1). */
   muted: "#5E5A78",
   line: "#E6E1F5",
-  /** Soft violet panel for highlighted facts. */
+  /** Legacy soft violet panel; emails are plain now and no longer use it. */
   tint: "#EFECFB",
 } as const;
 
@@ -45,9 +45,9 @@ export const DARK_CSS = `${DARK_MEDIA}{
 .sx-danger{color:#FF8A80!important}
 }`;
 
-/** Narrow screens: less card padding so the text column stays wide on a phone. */
+/** Narrow screens: slimmer side margins so the text column stays wide on a phone. */
 export const MOBILE_MEDIA = "@media only screen and (max-width:480px)";
-export const MOBILE_CSS = `${MOBILE_MEDIA}{.sx-pad{padding:24px 20px!important}.sx-wrap{padding:0 10px!important}}`;
+export const MOBILE_CSS = `${MOBILE_MEDIA}{.sx-wrap{padding:0 16px!important}}`;
 
 export const fontStack =
   "-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif";

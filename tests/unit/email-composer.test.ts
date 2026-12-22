@@ -137,7 +137,7 @@ describe("compose email", () => {
     const { html } = await renderTemplate("compose", { subject: "s", preheader: "", blocks: sample, signature: null });
     const doc = previewDoc(html, "dark", "mobile");
     expect(doc).not.toMatch(/<style/);
-    expect(doc).toMatch(/padding:24px 20px/);
+    expect(doc).toMatch(/padding:0 16px/);
   });
 });
 

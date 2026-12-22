@@ -34,7 +34,7 @@ export default function ContactAlert({ topic, name, email, company, facts, messa
   const t = copyFor("contact-alert", TEXT);
   const v = { topic, topic_lower: topic.toLowerCase(), name, company: company ?? "" };
   return (
-    <EmailLayout preview={t(company ? "preview" : "preview_no_company", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
+    <EmailLayout signoff={false} preview={t(company ? "preview" : "preview_no_company", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
       <Facts
         items={[
           [t("label_from"), name],

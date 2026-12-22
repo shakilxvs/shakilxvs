@@ -19,7 +19,7 @@ export const EMAIL_PALETTE: Record<PaletteColor, { hex: string; className: strin
   danger: { hex: "#B3261E", className: "sx-danger" },
 };
 
-const textStyle: CSSProperties = { margin: "0 0 16px", color: brand.ink, fontSize: "15px", lineHeight: "24px" };
+const textStyle: CSSProperties = { margin: "0 0 16px", color: brand.ink, fontSize: "16px", lineHeight: "26px" };
 const linkStyle: CSSProperties = { color: brand.violet, textDecoration: "underline" };
 const codeStyle: CSSProperties = { fontFamily: "ui-monospace, Menlo, Consolas, monospace", fontSize: "13px" };
 
@@ -132,7 +132,7 @@ function block(b: RichBlock, key: number, extra?: CSSProperties): ReactNode {
     }
     case "blockquote":
       return (
-        <Section key={key} style={{ borderLeft: `3px solid ${brand.violet}`, padding: "2px 0 2px 14px", margin: "0 0 16px" }}>
+        <Section key={key} className="sx-rule" style={{ borderLeft: `2px solid ${brand.line}`, padding: "0 0 0 14px", margin: "0 0 16px" }}>
           <Paragraphs blocks={b.content} style={{ margin: "0 0 8px" }} />
         </Section>
       );

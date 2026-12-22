@@ -19,7 +19,7 @@ export function Markdown({ source }: { source: string }) {
         if (b.type === "ul" || b.type === "ol") {
           const Tag = b.type;
           return (
-            <Tag key={i} className="sx-ink" style={{ margin: "0 0 16px", paddingLeft: "22px", color: brand.ink, fontSize: "15px", lineHeight: "24px" }}>
+            <Tag key={i} className="sx-ink" style={{ margin: "0 0 16px", paddingLeft: "22px", color: brand.ink, fontSize: "16px", lineHeight: "26px" }}>
               {b.items.map((item, j) => (
                 <li key={j} style={{ margin: "0 0 4px" }}>
                   <Inline text={item} />
@@ -43,15 +43,15 @@ export function Markdown({ source }: { source: string }) {
         if (b.type !== "p" && b.type !== "blockquote") return null;
         if (b.type === "blockquote") {
           return (
-            <Section key={i} style={{ borderLeft: `3px solid ${brand.violet}`, padding: "2px 0 2px 14px", margin: "0 0 16px" }}>
-              <Text className="sx-ink" style={{ margin: 0, color: brand.ink, fontSize: "15px", lineHeight: "24px" }}>
+            <Section key={i} className="sx-rule" style={{ borderLeft: `2px solid ${brand.line}`, padding: "0 0 0 14px", margin: "0 0 16px" }}>
+              <Text className="sx-ink" style={{ margin: 0, color: brand.ink, fontSize: "16px", lineHeight: "26px" }}>
                 <Inline text={b.text} />
               </Text>
             </Section>
           );
         }
         return (
-          <Text key={i} className="sx-ink" style={{ margin: "0 0 16px", color: brand.ink, fontSize: "15px", lineHeight: "24px" }}>
+          <Text key={i} className="sx-ink" style={{ margin: "0 0 16px", color: brand.ink, fontSize: "16px", lineHeight: "26px" }}>
             <Inline text={b.text} />
           </Text>
         );

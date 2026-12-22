@@ -1,5 +1,5 @@
 import { copyFor, defineCopy, paragraphs } from "./_components/copy";
-import { Cta, Divider, EmailLayout, Facts, P, RawLink, Small } from "./_components/layout";
+import { Divider, EmailLayout, Facts, P, Small, TextLink } from "./_components/layout";
 
 export type ShopOrderPlacedProps = {
   name: string;
@@ -73,8 +73,7 @@ export default function ShopOrderPlaced(props: ShopOrderPlacedProps) {
           [t("label_ships_to"), delivery],
         ]}
       />
-      <Cta href={trackUrl}>{t("button", v)}</Cta>
-      <RawLink href={trackUrl} />
+      <TextLink href={trackUrl}>{t("button", v)}</TextLink>
       <Divider />
       {paragraphs(t("small", v)).map((p, i) => (
         <Small key={i}>{p}</Small>

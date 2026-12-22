@@ -1,5 +1,5 @@
 import { copyFor, defineCopy, paragraphs } from "./_components/copy";
-import { Cta, EmailLayout, Facts, P, RawLink, Small } from "./_components/layout";
+import { EmailLayout, Facts, P, Small, TextLink } from "./_components/layout";
 
 export type ShopOrderStatusProps = {
   name: string;
@@ -42,8 +42,7 @@ export default function ShopOrderStatus({ name, orderRef, status, line, trackUrl
           [t("label_status"), status],
         ]}
       />
-      <Cta href={trackUrl}>{t("button", v)}</Cta>
-      <RawLink href={trackUrl} />
+      <TextLink href={trackUrl}>{t("button", v)}</TextLink>
       {paragraphs(t("small", v)).map((p, i) => (
         <Small key={i}>{p}</Small>
       ))}
