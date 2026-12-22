@@ -15,6 +15,10 @@ export const BUY_BOX_KEYS = [
   "shop.buy.digital",
   "shop.buy.unavailable",
   "shop.buy.quantity",
+  "shop.buy.in_cart",
+  "shop.qty.less",
+  "shop.qty.more",
+  "shop.qty.limit",
   "shop.buy.add",
   "shop.buy.added",
   "shop.buy.view_cart",
@@ -43,6 +47,7 @@ export const CART_VIEW_KEYS = [
   "shop.cart.qty_aria",
   "shop.cart.less",
   "shop.cart.more",
+  "shop.qty.limit",
   "shop.cart.remove",
   "shop.cart.delivery_later",
   "shop.cart.checkout",
@@ -105,3 +110,15 @@ export type TrackLabels = Labels<(typeof TRACK_KEYS)[number]>;
 export function defaultsFor<K extends StringKey>(keys: readonly K[]): Labels<K> {
   return Object.fromEntries(keys.map((k) => [k, STRING_DEFS[k].default])) as Labels<K>;
 }
+
+export const GALLERY_KEYS = [
+  "shop.gallery.aria",
+  "shop.gallery.show",
+  "shop.gallery.zoom",
+  "shop.gallery.prev",
+  "shop.gallery.next",
+  "shop.gallery.close",
+  "shop.gallery.count",
+  "shop.gallery.zoom_hint",
+] as const satisfies readonly StringKey[];
+export type GalleryLabels = Pick<Strings, (typeof GALLERY_KEYS)[number]>;

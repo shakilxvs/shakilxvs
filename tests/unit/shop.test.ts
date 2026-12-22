@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_QTY, priceCart, variantLabel, type SellableVariant } from "@/modules/shop/cart";
+import { MAX_QTY, priceCart, sortSizes, variantLabel, type SellableVariant } from "@/modules/shop/cart";
 import { productSchema, shopSettingsSchema } from "@/modules/shop/admin-schema";
 import { checkoutSchema, trackSchema } from "@/modules/shop/checkout-schema";
 import { privateDownloadUrl } from "@/modules/shop/files";
@@ -21,6 +21,18 @@ const v = (id: string, over: Partial<SellableVariant> = {}): SellableVariant => 
   available: true,
   image: null,
   ...over,
+});
+
+describe("sortSizes", () => {
+  it("puts clothing sizes in wearing order, whatever order they were added in", () => {
+    expect(sortSizes(["M", "L", "XL", "S"])).toEqual(["S", "M", "L", "XL"]);
+    expect(sortSizes(["xxl", "xs", "m"])).toEqual(["xs", "m", "xxl"]);
+  });
+  it("sorts shoe sizes as numbers and leaves anything else as entered", () => {
+    expect(sortSizes(["43", "41", "42.5"])).toEqual(["41", "42.5", "43"]);
+    expect(sortSizes(["One size", "M"])).toEqual(["One size", "M"]);
+    expect(sortSizes(["A4", "A3"])).toEqual(["A4", "A3"]);
+  });
 });
 
 describe("priceCart", () => {
@@ -75,6 +87,20 @@ describe("priceCart", () => {
       cat,
     );
     expect(cart.lines[0]!.qty).toBe(MAX_QTY);
+  });
+
+  it("tells the stepper how far each line can go: stock, the per-line cap, one file", () => {
+    const cat = new Map([
+      ["few", v("few", { stock: 2 })],
+      ["many", v("many", { stock: 40 })],
+      ["open", v("open", { stock: null })],
+      ["file", v("file", { type: "digital", stock: null })],
+    ]);
+    const cart = priceCart(
+      ["few", "many", "open", "file"].map((variantId) => ({ variantId, qty: 1 })),
+      cat,
+    );
+    expect(cart.lines.map((l) => l.maxQty)).toEqual([2, MAX_QTY, MAX_QTY, 1]);
   });
 
   it("sells one copy of a digital file and allows free items", () => {
