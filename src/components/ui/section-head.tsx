@@ -11,7 +11,7 @@ type Props = {
 /** Section header: headline left, one line and one action right (stacks on small screens). */
 export function SectionHead({ id, title, lead, action, as: H = "h2" }: Props) {
   return (
-    <div className="shd">
+    <div className="shd rv">
       <H id={id} className={H === "h1" ? "h1" : "h2"}>
         {title}
       </H>

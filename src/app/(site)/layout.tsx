@@ -1,5 +1,6 @@
 import { Mark } from "@/components/brand/logo";
 import { AssistantLauncher } from "@/components/site/assistant/launcher";
+import { Reveal } from "@/components/site/reveal";
 import { AnnouncementBar, ErrorCopy, SiteTheme, SkipLink } from "@/components/site/site-chrome";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
@@ -20,6 +21,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
         <AssistantLauncher mark={<Mark size={30} />} keepDays={assistant.logConversations ? assistant.retentionDays : 0} copy={publicCopy(assistant.copy)} />
       ) : null}
       <ErrorCopy />
+      <Reveal />
     </>
   );
 }

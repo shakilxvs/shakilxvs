@@ -772,6 +772,95 @@
     max-width: 1080px;
     margin: 0 auto;
   }
+  /* Home showcase (src/components/mocks/hero-tabs.tsx). The tile pins while .hs-run scrolls past;
+     --p (0 … n-1, from JS) drives every frame: frame i rises over i-1, which settles back and dims. */
+  .hs[data-mode="scroll"] .hs-pin {
+    position: sticky;
+    top: var(--hs-top, 12svh);
+  }
+  .hs-run {
+    height: calc((var(--n) - 1) * 72svh);
+  }
+  .hs[data-mode="tabs"] .hs-run {
+    display: none;
+  }
+  .hs-seg {
+    position: relative;
+    isolation: isolate;
+  }
+  .hs-seg .sg {
+    position: relative;
+    z-index: 1;
+  }
+  .hs-seg .sg[aria-selected="true"] {
+    background: transparent;
+    box-shadow: none;
+  }
+  .hs-ind {
+    position: absolute;
+    top: 5px;
+    left: 0;
+    bottom: 5px;
+    width: 0;
+    border-radius: 999px;
+    background: var(--bg2);
+    box-shadow: var(--sh1);
+    transition:
+      transform var(--d2) var(--ease),
+      width var(--d2) var(--ease);
+  }
+  .hs-stack {
+    display: grid;
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+  .hs-card {
+    --t: clamp(0, var(--p) - var(--i) + 1, 1);
+    --d: clamp(0, var(--p) - var(--i), 3);
+    grid-area: 1 / 1;
+    position: relative;
+    z-index: var(--i);
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    /* A cropped preview: never taller than the screen leaves room for, so the tile can pin. */
+    max-height: max(300px, calc(100svh - 170px));
+    transform-origin: 50% 0;
+    transform: translate3d(0, calc((1 - var(--t)) * 104% - min(var(--d), 2) * 14px), 0) scale(calc(1 - min(var(--d), 2) * 0.045));
+    opacity: calc(1 - clamp(0, var(--d) - 1.6, 1));
+  }
+  .hs-card > :not(.bar) {
+    flex: 1 0 auto;
+  }
+  /* The handset fills its frame from the top instead of sinking to the bottom of a taller frame. */
+  .hs-card .phn {
+    align-self: stretch !important;
+  }
+  .hs[data-mode="scroll"] .hs-card {
+    will-change: transform;
+  }
+  .hs-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: rgb(14 11 36);
+    opacity: calc(min(var(--d), 1.5) * 0.14);
+    pointer-events: none;
+  }
+  .hs[data-mode="tabs"] .hs-card {
+    transform: none;
+    opacity: 1;
+  }
+  .hs[data-mode="tabs"] .hs-card::after {
+    content: none;
+  }
+  .hs[data-mode="tabs"] .hs-card:not([data-on]) {
+    visibility: hidden;
+  }
+  .hs[data-mode="tabs"] .hs-card[data-on] > :not(.bar) {
+    animation: swap-in var(--d2) var(--ease) both;
+  }
   /* Product UI mock pieces (sample data only). */
   .mb {
     min-height: 440px;
@@ -1074,21 +1163,23 @@
   .swap {
     animation: swap-in var(--d2) var(--ease) both;
   }
+  .theme-menu {
+    animation: menu-in var(--d1) var(--ease) both;
+  }
 }
 
-/* Scroll reveal, only where supported. Without support the element is simply shown. */
-@supports (animation-timeline: view()) {
-  .rv {
-    animation: rv-in linear both;
-    animation-timeline: view();
-    animation-range: entry 0% cover 28%;
-  }
+/* Scroll reveal: a blur-fade, once per element (src/components/site/reveal.tsx). Only elements that
+   start below the fold get .rv-wait, so nothing is ever hidden without the script. */
+.rv.rv-go {
+  transition:
+    opacity 760ms var(--ease) var(--rv-delay, 0ms),
+    filter 760ms var(--ease) var(--rv-delay, 0ms),
+    transform 760ms var(--ease) var(--rv-delay, 0ms);
 }
-@keyframes rv-in {
-  from {
-    opacity: 0;
-    transform: translateY(32px);
-  }
+.rv.rv-wait {
+  opacity: 0;
+  filter: blur(12px);
+  transform: translate3d(0, 18px, 0);
 }
 @keyframes up-in {
   from {
@@ -1100,6 +1191,12 @@
 @keyframes ln-up {
   from {
     transform: translateY(108%);
+  }
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
   }
 }
 @keyframes swap-in {
