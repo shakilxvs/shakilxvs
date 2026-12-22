@@ -3,6 +3,8 @@ import { requireRole } from "@/lib/auth/guard";
 import { getDb } from "@/lib/db";
 import { editableProfile, getMemberProfile, listAnnouncements, onboarding, profileChecklist, type ChecklistItem } from "@/modules/people/hub";
 import { dhakaGreeting } from "@/lib/format";
+import { getMyPortfolio } from "@/modules/portfolio/queries";
+import { portfolioPublicUrl } from "@/modules/portfolio/urls";
 
 const fmt = (d: Date, opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", { ...opts, timeZone: "Asia/Dhaka" }).format(d);
 
@@ -36,7 +38,7 @@ export default async function Page() {
   // Pages check again: layouts don't re-run on every client navigation.
   const session = await requireRole("team", "/hub");
   const db = getDb();
-  const [me, news] = await Promise.all([getMemberProfile(db, session.user.id), listAnnouncements(db)]);
+  const [me, news, folio] = await Promise.all([getMemberProfile(db, session.user.id), listAnnouncements(db), getMyPortfolio(db, session.user.id)]);
   const now = new Date();
   const draft = me ? editableProfile(me) : null;
   const items = draft ? profileChecklist(draft) : [];
@@ -131,6 +133,21 @@ export default async function Page() {
                 {state} Ask the owner to link your profile.
               </p>
             )}
+          </section>
+          <section className="hb-card" aria-labelledby="hb-portfolio">
+            <h2 id="hb-portfolio">My portfolio</h2>
+            <p className="hb-hint" style={{ margin: "8px 0 14px" }}>
+              {folio?.disabledAt
+                ? "The studio turned your page off."
+                : folio?.published
+                  ? `Live at ${portfolioPublicUrl(folio.username).replace("https://", "")}`
+                  : folio
+                    ? "Saved as a draft. Publish it when it's ready."
+                    : "Your own link page at yourname.shakilxvs.com, to share anywhere."}
+            </p>
+            <Link className="btn bs" href="/hub/portfolio">
+              {folio ? "Edit portfolio" : "Set up portfolio"}
+            </Link>
           </section>
           <section className="hb-card" aria-labelledby="hb-onboard">
             <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12 }}>

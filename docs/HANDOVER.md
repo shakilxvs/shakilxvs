@@ -112,6 +112,7 @@ The server schema is `src/env.ts`. On a deployed runtime, `DATABASE_URL`, `BETTE
 | `NEXT_PUBLIC_SITE_URL` | optional | Overrides the site origin. Production is pinned to `https://shakilxvs.com` without it |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | optional | Google sign-in for team members. Never for admins |
 | `ASSISTANT_PROVIDER`, `ASSISTANT_MODEL`, `CLOUDFLARE_AI_ACCOUNT_ID`, `CLOUDFLARE_AI_API_TOKEN`, `ASSISTANT_BASE_URL`, `ASSISTANT_API_KEY` | optional | Assistant model. Unset = site search only. `AI_GATEWAY_API_KEY` is for local dev only |
+| `PORTFOLIO_SUBDOMAINS` | Production, only when portfolio subdomains go live | `on` = member pages at `<name>.shakilxvs.com` (§9a). Unset = `shakilxvs.com/u/<name>` |
 | `PROD_DB_SETUP` | optional | `0` skips the production DB setup on build |
 | `LEGACY_IMPORT_ON_BUILD` | Production | One-time Firestore import trigger. Now `done`, so it no longer runs |
 | `FIREBASE_ADMIN_KEY` | Production (legacy) | Service account JSON, read only by the legacy import |
@@ -215,6 +216,22 @@ Check (after the first product is published): `shop.shakilxvs.com` shows the sho
 
 ---
 
+## 9a. Member portfolios (`<name>.shakilxvs.com`)
+
+Team members build a link-in-bio page in **Hub → My portfolio** (`/hub/portfolio`); the public page is `/u/<name>` (ISR, 5 min, own layout, no site header). Admin moderation: `/admin/portfolios` (turn off with a reason, rename). Code: `src/modules/portfolio/`. Views and link clicks are daily counts in `portfolio_stats` (no cookies, no personal data).
+
+Subdomains come from a Cloudflare Worker, not Vercel (moving nameservers is not an option):
+
+| On Cloudflare | Value |
+|---|---|
+| Worker script | `portfolio-proxy` (source `workers/portfolio-proxy/`) |
+| Route | `*.shakilxvs.com/*` → `portfolio-proxy` |
+| DNS | `AAAA * 100::`, proxied. Names with their own records (www, shop, task, mail) are untouched |
+
+**Not live yet.** Two owner steps, in `workers/portfolio-proxy/README.md`: exempt `*.shakilxvs.com` from the account's "All Workers" Access login (a bypass app, like Dais), then set `PORTFOLIO_SUBDOMAINS=on` on Production and redeploy. Rollback: unset the variable; delete the route, the `*` record and the script.
+
+---
+
 ## 10. Backups and restore
 
 - **Neon point-in-time restore:** Neon console → `shakilxvs-platform` → Branches → `production` → **Restore** to a time, or to another branch. How far back you can go depends on the Neon plan's history window: check it in the project settings before you rely on it.
@@ -258,6 +275,7 @@ Vercel Hobby allows only daily crons. That is why finer schedules go through a C
 - **Google Search Console** not set up.
 - **Turnstile** optional (BotID covers production).
 - **Shop subdomain:** only when the owner opens the shop (§9).
+- **Portfolio subdomains:** Worker deployed; waiting on the Access bypass and `PORTFOLIO_SUBDOMAINS=on` (§9a).
 - **Not yet editable in admin** (against D-022): shop and pay page microcopy, the role page headings, form-guard errors and a few JSON-LD defaults are still in code. Emails and OG images are not themed.
 - Owner content gaps: see "Your to-do list" in [OWNER-GUIDE.md](OWNER-GUIDE.md).
 
