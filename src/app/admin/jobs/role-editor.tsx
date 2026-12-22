@@ -488,7 +488,7 @@ function ApplicantsPanel({ jobId, applicants, isNew }: { jobId: string; applican
             const n = applicants.stages[s] ?? 0;
             return (
               <li key={s}>
-                <Link href={`/admin/applications?job=${jobId}&stage=${s}`} aria-label={`${STAGE_LABELS[s]}: ${n}`}>
+                <Link href={`/admin/applications?job=${jobId}&stage=${s}`}>
                   <span className="re-pipe-n">{n}</span>
                   <span className="re-pipe-l">{STAGE_LABELS[s]}</span>
                   <span className="re-pipe-bar" aria-hidden="true">

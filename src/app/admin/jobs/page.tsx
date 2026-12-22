@@ -103,9 +103,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                     </span>
                     {expired ? <span className="a-hint">Deadline passed {fmtDate(r.validThrough)}</span> : r.validThrough ? <span className="a-hint">Until {fmtDate(r.validThrough)}</span> : null}
                   </div>
-                  <Link href={`/admin/jobs/${r.id}?tab=applicants`} className="cr-apps" aria-label={`${r.total} applicants for ${r.title}${r.fresh ? `, ${r.fresh} new` : ""}`}>
+                  <Link href={`/admin/jobs/${r.id}?tab=applicants`} className="cr-apps">
                     <strong>{r.total}</strong>
-                    <span>{r.total === 1 ? "applicant" : "applicants"}</span>
+                    <span>
+                      {r.total === 1 ? "applicant" : "applicants"}
+                      <span className="sr-only"> for {r.title}</span>
+                    </span>
                     {r.fresh ? <span className="a-pill" data-tone="warn">{r.fresh} new</span> : null}
                   </Link>
                   <span className="cr-updated a-hint">Updated {fmtDate(r.updatedAt)}</span>

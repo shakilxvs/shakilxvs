@@ -105,7 +105,7 @@
     grid-column: 1 / -1;
     justify-self: start;
   }
-  .cr-apps:hover span:not(.a-pill) {
+  .cr-apps:hover > span:not(.a-pill) {
     text-decoration: underline;
   }
   .cr-updated {
