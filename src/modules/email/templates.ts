@@ -4,6 +4,8 @@ import Announcement from "../../../emails/announcement";
 import Compose from "../../../emails/compose";
 import ApplicationReceived from "../../../emails/application-received";
 import ApplicationStatusUpdate from "../../../emails/application-status";
+import ContactAlert from "../../../emails/contact-alert";
+import ContactReceived from "../../../emails/contact-received";
 import InquiryAlert from "../../../emails/inquiry-alert";
 import InquiryReceived from "../../../emails/inquiry-received";
 import InterviewInvite from "../../../emails/interview-invite";
@@ -72,6 +74,17 @@ export const TEMPLATES = {
   "inquiry-alert": define({
     component: InquiryAlert,
     subject: (p) => `New brief: ${p.name}${p.company ? ` (${p.company})` : ""}`,
+    category: "inquiry",
+    critical: true,
+  }),
+  "contact-received": define({
+    component: ContactReceived,
+    subject: (p) => (p.support ? "We have your support request | shakilxvs" : "We have your message | shakilxvs"),
+    category: "inquiry",
+  }),
+  "contact-alert": define({
+    component: ContactAlert,
+    subject: (p) => `New ${p.topic.toLowerCase()}: ${p.name}${p.company ? ` (${p.company})` : ""}`,
     category: "inquiry",
     critical: true,
   }),

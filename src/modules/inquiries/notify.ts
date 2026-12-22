@@ -3,6 +3,8 @@ import { env } from "@/env";
 import { siteUrl } from "@/lib/site-url";
 import { sendEmail } from "@/modules/email";
 import { PROJECT_TYPES } from "./options";
+import { bareLabel } from "./routes";
+import type { ContactSubmission } from "./contact-schema";
 import type { Brief } from "./schema";
 
 /** Plain props for the two inquiry emails, built from a validated brief. */
@@ -36,6 +38,41 @@ export async function notifyInquiry(data: Brief, ref: string, inquiryId: string 
     sendEmail({ template: "inquiry-received", to: data.email, props: props.received, tags: { ref } }),
     ...env().ADMIN_EMAILS.map((to) =>
       sendEmail({ template: "inquiry-alert", to, props: props.alert, replyTo: data.email, tags: { ref } }),
+    ),
+  ];
+  const results = await Promise.allSettled(jobs);
+  const failed = results.filter((r) => r.status === "rejected").length;
+  if (failed) console.error(JSON.stringify({ event: "inquiry.email_failed", ref, failed, total: jobs.length }));
+}
+
+/** Plain props for the two short-form emails (general, partnership, consultation, support). */
+export function contactEmailProps(data: ContactSubmission, ref: string, inquiryId: string | null, base = siteUrl()) {
+  const r = data.route;
+  const facts = r.fields
+    .map((f) => [bareLabel(f.label), data.extras[f.name] ?? ""] as const)
+    .filter(([, v]) => v !== "")
+    .map(([label, value]) => ({ label, value }));
+  return {
+    received: { name: data.name, topic: r.label, support: Boolean(r.support), reference: ref, facts },
+    alert: {
+      topic: r.label,
+      name: data.name,
+      email: data.email,
+      company: data.company || undefined,
+      facts,
+      message: data.message,
+      adminUrl: `${base}/admin/inquiries${inquiryId ? `/${inquiryId}` : ""}`,
+    },
+  };
+}
+
+/** Same as notifyInquiry, for the short forms. Never throws. */
+export async function notifyContact(data: ContactSubmission, ref: string, inquiryId: string | null): Promise<void> {
+  const props = contactEmailProps(data, ref, inquiryId);
+  const jobs = [
+    sendEmail({ template: "contact-received", to: data.email, props: props.received, tags: { ref } }),
+    ...env().ADMIN_EMAILS.map((to) =>
+      sendEmail({ template: "contact-alert", to, props: props.alert, replyTo: data.email, tags: { ref } }),
     ),
   ];
   const results = await Promise.allSettled(jobs);

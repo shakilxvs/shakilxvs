@@ -43,6 +43,8 @@ describe("email templates", () => {
         "application-received",
         "application-status",
         "compose",
+        "contact-alert",
+        "contact-received",
         "inquiry-alert",
         "inquiry-received",
         "interview-invite",
