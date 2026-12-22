@@ -510,6 +510,40 @@ shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.
 }
 `;
 
+exports[`email templates > portal-invite renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "Shakil Ahmed invited you to your shakilxvs client portal",
+  "text": "shakilxvs
+
+
+Nadia, your client portal is ready
+
+See your invoices, pay links and projects with shakilxvs in one place. Accept to open it. There is no password: next time you sign in with a link sent to this address.
+
+Company
+
+Waypoint Dentistry
+
+Invited by
+
+Shakil Ahmed
+
+Link expires
+
+in 3 days
+
+Open your portal https://shakilxvs.com/join/client?token=preview-token
+
+If the button doesn't work, paste this link into your browser: https://shakilxvs.com/join/client?token=preview-token
+
+If you weren't expecting this, you can ignore it. The invite expires on its own.
+
+You're getting this because shakilxvs invited this billing address to the client portal.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
 exports[`email templates > security-alert renders on-brand HTML and a plain-text version 1`] = `
 {
   "subject": "Security alert: new sign-in | shakilxvs",

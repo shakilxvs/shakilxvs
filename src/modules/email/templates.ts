@@ -11,6 +11,7 @@ import InvoiceReminder from "../../../emails/invoice-reminder";
 import MagicLink from "../../../emails/magic-link";
 import Offer from "../../../emails/offer";
 import PasswordReset from "../../../emails/password-reset";
+import PortalInvite from "../../../emails/portal-invite";
 import PaymentProofAlert from "../../../emails/payment-proof-alert";
 import PaymentProofReceived from "../../../emails/payment-proof-received";
 import PaymentProofRejected from "../../../emails/payment-proof-rejected";
@@ -100,6 +101,11 @@ export const TEMPLATES = {
     component: TeamInvite,
     subject: (p) => `${p.inviterName} invited you to join shakilxvs`,
     category: "team",
+  }),
+  "portal-invite": define({
+    component: PortalInvite,
+    subject: (p) => `${p.inviterName} invited you to your shakilxvs client portal`,
+    category: "billing",
   }),
   "application-received": define({
     component: ApplicationReceived,

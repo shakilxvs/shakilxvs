@@ -186,6 +186,13 @@ export const ADMIN_NAV: AdminNavItem[] = [
     keywords: "images uploads cloudinary files",
   },
   {
+    label: "Audit log",
+    href: "/admin/audit",
+    icon: "M9 4h6l1 2h3v15H5V6h3zM9 11h6M9 15h4",
+    group: "Studio",
+    keywords: "history activity log who changed security export csv",
+  },
+  {
     label: "Settings",
     href: "/admin/settings",
     icon: "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4",

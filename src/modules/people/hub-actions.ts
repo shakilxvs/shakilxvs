@@ -14,6 +14,7 @@ import { parseCloudinaryUrl } from "@/modules/media/cloudinary";
 import { mediaConfig } from "@/modules/media/config";
 import { cloudinaryResponseSignature } from "@/modules/recruitment/uploads";
 import { getMemberProfile } from "./hub";
+import { checkHubPhoto } from "./photo-check";
 
 const photoUpload = z.object({
   publicId: z.string().max(300),
@@ -101,6 +102,9 @@ export async function saveMyProfile(_prev: ActionState, fd: FormData): Promise<A
     if (!up.success || !asset || asset.kind !== "image" || !signed || !asset.path.startsWith(`v${up.data.version}/${up.data.publicId}.`)) {
       return fail("Some fields need a look.", { photo: "That photo upload couldn't be verified. Upload it again." });
     }
+    if (!cfg.apiKey || !cfg.apiSecret) return fail("Some fields need a look.", { photo: "Photo uploads are not available right now." });
+    const size = await checkHubPhoto({ cloud: cfg.cloud, apiKey: cfg.apiKey, apiSecret: cfg.apiSecret, folder: cfg.folder }, up.data.publicId);
+    if (!size.ok) return fail("Some fields need a look.", { photo: size.message });
     photo = { path: asset.path, alt: v.photoAlt || up.data.alt || v.name, width: up.data.width, height: up.data.height };
   }
 
