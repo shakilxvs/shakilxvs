@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { JOBS, seedJobStatus } from "@/modules/recruitment/content";
+import { jobToRow } from "@/modules/recruitment/repo";
 import {
   applicationFromFormData,
   employmentLabel,
@@ -11,38 +13,32 @@ import {
 } from "@/modules/recruitment";
 
 describe("recruitment queries", () => {
-  it("has no real roles: nothing is listed when samples are hidden", async () => {
-    expect(await listJobs({ includeSamples: false })).toEqual([]);
-    expect(await listJobSlugs({ includeSamples: false })).toEqual([]);
-    expect(await getJob("senior-full-stack-engineer", { includeSamples: false })).toBeNull();
+  // The seed's roles are all fictional samples, seeded as drafts (0034): with no database, nothing
+  // is listed or takes applications, whatever the sample switch says.
+  it("seeds every sample role as a draft, so no one applies to a role that does not exist", () => {
+    expect(JOBS).toHaveLength(6);
+    expect(JOBS.every((j) => j.sample === true && seedJobStatus(j) === "draft")).toBe(true);
+    const row = jobToRow(JOBS[0]);
+    expect(row.status).toBe("draft");
+    expect(row.publishedAt).toBeNull();
+    expect(seedJobStatus({ sample: false })).toBe("published");
   });
 
-  it("lists the prototype roles as labelled samples when samples are shown", async () => {
-    const jobs = await listJobs({ includeSamples: true });
-    expect(jobs.length).toBe(6);
-    expect(jobs.every((j) => j.sample === true)).toBe(true);
-    expect(jobs.every((j) => j.pay === undefined)).toBe(true);
-  });
-
-  it("filters by department", async () => {
-    const eng = await listJobs({ department: "engineering", includeSamples: true });
-    expect(eng.map((j) => j.slug)).toEqual(["senior-full-stack-engineer", "mobile-engineer"]);
-    expect(await listJobs({ department: "operations", includeSamples: true })).toEqual([]);
-  });
-
-  it("finds a role by slug", async () => {
-    const job = await getJob("product-designer", { includeSamples: true });
-    expect(job?.title).toBe("Product Designer");
-    expect(await getJob("nope", { includeSamples: true })).toBeNull();
+  it("lists no seed role, with sample content on or off", async () => {
+    for (const includeSamples of [true, false]) {
+      expect(await listJobs({ includeSamples })).toEqual([]);
+      expect(await listJobSlugs({ includeSamples })).toEqual([]);
+      expect(await getJob("mobile-engineer", { includeSamples })).toBeNull();
+      expect(await listJobs({ department: "engineering", includeSamples })).toEqual([]);
+    }
   });
 
   it("keeps every department, with counts from visible roles", async () => {
     const on = await listDepartments({ includeSamples: true });
-    expect(on.find((d) => d.slug === "engineering")?.count).toBe(2);
-    expect(on.find((d) => d.slug === "operations")?.count).toBe(0);
+    expect(on.length).toBeGreaterThan(0);
+    expect(on.every((d) => d.count === 0)).toBe(true);
     const off = await listDepartments({ includeSamples: false });
     expect(off.length).toBe(on.length);
-    expect(off.every((d) => d.count === 0)).toBe(true);
   });
 
   it("labels employment and remote types", () => {

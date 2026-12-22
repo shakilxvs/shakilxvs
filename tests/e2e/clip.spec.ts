@@ -11,7 +11,7 @@ import { expect, test } from "@playwright/test";
  * Section edges: a heading, or the footer logo, sits at least 24px from a visible section border
  * (a border, or a change of background from the band before or after), so nothing hugs a divider.
  */
-const EXTRA = ["/careers/senior-full-stack-engineer/apply", "/this-page-does-not-exist", "/shop", "/shop/cart", "/shop/orders"];
+const EXTRA = ["/careers/social-media-marketing/apply", "/this-page-does-not-exist", "/shop", "/shop/cart", "/shop/orders"];
 const WIDTHS = [375, 1280];
 
 async function sitemapPaths(baseURL: string): Promise<string[]> {

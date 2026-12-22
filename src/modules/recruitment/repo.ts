@@ -1,6 +1,7 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/db";
 import { jobs } from "@/lib/db/schema";
+import { seedJobStatus } from "./content";
 import { CLOSED_STATUSES } from "./role-status";
 import type { Job } from "./types";
 
@@ -52,8 +53,8 @@ export function jobToRow(j: Job, order = 0): JobInsert {
     validThrough: j.validThrough ?? null,
     sample: Boolean(j.sample),
     sortOrder: order,
-    status: "published",
-    publishedAt: new Date(`${j.postedAt}T00:00:00Z`),
+    status: seedJobStatus(j),
+    publishedAt: seedJobStatus(j) === "published" ? new Date(`${j.postedAt}T00:00:00Z`) : null,
   };
 }
 

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Reorder } from "@/components/admin/reorder";
 import { DeletedNote, EmptyState, PageHead, StatusPill } from "@/components/admin/ui";
 import { requireAdmin } from "@/modules/admin/context";
+import { isSamplePath } from "@/modules/media/samples";
 import { dbGetSettings } from "@/modules/settings/repo";
 import { adminListLogos } from "@/modules/showcase/admin";
 import { moveLogo, toggleLogo } from "@/modules/showcase/admin-actions";
@@ -19,7 +20,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         title="Logos"
         lead={
           <>
-            The “Worked with” strip on the home, about and work pages, in this order. The whole strip is{" "}
+            The “Worked with” strip on the home, about and work pages, in this order. Add only real clients: upload their logo, or leave it out to show the name as a text
+            mark. The whole strip is{" "}
             <strong>{settings.showClientLogos ? "on" : "off"}</strong> (switch it and edit its heading in <Link href="/admin/settings">Settings</Link>). Where it appears, and
             in what order, is set per page in <Link href="/admin/pages">Pages</Link> (the “Logo strip” section).
           </>
@@ -57,15 +59,21 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                     </td>
                     <td>{r.logo ? "Logo" : "Text mark"}</td>
                     <td>
-                      <StatusPill status={r.visible ? "published" : "draft"} label={r.visible ? "Shown" : "Hidden"} />
+                      {isSamplePath(r.logo?.path) ? (
+                        <StatusPill status="draft" label="Sample, never shown" />
+                      ) : (
+                        <StatusPill status={r.visible ? "published" : "draft"} label={r.visible ? "Shown" : "Hidden"} />
+                      )}
                     </td>
                     <td>
-                      <form action={toggleLogo.bind(null, r.id)}>
-                        <button type="submit" className="btn bs a-btn">
-                          {r.visible ? "Hide" : "Show"}
-                          <span className="sr-only"> {r.name}</span>
-                        </button>
-                      </form>
+                      {isSamplePath(r.logo?.path) ? null : (
+                        <form action={toggleLogo.bind(null, r.id)}>
+                          <button type="submit" className="btn bs a-btn">
+                            {r.visible ? "Hide" : "Show"}
+                            <span className="sr-only"> {r.name}</span>
+                          </button>
+                        </form>
+                      )}
                     </td>
                   </tr>
                 ))}

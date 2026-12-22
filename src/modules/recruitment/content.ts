@@ -1,7 +1,8 @@
 /**
- * Roles and departments. Shaped like the future `jobs` table (Phase 6); pages read it through
- * ./queries only. There are NO real open roles today: every job below is a prototype sample
- * (`sample: true`), shown only while `showPlaceholders` is on and kept out of search.
+ * Roles and departments. Shaped like the `jobs` table; pages read it through ./queries only.
+ * Every job below is a fictional sample (`sample: true`). Samples are seeded as drafts: they are
+ * not real openings, so they are never on the site (or taking applications) until the owner
+ * publishes one in Admin → Roles. The real roles live in the database (see drizzle/0015).
  */
 import type { Department, HiringStep, Job } from "./types";
 
@@ -31,6 +32,9 @@ const SAMPLE = {
   postedAt: "2026-12-01",
   sample: true,
 } as const;
+
+/** The status a seed role starts with: samples are drafts, so no one applies to a role that does not exist. */
+export const seedJobStatus = (j: Pick<Job, "sample">): "draft" | "published" => (j.sample ? "draft" : "published");
 
 export const JOBS: Job[] = [
   {

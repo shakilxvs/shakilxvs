@@ -73,9 +73,8 @@ describe("sample assets", () => {
     expect(cld(samplePath(SAMPLE_PHOTOS.studio))).toBe("https://res.cloudinary.com/shakilxvs/image/upload/v1/samples/about/studio-table.webp");
   });
 
-  it("seeds the wall with the sample marks, unlinked", () => {
-    expect(CLIENT_MARKS.map((m) => m.name)).toEqual(SAMPLE_LOGOS.map((l) => l.name));
-    expect(CLIENT_MARKS.every((m) => m.href === "" && isSamplePath(m.logo?.path))).toBe(true);
+  it("seeds no marks on the wall: it shows only logos the owner adds", () => {
+    expect(CLIENT_MARKS).toEqual([]);
     expect(isSamplePath("v1776414006/portfolio/media/x.png")).toBe(false);
     expect(isSamplePath(null)).toBe(false);
   });

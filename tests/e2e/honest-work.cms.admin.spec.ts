@@ -2,8 +2,9 @@ import { expect as base, test } from "@playwright/test";
 import { autoConfirm } from "./support/confirm";
 import { openEditor, publish } from "./support/editor";
 
-// The Studio build tag is edited per project, and the /payment drawing is a choice under Texts.
-// Runs in the "cms" project (after the public specs): it publishes a site-wide text, then puts it back.
+// The Studio build tag is edited per project, the /payment drawing is a choice under Texts, and the
+// logo wall shows only marks the owner adds. Runs in the "cms" project (after the public specs):
+// it changes site-wide settings, then puts them back.
 const expect = base.configure({ timeout: 20_000 });
 test.describe.configure({ timeout: 120_000 });
 
@@ -101,4 +102,56 @@ test("the /payment drawing is shown or hidden under Texts", async ({ page, brows
   await setArt("show");
   await drawings(1);
   await visitor.context().close();
+});
+
+test("the logo wall stays off until switched on, then shows only the marks the owner adds", async ({ page, browser }) => {
+  page.on("dialog", (d) => d.accept());
+  const name = `Honest Client ${Date.now().toString(36)}`;
+  await page.goto("/admin/logos/new");
+  await page.getByLabel("Client name").fill(name);
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page).toHaveURL(/\/admin\/logos$/);
+  await expect(page.locator("body")).toContainText("The whole strip is off");
+
+  // Saves the "Worked with" switch; waits for the save itself, then reloads to check it stuck.
+  const setWall = async (on: boolean) => {
+    await page.goto("/admin/settings");
+    await page.getByRole("checkbox", { name: "Show the “Worked with” strip" }).setChecked(on);
+    const done = page.waitForResponse((r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/admin/settings");
+    await page.getByRole("button", { name: "Save settings" }).click();
+    expect((await done).ok()).toBe(true);
+    await page.waitForLoadState("networkidle");
+    await page.goto("/admin/settings");
+    await expect(page.getByRole("checkbox", { name: "Show the “Worked with” strip" })).toBeChecked({ checked: on });
+  };
+
+  const visitor = await (await browser.newContext({ storageState: { cookies: [], origins: [] } })).newPage();
+  const wall = visitor.locator("section", { has: visitor.locator("#cl-h") });
+  await visitor.goto("/");
+  await expect(visitor.locator("#cl-h")).toHaveCount(0);
+
+  try {
+    await setWall(true);
+    await expect(async () => {
+      await visitor.goto("/");
+      await expect(wall.getByText(name, { exact: true })).toBeVisible({ timeout: 2000 });
+    }).toPass({ timeout: 20_000 });
+    await expect(wall.locator("img[src*='samples']")).toHaveCount(0);
+  } finally {
+    await setWall(false);
+  }
+  await expect(async () => {
+    await visitor.goto("/");
+    await expect(visitor.locator("#cl-h")).toHaveCount(0, { timeout: 2000 });
+  }).toPass({ timeout: 20_000 });
+  await visitor.context().close();
+
+  // Clean up: a shown mark is hidden before it can be deleted.
+  await page.goto("/admin/logos");
+  const row = page.getByRole("row").filter({ hasText: name });
+  await row.getByRole("button", { name: /^Hide/ }).click();
+  await expect(row).toContainText("Hidden");
+  await page.getByRole("link", { name, exact: true }).click();
+  await page.getByRole("button", { name: "Delete permanently" }).click();
+  await expect(page).toHaveURL(/\/admin\/logos\?deleted=1$/);
 });
