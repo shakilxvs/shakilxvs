@@ -3,18 +3,21 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { WorkCard } from "@/components/cards/work-card";
+import { ProcessSteps, type ProcessDrawing } from "@/components/tech/process-steps";
+import { StackStrip } from "@/components/tech/stack-strip";
 import { JsonLd } from "@/components/seo/json-ld";
 import { BrowserFrame } from "@/components/ui/browser-frame";
 import { CtaPanel } from "@/components/ui/cta-panel";
 import { BackIcon } from "@/components/ui/icons";
-import { pastel } from "@/components/ui/pastel";
 import { SectionHead } from "@/components/ui/section-head";
 import { breadcrumbLd, serviceLd } from "@/lib/seo/jsonld";
 import { withEntitySeo } from "@/lib/seo/entity-seo";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { SITE } from "@/lib/site";
 import { listProjects } from "@/modules/projects";
-import { getPractice, getServiceExtras, listPracticeSlugs } from "@/modules/services";
+import { getPractice, getServiceExtras, listPracticeSlugs, type Practice } from "@/modules/services";
+import { getStrings } from "@/modules/site/site-queries";
+import { resolveStack } from "@/modules/tech/registry";
 import { HERO_MOCKS } from "../_mocks";
 import s from "../services.module.css";
 
@@ -72,15 +75,31 @@ const BUILD_ICONS = [
   ),
 ];
 
+/** The process drawings for a practice: the build step carries the practice's own tools. */
+function drawingsFor(practice: Practice): ProcessDrawing[] {
+  const own = resolveStack(practice.tools)
+    .filter((t) => t.tech?.icon)
+    .map((t) => t.tech!.key)
+    .slice(0, 3);
+  return [
+    { kind: "talk", stack: ["whatsapp"] },
+    { kind: "scope", stack: ["figma"] },
+    { kind: "build", stack: own.length ? own : ["typescript", "nextdotjs", "postgresql"] },
+    { kind: "grow", stack: ["googleanalytics", "meta"] },
+  ];
+}
+
 export default async function PracticePage({ params }: Props) {
   const { slug } = await params;
   const practice = await getPractice(slug);
   if (!practice) notFound();
 
-  const [extras, related] = await Promise.all([getServiceExtras(), listProjects({ practice: practice.slug })]);
+  const [extras, related, t] = await Promise.all([getServiceExtras(), listProjects({ practice: practice.slug }), getStrings()]);
   const hero = HERO_MOCKS[practice.slug];
   const path = `/services/${practice.slug}`;
   const lines = titleLines(practice.name);
+  // Entries cached before the practice FAQ field existed have none.
+  const faqs = [...(practice.faqs ?? []), ...extras.faqs];
 
   return (
     <>
@@ -99,7 +118,7 @@ export default async function PracticePage({ params }: Props) {
         <div className="w">
           <Link href="/services" className={s.back}>
             <BackIcon />
-            All services
+            {t["service.back"]}
           </Link>
           <h1 id="sd-h" className="h1" style={{ maxWidth: "11ch" }} aria-label={practice.name}>
             {lines.map((line) => (
@@ -109,26 +128,29 @@ export default async function PracticePage({ params }: Props) {
             ))}
           </h1>
           <div className="hrow">
-            <p className="lead" style={{ fontSize: "clamp(18px, 1.5vw, 21px)" }}>
-              {practice.lead}
-            </p>
+            <div className={s.heroCopy}>
+              <p className="lead" style={{ fontSize: "clamp(18px, 1.5vw, 21px)" }}>
+                {practice.lead}
+              </p>
+              <StackStrip items={practice.tools} label={t["service.tools_aria"]} />
+            </div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
               <Link href="/contact" className="btn bp">
-                Start a project
+                {t["service.start"]}
               </Link>
               {related.length ? (
                 <Link href={`/work?practice=${practice.slug}`} className="btn bs">
-                  See related work
+                  {t["service.related_cta"]}
                 </Link>
               ) : (
                 <Link href="/work" className="btn bs">
-                  See our work
+                  {t["service.work_cta"]}
                 </Link>
               )}
             </div>
           </div>
           {hero ? (
-            <div className="tile pastel" style={pastel(practice.pastel)}>
+            <div className={`tile ${s.mockPlate}`}>
               <BrowserFrame url={hero.url} className="top rise" role="img" labelledBy="sd-mock">
                 <span id="sd-mock" hidden>
                   {hero.label}
@@ -142,13 +164,13 @@ export default async function PracticePage({ params }: Props) {
 
       <section className="bgp sec" aria-labelledby="wb-h">
         <div className="w">
-          <SectionHead id="wb-h" title="What we build" lead={practice.headline} />
+          <SectionHead id="wb-h" title={t["service.build_title"]} lead={practice.headline} />
           <ul className={s.build}>
             {practice.includes.map((item, i) => (
-              <li key={item.title} className={`${s.buildCard} pastel rv`} style={pastel(practice.pastel)}>
+              <li key={item.title} className={`${s.buildCard} rv`}>
                 <span className={s.buildIcon}>{BUILD_ICONS[i % BUILD_ICONS.length]}</span>
                 <div>
-                  <h3 className="h3" style={{ fontSize: 26, marginBottom: 8 }}>
+                  <h3 className="h3" style={{ fontSize: 24, marginBottom: 8 }}>
                     {item.title}
                   </h3>
                   <span style={{ color: "var(--ink2)" }}>{item.text}</span>
@@ -161,20 +183,8 @@ export default async function PracticePage({ params }: Props) {
 
       <section className="sec" aria-labelledby="pr-h" style={{ background: "var(--bg2)" }}>
         <div className="w">
-          <SectionHead id="pr-h" title="How we work" lead="Small steps, something real at each one." />
-          <ol className="sq">
-            {extras.process.map((step, i) => (
-              <li key={step.title} className="rv">
-                <div className="sn" aria-hidden="true">
-                  {String(i + 1).padStart(2, "0")}
-                </div>
-                <h3 className="h3" style={{ margin: "16px 0 8px", fontSize: 26 }}>
-                  {step.title}
-                </h3>
-                <p style={{ margin: 0, color: "var(--ink2)" }}>{step.text}</p>
-              </li>
-            ))}
-          </ol>
+          <SectionHead id="pr-h" title={t["service.process_title"]} lead={t["service.process_lead"]} />
+          <ProcessSteps steps={extras.process} drawings={drawingsFor(practice)} />
         </div>
       </section>
 
@@ -182,18 +192,12 @@ export default async function PracticePage({ params }: Props) {
         <div className={`w ${s.two}`}>
           <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 24 }}>
             <h2 id="yg-h" className="h2">
-              What you get
+              {t["service.get_title"]}
             </h2>
-            <p className="lead">Everything is yours from day one.</p>
+            <p className="lead">{t["service.get_lead"]}</p>
             <div>
-              <h3 style={{ margin: "0 0 12px", fontSize: 15, fontWeight: 600, color: "var(--ink2)" }}>Tools we use</h3>
-              <ul className="tags" style={{ listStyle: "none", margin: 0, padding: 0 }}>
-                {practice.tools.map((t) => (
-                  <li key={t} className="tag">
-                    {t}
-                  </li>
-                ))}
-              </ul>
+              <h3 className={s.toolsTitle}>{t["service.tools_title"]}</h3>
+              <StackStrip items={practice.tools} />
             </div>
           </div>
           <ul className={s.checks}>
@@ -216,9 +220,9 @@ export default async function PracticePage({ params }: Props) {
           <div className="w">
             <SectionHead
               id="rw-h"
-              title="Related work"
-              lead="Live sites and stores, built for real clients."
-              action={{ href: `/work?practice=${practice.slug}`, label: "See all work" }}
+              title={t["service.related_title"]}
+              lead={t["service.related_lead"]}
+              action={{ href: `/work?practice=${practice.slug}`, label: t["service.related_all"] }}
             />
             <ul className="wg sw">
               {related.slice(0, 3).map((p) => (
@@ -235,15 +239,15 @@ export default async function PracticePage({ params }: Props) {
         <div className={`w ${s.two}`}>
           <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 24 }}>
             <h2 id="fq-h" className="h2">
-              Questions
+              {t["service.faq_title"]}
             </h2>
-            <p className="lead">Not here? Ask us directly.</p>
+            <p className="lead">{t["service.faq_lead"]}</p>
             <a href={`mailto:${SITE.email}`} className="btn bs">
               {SITE.email}
             </a>
           </div>
           <ul className={s.faq}>
-            {extras.faqs.map((f) => (
+            {faqs.map((f) => (
               <li key={f.q}>
                 <details>
                   <summary>
@@ -262,7 +266,7 @@ export default async function PracticePage({ params }: Props) {
         </div>
       </section>
 
-      <CtaPanel title="Have something in mind?" lead="Tell us what it needs to do. We reply with clear next steps." />
+      <CtaPanel title={t["service.cta_title"]} lead={t["service.cta_lead"]} />
     </>
   );
 }

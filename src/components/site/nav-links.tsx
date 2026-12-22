@@ -6,7 +6,7 @@ import { Fragment, useEffect, useState } from "react";
 import { isActive, type MenuItem, type MenuLink } from "./nav";
 
 const TOP =
-  "inline-flex min-h-11 items-center rounded-full px-3.5 text-[15px] font-semibold text-ink2! no-underline transition-colors hover:bg-accent-soft hover:text-ink! aria-[current=page]:bg-accent-soft aria-[current=page]:text-ink!";
+  "relative inline-flex min-h-11 items-center rounded-[8px] px-3 text-[15px] font-[560] text-ink2! no-underline transition-colors hover:text-ink! aria-[current=page]:text-ink! after:absolute after:inset-x-3 after:bottom-1.5 after:h-[2px] after:rounded-full after:bg-accent after:opacity-0 after:transition-opacity aria-[current=page]:after:opacity-100";
 
 /** Desktop menu. Items with sub-items open a small panel on hover or keyboard focus (CSS only). */
 export function DesktopNav({ items, label = "Main" }: { items: MenuItem[]; label?: string }) {
@@ -19,13 +19,13 @@ export function DesktopNav({ items, label = "Main" }: { items: MenuItem[]; label
             <Link href={l.href} aria-current={isActive(pathname, l.href) ? "page" : undefined} className={TOP}>
               {l.label}
             </Link>
-            <ul className="invisible absolute top-full left-0 z-30 m-0 min-w-[220px] list-none rounded-[var(--r-md,20px)] border border-line bg-bg p-2 opacity-0 shadow-lg transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+            <ul className="invisible absolute top-full left-0 z-30 m-0 min-w-[220px] list-none rounded-[12px] border border-line bg-surface p-1.5 opacity-0 shadow-[var(--sh1)] transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
               {l.children.map((c) => (
                 <li key={c.href}>
                   <Link
                     href={c.href}
                     aria-current={isActive(pathname, c.href) ? "page" : undefined}
-                    className="flex min-h-11 items-center rounded-xl px-3 text-[15px] font-semibold text-ink2! no-underline hover:bg-accent-soft hover:text-ink! aria-[current=page]:text-ink!"
+                    className="flex min-h-11 items-center rounded-[8px] px-3 text-[15px] font-[560] text-ink2! no-underline hover:bg-accent-soft hover:text-ink! aria-[current=page]:text-ink!"
                   >
                     {c.label}
                   </Link>
@@ -100,7 +100,7 @@ export function MobileMenu({
           setOpenedAt(pathname);
           setOpen((o) => !o);
         }}
-        className="inline-flex size-12 cursor-pointer items-center justify-center rounded-full border-0 bg-accent-soft text-ink min-[1181px]:hidden"
+        className="inline-flex size-11 cursor-pointer items-center justify-center rounded-[10px] border-0 bg-transparent text-ink shadow-[inset_0_0_0_1.5px_var(--line)] min-[1181px]:hidden"
       >
         <svg
           width="20"
@@ -125,7 +125,7 @@ export function MobileMenu({
               <Link
                 href={l.href}
                 aria-current={isActive(pathname, l.href) ? "page" : undefined}
-                className="flex min-h-14 items-center justify-between border-b border-line font-display text-[28px] leading-[1.1] font-bold tracking-[-0.03em] text-ink! no-underline aria-[current=page]:text-accent!"
+                className="flex min-h-14 items-center justify-between border-b border-line font-display text-[28px] leading-[1.1] font-[720] [font-stretch:112%] tracking-[-0.025em] text-ink! no-underline aria-[current=page]:text-accent!"
               >
                 {l.label}
                 {arrow}

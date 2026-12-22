@@ -69,13 +69,15 @@ test("invite to portal → accept → the client sees their invoices and project
   // On a phone the portal and its pay page fit the screen (the invoice table scrolls in its own box).
   await client.setViewportSize({ width: 375, height: 812 });
   const fits = () => client.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
-  expect(await fits()).toBe(true);
+  // Waits for layout to settle after the resize: one reading a few ms after setViewportSize can
+  // still see the 1440px layout on a busy CI runner (next run 51046339212).
+  await expect.poll(fits).toBe(true);
   await client.screenshot({ path: test.info().outputPath("portal-375.png"), fullPage: true });
   // A full page load (plain link): the public pay page keeps its own CSP.
   await pay.click();
   await expect(client).toHaveURL(/\/pay\/[a-z2-7]{24}$/);
   await expect(client.getByText(number).first()).toBeVisible();
-  expect(await fits()).toBe(true);
+  await expect.poll(fits).toBe(true);
   await client.screenshot({ path: test.info().outputPath("pay-375.png"), fullPage: true });
   await client.goto("/portal");
 

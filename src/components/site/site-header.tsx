@@ -10,7 +10,7 @@ export async function SiteHeader() {
   const items = nav.items.map((i) => ({ label: i.label, href: i.href, children: i.children }));
   return (
     <header className="relative z-20 bg-bg">
-      <div className="mx-auto flex max-w-[1280px] items-center gap-5 px-10 py-4 max-[560px]:gap-2.5 max-[560px]:px-4 max-[560px]:py-3">
+      <div className="w flex items-center gap-5 py-4 max-[560px]:gap-2.5 max-[560px]:py-3">
         <Link
           href="/"
           aria-label={s["nav.home_aria"]}
@@ -31,7 +31,7 @@ export async function SiteHeader() {
           {nav.cta.href ? (
             <Link
               href={nav.cta.href}
-              className="btn bp hidden min-h-12 px-[22px] text-[15px] font-bold min-[1181px]:inline-flex"
+              className="btn bp hidden min-h-11 px-[18px] text-[15px] min-[1181px]:inline-flex"
             >
               {nav.cta.label}
             </Link>

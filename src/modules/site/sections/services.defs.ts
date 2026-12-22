@@ -1,5 +1,5 @@
 import type { LinkValue } from "../fields";
-import { headFields, type HeadProps } from "./home.defs";
+import { DEFAULT_DRAWINGS, drawingsField, headFields, type HeadProps, type HomeProcessProps } from "./home.defs";
 import { defineSection, type SectionDef, type SystemPageSeed } from "./types";
 
 const PAGES = ["services"] as const;
@@ -71,13 +71,13 @@ export const servicesModels = defineSection<ServicesModelsProps>({
   },
 });
 
-export const servicesProcess = defineSection<HeadProps>({
+export const servicesProcess = defineSection<HomeProcessProps>({
   type: "services.process",
   label: "How we work",
-  description: "The numbered process steps (edit the steps under Services).",
+  description: "The process steps, each with a small drawing (edit the steps themselves under Services).",
   pages: PAGES,
-  fields: headFields,
-  defaults: { title: "How we work", lead: "The same four steps, whatever the size.", action: { label: "", href: "" } },
+  fields: [...headFields, drawingsField],
+  defaults: { title: "How we work", lead: "The same four steps, whatever the size.", action: { label: "", href: "" }, drawings: DEFAULT_DRAWINGS },
 });
 
 export const defs: SectionDef[] = [servicesHero, servicesModels, servicesProcess] as unknown as SectionDef[];

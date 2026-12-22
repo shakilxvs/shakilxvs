@@ -1,13 +1,12 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowCircle } from "@/components/ui/icons";
-import { pastel } from "@/components/ui/pastel";
+import { PracticeCard } from "@/components/cards/practice-card";
 import { SectionHead } from "@/components/ui/section-head";
 import { getServiceExtras, listPractices } from "@/modules/services";
-import { MiniMock } from "@/app/(site)/services/_mocks";
 import s from "@/app/(site)/services/services.module.css";
-import { action } from "./home.render";
-import type { HeadProps } from "./home.defs";
+import { ProcessSteps } from "@/components/tech/process-steps";
+import { action, drawingsOf } from "./home.render";
+import type { HomeProcessProps } from "./home.defs";
 import type { ServicesHeroProps, ServicesModelsProps } from "./services.defs";
 import type { SectionComponent } from "./types";
 
@@ -64,18 +63,9 @@ const Hero: SectionComponent<ServicesHeroProps> = async ({ props: p, ctx }) => {
         </div>
 
         <ul className={`pg ${s.grid}`} aria-label={p.gridLabel}>
-          {practices.map((pr) => (
+          {practices.map((pr, i) => (
             <li key={pr.slug}>
-              <Link href={`/services/${pr.slug}`} className={`pc pastel lift ${s.card}`} style={pastel(pr.pastel)}>
-                <MiniMock slug={pr.slug} />
-                <span className={s.cardBody}>
-                  <span>
-                    <span className="pcn">{pr.name}</span>
-                    <span className="pcd">{pr.short}</span>
-                  </span>
-                  <ArrowCircle />
-                </span>
-              </Link>
+              <PracticeCard practice={pr} index={i} large />
             </li>
           ))}
         </ul>
@@ -108,25 +98,13 @@ const Models: SectionComponent<ServicesModelsProps> = async ({ props: p, ctx }) 
   );
 };
 
-const Process: SectionComponent<HeadProps> = async ({ props: p, ctx }) => {
+const Process: SectionComponent<HomeProcessProps> = async ({ props: p, ctx }) => {
   const extras = await getServiceExtras();
   return (
     <section className="bgp sec" aria-labelledby={ctx.id("hw-h")}>
       <div className="w">
         <SectionHead id={ctx.id("hw-h")} title={p.title} lead={p.lead || undefined} action={action(p.action)} />
-        <ol className="sq">
-          {extras.process.map((step, i) => (
-            <li key={step.title} className="rv">
-              <div className="sn" aria-hidden="true">
-                {String(i + 1).padStart(2, "0")}
-              </div>
-              <h3 className="h3" style={{ margin: "16px 0 8px", fontSize: 26 }}>
-                {step.title}
-              </h3>
-              <p style={{ margin: 0, color: "var(--ink2)" }}>{step.text}</p>
-            </li>
-          ))}
-        </ol>
+        <ProcessSteps steps={extras.process} drawings={drawingsOf(p.drawings)} />
       </div>
     </section>
   );

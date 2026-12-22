@@ -1,4 +1,7 @@
 import { isoClass as s, box, cyl, f, flat, plate, proj, tile } from "./iso";
+import type { StationKind } from "./station-kinds";
+
+export { STATION_KINDS, type StationKind } from "./station-kinds";
 
 export const PRACTICE_GLYPHS = [
   { value: "product", label: "Product (stacked plates)" },
@@ -9,6 +12,22 @@ export const PRACTICE_GLYPHS = [
   { value: "creative", label: "Creative (shapes)" },
 ] as const;
 export type GlyphKind = (typeof PRACTICE_GLYPHS)[number]["value"];
+
+const BY_SLUG: Record<string, GlyphKind> = {
+  "product-engineering": "product",
+  "commerce-engineering": "commerce",
+  "websites-platforms": "websites",
+  "ai-automation": "ai",
+  "growth-marketing": "growth",
+  "creative-studio": "creative",
+};
+
+/** The glyph for a practice: by its slug, else by keyword, else by its position. */
+export function glyphFor(slug: string, index = 0): GlyphKind {
+  if (BY_SLUG[slug]) return BY_SLUG[slug];
+  const hit = PRACTICE_GLYPHS.find((g) => slug.includes(g.value));
+  return hit?.value ?? PRACTICE_GLYPHS[index % PRACTICE_GLYPHS.length].value;
+}
 
 function glyphSvg(kind: GlyphKind): string {
   const cx = 36, cy = 42;
@@ -44,14 +63,6 @@ export function PracticeGlyph({ kind, size = 72, className }: { kind: GlyphKind;
   return <svg viewBox="0 0 72 72" width={size} height={size} className={className} aria-hidden="true" focusable="false" dangerouslySetInnerHTML={{ __html: glyphSvg(kind) }} />;
 }
 
-export const STATION_KINDS = [
-  { value: "talk", label: "Talk (notes and a chat)" },
-  { value: "scope", label: "Scope (wireframes)" },
-  { value: "build", label: "Build (code and data)" },
-  { value: "grow", label: "Grow (servers and charts)" },
-] as const;
-export type StationKind = (typeof STATION_KINDS)[number]["value"];
-
 /** What sits on a process step's plate (centred cx, cy; half-size 70). `k` = chosen technologies. */
 function stationSvg(kind: StationKind, k: string[], cx: number, cy: number): string {
   const card = (x: number, y: number, w: number, h: number, cls: string = s.mist) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" class="${cls} ${s.stHair}"/>`;
@@ -85,4 +96,28 @@ function stationSvg(kind: StationKind, k: string[], cx: number, cy: number): str
 export function ProcessStation({ kind, stack, className }: { kind: StationKind; stack: string[]; className?: string }) {
   const svg = plate(120, 96, 70, 8) + stationSvg(kind, stack, 120, 96);
   return <svg viewBox="0 0 240 180" className={className} aria-hidden="true" focusable="false" dangerouslySetInnerHTML={{ __html: svg }} />;
+}
+
+/**
+ * The closing panel's drawing: your plate (a conversation) piped up to ours (a server and a
+ * database). Decorative; colours come from the panel.
+ */
+export function HandoffDrawing({ className }: { className?: string }) {
+  const lower = plate(150, 205, 62, 8) + stationSvg("talk", ["whatsapp"], 150, 205);
+  const upper =
+    plate(290, 100, 46, 7) +
+    box(290, 100, -30, -30, 30, 34, 46, { slots: 3 }) +
+    cyl(290, 100, 16, 6, 12, 18, { logo: "postgresql" });
+  const pipe =
+    `<path d="M246 199 L290 173.6 L290 154" class="${s.none} ${s.pipe}" stroke-dasharray="4 4"/>` +
+    `<circle cx="268" cy="186.3" r="4.5" class="${s.signal} ${s.stHair}"/>`;
+  return (
+    <svg
+      viewBox="28 18 352 268"
+      className={className}
+      aria-hidden="true"
+      focusable="false"
+      dangerouslySetInnerHTML={{ __html: pipe + lower + upper }}
+    />
+  );
 }

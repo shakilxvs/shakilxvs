@@ -119,7 +119,7 @@ export async function createPage(input: unknown): Promise<ActionState> {
   try {
     const pageId = await dbCreatePage(ctx.db, { slug: parsed.data.slug, title: parsed.data.title }, ctx.actorId);
     await auditAdmin(ctx, "page.create", "page", pageId, { slug: parsed.data.slug, title: parsed.data.title });
-    return ok("Page created.", { id: pageId, redirectTo: `/admin/pages/${pageId}` });
+    return ok("Page created.", { id: pageId, redirectTo: `/admin/editor?page=${encodeURIComponent(parsed.data.slug)}` });
   } catch (err) {
     const e = err as { code?: string; cause?: { code?: string } };
     if (e?.code === "23505" || e?.cause?.code === "23505") return fail("Another page already uses that address.", { slug: "Taken." });

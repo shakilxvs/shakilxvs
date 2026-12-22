@@ -25,7 +25,7 @@ class RedirectError extends Error {
 }
 class NotFoundError extends Error {}
 
-vi.mock("next/headers", () => ({ headers: async () => new Headers({ "user-agent": "vitest" }) }));
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ "user-agent": "vitest" }), draftMode: async () => ({ isEnabled: false }) }));
 vi.mock("next/navigation", () => ({
   redirect: (url: string) => {
     throw new RedirectError(url);
