@@ -1,0 +1,285 @@
+/*
+ * Floating header: a frosted bar inset from the page edges. The <header> keeps one height
+ * (--hh) whatever the scroll state, so shrinking the bar never moves the page. Only the bar
+ * takes clicks; the transparent band around it lets the page show through.
+ *
+ * Contrast: header text uses --hd-ink / --hd-ink2, mixed from --ink so it keeps AA (4.5:1)
+ * over the glass even with black or white content directly under it.
+ */
+.header {
+  --hh: 88px;
+  --hi: 12px;
+  --hd-ink: var(--ink);
+  --hd-ink2: color-mix(in oklab, var(--ink) 82%, var(--bg));
+  --glass: color-mix(in oklab, var(--bg) 76%, transparent);
+  --glass-on: color-mix(in oklab, var(--bg) 84%, transparent);
+  --rim: color-mix(in oklab, var(--ink) 9%, transparent);
+  --hl: rgb(255 255 255 / 0.65);
+  --drop: 0 10px 30px -14px rgb(23 19 61 / 0.28), 0 2px 6px -2px rgb(23 19 61 / 0.08);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--hh);
+  pointer-events: none;
+}
+:global(:root[data-theme="dark"]) .header {
+  --hd-ink2: color-mix(in oklab, var(--ink) 86%, var(--bg));
+  --glass: color-mix(in oklab, var(--bg) 72%, transparent);
+  --glass-on: color-mix(in oklab, var(--bg) 80%, transparent);
+  --rim: rgb(255 255 255 / 0.1);
+  --hl: rgb(255 255 255 / 0.08);
+  --drop: 0 14px 34px -14px rgb(0 0 0 / 0.7), 0 2px 6px -2px rgb(0 0 0 / 0.4);
+}
+
+.wrap {
+  max-width: calc(1296px + 24px);
+  margin: 0 auto;
+  padding: var(--hi) max(10px, calc(var(--gut) - 12px)) 0;
+}
+
+.bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 64px;
+  padding: 8px 8px 8px 14px;
+  border-radius: 20px;
+  background: var(--glass);
+  box-shadow:
+    inset 0 0 0 1px var(--rim),
+    inset 0 1px 0 var(--hl),
+    var(--drop);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  color: var(--hd-ink);
+  pointer-events: auto;
+  transition:
+    min-height 220ms var(--ease),
+    padding 220ms var(--ease),
+    transform 220ms var(--ease),
+    background-color 220ms;
+}
+/* Scrolled: a little smaller, a little more opaque. */
+.header[data-scrolled] .bar {
+  min-height: 56px;
+  padding-block: 6px;
+  transform: translateY(-4px);
+  background: var(--glass-on);
+}
+/* Menu open on a phone: the bar sits on the solid menu sheet. */
+.header[data-menu] .bar {
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--rim);
+}
+
+/* No backdrop blur, or the visitor asked for less transparency or more contrast: solid bar. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .bar,
+  .header[data-scrolled] .bar {
+    background: var(--bg);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .bar,
+  .header[data-scrolled] .bar {
+    background: var(--bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .header {
+    --hd-ink2: var(--ink);
+    --rim: var(--ink);
+  }
+  .bar,
+  .header[data-scrolled] .bar {
+    background: var(--bg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    transition: none;
+  }
+}
+
+.home {
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-height: 44px;
+  border-radius: var(--r1);
+  color: var(--hd-ink) !important;
+  text-decoration: none;
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.cta {
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 15px;
+}
+
+@media (max-width: 1180px) {
+  .cta {
+    display: none !important;
+  }
+}
+@media (max-width: 560px) {
+  .header {
+    --hh: 76px;
+    --hi: 10px;
+  }
+  .bar {
+    gap: 8px;
+    min-height: 60px;
+    padding: 8px 8px 8px 12px;
+    border-radius: 18px;
+  }
+  .header[data-scrolled] .bar {
+    min-height: 56px;
+    padding-block: 6px;
+    transform: translateY(-2px);
+  }
+  .actions {
+    gap: 6px;
+  }
+}
+
+/* Full-screen menu (under 1181px). It sits under the bar, which keeps the close button. */
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--hh) + 8px) max(20px, var(--gut)) max(24px, env(safe-area-inset-bottom));
+  background: var(--bg);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+  animation: sheet-in 260ms var(--ease) both;
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+  }
+}
+.sheetNav {
+  display: flex;
+  flex-direction: column;
+}
+.big {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 64px;
+  border-bottom: 1px solid var(--line);
+  font: 720 clamp(26px, 7vw, 34px) / 1.1 var(--font-display);
+  font-stretch: 112%;
+  letter-spacing: -0.025em;
+  color: var(--ink) !important;
+  text-decoration: none;
+  animation: item-in 420ms var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 40ms + 60ms);
+}
+.big[aria-current="page"] {
+  color: var(--accent) !important;
+}
+.big svg {
+  flex: none;
+  color: var(--ink2);
+  transition: transform 160ms var(--ease);
+}
+.big:hover svg {
+  transform: translateX(3px);
+}
+.sub {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding-left: 20px;
+  border-bottom: 1px solid var(--line);
+  font: 600 18px/1.2 var(--font-sans);
+  color: var(--ink2) !important;
+  text-decoration: none;
+  animation: item-in 420ms var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 40ms + 60ms);
+}
+.sub[aria-current="page"] {
+  color: var(--accent) !important;
+}
+@keyframes item-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.sheetFoot {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: auto;
+  padding-top: 32px;
+}
+.sheetCta {
+  width: 100%;
+  min-height: 56px;
+  font-size: 17px;
+}
+.mail {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  border-radius: var(--r1);
+  font: 600 16px/1.2 var(--font-sans);
+  color: var(--ink) !important;
+  text-decoration: none;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .big,
+  .sub {
+    animation: none;
+  }
+}
+@media (min-width: 1181px) {
+  .sheet {
+    display: none;
+  }
+}
+
+/* Square icon buttons in the bar (menu). */
+.icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--r1);
+  background: transparent;
+  color: var(--hd-ink);
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1.5px var(--rim);
+}
+.icon:hover {
+  background: color-mix(in oklab, var(--ink) 6%, transparent);
+}
+@media (min-width: 1181px) {
+  .icon {
+    display: none;
+  }
+}

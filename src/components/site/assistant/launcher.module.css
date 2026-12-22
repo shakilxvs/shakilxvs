@@ -130,3 +130,8 @@
     display: none;
   }
 }
+
+/* Hidden while the full-screen site menu is open (the page behind is inert then too). */
+:global(html[data-menu]) .dock {
+  visibility: hidden;
+}

@@ -66,10 +66,18 @@
 .fbar :global(.seg) {
   background: var(--bg);
 }
+/* Nothing to show (no posts, or none for this filter): a calm panel, never a blank gap. */
 .empty {
   margin: 0;
+  padding: 28px 32px;
+  border-radius: var(--r3);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
   color: var(--ink2);
   font-weight: 600;
+}
+.empty[hidden] {
+  display: none;
 }
 
 /* Article cards: two up, so a short list still fills the row. */
@@ -191,9 +199,10 @@
   background: var(--tint);
 }
 
-/* Reading measure and rhythm for the article body. */
+/* Reading measure and rhythm for the article body. Mona Sans digits are wide, so 56ch of "0"
+   comes to about 70 characters of running text per line. */
 .prose {
-  max-width: 68ch;
+  max-width: 56ch;
   margin: 0 auto;
   padding: clamp(8px, 2vw, 24px) 0 clamp(72px, 8vw, 120px);
   font-size: clamp(17px, 1.3vw, 19px);

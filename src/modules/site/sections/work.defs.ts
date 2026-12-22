@@ -13,12 +13,12 @@ export type WorkGridProps = {
 export const workGrid = defineSection<WorkGridProps>({
   type: "work.grid",
   label: "Hero and projects",
-  description: "Headline, intro, button, practice filter and every published project (edit projects under Work).",
+  description: "Headline, intro, practice filter and every published project (edit projects under Work).",
   pages: ["work"],
   fields: [
     { key: "lines", label: "Headline lines", kind: "lines", max: 5, hint: "One line per row." },
     { key: "lead", label: "Intro", kind: "textarea", max: 300, rows: 2 },
-    { key: "primary", label: "Button", kind: "link" },
+    { key: "primary", label: "Button when a filter is empty", kind: "link", hint: "Shown with the empty message, so a visitor always has a next step." },
     { key: "filterLabel", label: "Filter label (screen readers)", kind: "text", max: 80 },
     { key: "allLabel", label: "“All” filter label", kind: "text", max: 30 },
     { key: "empty", label: "Empty filter message", kind: "text", max: 160 },
