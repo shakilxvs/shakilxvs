@@ -651,6 +651,18 @@
     background: var(--bg2);
     color: var(--ink2);
   }
+  /* Small flags under a record's name in a list (Featured, Needs review). */
+  .a-flags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .a-flags .a-pill {
+    height: 20px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
   .a-pill[data-tone="ok"] {
     /* 10%, not 14%: keeps the green text at 4.5:1 or better on white (WCAG AA). */
     background: color-mix(in srgb, var(--ok) 10%, transparent);
