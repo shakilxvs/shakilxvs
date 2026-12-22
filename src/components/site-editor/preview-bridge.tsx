@@ -25,8 +25,7 @@ export function PreviewBridge() {
 
     const style = document.createElement("style");
     style.textContent =
-      // Everything shows at once (no scroll reveal), and a pointer on what can be chosen.
-      ".rv.rv-wait{opacity:1!important;filter:none!important;transform:none!important}" +
+      // A pointer on what can be chosen (the scroll reveal is off inside the preview frame).
       "#main [data-sx-section]>*,body>header,body footer{cursor:pointer}";
     document.head.appendChild(style);
     const live = document.createElement("style");

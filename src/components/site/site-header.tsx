@@ -1,48 +1,47 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
+import { getSiteSettings } from "@/modules/settings/queries";
 import { getSiteGlobals, getStrings } from "@/modules/site/site-queries";
+import { HeaderShell } from "./header-shell";
+import s from "./header.module.css";
 import { DesktopNav, MobileMenu } from "./nav-links";
 import { ThemeToggle } from "./theme-toggle";
 
-/** Header menu and button come from Admin → Site (defaults: today's menu). */
+/** Floating header. Menu and button come from Admin → Site; the menu's email is Settings → Contact email. */
 export async function SiteHeader() {
-  const [{ nav }, s] = await Promise.all([getSiteGlobals(), getStrings()]);
+  const [{ nav }, t, settings] = await Promise.all([getSiteGlobals(), getStrings(), getSiteSettings()]);
   const items = nav.items.map((i) => ({ label: i.label, href: i.href, children: i.children }));
   return (
-    <header className="relative z-20 bg-bg">
-      <div className="w flex items-center gap-5 py-4 max-[560px]:gap-2.5 max-[560px]:py-3">
-        <Link
-          href="/"
-          aria-label={s["nav.home_aria"]}
-          className="flex min-h-11 flex-none items-center text-ink! no-underline"
-        >
-          <Logo />
-        </Link>
-        <DesktopNav items={items} label={s["nav.main_aria"]} />
-        <div className="ml-auto flex flex-none items-center gap-2.5 min-[1181px]:ml-0">
-          <ThemeToggle
-            labels={{
-              group: s["theme_toggle.group"],
-              system: s["theme_toggle.system"],
-              light: s["theme_toggle.light"],
-              dark: s["theme_toggle.dark"],
-            }}
-          />
-          {nav.cta.href ? (
-            <Link
-              href={nav.cta.href}
-              className="btn bp hidden min-h-11 px-[18px] text-[15px] min-[1181px]:inline-flex"
-            >
-              {nav.cta.label}
-            </Link>
-          ) : null}
-          <MobileMenu
-            items={items}
-            cta={nav.cta.href ? nav.cta : null}
-            labels={{ nav: s["nav.main_aria"], open: s["nav.menu_open"], close: s["nav.menu_close"] }}
-          />
+    <HeaderShell>
+      <div className={s.wrap}>
+        <div className={s.bar}>
+          <Link href="/" aria-label={t["nav.home_aria"]} className={s.home}>
+            <Logo />
+          </Link>
+          <DesktopNav items={items} label={t["nav.main_aria"]} />
+          <div className={s.actions}>
+            <ThemeToggle
+              labels={{
+                group: t["theme_toggle.group"],
+                system: t["theme_toggle.system"],
+                light: t["theme_toggle.light"],
+                dark: t["theme_toggle.dark"],
+              }}
+            />
+            {nav.cta.href ? (
+              <Link href={nav.cta.href} className={`btn bp ${s.cta}`}>
+                {nav.cta.label}
+              </Link>
+            ) : null}
+            <MobileMenu
+              items={items}
+              cta={nav.cta.href ? nav.cta : null}
+              email={settings.contactEmail}
+              labels={{ nav: t["nav.main_aria"], open: t["nav.menu_open"], close: t["nav.menu_close"] }}
+            />
+          </div>
         </div>
       </div>
-    </header>
+    </HeaderShell>
   );
 }

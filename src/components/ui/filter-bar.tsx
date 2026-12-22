@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
+import s from "./filter-bar.module.css";
 
 const EVENT = "filterchange";
 
@@ -56,6 +57,36 @@ export function FilterBar({ label, options, param, target, empty }: Props) {
     }
   }, [value, target, empty]);
 
+  // Fade whichever edge has more chips past it.
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const mark = () => {
+      el.toggleAttribute("data-more-l", el.scrollLeft > 2);
+      el.toggleAttribute("data-more-r", el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
+    };
+    mark();
+    const ro = new ResizeObserver(mark);
+    ro.observe(el);
+    el.addEventListener("scroll", mark, { passive: true });
+    return () => {
+      ro.disconnect();
+      el.removeEventListener("scroll", mark);
+    };
+  }, []);
+
+  // Keep the chosen chip in view (a shared link can pick one past the edge).
+  useEffect(() => {
+    const el = box.current;
+    const btn = el?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!el || !btn || el.scrollWidth <= el.clientWidth) return;
+    const l = btn.offsetLeft;
+    if (l < el.scrollLeft || l + btn.offsetWidth > el.scrollLeft + el.clientWidth) {
+      el.scrollTo({ left: l - (el.clientWidth - btn.offsetWidth) / 2 });
+    }
+  }, [value]);
+
   function pick(v: string) {
     const url = new URL(window.location.href);
     if (v === "all") url.searchParams.delete(param);
@@ -65,12 +96,15 @@ export function FilterBar({ label, options, param, target, empty }: Props) {
   }
 
   return (
-    <div className="seg" role="group" aria-label={label}>
-      {options.map((o) => (
-        <button key={o.value} type="button" className="sg" aria-pressed={value === o.value} onClick={() => pick(o.value)}>
-          {o.label} <span style={{ color: "var(--ink3)", marginLeft: 4 }}>{o.count}</span>
-        </button>
-      ))}
+    <div ref={box} className={s.scroller}>
+      <div className={s.row} role="group" aria-label={label}>
+        {options.map((o) => (
+          <button key={o.value} type="button" className={s.chip} aria-pressed={value === o.value} onClick={() => pick(o.value)}>
+            {o.label}
+            <span className={s.count}>{o.count}</span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
