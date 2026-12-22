@@ -37,6 +37,7 @@ export async function generateMetadata({ params }: Props) {
     type: "article",
     publishedTime: post.postedAt,
     noindex: post.sample,
+    fileImage: true,
   });
 }
 

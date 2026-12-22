@@ -34,6 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: `${p.name}, ${p.role.toLowerCase()} of ${SITE.name}. Based in ${p.location}.`,
     path: `/team/${p.handle}`,
     type: "profile",
+    fileImage: true,
   });
 }
 

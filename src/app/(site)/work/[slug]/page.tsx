@@ -31,7 +31,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const project = await getProject((await params).slug);
   if (!project) return {};
-  return pageMetadata(withEntitySeo(project.seo, { title: project.title, description: project.summary, path: `/work/${project.slug}`, type: "article" as const }));
+  return pageMetadata(withEntitySeo(project.seo, { title: project.title, description: project.summary, path: `/work/${project.slug}`, type: "article" as const, fileImage: true }));
 }
 
 function hostOf(url: string | null, fallback: string) {
