@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
+import { TechLogo } from "@/components/tech/stack-strip";
+import { findTech } from "@/modules/tech/registry";
 import { getSiteSettings, getSocialProfiles } from "@/modules/settings/queries";
 import { getClientPortalOpen } from "@/modules/people/client-portal";
 import { getShopVisible } from "@/modules/shop/queries";
@@ -35,7 +37,7 @@ export async function SiteFooter() {
             </Link>
             <a
               href={`mailto:${email}`}
-              className="inline-block max-w-full py-2 font-display text-[clamp(26px,3.2vw,46px)] leading-[1.05] font-[740] [font-stretch:114%] [overflow-wrap:anywhere] tracking-[-0.03em] text-on-deep! no-underline hover:underline hover:decoration-lilac hover:decoration-4 hover:underline-offset-8"
+              className="inline-block min-h-11 max-w-full py-2 font-display text-[clamp(26px,3.2vw,46px)] leading-[1.05] font-[740] [font-stretch:114%] [overflow-wrap:anywhere] tracking-[-0.03em] text-on-deep! no-underline hover:underline hover:decoration-lilac hover:decoration-4 hover:underline-offset-8"
             >
               {email}
             </a>
@@ -49,8 +51,9 @@ export async function SiteFooter() {
                       rel="me noopener"
                       target="_blank"
                       data-platform={p.platform}
-                      className="inline-flex min-h-[44px] items-center text-base font-semibold text-on-deep2! no-underline hover:text-on-deep! hover:underline hover:underline-offset-4"
+                      className="inline-flex min-h-[44px] items-center gap-2 text-base font-semibold text-on-deep2! no-underline hover:text-on-deep! hover:underline hover:underline-offset-4"
                     >
+                      <TechLogo tech={findTech(p.platform)} size={16} />
                       {p.label}
                       <span className="sr-only"> (opens in a new tab)</span>
                     </a>
