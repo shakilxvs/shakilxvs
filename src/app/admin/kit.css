@@ -180,13 +180,13 @@
     max-height: 70vh;
     padding: 9px 12px;
     line-height: 1.55;
-    resize: vertical;
+    /* No drag grip: the box already grows with its text. */
+    resize: none;
   }
   .a-count {
     align-self: flex-end;
     margin-top: -2px;
     font-size: 12px;
-    font-variant-numeric: tabular-nums;
     color: var(--ink3);
   }
   .a-count[data-near] {
@@ -360,7 +360,6 @@
     box-shadow: none !important;
     background: transparent;
     text-align: center;
-    font-variant-numeric: tabular-nums;
   }
   .a-num-field {
     display: flex;
@@ -388,7 +387,11 @@
   }
   .a-num-step {
     flex: none;
+    /* The glyph sits dead centre (the UA's button padding pushed it left). */
+    display: grid;
+    place-items: center;
     width: 34px;
+    padding: 0;
     border: 0;
     background: transparent;
     color: var(--ink2);
@@ -407,7 +410,7 @@
     color: var(--ink);
   }
   .a-num-step:disabled {
-    opacity: 0.35;
+    opacity: 0.45;
     cursor: default;
   }
 
@@ -486,6 +489,8 @@
   .a-shell .a-check input {
     width: 18px;
     height: 18px;
+    /* Centred on the first line of the label. */
+    margin: 1px 0 0;
   }
   .a-shell .a-filters {
     align-items: flex-end;
@@ -494,9 +499,82 @@
   .a-shell .a-filters .field {
     min-width: 0;
   }
-  /* A plain checkbox (lists, consent) keeps the accent tick. */
-  .a-shell input[type="checkbox"]:not([role="switch"]) {
-    accent-color: var(--accent);
+  /*
+   * Checkboxes and radios: one drawn control in both themes (the browser's box turns white in dark).
+   * The public site draws its own in globals.css; that rule stops at the console (#main.a-main).
+   */
+  .a-shell input:where([type="checkbox"]:not([role="switch"]), [type="radio"]) {
+    appearance: none;
+    flex: none;
+    display: inline-grid;
+    place-content: center;
+    box-sizing: border-box;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    padding: 0;
+    border: 1.5px solid color-mix(in srgb, var(--ink3) 70%, var(--line));
+    border-radius: 5px;
+    background: var(--surface);
+    vertical-align: middle;
+    cursor: pointer;
+    transition:
+      background-color var(--d1) var(--ease),
+      border-color var(--d1) var(--ease);
+  }
+  .a-shell input:where([type="checkbox"]:not([role="switch"]), [type="radio"])::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    background: var(--accent-ink, #fff);
+    clip-path: polygon(14% 44%, 0 65%, 43% 100%, 100% 18%, 82% 2%, 41% 62%);
+    transform: scale(0);
+    transition: transform var(--d1) var(--ease);
+  }
+  .a-shell input[type="radio"],
+  .a-shell input[type="radio"]::before {
+    border-radius: 50%;
+  }
+  .a-shell input[type="radio"]::before {
+    width: 8px;
+    height: 8px;
+    clip-path: none;
+  }
+  .a-shell input:where([type="checkbox"]:not([role="switch"]), [type="radio"]):hover:not(:disabled) {
+    border-color: var(--accent);
+  }
+  .a-shell input:where([type="checkbox"]:not([role="switch"]), [type="radio"]):checked {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .a-shell input:where([type="checkbox"]:not([role="switch"]), [type="radio"]):checked::before {
+    transform: scale(1);
+  }
+  /* "Select all" with some rows picked: a bar instead of a tick. */
+  .a-shell input[type="checkbox"]:indeterminate {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .a-shell input[type="checkbox"]:indeterminate::before {
+    height: 2px;
+    clip-path: none;
+    transform: scale(1);
+  }
+  .a-shell input:where([type="checkbox"]:not([role="switch"]), [type="radio"]):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .a-shell input:where([type="checkbox"], [type="radio"])[aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+  .a-shell input:where([type="checkbox"]:not([role="switch"]), [type="radio"]):disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  @media (forced-colors: active) {
+    .a-shell input:where([type="checkbox"]:not([role="switch"]), [type="radio"]) {
+      appearance: auto;
+    }
   }
 
   /* ---- Tags ---- */
@@ -616,7 +694,6 @@
     background: transparent;
     color: var(--ink);
     font: 500 13.5px var(--font-sans);
-    font-variant-numeric: tabular-nums;
     cursor: pointer;
   }
   .a-cal-g button:hover:not(:disabled) {

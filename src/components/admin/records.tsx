@@ -106,7 +106,17 @@ export function BulkList({
   }, IDLE);
 
   useEffect(() => {
-    const recount = () => setPicked(document.querySelectorAll(`input[name=ids][form="${formId}"]:checked`).length);
+    const recount = () => {
+      const rows = document.querySelectorAll<HTMLInputElement>(`input[name=ids][form="${formId}"]`);
+      const n = [...rows].filter((c) => c.checked).length;
+      setPicked(n);
+      // The header box shows all, none, or some (a dash) of the rows.
+      const all = document.querySelector<HTMLInputElement>(`input[data-all-check][form="${formId}"]`);
+      if (all) {
+        all.checked = n > 0 && n === rows.length;
+        all.indeterminate = n > 0 && n < rows.length;
+      }
+    };
     document.addEventListener("change", recount);
     return () => document.removeEventListener("change", recount);
   }, [formId]);
@@ -182,6 +192,7 @@ export function AllCheck({ kind }: { kind: RecordKind }) {
     <input
       type="checkbox"
       aria-label="Select all"
+      data-all-check=""
       form={bulkFormId(kind)}
       onChange={(e) => {
         const on = e.currentTarget.checked;

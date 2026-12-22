@@ -52,7 +52,7 @@ export default async function Page() {
                         <StatusPill status={b.status} />
                       </td>
                       <td>{b.status === "draft" ? <span className="a-hint">Not yet</span> : `${sent} of ${b.recipientCount}`}</td>
-                      <td>{fmtDate(b.updatedAt, true)}</td>
+                      <td className="a-date">{fmtDate(b.updatedAt, true)}</td>
                     </tr>
                   );
                 })}

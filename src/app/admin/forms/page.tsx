@@ -64,7 +64,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                         {r.template ? (r.status === "active" ? "Published" : "Unpublished") : r.status === "active" ? "Active" : "Archived"}
                       </span>
                     </td>
-                    <td>{fmtDate(r.updatedAt)}</td>
+                    <td className="a-date">{fmtDate(r.updatedAt)}</td>
                   </tr>
                 ))}
               </tbody>

@@ -24,7 +24,7 @@
 /* ---------- Toolbar (sticky under the admin top bar) ---------- */
 .rt-head {
   position: sticky;
-  top: var(--rt-sticky-top, 64px);
+  top: var(--rt-sticky-top, var(--a-bar-h, 64px));
   z-index: 6;
   border-bottom: 1px solid var(--line);
   border-radius: calc(var(--r1) - 1.5px) calc(var(--r1) - 1.5px) 0 0;
@@ -578,7 +578,6 @@
 }
 .rt-count {
   margin-left: auto;
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .rt-count-near {

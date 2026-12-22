@@ -63,17 +63,19 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                     </td>
                     <td>
                       <Link href={`/admin/projects/${r.id}`}>{r.title}</Link>
-                      <span className="a-sub">
-                        /work/{r.slug}
-                        {r.featured ? " · Featured" : ""}
-                        {r.needsReview ? " · Needs review" : ""}
-                      </span>
+                      <span className="a-sub">/work/{r.slug}</span>
+                      {r.featured || r.needsReview ? (
+                        <span className="a-flags">
+                          {r.featured ? <span className="a-pill" data-tone="accent">Featured</span> : null}
+                          {r.needsReview ? <span className="a-pill" data-tone="warn">Needs review</span> : null}
+                        </span>
+                      ) : null}
                     </td>
                     <td>{practiceName.get(r.practice) ?? r.practice}</td>
                     <td>
                       <StatusPill status={r.status} />
                     </td>
-                    <td>{fmtDate(r.updatedAt)}</td>
+                    <td className="a-date">{fmtDate(r.updatedAt)}</td>
                   </tr>
                 ))}
               </tbody>

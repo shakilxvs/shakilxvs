@@ -133,7 +133,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/email">) 
                           <span className="a-hint">None yet</span>
                         )}
                       </td>
-                      <td>{fmtDate(r.sentAt ?? r.createdAt, true)}</td>
+                      <td className="a-date">{fmtDate(r.sentAt ?? r.createdAt, true)}</td>
                     </tr>
                   );
                 })}

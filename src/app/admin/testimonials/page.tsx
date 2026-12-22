@@ -18,7 +18,9 @@ export default async function Page() {
         lead="What clients said about working with you. Add one a client gave you, or send the request link and approve what comes back. The Testimonial section on any page shows the published ones."
       />
       <section className="a-card" aria-label="Testimonials" style={{ maxWidth: 880 }}>
-        <TestimonialsManager rows={rows} link={link} origin={siteUrl()} />
+        <div className="a-card-b">
+          <TestimonialsManager rows={rows} link={link} origin={siteUrl()} />
+        </div>
       </section>
     </>
   );
