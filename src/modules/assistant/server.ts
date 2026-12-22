@@ -6,7 +6,8 @@ import { CONTENT_TAGS, readContent } from "@/modules/content/source";
 import { collectDocs } from "./docs";
 import { resolveCopy } from "./copy";
 import { buildIndex, type SearchIndex } from "./search";
-import { DEFAULT_SETTINGS, dhakaDay, getAssistantSettings, type AssistantSettings } from "./store";
+import { dhakaDay } from "@/lib/format";
+import { DEFAULT_SETTINGS, getAssistantSettings, type AssistantSettings } from "./store";
 
 /** Tags of everything the index is built from: a publish anywhere rebuilds it. */
 export const INDEX_TAGS = [

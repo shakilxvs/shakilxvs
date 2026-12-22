@@ -13,7 +13,8 @@ import {
   roundDiv,
 } from "@/modules/payments/money";
 import { base32, invoiceNumber, isInvoiceRef, newInvoiceRef, numberSeq, receiptNumber, REF_LENGTH } from "@/modules/payments/ref";
-import { blockedReason, deriveStatus, dhakaToday, INVOICE_STATUSES, MAX_PENDING_PROOFS, type StatusInput } from "@/modules/payments/status";
+import { dhakaDay } from "@/lib/format";
+import { blockedReason, deriveStatus, INVOICE_STATUSES, MAX_PENDING_PROOFS, type StatusInput } from "@/modules/payments/status";
 import { ACCESS_TTL_SEC, accessToken, hasAccess, sameEmail } from "@/modules/payments/access";
 import { checkProofFile, MAX_PROOF_BYTES, proofDownloadUrl, sniffProof } from "@/modules/payments/proof-file";
 import { sentOnProblem } from "@/modules/payments/public-schema";
@@ -124,8 +125,8 @@ describe("status machine", () => {
   });
 
   it("uses the Dhaka date", () => {
-    expect(dhakaToday(new Date("2026-12-22T19:00:00Z"))).toBe("2026-12-23");
-    expect(dhakaToday(new Date("2026-12-22T17:59:00Z"))).toBe("2026-12-22");
+    expect(dhakaDay(new Date("2026-12-22T19:00:00Z"))).toBe("2026-12-23");
+    expect(dhakaDay(new Date("2026-12-22T17:59:00Z"))).toBe("2026-12-22");
   });
 });
 

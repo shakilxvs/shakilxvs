@@ -20,8 +20,6 @@ import { lookupSuppression } from "./suppressions";
  */
 
 export type { SendEmailInput, SendResult } from "./send";
-export { EmailInputError, EmailSendError } from "./send";
-export { TEMPLATE_NAMES, type TemplateName, type TemplateProps } from "./templates";
 
 const holder = globalThis as typeof globalThis & { __shakilxvsEmail?: EmailSender };
 

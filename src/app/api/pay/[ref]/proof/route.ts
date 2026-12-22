@@ -13,7 +13,8 @@ import { proofSchema, sentOnProblem, type ProofResponse } from "@/modules/paymen
 import { getPaymentMethods, getPublicInvoice } from "@/modules/payments/queries";
 import { isInvoiceRef } from "@/modules/payments/ref";
 import { PaymentError, submitProof } from "@/modules/payments/service";
-import { blockedReason, dhakaToday } from "@/modules/payments/status";
+import { dhakaDay } from "@/lib/format";
+import { blockedReason } from "@/modules/payments/status";
 
 export const dynamic = "force-dynamic";
 
@@ -108,7 +109,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ ref
   const amountMinor = parsed.success ? parseAmount(parsed.data.amount, inv.currency) : null;
   if (parsed.success && (!amountMinor || amountMinor > MAX_MINOR)) fieldErrors.amount = "Use the amount you sent, like 1200 or 1,200.50.";
   if (parsed.success) {
-    const p = sentOnProblem(parsed.data.sentOn, inv.issueDate, dhakaToday());
+    const p = sentOnProblem(parsed.data.sentOn, inv.issueDate, dhakaDay());
     if (p) fieldErrors.sentOn = p;
   }
   const raw = fd.get("file");

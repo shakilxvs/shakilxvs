@@ -25,7 +25,6 @@ export const STAGE_LABELS: Record<ApplicationStage, string> = {
   withdrawn: "Withdrawn",
 };
 
-export const isOpen = (s: ApplicationStage) => (OPEN_STAGES as readonly string[]).includes(s);
 export const isClosed = (s: ApplicationStage) => (CLOSED_STAGES as readonly string[]).includes(s);
 
 export type TransitionCheck = { ok: true } | { ok: false; reason: string };

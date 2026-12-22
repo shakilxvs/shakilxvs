@@ -4,7 +4,7 @@ import { users, workActivityLog, workBusinesses, workCategories, type workTasks 
 import type { SendEmailInput } from "@/modules/email/send";
 import type { Viewer } from "./access";
 import { PRIORITY_LABELS, STATUS_LABELS } from "./constants";
-import { fmtDay } from "./dates";
+import { fmtDay } from "@/lib/format";
 import { getOwnerPrefs, type OwnerPrefs } from "./settings";
 import { descriptionToText, truncate } from "./text";
 

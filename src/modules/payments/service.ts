@@ -4,8 +4,8 @@ import { clients, invoiceItems, invoices, paymentSubmissions, payments } from "@
 import { audit } from "@/modules/audit";
 import { computeTotals, formatMoney, MAX_TOTAL_MINOR, type Currency } from "./money";
 import { invoiceNumber, newInvoiceRef, receiptNumber } from "./ref";
-import { blockedReason, deriveStatus, dhakaToday, OPEN_STATUSES, type InvoiceStatus } from "./status";
-export { REJECT_REASONS } from "./status";
+import { dhakaDay } from "@/lib/format";
+import { blockedReason, deriveStatus, OPEN_STATUSES, type InvoiceStatus } from "./status";
 
 /**
  * Invoice and payment writes. Every function takes the database and the actor, writes one
@@ -190,7 +190,7 @@ export async function issueInvoice(a: Actor, id: string, now = new Date()) {
     if (!before) throw new PaymentError("This invoice no longer exists.");
     const why = blockedReason("issue", before);
     if (why) throw new PaymentError(why);
-    const status = deriveStatus({ ...before, status: "sent", pendingProofs: 0, today: dhakaToday(now) });
+    const status = deriveStatus({ ...before, status: "sent", pendingProofs: 0, today: dhakaDay(now) });
     const [row] = await tx.update(invoices).set({ status, sentAt: now, updatedBy: a.actorId }).where(eq(invoices.id, id)).returning();
     await log(a, tx, "invoice.issue", "invoice", id, { status: { from: before.status, to: status }, number: before.number });
     return row;
@@ -228,7 +228,7 @@ export async function refreshInvoiceStatus(tx: Db | Tx, invoiceId: string, now =
       .where(and(eq(paymentSubmissions.invoiceId, invoiceId), eq(paymentSubmissions.status, "pending"))),
   ]);
   const paidMinor = Number(paid?.s ?? 0);
-  const status = deriveStatus({ ...inv, paidMinor, pendingProofs: Number(pending?.n ?? 0), today: dhakaToday(now) });
+  const status = deriveStatus({ ...inv, paidMinor, pendingProofs: Number(pending?.n ?? 0), today: dhakaDay(now) });
   if (status !== inv.status || paidMinor !== inv.paidMinor) {
     await tx
       .update(invoices)
@@ -439,7 +439,7 @@ export const REMINDER_GAP_DAYS = 7;
  * caller emails each returned invoice. Audited with no actor (system).
  */
 export async function runOverdueCheck(db: Db, now = new Date()) {
-  const today = dhakaToday(now);
+  const today = dhakaDay(now);
   const sys: Actor = { db, actorId: null, userAgent: "cron" };
   const late = await db
     .select({ id: invoices.id })
@@ -483,7 +483,7 @@ export async function stampManualReminder(a: Actor, invoiceId: string, now = new
   if (!inv) throw new PaymentError("This invoice no longer exists.");
   const why = blockedReason("remind", inv);
   if (why) throw new PaymentError(why);
-  if (inv.lastReminderAt && dhakaToday(inv.lastReminderAt) === dhakaToday(now)) throw new PaymentError("A reminder already went out today.");
+  if (inv.lastReminderAt && dhakaDay(inv.lastReminderAt) === dhakaDay(now)) throw new PaymentError("A reminder already went out today.");
   await a.db
     .update(invoices)
     .set({ lastReminderAt: now, reminderCount: sql`${invoices.reminderCount} + 1` })

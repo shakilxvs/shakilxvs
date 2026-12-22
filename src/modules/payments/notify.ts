@@ -2,7 +2,7 @@ import "server-only";
 import { env } from "@/env";
 import { siteUrl } from "@/lib/site-url";
 import { sendEmail } from "@/modules/email";
-import { fmtDay } from "./format";
+import { fmtDay } from "@/lib/format";
 import { amountDue, formatMoney, type Currency } from "./money";
 
 /**

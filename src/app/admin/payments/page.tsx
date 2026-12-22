@@ -3,7 +3,7 @@ import Link from "next/link";
 import { EmptyState, PageHead, StatusPill, ListCapNote } from "@/components/admin/ui";
 import { pastel } from "@/components/ui/pastel";
 import { requireAdmin } from "@/modules/admin/context";
-import { fmtDay } from "@/modules/payments/format";
+import { fmtDay } from "@/lib/format";
 import { CURRENCIES, formatMoney } from "@/modules/payments/money";
 import { INVOICE_FILTERS, countInvoices, listInvoices, paymentTotals, type InvoiceFilter } from "@/modules/payments/queries";
 import { STATUS_LABELS } from "@/modules/payments/status";

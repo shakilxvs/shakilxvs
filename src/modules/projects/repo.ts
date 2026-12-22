@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/db";
 import { projects } from "@/lib/db/schema";
 import type { Project, ProjectImage } from "./types";
@@ -65,13 +65,4 @@ export async function dbListProjects(db: Db): Promise<Project[]> {
     .where(eq(projects.status, "published"))
     .orderBy(asc(projects.sortOrder), asc(projects.title));
   return rows.map(rowToProject);
-}
-
-export async function dbGetProject(db: Db, slug: string): Promise<Project | null> {
-  const [row] = await db
-    .select()
-    .from(projects)
-    .where(and(eq(projects.slug, slug), eq(projects.status, "published")))
-    .limit(1);
-  return row ? rowToProject(row) : null;
 }

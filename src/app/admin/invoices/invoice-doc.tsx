@@ -1,5 +1,5 @@
 import { SITE } from "@/lib/site";
-import { fmtDay } from "@/modules/payments/format";
+import { fmtDay } from "@/lib/format";
 import { amountDue, formatMoney, formatPercent, formatQuantity, type Currency } from "@/modules/payments/money";
 import { payUrl } from "@/modules/payments/notify";
 import { STATUS_LABELS, type InvoiceStatus } from "@/modules/payments/status";
