@@ -89,10 +89,19 @@ export function hasPlaceholders(m: PaymentMethodConfig): boolean {
   return [...m.fields.map((f) => f.value), m.note, ...m.steps].some(isPlaceholderValue);
 }
 
-/** Enabled methods that take this currency, in configured order. */
+/** Shown to payers: enabled and not archived. */
+export const isShown = (m: PaymentMethodConfig) => m.enabled && !m.archived;
+
+/** Shown methods that take this currency, in configured order. */
 export function methodsFor(all: readonly PaymentMethodConfig[], currency: Currency): PaymentMethodConfig[] {
-  return all.filter((m) => m.enabled && m.currencies.includes(currency));
+  return all.filter((m) => isShown(m) && m.currencies.includes(currency));
 }
+
+/** Most methods the list holds (archived ones included). */
+export const MAX_METHODS = 30;
+
+/** Where a logo or QR image may live: the Cloudinary CDN or the built-in /pay-icons (both allowed by the CSP). */
+export const isAllowedImage = (u: string) => /^https:\/\/res\.cloudinary\.com\/[\w-]+\/image\/upload\/[^\s"'<>]+$/.test(u) || /^\/pay-icons\/[a-z0-9-]+\.svg$/.test(u);
 
 /** Fills {ref}, {amount} and {currency} in a method's text. */
 export function fillMethodText(text: string, vars: { ref: string; amount: string; currency: string }): string {
@@ -101,27 +110,40 @@ export function fillMethodText(text: string, vars: { ref: string; amount: string
 
 const line = (max: number) => z.string().trim().max(max, { error: `Keep it under ${max} characters.` });
 
-export const paymentMethodSchema = z.object({
-  key: z
-    .string()
-    .trim()
-    .regex(/^[a-z0-9][a-z0-9-]{0,29}$/, { error: "Keys use lowercase letters, numbers and dashes." }),
-  label: line(40).min(1, { error: "Each method needs a name." }),
-  currencies: z.array(z.enum(CURRENCIES)).min(1, { error: "Pick at least one currency." }),
-  enabled: z.boolean(),
-  steps: z.array(line(200)).max(8).transform((a) => a.filter(Boolean)),
-  fields: z
-    .array(z.object({ label: line(60), value: line(200) }))
-    .max(10)
-    .transform((a) => a.filter((f) => f.label || f.value)),
-  note: line(300),
-  txLabel: line(60).transform((s) => s || "Transaction ID"),
-  warning: line(200),
-});
+export const paymentMethodSchema = z
+  .object({
+    key: z
+      .string()
+      .trim()
+      .regex(/^[a-z0-9][a-z0-9-]{0,29}$/, { error: "Keys use lowercase letters, numbers and dashes." }),
+    label: line(40).min(1, { error: "Each method needs a name." }),
+    currencies: z.array(z.enum(CURRENCIES)).min(1, { error: "Pick at least one currency." }),
+    enabled: z.boolean(),
+    steps: z.array(line(200)).max(8).transform((a) => a.filter(Boolean)),
+    fields: z
+      .array(z.object({ label: line(60), value: line(200), group: line(40).optional() }))
+      .max(40)
+      .transform((a) => a.filter((f) => f.label || f.value).map((f) => (f.group ? f : { label: f.label, value: f.value }))),
+    note: line(300),
+    txLabel: line(60).transform((s) => s || "Transaction ID"),
+    warning: line(200),
+    logoUrl: line(500).optional().refine((u) => !u || isAllowedImage(u), { error: "Pick the logo from the media library or the built-in icons." }),
+    qrUrl: line(500).optional().refine((u) => !u || isAllowedImage(u), { error: "Pick the QR code from the media library." }),
+    link: line(500).optional().refine((u) => !u || /^https:\/\/[^\s"'<>]+$/.test(u), { error: "Pay links start with https://." }),
+    archived: z.boolean().optional(),
+  })
+  /** Empty optional keys are not stored. */
+  .transform(({ logoUrl, qrUrl, link, archived, ...m }): PaymentMethodConfig => ({
+    ...m,
+    ...(logoUrl ? { logoUrl } : {}),
+    ...(qrUrl ? { qrUrl } : {}),
+    ...(link ? { link } : {}),
+    ...(archived ? { archived: true } : {}),
+  }));
 
 export const paymentMethodsSchema = z
   .array(paymentMethodSchema)
-  .max(12, { error: "Use at most 12 methods." })
+  .max(MAX_METHODS, { error: `Use at most ${MAX_METHODS} methods.` })
   .superRefine((list, ctx) => {
     const seen = new Set<string>();
     for (const m of list) {
@@ -129,3 +151,31 @@ export const paymentMethodsSchema = z
       seen.add(m.key);
     }
   });
+
+/** Details as text: "Label: value" per line; a "# Heading" line starts a group ("Bank info"). */
+export function fieldsToText(fields: PaymentMethodConfig["fields"]): string {
+  const out: string[] = [];
+  for (const f of fields) {
+    if (f.group) out.push(`# ${f.group}`);
+    out.push(`${f.label}: ${f.value}`);
+  }
+  return out.join("\n");
+}
+
+export function textToFields(text: string): PaymentMethodConfig["fields"] {
+  const out: PaymentMethodConfig["fields"] = [];
+  let group = "";
+  for (const raw of text.split("\n")) {
+    const l = raw.trim();
+    if (!l) continue;
+    if (l.startsWith("#")) {
+      group = l.replace(/^#+/, "").trim();
+      continue;
+    }
+    const i = l.indexOf(":");
+    const f = i < 0 ? { label: l, value: "" } : { label: l.slice(0, i).trim(), value: l.slice(i + 1).trim() };
+    out.push(group ? { ...f, group } : f);
+    group = "";
+  }
+  return out;
+}

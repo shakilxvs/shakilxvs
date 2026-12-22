@@ -9,17 +9,10 @@ import { unlockInvoice, type UnlockState } from "@/modules/payments/public-actio
 import type { ProofResponse } from "@/modules/payments/public-schema";
 import { fmt } from "@/modules/site/strings";
 import s from "../pay.module.css";
+import type { PublicMethod as ShownMethod } from "@/modules/payments/payment-page";
 import { PAY_LABEL_DEFAULTS, type PayLabels } from "./pay-labels";
 
-export type ShownMethod = {
-  key: string;
-  label: string;
-  steps: string[];
-  fields: { label: string; value: string }[];
-  note: string;
-  warning: string;
-  txLabel: string;
-};
+export type { PublicMethod as ShownMethod } from "@/modules/payments/payment-page";
 
 function CopyButton({ value, label, L }: { value: string; label: string; L: PayLabels }) {
   const [done, setDone] = useState(false);
@@ -63,6 +56,7 @@ export function MethodTabs({ methods, labels: L = PAY_LABEL_DEFAULTS }: { method
             aria-controls={`${base}-panel`}
             onClick={() => setOn(x.key)}
           >
+            {x.logoUrl ? <MethodLogo src={x.logoUrl} /> : null}
             {x.label}
           </button>
         ))}
@@ -76,23 +70,59 @@ export function MethodTabs({ methods, labels: L = PAY_LABEL_DEFAULTS }: { method
             ))}
           </ol>
         ) : null}
-        {m.fields.length ? (
-          <dl className={s.details} aria-label={L["pay.details_aria"]}>
-            {m.fields.map((f, i) => (
-              <div key={i} className={s.detail}>
-                <dt>{f.label}</dt>
-                <dd>
-                  <span>{f.value}</span>
-                  <CopyButton value={f.value} label={f.label} L={L} />
-                </dd>
-              </div>
-            ))}
-          </dl>
+        {m.link ? (
+          <p style={{ margin: "0 0 16px" }}>
+            <a className="btn bp" href={m.link} target="_blank" rel="noopener noreferrer nofollow">
+              {fmt(L["pay.pay_link"], { method: m.label })}
+            </a>
+          </p>
         ) : null}
+        <div className={m.qrUrl ? s.withQr : undefined}>
+          {groupFields(m.fields).map((g, gi) => (
+            <div key={gi}>
+              {g.title ? <h3 className={s.group}>{g.title}</h3> : null}
+              <dl className={s.details} aria-label={g.title || L["pay.details_aria"]}>
+                {g.fields.map((f, i) => (
+                  <div key={i} className={s.detail}>
+                    <dt>{f.label}</dt>
+                    <dd>
+                      <span>{f.value}</span>
+                      <CopyButton value={f.value} label={f.label} L={L} />
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          ))}
+          {m.qrUrl ? (
+            <figure className={s.qr}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- a fixed-size QR from the media library */}
+              <img src={m.qrUrl} alt={fmt(L["pay.qr_alt"], { method: m.label })} width={168} height={168} loading="lazy" />
+              <figcaption>{L["pay.qr_hint"]}</figcaption>
+            </figure>
+          ) : null}
+        </div>
         {m.note ? <p className={s.note}>{m.note}</p> : null}
       </div>
     </div>
   );
+}
+
+/** A method's logo inside its tab. Decorative: the tab already names the method. */
+function MethodLogo({ src }: { src: string }) {
+  // eslint-disable-next-line @next/next/no-img-element -- tiny logo; Cloudinary or /pay-icons
+  return <img className={s.logo} src={src} alt="" height={18} loading="lazy" />;
+}
+
+/** Splits fields into runs under their `group` heading (a field without one continues the run). */
+function groupFields(fields: ShownMethod["fields"]) {
+  const out: { title: string; fields: ShownMethod["fields"] }[] = [];
+  for (const f of fields) {
+    const last = out.at(-1);
+    if (!last || (f.group && f.group !== last.title)) out.push({ title: f.group ?? "", fields: [f] });
+    else last.fields.push(f);
+  }
+  return out;
 }
 
 function FieldError({ id, msg }: { id: string; msg?: string }) {

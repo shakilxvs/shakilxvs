@@ -381,6 +381,8 @@ describe("shop and pay strings (D-022)", () => {
     "pay.how.reference": ["number"],
     "pay.how.no_methods": ["currency", "email"],
     "pay.copy_aria": ["label"],
+    "pay.pay_link": ["method"],
+    "pay.qr_alt": ["method"],
     "pay.copy_prompt": ["label"],
     "pay.proof.amount": ["currency"],
     "pay.proof.file_selected": ["name"],
