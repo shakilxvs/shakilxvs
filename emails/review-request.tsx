@@ -52,7 +52,7 @@ export default function ReviewRequest({ name, company, senderName, url, expiresO
   const v = { name: name ?? "", company: company ?? "", sender: senderName, expires: expiresOn };
   const heading = reminder ? t("heading_reminder", v) : t(name ? "heading" : "heading_no_name", v);
   return (
-    <EmailLayout preview={t("preview", v)} heading={heading} footerNote={t("footer_note", v)}>
+    <EmailLayout illustration={"review"} preview={t("preview", v)} heading={heading} footerNote={t("footer_note", v)}>
       {paragraphs(t(reminder ? "intro_reminder" : "intro", v)).map((p, i) => (
         <P key={i}>{p}</P>
       ))}

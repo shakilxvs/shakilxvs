@@ -32,7 +32,7 @@ export default function ShopOrderStatus({ name, orderRef, status, line, trackUrl
   const t = copyFor("shop-order-status", TEXT);
   const v = { name, order: orderRef, status, line, line_lower: line.charAt(0).toLowerCase() + line.slice(1) };
   return (
-    <EmailLayout preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
+    <EmailLayout illustration={/ship|dispatch|on its way/i.test(status) ? "shipped" : undefined} preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
       {paragraphs(t("intro", v)).map((p, i) => (
         <P key={i}>{p}</P>
       ))}

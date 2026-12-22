@@ -79,7 +79,7 @@ export default function ApplicationAlert(props: ApplicationAlertProps) {
   const t = copyFor("application-alert", TEXT);
   const v = { name, role, reference };
   return (
-    <EmailLayout signoff={false} preview={t(general ? "preview_general" : "preview", v)} heading={t(general ? "heading_general" : "heading", v)} footerNote={t("footer_note", v)}>
+    <EmailLayout illustration={"applicant"} preview={t(general ? "preview_general" : "preview", v)} heading={t(general ? "heading_general" : "heading", v)} footerNote={t("footer_note", v)}>
       <Facts
         items={[
           [t("label_role"), role],

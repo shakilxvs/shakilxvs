@@ -58,7 +58,7 @@ export default function ApplicationStatusUpdate({ name, role, status, note }: Ap
   const base = { name, role };
   const v = { ...base, heading: t(keys.heading, base) };
   return (
-    <EmailLayout preview={t("preview", v)} heading={v.heading} footerNote={t("footer_note", v)}>
+    <EmailLayout illustration={status === "shortlisted" ? "shortlisted" : undefined} preview={t("preview", v)} heading={v.heading} footerNote={t("footer_note", v)}>
       <P>{t("greeting", v)}</P>
       {paragraphs(t(keys.body, v)).map((p, i) => (
         <P key={i}>{p}</P>

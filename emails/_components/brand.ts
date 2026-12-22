@@ -9,6 +9,8 @@ export const brand = {
   line: "#E6E1F5",
   /** Legacy soft violet panel; emails are plain now and no longer use it. */
   tint: "#EFECFB",
+  /** The light-grey panel behind the one highlighted thing in an email. */
+  panel: "#F5F5F8",
 } as const;
 
 /** Dark palette for clients that honour prefers-color-scheme (Apple Mail, iOS, some Outlook). */
@@ -37,6 +39,7 @@ export const DARK_CSS = `${DARK_MEDIA}{
 .sx-ink{color:${dark.ink}!important}
 .sx-muted{color:${dark.muted}!important}
 .sx-tint{background-color:${dark.tint}!important}
+.sx-hl{background-color:${dark.card}!important;border-color:${dark.violet}!important}
 .sx-link{color:${dark.link}!important}
 .sx-btn{background-color:${dark.violet}!important;color:${brand.ink}!important}
 .sx-rule{border-color:${dark.line}!important}

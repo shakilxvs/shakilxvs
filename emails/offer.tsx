@@ -1,5 +1,5 @@
 import { copyFor, defineCopy, paragraphs } from "./_components/copy";
-import { Cta, EmailLayout, Facts, P, Small } from "./_components/layout";
+import { Cta, EmailLayout, Facts, Highlight, P, Small } from "./_components/layout";
 
 export type OfferProps = {
   name: string;
@@ -41,7 +41,7 @@ export default function Offer({ name, role, startDate, compensation, engagement,
   const t = copyFor("offer", TEXT);
   const v = { name, role, respond_by: respondBy };
   return (
-    <EmailLayout preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
+    <EmailLayout illustration={"offer"} preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
       <P>
         {t("intro_before", v)} <strong>{role}</strong> {t("intro_after", v)}
       </P>
@@ -51,9 +51,9 @@ export default function Offer({ name, role, startDate, compensation, engagement,
           [t("label_engagement"), engagement],
           [t("label_start"), startDate],
           [t("label_compensation"), compensation],
-          [t("label_reply_by"), respondBy],
         ]}
       />
+      {respondBy ? <Highlight label={t("label_reply_by")} value={respondBy} /> : null}
       <Cta href={url}>{t("button", v)}</Cta>
       {paragraphs(t("small", v)).map((p, i) => (
         <Small key={i}>{p}</Small>

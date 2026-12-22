@@ -44,7 +44,7 @@ export default function InquiryAlert(props: InquiryAlertProps) {
   const t = copyFor("inquiry-alert", TEXT);
   const v = { name, company: company ?? "", project: projectType ?? t("no_project") };
   return (
-    <EmailLayout signoff={false} preview={t(company ? "preview" : "preview_no_company", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
+    <EmailLayout illustration={"inquiry"} preview={t(company ? "preview" : "preview_no_company", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
       <Facts
         items={[
           [t("label_from"), name],

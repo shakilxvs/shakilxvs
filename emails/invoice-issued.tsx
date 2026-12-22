@@ -1,7 +1,7 @@
 import { Column, Row, Section, Text } from "@react-email/components";
 import { brand } from "./_components/brand";
 import { copyFor, defineCopy, paragraphs } from "./_components/copy";
-import { Cta, EmailLayout, Facts, P, Quote, RawLink, Small } from "./_components/layout";
+import { Cta, EmailLayout, Highlight, P, Quote, RawLink, Small } from "./_components/layout";
 
 export type InvoiceLine = { description: string; amount: string };
 
@@ -113,19 +113,14 @@ export default function InvoiceIssued(props: InvoiceIssuedProps) {
   const leftToPay = t("label_left_to_pay", v);
   const amountLabel = amountDue && amountDue !== total ? leftToPay : t("label_amount_due", v);
   return (
-    <EmailLayout preview={t("preview", v)} footerNote={t("footer_note", v)}>
+    <EmailLayout illustration={"invoice"} preview={t("preview", v)} footerNote={t("footer_note", v)}>
       <P>{t("greeting", v)}</P>
       {paragraphs(t(intro, v)).map((p, i) => (
         <P key={i}>{p}</P>
       ))}
       {message ? <Quote>{message}</Quote> : null}
 
-      <Facts
-        items={[
-          [amountLabel, due],
-          [t("label_due", v), dueDate],
-        ]}
-      />
+      <Highlight label={amountLabel} value={due} note={`${t("label_due", v)}: ${dueDate}`} />
       <Small>{issueDate ? t("issued", v) : invoiceNumber}</Small>
       <Spacer />
 

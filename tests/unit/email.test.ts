@@ -81,17 +81,20 @@ describe("email templates", () => {
     const props = TEMPLATES[name].component.PreviewProps;
     const { subject, html, text } = await renderTemplate(name, props as never);
 
-    expect(html).toContain("#5B4BC8"); // violet CTA / accents
     expect(html).toContain("#14112B"); // ink text
     expect(html).toContain("background-color:#FFFFFF"); // a plain white page
     expect(html).not.toContain("#FAF8FF"); // no grey canvas
     expect(html).not.toContain("#EFECFB"); // no tinted panels
     expect(html.match(/class="sx-btn"/g)?.length ?? 0).toBeLessThanOrEqual(1); // one button at most
+    expect(html.match(/class="sx-hl"/g)?.length ?? 0).toBeLessThanOrEqual(1); // one highlight at most
+    if (/magic-link|password-reset|security-alert|totp-enabled|subscribe-confirm/.test(name)) expect(html).not.toContain("/email/illus/");
     expect(html).toContain("https://shakilxvs.com/icons/icon-192.png"); // logo mark
     expect(html).toMatch(/<html[^>]*lang="en"/);
     expect(html.length).toBeLessThan(102 * 1024); // Gmail clips larger messages
     for (const part of [subject, html, text]) expect(part).not.toMatch(/ShakilXVS|SHAKILXVS|ShakilXvs/);
     expect(text).toContain("shakilxvs");
+    if (name !== "compose") expect(text).toMatch(/Best regards,\s+Shakil\s+@shakilxvs/);
+    expect(text).not.toContain("Shakil Ahmed\n\nshakilxvs");
     expect(text).not.toMatch(/<[a-z]/i);
 
     expect({ subject, text }).toMatchSnapshot();

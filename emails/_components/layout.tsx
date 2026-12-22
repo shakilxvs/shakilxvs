@@ -21,7 +21,9 @@ import { SITE } from "../../src/lib/site";
 
 /** The footer, sign-off and button-fallback words every email shares (Email → Templates → Shared footer). */
 export const LAYOUT_COPY = defineCopy({
-  signoff_name: { label: "Signed by", default: SITE.founder.name, hint: "Name under the short line at the end of emails to clients and applicants. shakilxvs and the site link follow." },
+  signoff_greeting: { label: "Sign-off", default: "Best regards,", hint: "The line before the name at the end of every email." },
+  signoff_name: { label: "Signed by", default: "Shakil" },
+  signoff_handle: { label: "Handle under the name", default: SITE.handle, hint: "Empty = none." },
   unsubscribe_before: { label: "Before the unsubscribe link", default: "", hint: "Announcements only. Empty = none." },
   unsubscribe: { label: "Unsubscribe link", default: "Unsubscribe" },
   unsubscribe_after: { label: "After the unsubscribe link", default: "", hint: "Announcements only. Empty = none." },
@@ -29,11 +31,12 @@ export const LAYOUT_COPY = defineCopy({
   raw_link: { label: "Under a button", default: "If the button doesn't work, paste this link into your browser:" },
   footer_extra: { label: "Extra footer line", default: "", hint: "Shown in every email, in the small text at the bottom. Empty = none.", multiline: true },
   // Footer lines from Settings and Site → Contact. Off hides the line in emails only, never on the website.
-  show_tagline: { label: "Tagline", default: "on", kind: "switch", hint: "The line after the company name." },
-  show_address: { label: "Address", default: "on", kind: "switch", hint: "City, country and address lines." },
+  // The footer is the reason line, the contact email and Privacy unless the owner turns more on.
+  show_tagline: { label: "Tagline", default: "off", kind: "switch", hint: "Company name and tagline." },
+  show_address: { label: "Address", default: "off", kind: "switch", hint: "City, country and address lines." },
   show_email: { label: "Contact email", default: "on", kind: "switch" },
-  show_phone: { label: "Phone", default: "on", kind: "switch" },
-  show_socials: { label: "Social links", default: "on", kind: "switch" },
+  show_phone: { label: "Phone", default: "off", kind: "switch" },
+  show_socials: { label: "Social links", default: "off", kind: "switch" },
 });
 
 const layoutText = () => copyFor("_layout", LAYOUT_COPY);
@@ -49,11 +52,31 @@ type LayoutProps = {
   /** One-click unsubscribe page (broadcasts). Shown as a footer link. */
   unsubscribeUrl?: string;
   /**
-   * The sign-off at the end: a short line, the sender's name, shakilxvs and the site link.
-   * Off for alerts to the team and for letters that carry their own signature.
+   * The sign-off at the end: a short line, "Best regards,", the name and the handle (Shared
+   * footer). Off only for letters that carry their own saved signature.
    */
   signoff?: boolean;
+  /** A small line drawing above the heading, for the emails where it suits (never security or system email). */
+  illustration?: Illustration;
 };
+
+/** Original line art, drawn in emails/illustrations/*.svg and served as 2x PNG (email clients don't show SVG). */
+export const ILLUSTRATIONS = {
+  applied: "An envelope with a letter and a tick",
+  applicant: "A person next to an application form",
+  shortlisted: "A checklist with a star",
+  interview: "A calendar with a clock",
+  offer: "A signed letter and a pen",
+  welcome: "An open door",
+  review: "A speech bubble with three stars",
+  "review-received": "A rosette with a star",
+  payment: "A receipt with a tick",
+  invoice: "An invoice with a coin",
+  order: "A shopping bag with a tag",
+  shipped: "A parcel on its way",
+  inquiry: "Two speech bubbles",
+} as const;
+export type Illustration = keyof typeof ILLUSTRATIONS;
 
 const muted = { color: brand.muted, textDecoration: "none" } as const;
 const mutedLink = { color: brand.muted, textDecoration: "underline" } as const;
@@ -65,11 +88,20 @@ const mutedLink = { color: brand.muted, textDecoration: "underline" } as const;
  * lines switched off) and Unsubscribe · Privacy. Tables only, inline styles, 600px column, dark
  * mode by class: Gmail, Outlook and Apple Mail all keep it intact.
  */
-export function EmailLayout({ preview, heading, children, footerNote, unsubscribeUrl, signoff = true }: LayoutProps) {
+export function EmailLayout({ preview, heading, children, footerNote, unsubscribeUrl, signoff = true, illustration }: LayoutProps) {
   const origin = siteOrigin();
-  const b = emailBrand();
-  const host = origin.replace(/^https?:\/\//, "");
   const t = layoutText();
+  // The footer switches (saved, or their defaults), so every path renders the same footer.
+  const on = (k: "show_tagline" | "show_address" | "show_email" | "show_phone" | "show_socials") => t(k) !== "off";
+  const site = emailBrand();
+  const b = {
+    ...site,
+    tagline: on("show_tagline") ? site.tagline : "",
+    addressLines: on("show_address") ? site.addressLines : [],
+    email: on("show_email") ? site.email : "",
+    phone: on("show_phone") ? site.phone : "",
+    socials: on("show_socials") ? site.socials : [],
+  };
   const extra = t("footer_extra");
   const contact = [
     b.phone ? (
@@ -108,6 +140,16 @@ export function EmailLayout({ preview, heading, children, footerNote, unsubscrib
               </Column>
             </Row>
           </Section>
+          {illustration ? (
+            <Img
+              src={`${origin}/email/illus/${illustration}.png`}
+              width="200"
+              height="140"
+              alt={ILLUSTRATIONS[illustration]}
+              data-skip-in-text="true"
+              style={{ display: "block", margin: "0 0 20px", border: 0 }}
+            />
+          ) : null}
           {heading ? (
             <Heading as="h1" className="sx-ink" style={{ margin: "0 0 16px", color: brand.ink, fontSize: "20px", lineHeight: "28px", fontWeight: 700 }}>
               {heading}
@@ -117,28 +159,23 @@ export function EmailLayout({ preview, heading, children, footerNote, unsubscrib
           {signoff ? (
             <Section style={{ paddingTop: "16px" }}>
               <Hr className="sx-rule" data-skip-in-text="true" style={{ border: "none", borderTop: `1px solid ${brand.line}`, width: "48px", margin: "0 0 14px" }} />
-              <Text className="sx-ink" style={{ margin: 0, color: brand.ink, fontSize: "15px", lineHeight: "22px", fontWeight: 700 }}>
+              <Text className="sx-ink" style={{ margin: 0, color: brand.ink, fontSize: "16px", lineHeight: "24px" }}>
+                {t("signoff_greeting")}
+              </Text>
+              <Text className="sx-ink" style={{ margin: 0, color: brand.ink, fontSize: "16px", lineHeight: "24px", fontWeight: 700 }}>
                 {t("signoff_name")}
               </Text>
-              <Text className="sx-ink" style={{ margin: 0, color: brand.ink, fontSize: "15px", lineHeight: "22px" }}>
-                {b.company}
-              </Text>
-              <Text style={{ margin: 0, fontSize: "15px", lineHeight: "22px" }}>
-                <Link href={origin} className="sx-link" style={{ color: brand.violet, textDecoration: "none" }}>
-                  {host}
-                </Link>
-              </Text>
+              {t("signoff_handle") ? (
+                <Text className="sx-muted" style={{ margin: 0, color: brand.muted, fontSize: "15px", lineHeight: "22px" }}>
+                  {t("signoff_handle")}
+                </Text>
+              ) : null}
             </Section>
           ) : null}
           <Section style={{ paddingTop: "32px" }}>
             {footerNote ? <Small>{footerNote}</Small> : null}
             {extra ? <Small>{lines(extra.split(/\r?\n/))}</Small> : null}
-            {b.tagline || !signoff ? (
-              <Small>
-                {b.company}
-                {b.tagline ? ` · ${b.tagline}` : null}
-              </Small>
-            ) : null}
+            {b.tagline ? <Small>{`${b.company} · ${b.tagline}`}</Small> : null}
             {b.addressLines.length || contact.length ? (
               <Small>{join([...(b.addressLines.length ? [b.addressLines.join(", ")] : []), ...contact])}</Small>
             ) : null}
@@ -155,11 +192,6 @@ export function EmailLayout({ preview, heading, children, footerNote, unsubscrib
             ) : null}
             <Small>
               {join([
-                signoff ? null : (
-                  <Link key="site" href={origin} className="sx-muted" style={mutedLink}>
-                    {host}
-                  </Link>
-                ),
                 unsubscribeUrl ? (
                   <Fragment key="unsubscribe">
                     {t("unsubscribe_before") ? `${t("unsubscribe_before")} ` : null}
@@ -298,5 +330,28 @@ export function TextLink({ href, children }: { href: string; children: string })
         {children}
       </Link>
     </Text>
+  );
+}
+
+/**
+ * The one thing in an email that must stand out (a reference to keep, an amount due, a deadline),
+ * in a classic way: a thin accent rule on a light-grey panel. At most one per email; routine facts
+ * stay as plain "Label: value" lines.
+ */
+export function Highlight({ label, value, note }: { label: string; value: string; note?: string }) {
+  return (
+    <Section className="sx-hl" style={{ backgroundColor: brand.panel, borderLeft: `3px solid ${brand.violet}`, padding: "14px 18px", margin: "4px 0 20px" }}>
+      <Text className="sx-muted" style={{ margin: 0, color: brand.muted, fontSize: "13px", lineHeight: "20px" }}>
+        {label}
+      </Text>
+      <Text className="sx-ink" style={{ margin: "2px 0 0", color: brand.ink, fontSize: "20px", lineHeight: "28px", fontWeight: 700 }}>
+        {value}
+      </Text>
+      {note ? (
+        <Text className="sx-muted" style={{ margin: "2px 0 0", color: brand.muted, fontSize: "14px", lineHeight: "21px" }}>
+          {note}
+        </Text>
+      ) : null}
+    </Section>
   );
 }
