@@ -1,0 +1,73 @@
+.fig {
+  position: relative;
+  margin: 0;
+}
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.label {
+  font-size: 17px;
+}
+.sub {
+  font-size: 13.5px;
+}
+/* On a phone the drawing shrinks to ~60%: larger label type keeps it readable; the sub line goes. */
+@media (max-width: 640px) {
+  .label {
+    font-size: 24px;
+  }
+  .sub {
+    display: none;
+  }
+}
+
+/* Assemble: the plates start collapsed toward the middle and open once. */
+.ly {
+  animation: assemble var(--d3) var(--ease) both;
+}
+@keyframes assemble {
+  from {
+    transform: translateY(var(--dy));
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
+/* Flow: packets fall down the pipes, start after the plates settle. */
+.pk {
+  animation: flow 2.8s linear infinite;
+  transform-box: view-box;
+}
+@keyframes flow {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  10%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(var(--dy));
+    opacity: 0;
+  }
+}
+.fig[data-paused] .pk {
+  animation-play-state: paused;
+}
+.grid {
+  opacity: 0.9;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ly {
+    animation: none;
+  }
+  .pk {
+    display: none;
+  }
+}

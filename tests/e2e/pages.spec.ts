@@ -97,6 +97,8 @@ test("with reduced motion the showcase is plain tabs", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".hs")).toHaveAttribute("data-mode", "tabs");
   expect(await page.locator(".hs-pin").evaluate((el) => getComputedStyle(el).position)).not.toBe("sticky");
+  // The showcase sits below the hero: bring the tabs on screen first, then measure.
+  await page.getByRole("tab", { name: "Apps" }).scrollIntoViewIfNeeded();
   const y = await page.evaluate(() => window.scrollY);
   await page.getByRole("tab", { name: "Apps" }).click();
   await expect(page.getByRole("tab", { name: "Apps" })).toHaveAttribute("aria-selected", "true");

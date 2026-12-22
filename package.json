@@ -54,6 +54,7 @@
     "eslint-config-next": "^16.5.3",
     "firebase-admin": "^14.7.0",
     "react-email": "^6.11.21",
+    "simple-icons": "^16.41.0",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.23.16",
     "typescript": "^6.0.3",

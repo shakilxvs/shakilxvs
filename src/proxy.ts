@@ -3,6 +3,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { PROTECTED_PREFIXES, buildCsp, matchesPrefix } from "@/lib/security/csp";
 import { SHOP_PREFIX, isShopHost, stripShopPrefix } from "@/modules/shop/urls";
 
+const PORTFOLIO_PAGE = /^\/u\/([a-z][a-z0-9-]{2,29})\/?$/;
+const PORTFOLIO_PROXY_HEADER = "x-portfolio-proxy";
+
 /** Dynamic areas that get the per-request nonce CSP (kept in step with the matcher below). */
 const NONCE_AREAS = ["/admin", "/hub", "/portal", "/account", "/sign-in", "/two-factor", "/forgot-password", "/reset-password"];
 
@@ -17,6 +20,17 @@ const NONCE_AREAS = ["/admin", "/hub", "/portal", "/account", "/sign-in", "/two-
  */
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+
+  // Member portfolios live at <name>.shakilxvs.com (Cloudflare Worker → /u/<name>). On production
+  // the bare /u/<name> page sends visitors there; the Worker's own requests carry its header.
+  const portfolio = pathname.match(PORTFOLIO_PAGE);
+  if (portfolio) {
+    // Same switch as subdomainsLive() in src/modules/portfolio/urls.ts.
+    if (process.env.VERCEL_ENV === "production" && process.env.PORTFOLIO_SUBDOMAINS === "on" && !request.headers.get(PORTFOLIO_PROXY_HEADER)) {
+      return NextResponse.redirect(`https://${portfolio[1]}.shakilxvs.com/`, 308);
+    }
+    return NextResponse.next();
+  }
 
   const shopHost = isShopHost(request.headers.get("host"));
   if (shopHost || request.nextUrl.searchParams.get("shop") === "1") {
@@ -72,6 +86,7 @@ export const config = {
     "/reset-password/:path*",
     "/join/:path*",
     "/shop/:path*",
+    "/u/:path*",
     // Page paths only (no build assets, API routes or files with an extension), on the shop
     // host or with ?shop=1. Literal strings: Next reads this config at build time.
     { source: "/((?!_next/|api/|.*\\.[A-Za-z0-9]+$).*)", has: [{ type: "host", value: "shop\\..+" }] },

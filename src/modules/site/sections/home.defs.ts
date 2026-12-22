@@ -1,3 +1,5 @@
+import { LAYER_KINDS, type LayerKind } from "@/components/tech/layer-kinds";
+import { stackField, stackOf, type StackValue } from "@/modules/tech/fields";
 import type { Field, LinkValue } from "../fields";
 import { defineSection, type SystemPageSeed } from "./types";
 
@@ -25,6 +27,10 @@ export type HomeHeroProps = {
   primary: LinkValue;
   secondary: LinkValue;
   tabs: { label: string; url: string; pastel: number; mock: string }[];
+  layers: { kind: LayerKind; label: string; sub: string; stack: StackValue }[];
+  diagramAlt: string;
+  pauseLabel: string;
+  playLabel: string;
 };
 
 export const homeHero = defineSection<HomeHeroProps>({
@@ -50,6 +56,23 @@ export const homeHero = defineSection<HomeHeroProps>({
         { key: "mock", label: "Illustration", kind: "select", options: HERO_MOCKS },
       ],
     },
+    {
+      key: "layers",
+      label: "Stack drawing",
+      kind: "list",
+      max: 5,
+      itemLabel: "Layer",
+      hint: "The exploded view beside the headline, top layer first. Leave empty to hide it.",
+      fields: [
+        { key: "kind", label: "Drawing", kind: "select", options: LAYER_KINDS },
+        { key: "label", label: "Label", kind: "text", max: 24 },
+        { key: "sub", label: "Detail line", kind: "text", max: 40 },
+        stackField("stack", "Logos on this layer", { max: 6 }),
+      ],
+    },
+    { key: "diagramAlt", label: "Drawing description (for screen readers)", kind: "textarea", max: 300, rows: 2 },
+    { key: "pauseLabel", label: "Pause button text", kind: "text", max: 24 },
+    { key: "playLabel", label: "Play button text", kind: "text", max: 24 },
   ],
   defaults: {
     lines: ["We build the", "software your", "business runs on."],
@@ -62,6 +85,17 @@ export const homeHero = defineSection<HomeHeroProps>({
       { label: "AI & automation", url: "support.example.com/inbox", pastel: 4, mock: "support" },
       { label: "Apps", url: "Parcel, iOS and Android", pastel: 6, mock: "parcel" },
     ],
+    layers: [
+      { kind: "channels", label: "Channels", sub: "Social, ads and analytics", stack: stackOf("facebook", "instagram", "tiktok", "whatsapp", "youtube", "googleanalytics") },
+      { kind: "apps", label: "Apps", sub: "Web, iOS and Android", stack: stackOf("react", "nextdotjs", "flutter", "swift") },
+      { kind: "api", label: "API", sub: "Integrations and payments", stack: stackOf("graphql", "nodedotjs", "typescript", "python", "stripe") },
+      { kind: "services", label: "Services", sub: "Servers, queues and the cloud", stack: stackOf("docker", "cloudflare", "vercel") },
+      { kind: "data", label: "Data", sub: "Databases and media", stack: stackOf("postgresql", "redis", "cloudinary") },
+    ],
+    diagramAlt:
+      "An exploded view of a product: channels such as Facebook, Instagram and WhatsApp on top, then web and mobile apps, the API, servers in the cloud, and databases at the base, joined by pipes that carry data between them.",
+    pauseLabel: "Pause",
+    playLabel: "Play",
   },
 });
 
