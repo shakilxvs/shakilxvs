@@ -2,6 +2,7 @@ import { readdirSync } from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { clippedText, pageOverflow } from "./support/clip";
+import { autoConfirm } from "./support/confirm";
 
 /**
  * Every owner-console and team-hub screen, and a client's portal, at a phone, a tablet and a
@@ -62,7 +63,7 @@ async function check(page: Page, url: string, found: string[], mayBeGone = false
  */
 async function longClient(page: Page): Promise<string> {
   const stamp = Date.now().toString(36);
-  page.on("dialog", (d) => void d.accept());
+  await autoConfirm(page);
   await page.goto("/admin/clients/new");
   await page.getByLabel("Name").fill(`Rumana Chowdhury-Rahman ${stamp}`);
   await page.getByLabel("Company").fill(`Rumana Textiles and Garments Manufacturing Limited ${stamp}`);
