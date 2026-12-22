@@ -61,6 +61,9 @@ Sentence case everywhere; no all-caps eyebrows, no monospace labels.
 
 - **Assemble**: the hero drawing collapses, then explodes into place once on load (1.2 s,
   `cubic-bezier(.2,.8,.1,1)`).
+- **Reveal**: headline lines start 0.32 em low and settle into their mask in 450 ms (60 ms stagger);
+  `.rise`/`.up` blocks move up 32 px in 600 ms after 60 ms. Both stay visible from the first frame
+  (no opacity fade), since they sit above the fold and the headline is the LCP. CSS only.
 - **Flow**: packets travel the pipes (2.8 s, linear). A Pause control is always shown; packets stop
   off-screen and are off under `prefers-reduced-motion` (WCAG 2.2.2).
 - **Respond**: hover lifts 4 px in 160–240 ms; focus is a 3 px indigo ring, offset 3 px.

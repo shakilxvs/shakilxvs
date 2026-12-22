@@ -1513,20 +1513,22 @@
     padding-bottom: 0.06em;
     margin-bottom: -0.06em;
   }
+  /* The headline is the LCP element: each line starts only 0.32em low, so it reads from the first frame,
+     and settles into its mask in under half a second. CSS only, no hydration needed. */
   .ln {
     display: block;
-    animation: ln-up var(--d3) var(--ease) both;
+    animation: ln-up 450ms var(--ease) both;
   }
   .lnw:nth-child(2) .ln {
-    animation-delay: 90ms;
+    animation-delay: 60ms;
   }
   .lnw:nth-child(3) .ln {
-    animation-delay: 180ms;
+    animation-delay: 120ms;
   }
-  /* Rise in from below. */
+  /* Rise in from below. Above the fold (hero mocks, team photos), so it moves but never starts hidden. */
   .rise,
   .up {
-    animation: up-in 1000ms var(--ease) 240ms both;
+    animation: up-in 600ms var(--ease) 60ms both;
   }
   .swap {
     animation: swap-in var(--d2) var(--ease) both;
@@ -1540,14 +1542,13 @@
    Animations (no classes, so late-hydrating sections still match their server HTML). */
 @keyframes up-in {
   from {
-    opacity: 0;
-    transform: translateY(80px);
+    transform: translateY(32px);
   }
 }
 
 @keyframes ln-up {
   from {
-    transform: translateY(108%);
+    transform: translateY(0.32em);
   }
 }
 @keyframes menu-in {
