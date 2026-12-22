@@ -55,6 +55,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           </>
         }
       >
+        <Link className="btn bs a-btn" href="/admin/jobs/templates">
+          Form templates
+        </Link>
         <Link className="btn bp a-btn cr-new" href="/admin/jobs/new">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 5v14M5 12h14" />

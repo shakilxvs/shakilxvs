@@ -4,7 +4,7 @@ import { EmptyState, PageHead, fmtDate } from "@/components/admin/ui";
 import { requireAdmin } from "@/modules/admin/context";
 import { adminListForms } from "@/modules/recruitment/applications-admin";
 
-export const metadata: Metadata = { title: "Application forms" };
+export const metadata: Metadata = { title: "Forms" };
 
 export default async function Page() {
   const { db } = await requireAdmin("/admin/forms");
@@ -12,9 +12,17 @@ export default async function Page() {
   return (
     <>
       <PageHead
-        title="Application forms"
-        lead="Every role has its own form, edited on the role’s Application form tab under Careers. This list shows them all, plus spare forms you can copy from."
+        title="Forms"
+        lead={
+          <>
+            Every form saved on the site. Job application forms live in <Link href="/admin/jobs">Careers</Link>: build a role&apos;s form on its Application form tab, and keep
+            reusable ones in <Link href="/admin/jobs/templates">Form templates</Link>.
+          </>
+        }
       >
+        <Link className="btn bs a-btn" href="/admin/jobs/templates">
+          Form templates
+        </Link>
         <Link className="btn bp a-btn" href="/admin/forms/new">
           New form
         </Link>
@@ -36,14 +44,22 @@ export default async function Page() {
                 {rows.map((r) => (
                   <tr key={r.id}>
                     <td>
-                      <Link href={`/admin/forms/${r.id}`}>{r.name}</Link>
+                      <Link href={r.template ? `/admin/jobs/templates/${r.id}` : `/admin/forms/${r.id}`}>{r.name}</Link>
                       {r.description ? <span className="a-sub">{r.description}</span> : null}
                     </td>
                     <td>{r.fields}</td>
-                    <td>{r.jobs.length ? r.jobs.join(", ") : <span className="a-hint">No roles</span>}</td>
+                    <td>
+                      {r.template ? (
+                        <span className="a-hint">Template for any role</span>
+                      ) : r.jobs.length ? (
+                        r.jobs.join(", ")
+                      ) : (
+                        <span className="a-hint">No roles</span>
+                      )}
+                    </td>
                     <td>
                       <span className="a-pill" data-tone={r.status === "active" ? "ok" : undefined}>
-                        {r.status === "active" ? "Active" : "Archived"}
+                        {r.template ? (r.status === "active" ? "Published" : "Unpublished") : r.status === "active" ? "Active" : "Archived"}
                       </span>
                     </td>
                     <td>{fmtDate(r.updatedAt)}</td>

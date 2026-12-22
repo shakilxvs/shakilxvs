@@ -1,4 +1,5 @@
 import type { AnswerSnapshot } from "@/lib/db/schema";
+import { compoundText } from "./form-schema";
 
 /** One answer as plain text (admin view and CSV). Files are their names; nothing is linked. */
 export function answerText(a: AnswerSnapshot): string {
@@ -6,6 +7,8 @@ export function answerText(a: AnswerSnapshot): string {
   // A checkbox question ("I can work weekends"): ticked or not.
   if (a.type === "consent") return a.value ? "Yes" : "No";
   if (Array.isArray(a.value)) return a.value.join(", ");
+  // An address or an amount: its parts in one line.
+  if (typeof a.value === "object") return compoundText(a.type, a.value);
   return String(a.value);
 }
 

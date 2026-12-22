@@ -24,7 +24,7 @@ test("build the role's application form in its editor", async ({ page }) => {
 
   // A required single choice.
   await builder.getByRole("button", { name: "Add a field" }).click();
-  await builder.getByRole("group", { name: "Add a field" }).getByRole("button", { name: /^Single choice/ }).click();
+  await builder.getByRole("group", { name: "Add a field" }).getByRole("button", { name: /^Choice buttons/ }).click();
   await builder.getByLabel("Question", { exact: true }).fill("Main tool");
   await builder.getByLabel("Choice 1", { exact: true }).fill("After Effects");
   await builder.getByLabel("Choice 2", { exact: true }).fill("Rive");

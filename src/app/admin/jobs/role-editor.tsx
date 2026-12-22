@@ -12,7 +12,7 @@ import { FormBuilder, type BuilderField, type CopySource } from "@/components/ad
 import type { ApplicationStage, SeoFields as SeoValue } from "@/lib/db/schema";
 import type { ActionState } from "@/modules/admin/state";
 import { saveJob } from "@/modules/recruitment/admin-actions";
-import { detachRoleForm, saveRoleForm } from "@/modules/recruitment/forms-actions";
+import { detachRoleForm, saveFormTemplate, saveRoleForm } from "@/modules/recruitment/forms-actions";
 import { ROLE_VIEW_LABELS, statusWords, type RoleView } from "@/modules/recruitment/role-status";
 import { BOARD_STAGES, CLOSED_STAGES, STAGE_LABELS } from "@/modules/recruitment/stages";
 
@@ -127,6 +127,11 @@ export function RoleEditor({
   const [tab, setTab] = useState<Tab>(initialTab);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const id = useId();
+  // A new role's questions are built before it exists and saved with its first save.
+  const [startFields, setStartFields] = useState<BuilderField[]>(form.fields);
+  const [formError, setFormError] = useState<string>();
+  const [saving, setSaving] = useState(false);
+  const formDomId = `${id}-role`;
 
   const choose = (next: Tab, focus = false) => {
     setTab(next);
@@ -139,9 +144,11 @@ export function RoleEditor({
   };
 
   const onState = (s: ActionState) => {
+    setFormError(s.status === "error" ? s.fieldErrors?.startFields : undefined);
     if (s.status !== "error") return;
     const keys = Object.keys(s.fieldErrors ?? {});
     if (keys.some((k) => DETAIL_FIELDS.has(k) || k.startsWith("seo"))) setTab("details");
+    else if (keys.includes("startFields")) setTab("form");
   };
 
   const statusPill = view ? (
@@ -156,7 +163,10 @@ export function RoleEditor({
     <div className="re">
       {created ? (
         <div className="a-banner re-created" data-tone="ok" role="status">
-          <span>Role created as a draft, with the Standard application form.</span>
+          <span>
+            Role created {v.status === "published" ? "and open for applications" : "as a draft"}, with {form.fields.length} question
+            {form.fields.length === 1 ? "" : "s"} on its application form.
+          </span>
           <button type="button" className="btn bs a-btn a-btn-sm" onClick={() => choose("form", true)}>
             Edit the form
           </button>
@@ -190,15 +200,16 @@ export function RoleEditor({
               }}
             >
               {t.label}
-              {count !== null && !isNew ? <span className="re-count">{count}</span> : null}
+              {t.id === "form" && isNew ? <span className="re-count">{startFields.length}</span> : count !== null && !isNew ? <span className="re-count">{count}</span> : null}
             </button>
           );
         })}
         <span className="re-status">{statusPill}</span>
       </div>
 
-      <EditorForm key={detailsKey} action={saveJob} aria-label={isNew ? "New role" : `Edit ${v.title}`} onState={onState}>
+      <EditorForm key={detailsKey} id={formDomId} action={saveJob} aria-label={isNew ? "New role" : `Edit ${v.title}`} onState={onState} onPending={setSaving}>
         <input type="hidden" name="id" value={v.id} />
+        {isNew ? <input type="hidden" name="startFields" value={JSON.stringify(startFields)} /> : null}
         <div role="tabpanel" id={`${id}-panel-details`} aria-labelledby={`${id}-tab-details`} hidden={tab !== "details"} className="a-stack">
           <DetailsPanel v={v} departments={departments} />
         </div>
@@ -219,11 +230,33 @@ export function RoleEditor({
 
       <div role="tabpanel" id={`${id}-panel-form`} aria-labelledby={`${id}-tab-form`} hidden={tab !== "form"}>
         {isNew ? (
-          <div className="a-card a-empty">
-            <p style={{ margin: "0 0 8px" }}>Save the role once to build its application form.</p>
-            <p className="a-hint" style={{ margin: 0 }}>
-              It starts with the Standard questions (phone, city, CV, a link, start date and a short note). Change anything after saving.
-            </p>
+          <div className="a-stack">
+            {formError ? (
+              <p className="a-banner" data-tone="error" role="alert" style={{ margin: 0 }}>
+                {formError}
+              </p>
+            ) : null}
+            <FormBuilder
+              fields={form.fields}
+              sources={sources}
+              role={v.title || "this role"}
+              labels={labels}
+              onSaveTemplate={(name, fields) => saveFormTemplate({ name, fields })}
+              staged={{
+                onChange: setStartFields,
+                note: "saved with the role",
+                actions: (
+                  <>
+                    <SubmitButton intent="save" variant="bs" form={formDomId} busy={saving}>
+                      Save draft
+                    </SubmitButton>
+                    <SubmitButton intent="publish" form={formDomId} busy={saving}>
+                      Save and open
+                    </SubmitButton>
+                  </>
+                ),
+              }}
+            />
           </div>
         ) : (
           <RoleFormPanel jobId={v.id} title={v.title} form={form} sources={sources} labels={labels} />
@@ -470,6 +503,7 @@ function RoleFormPanel({ jobId, title, form, sources, labels }: { jobId: string;
         notice={saved}
         onSaved={setSaved}
         onSave={(fields) => saveRoleForm(jobId, { fields })}
+        onSaveTemplate={(name, fields) => saveFormTemplate({ name, fields })}
       />
     </div>
   );
