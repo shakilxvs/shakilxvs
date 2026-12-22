@@ -54,7 +54,7 @@ export function NewsletterForm({ labels = DEFAULT_LABELS }: { labels?: Newslette
           placeholder={labels.placeholder}
           maxLength={200}
           aria-invalid={err?.fieldErrors?.email ? true : undefined}
-          className="min-h-[48px] min-w-0 flex-1 basis-[200px] rounded-full border-0 bg-deep2 px-5 text-base text-on-deep shadow-[inset_0_0_0_1.5px_var(--deep-line)] placeholder:text-on-deep2 focus-visible:shadow-[inset_0_0_0_2px_var(--lilac)]"
+          className="min-h-[48px] min-w-0 flex-1 basis-[200px] rounded-[var(--r1)] border-0 bg-deep2 px-4 text-base text-on-deep shadow-[inset_0_0_0_1.5px_var(--deep-line)] placeholder:text-on-deep2 focus-visible:shadow-[inset_0_0_0_2px_var(--lilac)]"
         />
         <button type="submit" className="btn bl" disabled={pending} style={{ minHeight: 48 }}>
           {pending ? labels.sending : labels.submit}
