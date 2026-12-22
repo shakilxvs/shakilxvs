@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumbLd, organizationLd } from "@/lib/seo/jsonld";
 import { SITE } from "@/lib/site";
+import { getSocialProfiles } from "@/modules/settings";
 import { CmsPage, cmsMetadata } from "@/modules/site/cms-page";
 import { renderers } from "@/modules/site/sections/about.render";
 
@@ -14,7 +15,8 @@ export function generateMetadata(): Promise<Metadata> {
 }
 
 /** About: sections, copy and order come from the page builder (Admin → Pages → About). */
-export default function AboutPage() {
+export default async function AboutPage() {
+  const sameAs = (await getSocialProfiles()).map((p) => p.href);
   return (
     <CmsPage
       slug="about"
@@ -22,7 +24,7 @@ export default function AboutPage() {
       before={
         <JsonLd
           data={[
-            organizationLd(),
+            organizationLd(sameAs),
             breadcrumbLd([
               { name: "Home", path: "/" },
               { name: "About", path: "/about" },

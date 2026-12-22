@@ -146,6 +146,94 @@ shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
 }
 `;
 
+exports[`email templates > contact-alert renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "New business partnership: Ayesha Rahman (Northwind)",
+  "text": "shakilxvs
+
+New inquiry: Business partnership
+
+From
+
+Ayesha Rahman
+
+Email
+
+ayesha@example.com
+
+Company
+
+Northwind
+
+Kind of partnership
+
+Referral
+
+Company website
+
+https://northwind.example/
+
+We run a small design agency and often need a build partner for Shopify stores.
+
+Open in admin https://shakilxvs.com/admin/inquiries/preview
+
+Admin alert. Reply to this email to answer the sender directly.
+
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+}
+`;
+
+exports[`email templates > contact-received renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "We have your support request | shakilxvs",
+  "text": "shakilxvs
+
+Thanks, Ayesha. We have your support request.
+
+A real person reads every support request. We'll look into it and reply as soon as we can, sooner for anything marked urgent.
+
+Topic
+
+Existing project support
+
+Reference
+
+CO-1A2B3C4D
+
+Website or app address
+
+https://example.com/
+
+Urgency
+
+Normal
+
+If you have screenshots or more detail, reply to this email and keep the reference in the subject.
+
+shakilxvs works from Dhaka (UTC+6), Sunday to Thursday.
+
+You're getting this because you sent a support request on shakilxvs.com.
+
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+}
+`;
+
 exports[`email templates > inquiry-alert renders on-brand HTML and a plain-text version 1`] = `
 {
   "subject": "New brief: Ayesha Rahman (Northwind)",

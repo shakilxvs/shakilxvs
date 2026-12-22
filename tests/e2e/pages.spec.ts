@@ -17,6 +17,7 @@ const ROUTES = [
   "/log",
   "/log/tKnWNOllPlSGBzUab6IE",
   "/contact",
+  "/contact/partnership",
   "/privacy",
   "/terms",
 ];
@@ -164,6 +165,16 @@ test("contact brief validates each step before moving on", async ({ page }) => {
   await expect(page.getByText("Pick the closest option, or Not sure yet.")).toBeVisible();
 });
 
+test("footer and the contact page link the social profiles", async ({ page }) => {
+  await page.goto("/contact");
+  const footer = page.getByRole("contentinfo").getByRole("list", { name: "Social profiles" });
+  await expect(footer.getByRole("link", { name: /GitHub/ })).toHaveAttribute("href", "https://github.com/shakilxvs");
+  await expect(footer.getByRole("link").first()).toHaveAttribute("rel", "me noopener");
+  const section = page.getByRole("region", { name: "Find us elsewhere" });
+  await expect(section.getByRole("link")).toHaveCount(await footer.getByRole("link").count());
+  await expect(section.getByRole("link", { name: /LinkedIn/ })).toHaveAttribute("rel", "me noopener");
+});
+
 test("SEO files are served", async ({ request }) => {
   const sitemap = await request.get("/sitemap.xml");
   expect(sitemap.ok()).toBe(true);
@@ -192,7 +203,7 @@ test("home publishes Organization JSON-LD", async ({ page }) => {
 });
 
 // Accessibility: no serious or critical axe violations, in light and dark.
-for (const route of ["/", "/services", "/work", "/contact", "/careers", "/log", "/insights"]) {
+for (const route of ["/", "/services", "/work", "/contact", "/contact/partnership", "/contact/project-support", "/careers", "/log", "/insights"]) {
   for (const scheme of ["light", "dark"] as const) {
     test(`${route} passes axe in ${scheme}`, async ({ page, isMobile }) => {
       test.skip(isMobile, "desktop is enough for axe");

@@ -56,7 +56,7 @@ export function SettingsForm({ v, updatedAt }: { v: SiteSettings; updatedAt?: st
               <PairsField
                 name="socials"
                 label="Links"
-                hint="The studio's social profiles, in this order."
+                hint="The studio's profiles, in this order. Shown in the footer, the Social presence block, the email footer and search results. Only https links show as profiles; with none, the built-in list is used."
                 defaultValue={v.socials.map((s) => ({
                   title: s.label,
                   text: s.href,

@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { BriefForm } from "@/app/(site)/contact/brief-form";
 import { BRIEF_LABEL_KEYS } from "@/app/(site)/contact/brief-labels";
+import { ContactPanel } from "@/app/(site)/contact/contact-panel";
 import s from "@/app/(site)/contact/contact.module.css";
 import { ArrowIcon } from "@/components/ui/icons";
 import { pastel } from "@/components/ui/pastel";
@@ -36,7 +36,7 @@ const Main: SectionComponent<ContactMainProps> = async ({ props: p, ctx }) => {
         </p>
 
         <div className={s.grid}>
-          <BriefForm
+          <ContactPanel
             replyWindow={settings.replyWindow}
             showPlaceholders={slots}
             labels={pick(strings, [...BRIEF_LABEL_KEYS])}

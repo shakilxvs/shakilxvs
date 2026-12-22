@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHead, StatusPill, fmtDate, statusLabel } from "@/components/admin/ui";
 import { requireAdmin } from "@/modules/admin/context";
-import { PROJECT_TYPES } from "@/modules/inquiries";
+import { PROJECT_TYPES, inquiryTypeLabel } from "@/modules/inquiries";
 import { adminGetInquiry, adminListInquiryNotes } from "@/modules/inquiries/admin";
 import { ArchiveControl, NoteForm, StatusControl } from "../inquiry-forms";
 import "../inquiries.css";
@@ -16,6 +16,14 @@ const DETAIL_LABELS: Record<string, string> = {
   budget: "Budget (USD)",
   timeline: "Start",
   deadline: "Deadline",
+  subject: "Subject",
+  partnershipType: "Kind of partnership",
+  companyUrl: "Company website",
+  topic: "Topic",
+  stack: "Current stack",
+  reference: "Reference",
+  projectUrl: "Website or app",
+  urgency: "Urgency",
   consent: "Privacy notice",
 };
 
@@ -71,7 +79,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           </section>
           <section className="a-card" aria-labelledby="inq-brief">
             <div className="a-card-h">
-              <h2 id="inq-brief">Brief</h2>
+              <h2 id="inq-brief">{r.type === "project" ? "Brief" : "Details"}</h2>
             </div>
             {rows.length ? (
               <dl className="a-dl">
@@ -133,7 +141,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               <dd style={{ marginBottom: 10 }}>{r.name}</dd>
               <dt>Email</dt>
               <dd style={{ marginBottom: 10 }}>
-                <a href={`mailto:${r.email}?subject=${encodeURIComponent(`Re: your brief ${r.ref}`)}`}>{r.email}</a>
+                <a href={`mailto:${r.email}?subject=${encodeURIComponent(`Re: your ${r.type === "project" ? "brief" : "message"} ${r.ref}`)}`}>{r.email}</a>
               </dd>
               {r.company ? (
                 <>
@@ -142,7 +150,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 </>
               ) : null}
               <dt>Type</dt>
-              <dd style={{ marginBottom: 10 }}>{statusLabel(r.type)}</dd>
+              <dd style={{ marginBottom: 10 }} data-inquiry-type={r.type}>
+                {inquiryTypeLabel(r.type)}
+              </dd>
               <dt>Source</dt>
               <dd>{r.source === "form" ? "Contact form" : statusLabel(r.source)}</dd>
             </dl>

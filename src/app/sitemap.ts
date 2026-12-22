@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { siteUrl } from "@/lib/site-url";
 import { listPosts } from "@/modules/blog";
+import { SHORT_ROUTES, contactHref } from "@/modules/inquiries/routes";
 import { listLogPosts } from "@/modules/log";
 import { listPersonHandles } from "@/modules/people";
 import { listProjects } from "@/modules/projects";
@@ -52,6 +53,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     : [];
   return [
     ...STATIC.map((s) => ({ url: `${base}${s.path}`, priority: s.priority, changeFrequency: s.changeFrequency })),
+    ...SHORT_ROUTES.map((r) => ({ url: `${base}${contactHref(r.slug)}`, priority: 0.5, changeFrequency: "yearly" as const })),
     ...practices.filter(indexable).map((p) => ({ url: `${base}/services/${p.slug}`, priority: 0.8 })),
     ...projects.filter(indexable).map((p) => ({ url: `${base}/work/${p.slug}`, priority: 0.7 })),
     ...posts.filter(indexable).map((p) => ({ url: `${base}/insights/${p.slug}`, lastModified: p.updatedAt ?? p.publishedAt, priority: 0.7 })),

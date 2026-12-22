@@ -2,20 +2,22 @@ import "server-only";
 import { and, asc, count, desc, eq, ilike, isNotNull, isNull, or, type SQL } from "drizzle-orm";
 import { LIST_CAP } from "@/lib/admin-lists";
 import type { Db } from "@/lib/db";
-import { inquiries, inquiryNotes, users, type INQUIRY_STATUSES } from "@/lib/db/schema";
+import { inquiries, inquiryNotes, users, type INQUIRY_STATUSES, type INQUIRY_TYPES } from "@/lib/db/schema";
 
 export type InquiryStatus = (typeof INQUIRY_STATUSES)[number];
+export type InquiryType = (typeof INQUIRY_TYPES)[number];
 
 /** Escapes LIKE wildcards in user input. */
 const likeOf = (q: string) => `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
 /**
  * Admin inbox, newest first. `archived` shows only archived rows (any status); otherwise
- * archived rows are hidden. `q` matches name, email, company or reference.
+ * archived rows are hidden. `type` keeps one contact route. `q` matches name, email, company or reference.
  */
-export async function adminListInquiries(db: Db, opts: { status?: InquiryStatus; archived?: boolean; q?: string } = {}) {
+export async function adminListInquiries(db: Db, opts: { status?: InquiryStatus; type?: InquiryType; archived?: boolean; q?: string } = {}) {
   const where: (SQL | undefined)[] = [opts.archived ? isNotNull(inquiries.archivedAt) : isNull(inquiries.archivedAt)];
   if (opts.status) where.push(eq(inquiries.status, opts.status));
+  if (opts.type) where.push(eq(inquiries.type, opts.type));
   const q = (opts.q ?? "").trim().slice(0, 80);
   if (q) {
     const like = likeOf(q);

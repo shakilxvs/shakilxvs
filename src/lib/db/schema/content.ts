@@ -325,7 +325,8 @@ export const jobs = pgTable(
 
 export const INQUIRY_STATUSES = ["new", "contacted", "proposal", "won", "lost"] as const;
 export const inquiryStatusEnum = pgEnum("inquiry_status", INQUIRY_STATUSES);
-export const INQUIRY_TYPES = ["project", "partnership", "consultation", "support", "general"] as const;
+/** `support` is the older catch-all; new support requests use `client_support` or `project_support`. */
+export const INQUIRY_TYPES = ["project", "partnership", "consultation", "support", "general", "client_support", "project_support"] as const;
 export const inquiryTypeEnum = pgEnum("inquiry_type", INQUIRY_TYPES);
 export const INQUIRY_SOURCES = ["form", "assistant", "manual"] as const;
 export const inquirySourceEnum = pgEnum("inquiry_source", INQUIRY_SOURCES);

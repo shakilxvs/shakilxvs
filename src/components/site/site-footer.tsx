@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
-import { getSiteSettings } from "@/modules/settings/queries";
+import { getSiteSettings, getSocialProfiles } from "@/modules/settings/queries";
 import { getClientPortalOpen } from "@/modules/people/client-portal";
 import { getShopEnabled } from "@/modules/shop/queries";
 import { shopHomeHref } from "@/modules/shop/urls";
@@ -11,15 +11,16 @@ import { NewsletterForm } from "./newsletter-form";
 /**
  * Footer from Admin → Site. The shop link shows only while the admin switch is on, and points
  * at the shop's home. "Client login" shows once a client account exists. The email is
- * Settings → Contact email.
+ * Settings → Contact email. Social profiles come from Settings → Social links (getSocialProfiles).
  */
 export async function SiteFooter() {
-  const [{ footer }, s, settings, shopOn, portalOpen] = await Promise.all([
+  const [{ footer }, s, settings, shopOn, portalOpen, profiles] = await Promise.all([
     getSiteGlobals(),
     getStrings(),
     getSiteSettings(),
     getShopEnabled().catch(() => false),
     getClientPortalOpen().catch(() => false),
+    getSocialProfiles(),
   ]);
   const columns = visibleFooterColumns(footer, shopOn, shopHomeHref(), portalOpen);
   const email = settings.contactEmail;
@@ -38,6 +39,24 @@ export async function SiteFooter() {
               {email}
             </a>
             {footer.tagline ? <p className="m-0 max-w-[44ch] text-[17px] text-on-deep2">{footer.tagline}</p> : null}
+            {profiles.length ? (
+              <ul aria-label="Social profiles" className="m-0 flex list-none flex-wrap gap-x-5 gap-y-1 p-0">
+                {profiles.map((p) => (
+                  <li key={p.href}>
+                    <a
+                      href={p.href}
+                      rel="me noopener"
+                      target="_blank"
+                      data-platform={p.platform}
+                      className="inline-flex min-h-[44px] items-center text-base font-semibold text-on-deep2! no-underline hover:text-on-deep! hover:underline hover:underline-offset-4"
+                    >
+                      {p.label}
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
             {footer.showNewsletter ? (
               <NewsletterForm
                 labels={{

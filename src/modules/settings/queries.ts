@@ -2,6 +2,8 @@ import "server-only";
 import { CONTENT_TAGS, readContent } from "@/modules/content/source";
 import { seedSettings, type SiteSettings } from "./defaults";
 import { dbGetSettings } from "./repo";
+import { socialProfilesFrom, type SocialProfile } from "./social";
+import { SITE } from "@/lib/site";
 
 /** Public site settings (DB row when the database is the content source, else the seed). */
 export function getSiteSettings(): Promise<SiteSettings> {
@@ -30,4 +32,14 @@ export async function getShowPlaceholders(): Promise<boolean> {
 /** True on Vercel production (or when PLACEHOLDERS=off), where placeholders never render. */
 export function placeholdersForcedOff(env: Record<string, string | undefined> = process.env): boolean {
   return env.VERCEL_ENV === "production" || env.PLACEHOLDERS === "off";
+}
+
+/**
+ * The studio's social profiles, in order, from Admin → Settings → Social links; the studio facts
+ * in SITE.socials when none is set (or the settings can't be read). Used by the footer, the
+ * "Social presence" block, Organization JSON-LD `sameAs` and the email footer.
+ */
+export async function getSocialProfiles(): Promise<SocialProfile[]> {
+  const settings = await getSiteSettings().catch(() => null);
+  return socialProfilesFrom(settings?.socials, SITE.socials);
 }
