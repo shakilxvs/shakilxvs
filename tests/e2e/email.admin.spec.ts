@@ -40,7 +40,9 @@ test("compose sends to a seeded record", async ({ page }) => {
 
   await page.goto("/admin/clients/new");
   await page.getByLabel("Name").fill(`Mira ${stamp}`);
-  await page.getByLabel("Billing email").fill(`mira-${stamp}@example.com`);
+  // Its own domain, so the log row below is this test's email (the log keeps only the domain).
+  const domain = `mira-${stamp}.example.com`;
+  await page.getByLabel("Billing email").fill(`mira@${domain}`);
   await page.getByRole("button", { name: "Create client" }).click();
   await expect(page).toHaveURL(/\/admin\/clients\/[0-9a-f-]{36}$/);
 
@@ -53,7 +55,9 @@ test("compose sends to a seeded record", async ({ page }) => {
   await expect(page.getByText(/Sent to Mira/)).toBeVisible();
 
   await page.goto("/admin/email?template=announcement");
-  await expect(page.getByRole("cell", { name: /example\.com/ }).first()).toBeVisible();
+  const sent = page.getByRole("row").filter({ has: page.getByRole("cell", { name: `•••@${domain}`, exact: true }) });
+  await expect(sent).toHaveCount(1);
+  await expect(sent).toContainText("Sent");
 });
 
 test("broadcast to opted-in subscribers runs through the queue", async ({ page }) => {
@@ -89,12 +93,13 @@ test("manual suppression and unsuppress", async ({ page }) => {
   await page.goto("/admin/email/suppressions");
   const form = page.getByRole("form", { name: "Suppress an address" });
   await form.getByLabel("Email address").fill(`blocked-${stamp}@example.org`);
-  await form.getByLabel("Note (optional)").fill("Asked us to stop");
+  const note = `Asked us to stop ${stamp}`;
+  await form.getByLabel("Note (optional)").fill(note);
   await form.getByRole("button", { name: "Suppress" }).click();
   await expect(page.getByText("Suppressed. Only sign-in")).toBeVisible();
   await page.reload();
-  const row = page.getByRole("row", { name: /Asked us to stop/ }).first();
-  await expect(row).toBeVisible();
+  const row = page.getByRole("row", { name: new RegExp(note) });
+  await expect(row).toHaveCount(1);
   await row.getByRole("button", { name: /Unsuppress/ }).click();
   await expect(page.getByText("Removed. This address can receive email again.")).toBeVisible();
 });

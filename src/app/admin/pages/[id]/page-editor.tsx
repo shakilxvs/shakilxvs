@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { setFlash, takeFlash } from "@/components/admin/cms/flash";
+import { setFlash, useFlash } from "@/components/admin/cms/flash";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { errorMap, FieldsEditor } from "@/components/admin/cms/fields-editor";
 import { PageHead, StatusPill } from "@/components/admin/ui";
@@ -62,7 +62,7 @@ export function PageEditor({
     setDirty(page.dirty);
   }
   const [save, setSave] = useState<{ state: "idle" | "saving" | "saved" | "error"; text: string }>({ state: "idle", text: "" });
-  const [notice, setNotice] = useState(() => takeFlash<{ tone: "ok" | "error"; text: string }>(page.id));
+  const [notice, setNotice] = useFlash<{ tone: "ok" | "error"; text: string }>(page.id);
   const [adding, setAdding] = useState(false);
   const [pending, start] = useTransition();
   const [dragId, setDragId] = useState<string | null>(null);
