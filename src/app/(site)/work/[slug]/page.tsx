@@ -58,7 +58,8 @@ export default async function CaseStudyPage({ params }: Props) {
   const challenges = project.challenges ?? [];
   const solutions = project.solutions ?? [];
   const gallery = project.gallery ?? [];
-  const state = project.projectState && !isConcept(project) ? PROJECT_STATE_LABELS[project.projectState] : null;
+  // The "concept" state is an admin marker too: no public page says "concept".
+  const state = project.projectState && project.projectState !== "concept" && !isConcept(project) ? PROJECT_STATE_LABELS[project.projectState] : null;
   const path = `/work/${project.slug}`;
   const practice = practiceName(project.practice);
   const hasBody = project.body.length > 0;
@@ -129,10 +130,12 @@ export default async function CaseStudyPage({ params }: Props) {
             </div>
           ) : null}
           <dl className={s.meta}>
-            <div>
-              <dt>{t["case.client"]}</dt>
-              <dd>{project.client || (concept ? t["case.concept_client"] : "")}</dd>
-            </div>
+            {project.client ? (
+              <div>
+                <dt>{t["case.client"]}</dt>
+                <dd>{project.client}</dd>
+              </div>
+            ) : null}
             {project.industry ? (
               <div>
                 <dt>{t["case.industry"]}</dt>
@@ -161,7 +164,7 @@ export default async function CaseStudyPage({ params }: Props) {
             ) : null}
           </dl>
           <div className={`tile ${s.plate}`}>
-            <BrowserFrame url={hostOf(project.liveUrl, project.client || "studio concept")} className="top rise">
+            <BrowserFrame url={hostOf(project.liveUrl, project.client || project.title)} className="top rise">
               {tall ? (
                 // Keyboard users can focus the region and scroll it with the arrow keys.
                 <div className={s.scroll} tabIndex={0} role="region" aria-label={fmt(t["case.scrollable"], { alt: project.image.alt })}>
