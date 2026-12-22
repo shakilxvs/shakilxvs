@@ -1,21 +1,28 @@
 import { CldImage } from "@/components/ui/cld-image";
 import { pastel, type PastelIndex } from "@/components/ui/pastel";
+import { PracticeGlyph } from "@/components/tech/glyphs";
 import type { ImageRef } from "@/lib/db/schema/content";
 import { getStrings } from "@/modules/site/site-queries";
 import { fmt } from "@/modules/site/strings";
 import s from "../shop.module.css";
 
-/** A product's first photo, or (no photo yet) a pastel tile set with its name (label from Admin → Texts). */
+/**
+ * A product photo cropped to 4:5, or (no photo yet) a pastel tile with the product's name and a
+ * small parcel or file drawing. The label is from Admin → Texts. The frame around it (the dotted
+ * plate) belongs to the card or gallery that places it.
+ */
 export async function ProductMedia({
   image,
   name,
   sizes,
   priority,
+  kind = "physical",
 }: {
   image: ImageRef | undefined;
   name: string;
   sizes: string;
   priority?: boolean;
+  kind?: "physical" | "digital";
 }) {
   if (image) {
     return (
@@ -29,6 +36,7 @@ export async function ProductMedia({
   const t = await getStrings();
   return (
     <div className={`${s.media} ${s.tile} pastel`} style={pastel(n)} role="img" aria-label={fmt(t["shop.media.photo_to_come"], { name })}>
+      <PracticeGlyph kind={kind === "digital" ? "websites" : "commerce"} size={64} className={s.tileGlyph} />
       <span aria-hidden="true">{name}</span>
     </div>
   );

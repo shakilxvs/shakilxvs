@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Honeypot } from "@/components/forms/honeypot";
 import { Turnstile } from "@/components/forms/turnstile";
 import { placeOrderAction, type CheckoutState } from "@/modules/shop/actions";
@@ -9,6 +9,7 @@ import { fmt } from "@/modules/site/strings";
 import { LineThumb, usePricedCart } from "../_components/cart-lines";
 import { CHECKOUT_KEYS, defaultsFor, type CheckoutLabels } from "../_components/labels";
 import { ShopLink } from "../_components/shop-link";
+import { CartSkeleton, EmptyCart } from "../cart/cart-view";
 import s from "../shop.module.css";
 
 const INITIAL: CheckoutState = { status: "idle" };
@@ -46,7 +47,7 @@ function Field({
  * Prices shown here are the server's; the action re-prices and rejects a total that moved.
  * Labels from Admin → Texts.
  */
-export function CheckoutForm({ termsHref, labels: L = DEFAULTS }: { termsHref: string; labels?: CheckoutLabels }) {
+export function CheckoutForm({ termsHref, labels: L = DEFAULTS, art }: { termsHref: string; labels?: CheckoutLabels; art?: ReactNode }) {
   const { lines, hydrated, view, closed } = usePricedCart();
   const [state, formAction, pending] = useActionState(placeOrderAction, INITIAL);
   const [zone, setZone] = useState("");
@@ -59,22 +60,21 @@ export function CheckoutForm({ termsHref, labels: L = DEFAULTS }: { termsHref: s
 
   if (closed) return <p className={s.empty}>{L["shop.closed"]}</p>;
   if (hydrated && !lines.length && (!view || !view.lines.length)) {
-    return (
-      <div className={s.emptyCart}>
-        <p className={s.empty}>{L["shop.cart.empty"]}</p>
-        <ShopLink href="/shop" className="btn bs">
-          {L["shop.cart.back"]}
-        </ShopLink>
-      </div>
-    );
+    return <EmptyCart labels={L} art={art} />;
   }
-  if (!view) return <p className={s.empty} aria-busy="true">{L["shop.cart.checking"]}</p>;
+  if (!view) return <CartSkeleton label={L["shop.cart.checking"]} lines={1} />;
 
   const physical = view.hasPhysical;
   const chosenZone = view.zones.find((z) => z.code === zone);
   const fee = physical ? (chosenZone?.fee ?? 0) : 0;
   const total = view.subtotal + fee;
   const free = total === 0;
+  // Step numbers in the legends (decorative): contact, then address and delivery for parcels, then payment.
+  const step = (n: number) => (
+    <span className={s.step} aria-hidden="true">
+      {n}
+    </span>
+  );
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     // Dispatched by hand so React does not clear the fields if the server asks for a fix.
@@ -102,7 +102,10 @@ export function CheckoutForm({ termsHref, labels: L = DEFAULTS }: { termsHref: s
         ) : null}
 
         <fieldset className={s.coSet}>
-          <legend className={s.coLegend}>{L["shop.checkout.contact"]}</legend>
+          <legend className={s.coLegend}>
+            {step(1)}
+            {L["shop.checkout.contact"]}
+          </legend>
           <Field name="name" label={L["shop.checkout.name"]} autoComplete="name" required error={fe.name} />
           <div className={s.two}>
             <Field
@@ -130,7 +133,10 @@ export function CheckoutForm({ termsHref, labels: L = DEFAULTS }: { termsHref: s
         {physical ? (
           <>
             <fieldset className={s.coSet}>
-              <legend className={s.coLegend}>{L["shop.checkout.address"]}</legend>
+              <legend className={s.coLegend}>
+                {step(2)}
+                {L["shop.checkout.address"]}
+              </legend>
               <Field name="line1" label={L["shop.checkout.line1"]} autoComplete="address-line1" required error={fe.line1} />
               <div className={s.two}>
                 <Field name="area" label={L["shop.checkout.area"]} autoComplete="address-line2" error={fe.area} />
@@ -142,7 +148,10 @@ export function CheckoutForm({ termsHref, labels: L = DEFAULTS }: { termsHref: s
             </fieldset>
 
             <fieldset className={s.coSet} aria-describedby={fe.zone ? "co-zone-err" : undefined}>
-              <legend className={s.coLegend}>{L["shop.checkout.delivery"]}</legend>
+              <legend className={s.coLegend}>
+                {step(3)}
+                {L["shop.checkout.delivery"]}
+              </legend>
               <div className={s.zones}>
                 {view.zones.map((z) => (
                   <label key={z.code} className={s.zone}>
@@ -165,8 +174,21 @@ export function CheckoutForm({ termsHref, labels: L = DEFAULTS }: { termsHref: s
         ) : null}
 
         <fieldset className={s.coSet}>
-          <legend className={s.coLegend}>{L["shop.checkout.payment"]}</legend>
+          <legend className={s.coLegend}>
+            {step(physical ? 4 : 2)}
+            {L["shop.checkout.payment"]}
+          </legend>
           <div className={s.pay}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+              {physical && !free ? (
+                <>
+                  <rect x="2.5" y="6.5" width="19" height="11" rx="2" />
+                  <circle cx="12" cy="12" r="2.6" />
+                </>
+              ) : (
+                <path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14" strokeLinecap="round" />
+              )}
+            </svg>
             <strong>{free ? L["shop.checkout.pay_free_title"] : physical ? L["shop.checkout.pay_cod_title"] : L["shop.checkout.pay_later_title"]}</strong>
             <span className={s.lineSub}>
               {free
@@ -178,10 +200,12 @@ export function CheckoutForm({ termsHref, labels: L = DEFAULTS }: { termsHref: s
           </div>
         </fieldset>
 
-        <label className="field" htmlFor="co-note">
-          {L["shop.checkout.note"]}
-          <textarea id="co-note" name="note" className="input" rows={3} maxLength={500} style={{ padding: "12px 16px" }} />
-        </label>
+        <div className={s.coSet}>
+          <label className={`field ${s.note}`} htmlFor="co-note">
+            {L["shop.checkout.note"]}
+            <textarea id="co-note" name="note" className="input" rows={3} maxLength={500} />
+          </label>
+        </div>
 
         <Honeypot />
         <input type="hidden" name="cart" value={JSON.stringify(view.lines.map((l) => ({ variantId: l.variantId, qty: l.qty })))} />
@@ -220,10 +244,10 @@ export function CheckoutForm({ termsHref, labels: L = DEFAULTS }: { termsHref: s
             <dd>{formatMoney(total, view.currency)}</dd>
           </div>
         </dl>
-        <button type="submit" className="btn bp" style={{ width: "100%" }} disabled={pending}>
+        <button type="submit" className="btn bp" disabled={pending}>
           {pending ? L["shop.checkout.placing"] : free ? L["shop.checkout.submit_free"] : L["shop.checkout.submit"]}
         </button>
-        <p className={s.lineSub}>
+        <p className={s.terms}>
           {L["shop.checkout.terms_before"]} <a href={termsHref}>{L["shop.checkout.terms_link"]}</a>
           {L["shop.checkout.terms_after"]}
         </p>

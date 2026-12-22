@@ -3,7 +3,7 @@ import { defineSection, type SectionDef, type SystemPageSeed } from "./types";
 /** Shop landing (/shop). Products and Drops are edited under Shop; this is the page copy around them. */
 const PAGES = ["shop"] as const;
 
-export type ShopIntroProps = { title: string; lead: string };
+export type ShopIntroProps = { title: string; lead: string; ctaLabel: string };
 
 export const shopIntro = defineSection<ShopIntroProps>({
   type: "shop.intro",
@@ -13,10 +13,12 @@ export const shopIntro = defineSection<ShopIntroProps>({
   fields: [
     { key: "title", label: "Headline", kind: "text", max: 120, required: true },
     { key: "lead", label: "Intro", kind: "textarea", max: 300, rows: 2 },
+    { key: "ctaLabel", label: "Button (jumps to the products)", kind: "text", max: 40, hint: "Leave empty to hide the button." },
   ],
   defaults: {
     title: "Things we make, released in small Drops.",
     lead: "Designed in Dhaka. Pay cash when it arrives; digital files come by email.",
+    ctaLabel: "Shop everything",
   },
 });
 
@@ -33,7 +35,14 @@ export const shopLatest = defineSection<ShopLatestProps>({
   defaults: { readLabel: "Read the Drop" },
 });
 
-export type ShopGridProps = { title: string; dropFilterLabel: string; typeFilterLabel: string; emptyFiltered: string; emptyNone: string };
+export type ShopGridProps = {
+  title: string;
+  dropFilterLabel: string;
+  typeFilterLabel: string;
+  emptyFiltered: string;
+  resetLabel: string;
+  emptyNone: string;
+};
 
 export const shopGrid = defineSection<ShopGridProps>({
   type: "shop.grid",
@@ -45,6 +54,7 @@ export const shopGrid = defineSection<ShopGridProps>({
     { key: "dropFilterLabel", label: "Drop filter name", kind: "text", max: 60 },
     { key: "typeFilterLabel", label: "Type filter name", kind: "text", max: 60 },
     { key: "emptyFiltered", label: "When no product matches the filters", kind: "text", max: 200 },
+    { key: "resetLabel", label: "Button that clears the filters", kind: "text", max: 40 },
     { key: "emptyNone", label: "When there are no products yet", kind: "text", max: 200 },
   ],
   defaults: {
@@ -52,6 +62,7 @@ export const shopGrid = defineSection<ShopGridProps>({
     dropFilterLabel: "Filter by Drop",
     typeFilterLabel: "Filter by type",
     emptyFiltered: "Nothing matches that. Try another Drop or type.",
+    resetLabel: "Show everything",
     emptyNone: "The first Drop is on its way.",
   },
 });

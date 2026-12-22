@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ParcelsDrawing } from "@/components/tech/glyphs";
 import { closedMetadata, shopMetadata } from "@/modules/shop/display";
 import { getShopVisible } from "@/modules/shop/queries";
 import { getStrings } from "@/modules/site/site-queries";
@@ -19,10 +20,12 @@ export default async function CartPage() {
   const t = await getStrings();
   return (
     <section className={`w ${s.page}`} aria-labelledby="cart-h">
-      <h1 id="cart-h" className={s.title}>
-        {t["shop.cart.title"]}
-      </h1>
-      <CartView labels={pick(t, [...CART_VIEW_KEYS])} />
+      <div className={s.pageHead}>
+        <h1 id="cart-h" className={s.title}>
+          {t["shop.cart.title"]}
+        </h1>
+      </div>
+      <CartView labels={pick(t, [...CART_VIEW_KEYS])} art={<ParcelsDrawing className={s.emptyArt} />} />
     </section>
   );
 }

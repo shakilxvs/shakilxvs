@@ -2,8 +2,10 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { CldImage } from "@/components/ui/cld-image";
+import { pastel, type PastelIndex } from "@/components/ui/pastel";
 import { priceCartAction, type PricedCartView } from "@/modules/shop/actions";
 import type { CartLine } from "@/modules/shop/cart";
+import s from "../shop.module.css";
 import { useCart, useHydrated, writeCart } from "./cart-store";
 
 export type CartPricing = { view: PricedCartView | null; closed: boolean; pending: boolean; notices: string[] };
@@ -45,13 +47,24 @@ export function usePricedCart(): CartPricing & { lines: CartLine[]; hydrated: bo
   return { lines, hydrated, view, closed, pending, notices };
 }
 
+/** A line's small photo (or its pastel initial), 4:5. Decorative: the name beside it is the link. */
 export function LineThumb({ image, name }: { image: { path: string; alt: string; width: number; height: number } | null; name: string }) {
   if (!image) {
     return (
-      <span className="pastel" aria-hidden="true" style={{ display: "grid", placeItems: "center", width: 72, height: 90, borderRadius: 12, font: "700 22px/1 var(--font-display)" }}>
+      <span className={`${s.thumb} pastel`} style={pastel(((hash(name) % 6) + 1) as PastelIndex)} aria-hidden="true">
         {name.slice(0, 1)}
       </span>
     );
   }
-  return <CldImage path={image.path} alt="" width={72} height={90} crop="c_fill,ar_4:5,g_auto" style={{ borderRadius: 12, width: 72, height: 90, objectFit: "cover" }} />;
+  return (
+    <span className={s.thumb}>
+      <CldImage path={image.path} alt="" width={76} height={95} crop="c_fill,ar_4:5,g_auto" />
+    </span>
+  );
+}
+
+function hash(text: string): number {
+  let h = 0;
+  for (const c of text) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return h;
 }
