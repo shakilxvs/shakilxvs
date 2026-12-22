@@ -34,6 +34,7 @@
     "@react-email/render": "^2.3.2",
     "ai": "^7.1.17",
     "better-auth": "^1.7.31",
+    "botid": "^1.5.17",
     "drizzle-orm": "^0.45.4",
     "next": "^16.5.3",
     "react": "^19.3.1",
