@@ -96,7 +96,9 @@ test.describe("390px", () => {
     await page.goto("/work/waypoint-dentistry-website");
     const og = await page.locator('meta[property="og:image"]').getAttribute("content");
     expect(og).toMatch(/\/work\/waypoint-dentistry-website\/opengraph-image/);
-    const res = await page.request.get(og!);
+    // The tag is absolute on the site's own origin; fetch the same path from the test server.
+    const { pathname, search } = new URL(og!);
+    const res = await page.request.get(pathname + search);
     expect(res.status()).toBe(200);
     expect(res.headers()["content-type"]).toContain("image/png");
   });

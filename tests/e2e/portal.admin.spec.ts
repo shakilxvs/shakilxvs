@@ -66,6 +66,19 @@ test("invite to portal → accept → the client sees their invoices and project
   // Only their own invoices: the seeded and other test invoices never show.
   await expect(invoices.getByRole("row")).toHaveCount(2);
 
+  // On a phone the portal and its pay page fit the screen (the invoice table scrolls in its own box).
+  await client.setViewportSize({ width: 375, height: 812 });
+  const fits = () => client.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  expect(await fits()).toBe(true);
+  await client.screenshot({ path: test.info().outputPath("portal-375.png"), fullPage: true });
+  // A full page load (plain link): the public pay page keeps its own CSP.
+  await pay.click();
+  await expect(client).toHaveURL(/\/pay\/[a-z2-7]{24}$/);
+  await expect(client.getByText(number).first()).toBeVisible();
+  expect(await fits()).toBe(true);
+  await client.screenshot({ path: test.info().outputPath("pay-375.png"), fullPage: true });
+  await client.goto("/portal");
+
   // 4. The link is single use
   const again = await ctx.newPage();
   await again.goto(invitePath);
