@@ -43,8 +43,9 @@ for (const width of WIDTHS) {
       const row = page.locator("ul.sw").first();
       await expect(row).toHaveCSS("scroll-snap-type", /x mandatory/);
       await expect(row.locator("> li").first()).toHaveCSS("scroll-snap-align", "start");
-      // The live site's host fills the frame's address bar.
-      await expect(page.locator(".wk .bar .url").first()).toHaveText(/\.[a-z]{2,}$/);
+      // A project with a live site shows its host in the address bar (concept projects have none).
+      const hosts = await page.locator(".wk .bar .url").allTextContents();
+      for (const h of hosts) expect(h).toMatch(/^[a-z0-9.-]+\.[a-z]{2,}$/);
       await noSidewaysScroll(page);
     });
 
