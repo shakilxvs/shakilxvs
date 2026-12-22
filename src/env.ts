@@ -55,8 +55,6 @@ const schema = z.object({
   CLOUDINARY_API_KEY: z.string().min(1).optional(),
   CLOUDINARY_API_SECRET: z.string().min(1).optional(),
   CLOUDINARY_UPLOAD_FOLDER: z.string().regex(/^[a-z0-9_\-/]+$/i).default("site"),
-  /** HMAC key for /api/work/cron (a Cloudflare Worker cron calls it for reminders finer than daily). */
-  WORK_CRON_SECRET: z.string().min(32, { error: "WORK_CRON_SECRET must be at least 32 characters" }).optional(),
   /** Google sign-in (optional; both or neither). Without them the Google button is hidden. */
   GOOGLE_CLIENT_ID: z.string().min(1).optional(),
   GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { AnswerSnapshot, FieldConfig, FieldType } from "@/lib/db/schema";
+import type { AnswerSnapshot, FieldConfig, FieldType, ShowIf } from "@/lib/db/schema";
 import { t } from "@/modules/site/strings";
 
 /**
@@ -16,13 +16,31 @@ export const FIELD_TYPE_LABELS: Record<FieldType, string> = {
   email: "Email",
   phone: "Phone",
   url: "Link",
-  select: "Single choice",
-  multiselect: "Multiple choice",
   number: "Number",
   date: "Date",
+  select: "Single choice",
+  dropdown: "Dropdown",
+  multiselect: "Multiple choice",
+  yesno: "Yes or no",
+  consent: "Checkbox",
+  rating: "Rating scale",
   file: "File upload",
-  consent: "Checkbox (consent)",
+  section: "Heading and text",
 };
+
+/** Types whose answers are picked from a list (they need choices). */
+export const CHOICE_TYPES: readonly FieldType[] = ["select", "dropdown", "multiselect"];
+export const isChoice = (t: FieldType) => CHOICE_TYPES.includes(t);
+/** Questions another question can depend on ("show only when..."). */
+export const CONDITION_SOURCES: readonly FieldType[] = ["select", "dropdown", "multiselect", "yesno", "consent"];
+export const YES_NO = ["Yes", "No"] as const;
+
+/** Default width: short single-line answers share a row; everything else takes the full row. */
+export function fieldWidth(f: { type: FieldType; config?: FieldConfig }): "full" | "half" {
+  if (f.type === "section" || f.type === "textarea" || f.type === "file") return "full";
+  if (f.config?.width) return f.config.width;
+  return ["text", "email", "phone", "url", "number", "date", "dropdown"].includes(f.type) ? "half" : "full";
+}
 
 /** One question, as stored in form_fields (without row ids and timestamps). */
 export type FormFieldDef = {
@@ -50,23 +68,69 @@ export type UploadRef = {
 };
 
 export const MAX_FILE_MB = 10;
-export const MAX_FIELDS = 30;
+export const MAX_FILES = 10;
+export const MAX_FIELDS = 50;
 
-/** File kinds per `accept` setting: extensions Cloudinary will take, and MIME types for the picker. */
-export const FILE_KINDS = {
-  documents: { formats: ["pdf", "doc", "docx"], mime: ".pdf,.doc,.docx,application/pdf", label: "PDF or Word" },
-  images: { formats: ["jpg", "jpeg", "png", "webp"], mime: "image/jpeg,image/png,image/webp", label: "JPG, PNG or WebP" },
-  any: { formats: ["pdf", "doc", "docx", "jpg", "jpeg", "png", "webp", "zip"], mime: ".pdf,.doc,.docx,.zip,image/jpeg,image/png,image/webp", label: "PDF, Word, ZIP or an image" },
+/** File types an upload question can accept. Extensions are what Cloudinary is told to allow. */
+export const FILE_GROUPS = {
+  pdf: { formats: ["pdf"], label: "PDF" },
+  word: { formats: ["doc", "docx"], label: "Word" },
+  images: { formats: ["jpg", "jpeg", "png", "webp"], label: "images" },
+  slides: { formats: ["ppt", "pptx"], label: "PowerPoint" },
+  sheets: { formats: ["xls", "xlsx", "csv"], label: "spreadsheets" },
+  text: { formats: ["txt"], label: "text files" },
+  zip: { formats: ["zip"], label: "ZIP" },
 } as const;
+export type FileGroup = keyof typeof FILE_GROUPS;
+export const FILE_GROUP_KEYS = Object.keys(FILE_GROUPS) as FileGroup[];
+/** Every extension an applicant upload may ever have. */
+export const ALL_FILE_FORMATS: readonly string[] = [...new Set(FILE_GROUP_KEYS.flatMap((g) => FILE_GROUPS[g].formats))];
+
+/** The older `accept` setting, as file groups. */
+export const FILE_KINDS = {
+  documents: { groups: ["pdf", "word"] },
+  images: { groups: ["images"] },
+  any: { groups: ["pdf", "word", "zip", "images"] },
+} as const satisfies Record<string, { groups: readonly FileGroup[] }>;
 export type FileKind = keyof typeof FILE_KINDS;
 
-export function fileKind(config: FieldConfig): FileKind {
-  return config.accept && config.accept in FILE_KINDS ? config.accept : "documents";
+/** The file groups a question accepts (new `types`, else the older `accept`, else PDF and Word). */
+export function fileGroups(config: FieldConfig): FileGroup[] {
+  const picked = (config.types ?? []).filter((g): g is FileGroup => g in FILE_GROUPS);
+  if (picked.length) return FILE_GROUP_KEYS.filter((g) => picked.includes(g));
+  const kind = config.accept && config.accept in FILE_KINDS ? config.accept : "documents";
+  return [...FILE_KINDS[kind].groups];
 }
+
+/** Extensions a question accepts, e.g. ["pdf", "doc", "docx"]. */
+export function fileFormats(config: FieldConfig): string[] {
+  return fileGroups(config).flatMap((g) => [...FILE_GROUPS[g].formats]);
+}
+
+/** "PDF or Word", "PDF, Word or images". */
+export function fileTypesLabel(config: FieldConfig): string {
+  const labels = fileGroups(config).map((g) => FILE_GROUPS[g].label);
+  return labels.length > 1 ? `${labels.slice(0, -1).join(", ")} or ${labels.at(-1)}` : (labels[0] ?? "");
+}
+
+/** The picker's `accept` attribute. */
+export const fileAccept = (config: FieldConfig) => fileFormats(config).map((f) => `.${f}`).join(",");
 
 export function fileMaxMb(config: FieldConfig): number {
   const mb = Number(config.maxMb ?? MAX_FILE_MB);
   return Number.isFinite(mb) && mb > 0 ? Math.min(MAX_FILE_MB, mb) : MAX_FILE_MB;
+}
+
+export function fileMaxCount(config: FieldConfig): number {
+  const n = Math.floor(Number(config.maxFiles ?? 1));
+  return Number.isFinite(n) && n >= 1 ? Math.min(MAX_FILES, n) : 1;
+}
+
+/** Rating scale ends (1 to 5 unless set). */
+export function ratingRange(config: FieldConfig): { min: number; max: number } {
+  const min = config.min === 0 ? 0 : 1;
+  const max = Math.min(10, Math.max(min + 1, Math.floor(Number(config.max ?? 5)) || 5));
+  return { min, max };
 }
 
 /** Questions used when a role has no form of its own. */
@@ -75,7 +139,7 @@ export const DEFAULT_FIELDS: FormFieldDef[] = [
     key: "cv",
     type: "file",
     label: "CV",
-    help: "PDF or Word, up to 10 MB. Only the hiring team can open it.",
+    help: "Only the hiring team can open it.",
     required: true,
     options: [],
     config: { accept: "documents", maxMb: 10 },
@@ -115,6 +179,60 @@ export function keyFromLabel(label: string): string {
       .slice(0, 40)
       .replace(/-+$/g, "") || "question"
   );
+}
+
+// ---------------------------------------------------------------- conditions
+
+/** Does an answer (its picked values) meet a condition? */
+export function conditionMet(c: ShowIf, values: string[]): boolean {
+  switch (c.op) {
+    case "is":
+      return c.value !== undefined && values.includes(c.value);
+    case "is_not":
+      return c.value === undefined || !values.includes(c.value);
+    case "answered":
+      return values.length > 0;
+    case "empty":
+      return values.length === 0;
+  }
+}
+
+/**
+ * The questions an applicant sees, in order, given their answers so far. A question whose
+ * condition points at a hidden or later question is hidden too.
+ */
+export function visibleFields(fields: FormFieldDef[], read: (key: string) => string[]): FormFieldDef[] {
+  const shown = new Set<string>();
+  const out: FormFieldDef[] = [];
+  for (const f of fields) {
+    const c = f.config?.showIf;
+    if (c && !(shown.has(c.field) && conditionMet(c, read(c.field)))) continue;
+    shown.add(f.key);
+    out.push(f);
+  }
+  return out;
+}
+
+/** Picked values of a question in submitted form data (blank values dropped). */
+export function rawValues(fd: FormData, key: string): string[] {
+  return fd
+    .getAll(fieldName(key))
+    .map((v) => (typeof v === "string" ? v.trim() : ""))
+    .filter(Boolean);
+}
+
+/** The questions to check and store for a submission: the visible ones, without headings. */
+export function askedFields(fields: FormFieldDef[], fd: FormData): FormFieldDef[] {
+  return visibleFields(fields, (k) => rawValues(fd, k)).filter((f) => f.type !== "section");
+}
+
+/** A condition in words, for the builder ("Show when “Gender” is Female"). */
+export function describeCondition(c: ShowIf, source?: { label: string; type: FieldType }): string {
+  const label = source ? `“${source.label || "Untitled"}”` : "a question that no longer exists";
+  if (source?.type === "consent") return c.op === "empty" ? `${label} is not ticked` : `${label} is ticked`;
+  if (c.op === "answered") return `${label} is answered`;
+  if (c.op === "empty") return `${label} is left blank`;
+  return `${label} ${c.op === "is" ? (source?.type === "multiselect" ? "includes" : "is") : source?.type === "multiselect" ? "doesn't include" : "is not"} ${c.value ?? ""}`;
 }
 
 // ---------------------------------------------------------------- applicant answers
@@ -192,9 +310,24 @@ export function answerSchema(f: FormFieldDef, opts: { uploads: boolean; copy?: A
       const s = z.string().trim().max(30);
       return f.required ? s.min(1, { error: m.required }).pipe(n) : z.preprocess(blankToNull, n.nullable().default(null));
     }
-    case "select": {
+    case "select":
+    case "dropdown": {
       const choice = z.enum(f.options as [string, ...string[]], { error: m.m("select") });
       return f.required ? choice : z.preprocess(blankToNull, choice.nullable().default(null));
+    }
+    case "yesno": {
+      const choice = z.enum(YES_NO, { error: m.m("select") });
+      return f.required ? choice : z.preprocess(blankToNull, choice.nullable().default(null));
+    }
+    case "rating": {
+      const { min, max } = ratingRange(c);
+      const n = z.coerce
+        .number<string>({ error: m.m("rating", { min, max }) })
+        .int({ error: m.m("rating", { min, max }) })
+        .min(min, { error: m.m("rating", { min, max }) })
+        .max(max, { error: m.m("rating", { min, max }) });
+      const s = z.string().trim().max(3);
+      return f.required ? s.min(1, { error: m.required }).pipe(n) : z.preprocess(blankToNull, n.nullable().default(null));
     }
     case "multiselect": {
       const choice = z.enum(f.options as [string, ...string[]], { error: m.m("multiselect") });
@@ -209,17 +342,23 @@ export function answerSchema(f: FormFieldDef, opts: { uploads: boolean; copy?: A
         : z.union([z.literal("on"), z.literal(""), z.undefined()]).transform((v) => v === "on");
     case "file": {
       const maxBytes = fileMaxMb(c) * 1024 * 1024;
-      const formats = FILE_KINDS[fileKind(c)].formats as readonly string[];
+      const formats = fileFormats(c);
+      const most = fileMaxCount(c);
       const one = uploadRef
         .refine((u) => u.bytes <= maxBytes, { error: m.m("file_big", { n: fileMaxMb(c) }) })
-        .refine((u) => formats.includes(u.format), { error: m.m("file_type", { kinds: FILE_KINDS[fileKind(c)].label }) });
-      let arr = z.array(one).max(1, { error: m.m("file_one") });
+        .refine((u) => formats.includes(u.format), { error: m.m("file_type", { kinds: fileTypesLabel(c) }) });
+      let arr = z.array(one).max(most, { error: most === 1 ? m.m("file_one") : m.m("file_many", { n: most }) });
       // Without upload keys (a preview with no Cloudinary secret) a required file can't be sent, so it is optional there.
       if (f.required && opts.uploads) arr = arr.min(1, { error: m.m("file_missing") });
       return arr;
     }
+    case "section":
+      return z.any().transform(() => null);
   }
 }
+
+/** Questions that take an answer (headings don't). */
+export const answerable = (fields: FormFieldDef[]) => fields.filter((f) => f.type !== "section");
 
 /** Server-side schema for a whole application: fixed name, email and consent, plus the form's questions. */
 export function buildApplicationSchema(fields: FormFieldDef[], opts: { uploads: boolean; copy?: ApplyCopy } = { uploads: true }) {
@@ -232,7 +371,7 @@ export function buildApplicationSchema(fields: FormFieldDef[], opts: { uploads: 
   const email = z.email({ error: t(copy, "apply.err.email") }).max(200);
   const consent = z.literal("on", { error: t(copy, "apply.err.consent") });
   const shape: Record<string, z.ZodType> = {};
-  for (const f of fields) shape[fieldName(f.key)] = answerSchema(f, { uploads: opts.uploads, copy });
+  for (const f of answerable(fields)) shape[fieldName(f.key)] = answerSchema(f, { uploads: opts.uploads, copy });
   return z.object({ name, email, consent, answers: z.object(shape) });
 }
 
@@ -240,7 +379,7 @@ export function buildApplicationSchema(fields: FormFieldDef[], opts: { uploads: 
 export function applicationInput(fields: FormFieldDef[], fd: FormData) {
   const s = (k: string) => String(fd.get(k) ?? "");
   const answers: Record<string, unknown> = {};
-  for (const f of fields) {
+  for (const f of answerable(fields)) {
     const name = fieldName(f.key);
     if (f.type === "multiselect") answers[name] = fd.getAll(name).map(String);
     else if (f.type === "file") {
@@ -269,7 +408,7 @@ export function applicationFieldErrors(error: z.ZodError): Record<string, string
 
 /** The answers as stored: each with the question as it was asked. Files are named, never linked. */
 export function snapshotAnswers(fields: FormFieldDef[], answers: Record<string, unknown>): AnswerSnapshot[] {
-  return fields.map((f) => {
+  return answerable(fields).map((f) => {
     const v = answers[fieldName(f.key)];
     let value: AnswerSnapshot["value"];
     if (f.type === "file") value = (v as UploadRef[] | undefined)?.map((u) => u.name || `${f.label}.${u.format}`) ?? [];
@@ -284,6 +423,8 @@ const options = z
   .array(z.string().trim().min(1).max(100, { error: "Keep each choice under 100 characters." }))
   .max(30, { error: "Use at most 30 choices." });
 
+const shortText = (max: number, what: string) => z.string().trim().max(max, { error: `Keep ${what} under ${max} characters.` });
+
 const config = z
   .object({
     min: z.number().finite().optional(),
@@ -291,7 +432,21 @@ const config = z
     maxLength: z.number().int().min(1).max(10000).optional(),
     maxChoices: z.number().int().min(1).max(30).optional(),
     accept: z.enum(["documents", "images", "any"]).optional(),
+    types: z.array(z.enum(FILE_GROUP_KEYS as [FileGroup, ...FileGroup[]])).max(FILE_GROUP_KEYS.length).optional(),
     maxMb: z.number().int().min(1).max(MAX_FILE_MB).optional(),
+    maxFiles: z.number().int().min(1).max(MAX_FILES).optional(),
+    placeholder: shortText(120, "placeholders").optional(),
+    width: z.enum(["full", "half"]).optional(),
+    lowLabel: shortText(40, "scale labels").optional(),
+    highLabel: shortText(40, "scale labels").optional(),
+    showIf: z
+      .object({
+        field: z.string().trim().min(1).max(40),
+        op: z.enum(["is", "is_not", "answered", "empty"]),
+        value: z.string().trim().max(100).optional(),
+      })
+      .strict()
+      .optional(),
   })
   .strict()
   .default({});
@@ -299,9 +454,9 @@ const config = z
 const fieldInput = z.object({
   id: z.uuid().optional(),
   key: z.string().trim().max(40).default(""),
-  type: z.enum(["text", "textarea", "email", "phone", "url", "select", "multiselect", "number", "date", "file", "consent"]),
+  type: z.enum(Object.keys(FIELD_TYPE_LABELS) as [FieldType, ...FieldType[]]),
   label: z.string().trim().min(1, { error: "Give every question a label." }).max(200, { error: "Keep labels under 200 characters." }),
-  help: z.string().trim().max(300, { error: "Keep help text under 300 characters." }).default(""),
+  help: z.string().trim().max(600, { error: "Keep help text under 600 characters." }).default(""),
   required: z.boolean().default(false),
   options: options.default([]),
   config,
@@ -310,7 +465,37 @@ const fieldInput = z.object({
 /** Keys the fixed fields use; a question can't take them. */
 const RESERVED_KEYS = new Set(["name", "email", "consent"]);
 
-/** The form editor's payload: checked, keys made and de-duplicated, choices tidied. */
+/** Settings that apply to a type; everything else is dropped so stored configs stay tidy. */
+const CONFIG_KEYS: Record<FieldType, (keyof FieldConfig)[]> = {
+  text: ["maxLength", "placeholder", "width"],
+  textarea: ["maxLength", "placeholder"],
+  email: ["placeholder", "width"],
+  phone: ["placeholder", "width"],
+  url: ["placeholder", "width"],
+  number: ["min", "max", "placeholder", "width"],
+  date: ["width"],
+  select: ["width"],
+  dropdown: ["placeholder", "width"],
+  multiselect: ["maxChoices", "width"],
+  yesno: ["width"],
+  consent: ["width"],
+  rating: ["min", "max", "lowLabel", "highLabel", "width"],
+  file: ["accept", "types", "maxMb", "maxFiles"],
+  section: [],
+};
+
+function tidyConfig(type: FieldType, c: FieldConfig): FieldConfig {
+  const out: FieldConfig = {};
+  for (const k of [...CONFIG_KEYS[type], "showIf" as const]) {
+    const v = c[k];
+    if (v === undefined || v === "" || (typeof v === "number" && Number.isNaN(v))) continue;
+    (out as Record<string, unknown>)[k] = v;
+  }
+  if (type === "file" && out.types?.length) delete out.accept;
+  return out;
+}
+
+/** The form editor's payload: checked, keys made and de-duplicated, choices and conditions tidied. */
 export const formDefSchema = z
   .object({
     name: z.string().trim().min(1, { error: "Name the form." }).max(120),
@@ -319,22 +504,63 @@ export const formDefSchema = z
   })
   .transform((v, ctx) => {
     const used = new Set<string>();
-    const fields = v.fields.map((f, i) => {
-      let key = keyFromLabel(f.key || f.label);
+    /** Submitted key (or label) -> stored key, so conditions follow a renamed key. */
+    const renamed = new Map<string, string>();
+    const keys = v.fields.map((f) => {
+      const submitted = keyFromLabel(f.key || f.label);
+      let key = submitted;
       if (RESERVED_KEYS.has(key)) key = `${key}-2`;
       const base = key;
       for (let n = 2; used.has(key); n++) key = `${base.slice(0, 36)}-${n}`;
       used.add(key);
+      if (!renamed.has(submitted)) renamed.set(submitted, key);
+      return key;
+    });
+    const fields = v.fields.map((f, i) => {
+      const key = keys[i];
       const opts = [...new Set(f.options)];
-      const choice = f.type === "select" || f.type === "multiselect";
+      const choice = isChoice(f.type);
       if (choice && opts.length < 2) {
         ctx.addIssue({ code: "custom", path: ["fields", i, "options"], message: `“${f.label}” needs at least two choices.` });
       }
       if (f.type === "number" && f.config.min !== undefined && f.config.max !== undefined && f.config.min > f.config.max) {
         ctx.addIssue({ code: "custom", path: ["fields", i, "config"], message: `“${f.label}”: the minimum is above the maximum.` });
       }
-      return { ...f, key, options: choice ? opts : [] };
+      if (f.type === "rating") {
+        const min = f.config.min ?? 1;
+        const max = f.config.max ?? 5;
+        if (![0, 1].includes(min) || max < 2 || max > 10 || !Number.isInteger(max)) {
+          ctx.addIssue({ code: "custom", path: ["fields", i, "config"], message: `“${f.label}”: a scale starts at 0 or 1 and ends between 2 and 10.` });
+        }
+      }
+      const config = tidyConfig(f.type, f.config);
+      if (config.showIf) {
+        const target = renamed.get(keyFromLabel(config.showIf.field));
+        const j = target ? keys.indexOf(target) : -1;
+        const source = j >= 0 ? v.fields[j] : undefined;
+        if (!source || j >= i) {
+          ctx.addIssue({ code: "custom", path: ["fields", i, "config"], message: `“${f.label}” depends on a question that must come before it.` });
+        } else if (!CONDITION_SOURCES.includes(source.type)) {
+          ctx.addIssue({ code: "custom", path: ["fields", i, "config"], message: `“${f.label}” can only depend on a choice, yes or no, or checkbox question.` });
+        } else {
+          const needsValue = config.showIf.op === "is" || config.showIf.op === "is_not";
+          const allowed = source.type === "yesno" ? [...YES_NO] : [...new Set(source.options)];
+          if (source.type === "consent" && needsValue) {
+            config.showIf = { field: target!, op: config.showIf.op === "is" ? "answered" : "empty" };
+          } else if (needsValue && !allowed.includes(config.showIf.value ?? "")) {
+            ctx.addIssue({ code: "custom", path: ["fields", i, "config"], message: `“${f.label}”: pick which answer to “${source.label}” shows it.` });
+          } else {
+            config.showIf = needsValue ? { field: target!, op: config.showIf.op, value: config.showIf.value } : { field: target!, op: config.showIf.op };
+          }
+        }
+      }
+      return {
+        ...f,
+        key,
+        required: f.type === "section" ? false : f.required,
+        options: choice ? opts : [],
+        config,
+      };
     });
     return { ...v, fields };
   });
-

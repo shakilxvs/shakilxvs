@@ -146,6 +146,94 @@ shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
 }
 `;
 
+exports[`email templates > contact-alert renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "New business partnership: Ayesha Rahman (Northwind)",
+  "text": "shakilxvs
+
+New inquiry: Business partnership
+
+From
+
+Ayesha Rahman
+
+Email
+
+ayesha@example.com
+
+Company
+
+Northwind
+
+Kind of partnership
+
+Referral
+
+Company website
+
+https://northwind.example/
+
+We run a small design agency and often need a build partner for Shopify stores.
+
+Open in admin https://shakilxvs.com/admin/inquiries/preview
+
+Admin alert. Reply to this email to answer the sender directly.
+
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+}
+`;
+
+exports[`email templates > contact-received renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "We have your support request | shakilxvs",
+  "text": "shakilxvs
+
+Thanks, Ayesha. We have your support request.
+
+A real person reads every support request. We'll look into it and reply as soon as we can, sooner for anything marked urgent.
+
+Topic
+
+Existing project support
+
+Reference
+
+CO-1A2B3C4D
+
+Website or app address
+
+https://example.com/
+
+Urgency
+
+Normal
+
+If you have screenshots or more detail, reply to this email and keep the reference in the subject.
+
+shakilxvs works from Dhaka (UTC+6), Sunday to Thursday.
+
+You're getting this because you sent a support request on shakilxvs.com.
+
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+}
+`;
+
 exports[`email templates > inquiry-alert renders on-brand HTML and a plain-text version 1`] = `
 {
   "subject": "New brief: Ayesha Rahman (Northwind)",
@@ -1023,187 +1111,6 @@ Review security settings https://shakilxvs.com/account/two-factor
 If this wasn't you, reset your password now and reply to this email.
 
 Security notice. We send these for every change to how you sign in.
-
-shakilxvs · A product and technology studio.
-
-Dhaka, Bangladesh
-
-hey@shakilxvs.com
-
-LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
-
-shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
-}
-`;
-
-exports[`email templates > work-activity renders on-brand HTML and a plain-text version 1`] = `
-{
-  "subject": "Work: Rafi, Updated task Refresh the winter banners",
-  "text": "shakilxvs
-
-Updated task Refresh the winter banners
-
-Rafi made a change in Pellishoes.
-
-Deadline
-
-26 Dec 2026 → 28 Dec 2026
-
-Priority
-
-Normal → High
-
-Open Work https://shakilxvs.com/admin/work
-
-Owner activity alert. Turn these off in Work settings.
-
-shakilxvs · A product and technology studio.
-
-Dhaka, Bangladesh
-
-hey@shakilxvs.com
-
-LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
-
-shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
-}
-`;
-
-exports[`email templates > work-comment renders on-brand HTML and a plain-text version 1`] = `
-{
-  "subject": "Rafi commented on Winter banners",
-  "text": "shakilxvs
-
-New comment on Winter banners
-
-Rafi commented on a task in Pellishoes.
-
-The 1200px version is uploaded. Can you check the colours?
-
-Reply in Work https://shakilxvs.com/hub/work?task=00000000-0000-4000-8000-000000000000
-
-You're getting this because you're on this task.
-
-shakilxvs · A product and technology studio.
-
-Dhaka, Bangladesh
-
-hey@shakilxvs.com
-
-LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
-
-shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
-}
-`;
-
-exports[`email templates > work-deadline-digest renders on-brand HTML and a plain-text version 1`] = `
-{
-  "subject": "2 days left: 2 deadline tasks",
-  "text": "shakilxvs
-
-2 days left
-
-2 open tasks are due in 2 days, on 24 Dec 2026.
-
-Pellishoes (1)
-
-• Winter banners · In progress · High
-
-----------------------------------------
-
-Casabella (1)
-
-• Product photos · To do · Normal
-
-----------------------------------------
-
-Open Work https://shakilxvs.com/admin/work
-
-You can turn deadline reminders off in Work settings.
-
-Private owner reminder. Time zone: America/New_York.
-
-shakilxvs · A product and technology studio.
-
-Dhaka, Bangladesh
-
-hey@shakilxvs.com
-
-LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
-
-shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
-}
-`;
-
-exports[`email templates > work-task-assigned renders on-brand HTML and a plain-text version 1`] = `
-{
-  "subject": "You're on: Winter banners (Pellishoes)",
-  "text": "shakilxvs
-
-You're on: Winter banners
-
-Shakil added you to a task in Pellishoes.
-
-Business
-
-Pellishoes
-
-Priority
-
-High
-
-Deadline
-
-28 Dec 2026
-
-Open the task https://shakilxvs.com/hub/work?task=00000000-0000-4000-8000-000000000000
-
-You're getting this because you use shakilxvs Work.
-
-shakilxvs · A product and technology studio.
-
-Dhaka, Bangladesh
-
-hey@shakilxvs.com
-
-LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
-
-shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
-}
-`;
-
-exports[`email templates > work-task-update renders on-brand HTML and a plain-text version 1`] = `
-{
-  "subject": "[Pellishoes] Task done: Refresh the winter collection banners",
-  "text": "shakilxvs
-
-Task completed: Refresh the winter collection banners
-
-An update on a task in Pellishoes.
-
-Business
-
-Pellishoes
-
-Status
-
-Done
-
-Priority
-
-High
-
-Deadline
-
-28 Dec 2026
-
-Three banner sizes for the home page and the collection page.
-
-Completion note: Uploaded to Shopify and scheduled.
-
-Open the task https://shakilxvs.com/hub/work?task=00000000-0000-4000-8000-000000000000
-
-You're getting this because your address is on the Pellishoes notification list.
 
 shakilxvs · A product and technology studio.
 

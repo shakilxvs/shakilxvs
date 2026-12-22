@@ -121,7 +121,6 @@ const SCREENS = [
   "/admin/invoices/new",
   "/admin/clients",
   "/admin/clients/new",
-  "/admin/work",
   "/admin/services",
   "/admin/projects",
   "/admin/posts",

@@ -14,7 +14,7 @@ import { cartSchema, priceCart, type CartIssue, type PricedLine } from "./cart";
 import { makeCheckoutSchema, makeTrackSchema } from "./checkout-schema";
 import { notifyOrderPlaced } from "./notify";
 import { findOrderForCustomer, orderWithDetails, placeOrder } from "./orders";
-import { getShopConfig, getShopEnabled } from "./queries";
+import { getShopConfig, getShopVisible } from "./queries";
 import { dbCatalogueFor } from "./repo";
 import { signToken } from "./tokens";
 
@@ -35,7 +35,7 @@ async function sellSamples(): Promise<boolean> {
 
 /** The cart page and checkout ask the server for current prices and stock (never trusted from the browser). */
 export async function priceCartAction(raw: unknown): Promise<PricedCartView | { closed: true }> {
-  if (!contentFromDb() || !(await getShopEnabled())) return { closed: true };
+  if (!contentFromDb() || !(await getShopVisible())) return { closed: true };
   const parsed = cartSchema.safeParse(raw);
   const lines = parsed.success ? parsed.data : [];
   const [includeSamples, config, strings] = await Promise.all([sellSamples(), getShopConfig(), getStrings()]);
@@ -60,7 +60,7 @@ const CONFIRM_TTL = 2 * 3600 * 1000;
  */
 export async function placeOrderAction(_prev: CheckoutState, fd: FormData): Promise<CheckoutState> {
   const s = await getStrings();
-  if (!contentFromDb() || !(await getShopEnabled())) return { status: "error", message: s["shop.closed"] };
+  if (!contentFromDb() || !(await getShopVisible())) return { status: "error", message: s["shop.closed"] };
   const guard = await guardSubmission("shop-checkout", fd);
   if (!guard.ok) return { status: "error", message: guard.message };
   if (guard.bot) return { status: "error", message: s["form.common.err.generic"] };

@@ -5,6 +5,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createPgliteDb, type Db } from "@/lib/db/client";
 import { migratePglite } from "@/lib/db/migrate";
 import { jobs, logPosts, pageSections, pages, people, siteSettings } from "@/lib/db/schema";
+import { drops, products } from "@/modules/shop/schema";
 import type { PGlite } from "@electric-sql/pglite";
 
 // "Published" in the admin = on the live site. The dashboard's counts (loadLiveCounts) must equal
@@ -212,5 +213,115 @@ describe("0018_sample_parity migration", () => {
     await run();
     const careers = await draftTypes("careers");
     expect(careers.rows[0].props.hubWelcome).toBe("Hi there");
+  });
+});
+
+// drizzle/0027_public_no_sample_marks.sql: public slugs and copy never say "sample".
+const SQL_0027 = readFileSync(path.join(process.cwd(), "drizzle/0027_public_no_sample_marks.sql"), "utf8").split("--> statement-breakpoint");
+const run0027 = async () => {
+  for (const stmt of SQL_0027) if (stmt.trim()) await client.exec(stmt);
+};
+const OLD_NOTE = "\n\nThis is a sample product. Replace it or archive it before the shop opens.";
+
+describe("0027_public_no_sample_marks migration", () => {
+  beforeEach(async () => {
+    const pg = createPgliteDb();
+    await migratePglite(pg.client); // 0027 runs here on an empty database and changes nothing.
+    db = pg.db;
+    client = pg.client;
+  });
+
+  async function seedOldState() {
+    const post = (slug: string, type: "text" | "audio" | "video", caption: string) => ({ slug, type, title: slug, caption, sample: true, status: "published" as const });
+    await db.insert(logPosts).values([
+      post("sample-note-1", "text", "Slow mornings, better code. Same rule every week."),
+      post("sample-audio-1", "audio", "A voice memo slot. Audio posts play here once uploaded."),
+      post("sample-video-1", "video", "My own words about the ferry."),
+    ]);
+    const [drop] = await db
+      .insert(drops)
+      .values({
+        slug: "sample-drop",
+        name: "Sample drop",
+        number: 0,
+        story:
+          "A sample drop so the shop has something to show while it is being set up. Replace it with the first real drop, then archive this one.\n\nEvery product here is a labelled sample.",
+        sample: true,
+        status: "published",
+      })
+      .returning({ id: drops.id });
+    await db.insert(products).values([
+      { slug: "sample-studio-tee", name: "Studio Tee", dropId: drop.id, description: "Heavyweight cotton." + OLD_NOTE, sample: true, status: "published" },
+      { slug: "sample-everyday-runner", name: "Everyday Runner", dropId: drop.id, description: "Knit upper." + OLD_NOTE, sample: true, status: "published" },
+      // The owner already made a product at the new slug: the sample keeps its old one.
+      { slug: "field-notes-pdf", name: "Owner's PDF", description: "The owner's own product.", status: "published" },
+      { slug: "sample-field-notes-pdf", name: "Field Notes PDF", type: "digital", pricing: "free", description: "A free PDF." + OLD_NOTE, sample: true, status: "published" },
+    ]);
+    const hub = { hubTag: "Sample", hubLabel: "Sample preview of the team hub: a first-week checklist", title: "Careers" };
+    const sections = [{ id: "c-0", type: "careers.hero", props: hub, visible: true }];
+    const [careers] = await db
+      .insert(pages)
+      .values({ slug: "careers", kind: "system", title: "careers", status: "published", published: { title: "careers", seo: SEO, sections } })
+      .returning({ id: pages.id });
+    await db.insert(pageSections).values({ pageId: careers.id, sortOrder: 1, type: "careers.hero", props: hub });
+    const tabs = [
+      { label: "Platforms", url: "ops.example.com/today", pastel: 1, mock: "ops" },
+      { label: "Commerce", url: "shop.owner.dev", pastel: 2, mock: "store" },
+      { label: "AI & automation", url: "support.example.com/inbox", pastel: 4, mock: "support" },
+    ];
+    const homeSections = [
+      { id: "h-0", type: "home.hero", props: { lead: "Hi", tabs }, visible: true },
+      { id: "h-1", type: "cta", props: {}, visible: true },
+    ];
+    const [home] = await db
+      .insert(pages)
+      .values({ slug: "home", kind: "system", title: "home", status: "published", published: { title: "home", seo: SEO, sections: homeSections } })
+      .returning({ id: pages.id });
+    await db.insert(pageSections).values({ pageId: home.id, sortOrder: 1, type: "home.hero", props: { lead: "Hi", tabs } });
+  }
+
+  it("renames sample slugs and drops sample copy, once, without touching the owner's edits", async () => {
+    await seedOldState();
+    await run0027();
+    await run0027(); // idempotent
+
+    const posts = await db.select().from(logPosts);
+    const bySlug = (s: string) => posts.find((p) => p.slug === s);
+    expect(posts.map((p) => p.slug).sort()).toEqual(["ferry-ride-early-fog", "rain-on-the-tin-roof", "slow-mornings"]);
+    expect(bySlug("rain-on-the-tin-roof")?.caption).toBe("Rain on the tin roof, a short voice memo.");
+    expect(bySlug("ferry-ride-early-fog")?.caption).toBe("My own words about the ferry.");
+    expect(bySlug("slow-mornings")?.caption).toBe("Slow mornings, better code. Same rule every week.");
+
+    const [drop] = await db.select().from(drops);
+    expect(drop).toMatchObject({ slug: "studio-basics", name: "Studio basics" });
+    expect(drop.story).not.toMatch(/sample/i);
+
+    const prods = await db.select().from(products);
+    expect(prods.map((p) => p.slug).sort()).toEqual(["everyday-runner", "field-notes-pdf", "sample-field-notes-pdf", "studio-tee"]);
+    expect(prods.find((p) => p.slug === "studio-tee")?.description).toBe("Heavyweight cotton.");
+    expect(prods.find((p) => p.slug === "field-notes-pdf")?.description).toBe("The owner's own product.");
+    for (const p of prods) expect(p.description).not.toMatch(/sample/i);
+
+    const [careers] = await db.select().from(pages).where(eq(pages.slug, "careers"));
+    const [draft] = await db.select().from(pageSections).where(eq(pageSections.pageId, careers.id));
+    for (const props of [draft.props, careers.published!.sections[0].props]) {
+      expect(props).toEqual({ hubTag: "", hubLabel: "Preview of the team hub: a first-week checklist", title: "Careers" });
+    }
+
+    const [home] = await db.select().from(pages).where(eq(pages.slug, "home"));
+    const [heroDraft] = await db.select().from(pageSections).where(eq(pageSections.pageId, home.id));
+    for (const props of [heroDraft.props, home.published!.sections[0].props]) {
+      expect(props.lead).toBe("Hi");
+      expect((props.tabs as { url: string; label: string }[]).map((t) => t.url)).toEqual(["Ops console, today", "shop.owner.dev", "Support inbox"]);
+    }
+    expect(home.published!.sections.map((x) => x.type)).toEqual(["home.hero", "cta"]);
+  });
+
+  it("keeps a hub card tag the owner wrote", async () => {
+    await seedOldState();
+    await db.update(pageSections).set({ props: { hubTag: "New", hubLabel: "Sample preview of the team hub: a first-week checklist" } }).where(eq(pageSections.type, "careers.hero"));
+    await run0027();
+    const [draft] = await db.select().from(pageSections).where(eq(pageSections.type, "careers.hero"));
+    expect(draft.props).toEqual({ hubTag: "New", hubLabel: "Preview of the team hub: a first-week checklist" });
   });
 });

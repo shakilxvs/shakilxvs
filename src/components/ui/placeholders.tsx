@@ -1,10 +1,9 @@
 import { getShowPlaceholders } from "@/modules/settings";
-import { CameraIcon } from "./icons";
 import { pastel } from "./pastel";
 
 /*
- * Labelled placeholder slots. Each renders nothing once the showPlaceholders setting is off, so
- * launch never shows an empty "[Client logo]". Never fill these with invented names or quotes.
+ * Labelled placeholder slots, retired: getShowPlaceholders() is always false, so these render
+ * nothing on any deployment. Never fill them with invented names or quotes.
  */
 
 export async function LogoStrip({ count = 8, title = "Trusted by" }: { count?: number; title?: string }) {
@@ -65,14 +64,13 @@ export async function TestimonialSlot() {
   );
 }
 
-/** A dashed slot for a missing photo. Always shown (it marks real missing content). */
-export function PhotoSlot({ label, ratio = "4 / 5", className = "" }: { label: string; ratio?: string; className?: string }) {
-  return (
-    <div className={`ph ${className}`.trim()} style={{ aspectRatio: ratio }} role="img" aria-label={`Placeholder: ${label}`}>
-      <CameraIcon size={36} />
-      <span>{label}</span>
-    </div>
-  );
+/**
+ * Where a photo is missing: a plain tinted panel that keeps the layout, with no label, icon or
+ * "placeholder" wording (public pages never show a placeholder mark). `label` names the photo
+ * for the code reader only.
+ */
+export function PhotoSlot({ ratio = "4 / 5", className = "" }: { label?: string; ratio?: string; className?: string }) {
+  return <div className={className || undefined} style={{ aspectRatio: ratio, background: "var(--bg2)", borderRadius: "var(--r3)" }} aria-hidden="true" />;
 }
 
 /** Small "draft" / "sample" marker for copy the owner still has to write or approve. */

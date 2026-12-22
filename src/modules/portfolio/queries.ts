@@ -1,0 +1,222 @@
+import "server-only";
+import { and, desc, eq, gte, isNull, ne, sql } from "drizzle-orm";
+import { unstable_cache } from "next/cache";
+import type { Db } from "@/lib/db";
+import { getDb } from "@/lib/db";
+import { people, users } from "@/lib/db/schema";
+import { contentCacheScope, contentFromDb } from "@/modules/content/source";
+import { listProjects, type Project } from "@/modules/projects";
+import { PORTFOLIO_TAG, portfolioTag } from "./cache";
+import { portfolioDataSchema, type PortfolioData } from "./data";
+import { portfolios, portfolioStats } from "./db-schema";
+import { normalizeUsername, checkUsername } from "./username";
+
+export type PortfolioRow = typeof portfolios.$inferSelect;
+
+/** A featured project, resolved from the studio's case studies. */
+export type FeaturedProject = { slug: string; title: string; summary: string; image: Project["image"] };
+
+export type PublicPortfolio = {
+  username: string;
+  data: PortfolioData;
+  /** /team/<handle> when the member is listed there and wants the link. */
+  teamHandle: string | null;
+  projects: Record<string, FeaturedProject>;
+  updatedAt: string;
+};
+
+/** The case studies a member can feature (all published ones). */
+export async function featurableProjects(): Promise<FeaturedProject[]> {
+  return (await listProjects()).map((p) => ({ slug: p.slug, title: p.title, summary: p.summary, image: p.image }));
+}
+
+async function loadPublic(db: Db, username: string): Promise<PublicPortfolio | null> {
+  const [row] = await db
+    .select({ p: portfolios, handle: people.handle, visibility: people.visibility, status: people.status })
+    .from(portfolios)
+    .leftJoin(people, eq(people.id, portfolios.personId))
+    .where(and(eq(portfolios.username, username), eq(portfolios.published, true), isNull(portfolios.disabledAt)))
+    .limit(1);
+  if (!row) return null;
+  const parsed = portfolioDataSchema.safeParse(row.p.data);
+  if (!parsed.success) return null;
+  const data = parsed.data;
+  const wanted = new Set(data.featured.flatMap((f) => (f.kind === "project" ? [f.slug] : [])));
+  const projects: Record<string, FeaturedProject> = {};
+  if (wanted.size) for (const p of await featurableProjects()) if (wanted.has(p.slug)) projects[p.slug] = p;
+  const listed = row.handle && row.status === "active" && (row.visibility === "public" || row.visibility === "unlisted");
+  return {
+    username: row.p.username,
+    data,
+    teamHandle: data.teamLink && listed ? row.handle : null,
+    projects,
+    updatedAt: row.p.updatedAt.toISOString(),
+  };
+}
+
+/** A published, enabled portfolio for the public page (cached; saves revalidate its tag). */
+export async function getPublicPortfolio(username: string): Promise<PublicPortfolio | null> {
+  const name = normalizeUsername(username);
+  if (name !== username || !checkUsername(name).ok || !contentFromDb()) return null;
+  try {
+    const cached = unstable_cache(() => loadPublic(getDb(), name), [contentCacheScope(), "portfolio", name], {
+      tags: [PORTFOLIO_TAG, portfolioTag(name)],
+    });
+    return await cached();
+  } catch (err) {
+    console.error(JSON.stringify({ event: "portfolio.read_failed", error: (err as Error).message }));
+    return null;
+  }
+}
+
+/** The live portfolio of a team profile, for the /team/<handle> page's link. */
+export async function getPortfolioForHandle(handle: string): Promise<string | null> {
+  if (!contentFromDb()) return null;
+  try {
+    const cached = unstable_cache(
+      async () => {
+        const [row] = await getDb()
+          .select({ username: portfolios.username })
+          .from(portfolios)
+          .innerJoin(people, eq(people.id, portfolios.personId))
+          .where(and(eq(people.handle, handle), eq(portfolios.published, true), isNull(portfolios.disabledAt)))
+          .limit(1);
+        return row?.username ?? null;
+      },
+      [contentCacheScope(), "portfolio-for", handle],
+      { tags: [PORTFOLIO_TAG] },
+    );
+    return await cached();
+  } catch {
+    return null;
+  }
+}
+
+export async function getMyPortfolio(db: Db, userId: string): Promise<PortfolioRow | null> {
+  const [row] = await db.select().from(portfolios).where(eq(portfolios.userId, userId)).limit(1);
+  return row ?? null;
+}
+
+/** True when another portfolio already has this username. */
+export async function usernameTaken(db: Db, username: string, exceptId?: string): Promise<boolean> {
+  const [row] = await db
+    .select({ id: portfolios.id })
+    .from(portfolios)
+    .where(exceptId ? and(eq(portfolios.username, username), ne(portfolios.id, exceptId)) : eq(portfolios.username, username))
+    .limit(1);
+  return Boolean(row);
+}
+
+type PersonLite = { id: string; handle: string; name: string; role: string; location: string; bio: string; photo: { path: string; alt: string; width: number; height: number } | null; socials: { label: string; href: string }[] };
+
+/** The member's team profile row, linked by account. */
+export async function getPersonForUser(db: Db, userId: string): Promise<PersonLite | null> {
+  const [row] = await db
+    .select({ id: people.id, handle: people.handle, name: people.name, role: people.role, location: people.location, bio: people.bio, photo: people.photo, socials: people.socials })
+    .from(people)
+    .where(eq(people.userId, userId))
+    .limit(1);
+  return row ?? null;
+}
+
+/** A first draft from the team profile (or just the account name), never saved until the member saves. */
+export function starterPortfolio(name: string, person: PersonLite | null): PortfolioData {
+  const id = (i: number) => `start${i}x`.padEnd(6, "0");
+  return portfolioDataSchema.parse({
+    name: person?.name || name || "Your name",
+    title: person?.role ?? "",
+    bio: (person?.bio ?? "").slice(0, 280),
+    location: person?.location ?? "",
+    avatar: person?.photo && /\.(jpg|jpeg|png|webp)$/.test(person.photo.path) ? { ...person.photo, alt: person.photo.alt || person.name } : null,
+    socials: (person?.socials ?? []).filter((s) => s.href.startsWith("https://")).slice(0, 12).map((s, i) => ({ id: id(i), url: s.href })),
+  });
+}
+
+/** A username to suggest: the team handle (or name), made valid and free. */
+export async function suggestUsername(db: Db, base: string): Promise<string> {
+  let root = normalizeUsername(base).replace(/^[^a-z]+/, "");
+  if (root.length < 3) root = `${root}team`.slice(0, 30);
+  if (!checkUsername(root).ok) root = `${root.slice(0, 24)}-site`;
+  for (let i = 0; i < 20; i++) {
+    const name = i === 0 ? root : `${root.slice(0, 27)}-${i + 1}`;
+    if (checkUsername(name).ok && !(await usernameTaken(db, name))) return name;
+  }
+  return `${root.slice(0, 20)}-${Date.now().toString(36).slice(-6)}`;
+}
+
+export type StatsSummary = {
+  views: number;
+  clicks: number;
+  /** Last `days` days, oldest first. */
+  daily: { day: string; views: number; clicks: number }[];
+  /** Click counts by link id. */
+  byLink: Record<string, number>;
+};
+
+export function dayKey(d: Date): string {
+  return d.toISOString().slice(0, 10);
+}
+
+export async function statsSummary(db: Db, portfolioId: string, days = 30, now = new Date()): Promise<StatsSummary> {
+  const from = new Date(now.getTime() - (days - 1) * 86_400_000);
+  const rows = await db
+    .select({ day: portfolioStats.day, kind: portfolioStats.kind, target: portfolioStats.target, count: portfolioStats.count })
+    .from(portfolioStats)
+    .where(and(eq(portfolioStats.portfolioId, portfolioId), gte(portfolioStats.day, dayKey(from))));
+  const daily = Array.from({ length: days }, (_, i) => ({ day: dayKey(new Date(from.getTime() + i * 86_400_000)), views: 0, clicks: 0 }));
+  const index = new Map(daily.map((d, i) => [d.day, i]));
+  const byLink: Record<string, number> = {};
+  let views = 0;
+  let clicks = 0;
+  for (const r of rows) {
+    const i = index.get(r.day);
+    if (i === undefined) continue;
+    if (r.kind === "view") {
+      daily[i].views += r.count;
+      views += r.count;
+    } else if (r.kind === "click") {
+      daily[i].clicks += r.count;
+      clicks += r.count;
+      byLink[r.target] = (byLink[r.target] ?? 0) + r.count;
+    }
+  }
+  return { views, clicks, daily, byLink };
+}
+
+/** Adds one to a day's count (upsert). */
+export async function bumpStat(db: Db, portfolioId: string, kind: "view" | "click", target = "", now = new Date()) {
+  await db
+    .insert(portfolioStats)
+    .values({ portfolioId, day: dayKey(now), kind, target, count: 1 })
+    .onConflictDoUpdate({
+      target: [portfolioStats.portfolioId, portfolioStats.day, portfolioStats.kind, portfolioStats.target],
+      set: { count: sql`${portfolioStats.count} + 1` },
+    });
+}
+
+/** Every portfolio with its owner and 30-day views, for the admin list. */
+export async function listPortfoliosForAdmin(db: Db, now = new Date()) {
+  const from = dayKey(new Date(now.getTime() - 29 * 86_400_000));
+  const views = db
+    .select({ id: portfolioStats.portfolioId, n: sql<number>`sum(${portfolioStats.count})::int`.as("n") })
+    .from(portfolioStats)
+    .where(and(eq(portfolioStats.kind, "view"), gte(portfolioStats.day, from)))
+    .groupBy(portfolioStats.portfolioId)
+    .as("v");
+  return db
+    .select({
+      id: portfolios.id,
+      username: portfolios.username,
+      name: sql<string>`${portfolios.data}->>'name'`,
+      email: users.email,
+      published: portfolios.published,
+      disabledAt: portfolios.disabledAt,
+      disabledReason: portfolios.disabledReason,
+      updatedAt: portfolios.updatedAt,
+      views: sql<number>`coalesce(${views.n}, 0)`,
+    })
+    .from(portfolios)
+    .innerJoin(users, eq(users.id, portfolios.userId))
+    .leftJoin(views, eq(views.id, portfolios.id))
+    .orderBy(desc(portfolios.updatedAt));
+}

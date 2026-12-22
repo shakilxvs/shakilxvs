@@ -2,7 +2,7 @@
 
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { forms, jobs } from "@/lib/db/schema";
+import { formFields, forms, jobs } from "@/lib/db/schema";
 import { slugify } from "@/lib/markdown";
 import { CONTENT_TAGS } from "@/modules/content/source";
 import { requireAdmin } from "@/modules/admin/context";
@@ -13,10 +13,13 @@ import { fail, isUniqueViolation, ok, zodFail, type ActionState } from "@/module
 import { auditAdmin, changes, isTaken, moveRow, nextSortOrder } from "@/modules/admin/write";
 import type { JobStatus } from "./admin";
 import { jobSchema, type JobIntent } from "./admin-schema";
+import { formDefSchema } from "./form-schema";
+import { FORM_TEMPLATES } from "./form-templates";
 
 /** Status after a submit: publish and archive set it; save keeps the select (new rows start as drafts). */
 function nextJobStatus(intent: JobIntent, selected: JobStatus | undefined, current: JobStatus | undefined): JobStatus {
   if (intent === "publish") return "published";
+  if (intent === "close") return "closed";
   if (intent === "archive") return "archived";
   return selected ?? current ?? "draft";
 }
@@ -34,11 +37,6 @@ export async function saveJob(_prev: ActionState, fd: FormData): Promise<ActionS
 
   const before = id ? (await ctx.db.select().from(jobs).where(eq(jobs.id, id)).limit(1))[0] : undefined;
   if (id && !before) return fail("This role no longer exists.");
-
-  if (v.formId) {
-    const [form] = await ctx.db.select({ id: forms.id }).from(forms).where(eq(forms.id, v.formId)).limit(1);
-    if (!form) return fail("Some fields need a look.", { formId: "That form no longer exists." });
-  }
 
   const finalSlug = v.slug || slugify(v.title);
   if (!finalSlug) return fail("Some fields need a look.", { slug: "Add a slug." });
@@ -65,15 +63,32 @@ export async function saveJob(_prev: ActionState, fd: FormData): Promise<ActionS
       await ctx.db.update(jobs).set({ ...values, publishedAt }).where(eq(jobs.id, id));
     } else {
       const sortOrder = await nextSortOrder(ctx.db, jobs, jobs.sortOrder);
-      const [row] = await ctx.db.insert(jobs).values({ ...values, sortOrder, publishedAt }).returning({ id: jobs.id });
-      rowId = row.id;
+      // A new role starts with its own form, from the Standard template; the Application form tab edits it.
+      const starter = formDefSchema.parse({ name: values.title, fields: FORM_TEMPLATES[0].fields });
+      rowId = await ctx.db.transaction(async (tx) => {
+        const [form] = await tx.insert(forms).values({ name: starter.name, updatedBy: ctx.actorId }).returning({ id: forms.id });
+        await tx.insert(formFields).values(
+          starter.fields.map((f, i) => ({ formId: form.id, key: f.key, type: f.type, label: f.label, help: f.help, required: f.required, options: f.options, config: f.config, sortOrder: i + 1 })),
+        );
+        const [row] = await tx.insert(jobs).values({ ...values, formId: form.id, sortOrder, publishedAt }).returning({ id: jobs.id });
+        return row.id;
+      });
     }
     const action = before ? (intent === "save" ? "job.update" : `job.${intent}`) : "job.create";
     await auditAdmin(ctx, action, "job", rowId!, changes(before ?? null, values));
     const live = published || before?.status === "published";
     if (live) revalidateContent(CONTENT_TAGS.jobs);
-    const message = intent !== "save" ? INTENT_MESSAGES[intent] : live ? "Saved. The public pages refresh on their next visit." : "Saved.";
-    return ok(message, before ? { id: rowId } : { id: rowId, redirectTo: `/admin/jobs/${rowId}` });
+    const message =
+      intent === "close"
+        ? "Closed. The role is off the site and keeps its applicants."
+        : intent === "publish"
+          ? "Open. The role is on /careers and taking applications."
+          : intent !== "save"
+            ? INTENT_MESSAGES[intent]
+            : live
+              ? "Saved. The public pages refresh on their next visit."
+              : "Saved.";
+    return ok(message, before ? { id: rowId } : { id: rowId, redirectTo: `/admin/jobs/${rowId}?created=1` });
   } catch (err) {
     if (isUniqueViolation(err)) return fail("Some fields need a look.", { slug: `“${finalSlug}” is already used.` });
     throw err;

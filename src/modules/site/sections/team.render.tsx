@@ -1,3 +1,4 @@
+import { CtaPanel } from "@/components/ui/cta-panel";
 import Link from "next/link";
 import s from "@/app/(site)/team/team.module.css";
 import { MemberCard } from "@/components/cards/member-card";
@@ -6,7 +7,6 @@ import { FilterBar } from "@/components/ui/filter-bar";
 import { ArrowCircle } from "@/components/ui/icons";
 import { pastel } from "@/components/ui/pastel";
 import { PhotoSlot } from "@/components/ui/placeholders";
-import { SITE } from "@/lib/site";
 import { listDisciplines, listPeople } from "@/modules/people";
 import type { TeamDirectoryProps, TeamHeroProps, TeamJoinProps } from "./team.defs";
 import type { SectionComponent } from "./types";
@@ -116,30 +116,13 @@ const Directory: SectionComponent<TeamDirectoryProps> = async ({ props: p, ctx }
 };
 
 const Join: SectionComponent<TeamJoinProps> = ({ props: p, ctx }) => (
-  <section className="bgp sec" aria-labelledby={ctx.id("ct-h")}>
-    <div className="w">
-      <div className="cta dk">
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 24 }}>
-          <h2 id={ctx.id("ct-h")} className="h1" style={{ fontSize: "clamp(44px, 6.4vw, 96px)", maxWidth: "11ch" }}>
-            {p.title}
-          </h2>
-          <p className="lead">{p.lead}</p>
-        </div>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-          {p.primary.label && p.primary.href ? (
-            <Link href={p.primary.href} className="btn bl">
-              {p.primary.label}
-            </Link>
-          ) : null}
-          {p.showEmail ? (
-            <a href={`mailto:${SITE.email}`} className="btn bo">
-              {SITE.email}
-            </a>
-          ) : null}
-        </div>
-      </div>
-    </div>
-  </section>
+  <CtaPanel
+    id={ctx.id("ct-h")}
+    title={p.title}
+    lead={p.lead}
+    primary={p.primary.label && p.primary.href ? p.primary : null}
+    showEmail={p.showEmail}
+  />
 );
 
 export const renderers: Record<string, SectionComponent<never>> = {

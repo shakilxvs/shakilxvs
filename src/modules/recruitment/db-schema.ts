@@ -51,23 +51,48 @@ export const FIELD_TYPES = [
   "date",
   "file",
   "consent",
+  "dropdown",
+  "yesno",
+  "rating",
+  "section",
 ] as const;
 export type FieldType = (typeof FIELD_TYPES)[number];
 export const formFieldTypeEnum = pgEnum("form_field_type", FIELD_TYPES);
 
+/** Show a question only when an earlier answer matches (single, dropdown, multiple choice, yes/no, checkbox). */
+export type ShowIf = {
+  /** Key of an earlier question. */
+  field: string;
+  /** is / is_not: the answer is (or isn't) `value`; for multiple choice, one of the picks. answered / empty: anything picked or ticked. */
+  op: "is" | "is_not" | "answered" | "empty";
+  value?: string;
+};
+
 /** Per-type settings. Only the keys that make sense for the type are used. */
 export type FieldConfig = {
-  /** number: inclusive bounds. */
+  /** number: inclusive bounds. rating: the scale (min 0 or 1, max up to 10). */
   min?: number;
   max?: number;
   /** text, textarea: character limit. */
   maxLength?: number;
   /** multiselect: most choices allowed. */
   maxChoices?: number;
-  /** file: kinds of file accepted. */
+  /** file (older forms): kinds of file accepted. Newer forms use `types`. */
   accept?: "documents" | "images" | "any";
-  /** file: size cap in MB (10 at most). */
+  /** file: accepted file types (see FILE_GROUPS). */
+  types?: string[];
+  /** file: size cap per file in MB (10 at most). */
   maxMb?: number;
+  /** file: how many files (1 to 10). */
+  maxFiles?: number;
+  /** Text inside an empty input (text-like, long text, dropdown). */
+  placeholder?: string;
+  /** half: shares a row with the next half-width question on wide screens. */
+  width?: "full" | "half";
+  /** rating: words under the two ends of the scale. */
+  lowLabel?: string;
+  highLabel?: string;
+  showIf?: ShowIf;
 };
 
 export const forms = pgTable(
@@ -96,7 +121,7 @@ export const formFields = pgTable(
     label: text("label").notNull(),
     help: text("help").notNull().default(""),
     required: boolean("required").notNull().default(false),
-    /** Choices for select and multiselect. */
+    /** Choices for single choice, dropdown and multiple choice. */
     options: text("options").array().notNull().default(sql`'{}'::text[]`),
     config: jsonb("config").$type<FieldConfig>().notNull().default({}),
     sortOrder: integer("sort_order").notNull().default(0),

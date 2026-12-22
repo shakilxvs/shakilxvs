@@ -3,7 +3,7 @@ import { SITE } from "@/lib/site";
 import { listPosts } from "@/modules/blog";
 import { listProjects } from "@/modules/projects";
 import { listPractices } from "@/modules/services";
-import { getShopEnabled, listShopProducts } from "@/modules/shop/queries";
+import { getShopVisible, listShopProducts } from "@/modules/shop/queries";
 import { shopUrl } from "@/modules/shop/urls";
 
 export const dynamic = "force-static";
@@ -15,10 +15,10 @@ export async function GET() {
     listPractices(),
     listProjects(),
     listPosts(),
-    getShopEnabled(),
+    getShopVisible({ includeSamples: false }),
     listShopProducts(),
   ]);
-  // Only while the shop is open, and never its samples.
+  // Only while the shop is visible with a real product, and never its samples.
   const shop = shopOn
     ? [
         "## Shop",

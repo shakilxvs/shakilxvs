@@ -46,7 +46,6 @@ export default async function PaymentPage() {
               labels={{
                 reveal: t["payment.reveal"],
                 loading: t["payment.loading"],
-                sample: t["pay.how.sample"],
                 none: fmt(t["payment.none"], { email: SITE.email }),
                 error: t["form.common.err.generic"],
               }}

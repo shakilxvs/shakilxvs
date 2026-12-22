@@ -162,12 +162,34 @@
 
 .fm {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 20px;
+  row-gap: 8px;
+  align-items: start;
   padding: clamp(24px, 3vw, 40px);
   border-radius: var(--r4);
   background: var(--surface);
   box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.fmBox {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+@container (max-width: 440px) {
+  .fm {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 24px 18px;
+  }
+  .q {
+    grid-column: 1 / -1;
+  }
+}
+
+/* The general application lays out plain fields, so it keeps the wider gap. */
+.fmPlain {
+  row-gap: 20px;
 }
 
 .full {
@@ -187,9 +209,93 @@
   font: 600 15px/1.3 var(--font-sans);
 }
 
+/*
+ * One question: header (label and help), control, footer (error). The three rows are a subgrid
+ * of the form, so two questions side by side line up their inputs even when only one has help.
+ */
+.q {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 8px;
+  min-width: 0;
+  margin-bottom: 14px;
+}
+
+.q[hidden],
+.section[hidden] {
+  display: none;
+}
+
+.qh {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-self: end;
+  min-width: 0;
+}
+
+.qc,
+.qf {
+  min-width: 0;
+}
+
+.qf:empty {
+  display: none;
+}
+
+.label {
+  color: var(--ink);
+  font: 600 15px/1.35 var(--font-sans);
+}
+
+.opt {
+  color: var(--ink3);
+  font-weight: 500;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 12px 0 14px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.section:first-of-type {
+  margin-top: 0;
+}
+
+.sectionH {
+  margin: 0;
+  color: var(--ink);
+  font: 700 20px/1.25 var(--font-display, var(--font-sans));
+}
+
+.sectionP {
+  margin: 0;
+  max-width: 64ch;
+  color: var(--ink2);
+  font: 400 16px/1.5 var(--font-sans);
+  white-space: pre-line;
+}
+
 .input {
   width: 100%;
   box-sizing: border-box;
+}
+
+.select {
+  appearance: none;
+  padding-right: 44px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink2) 50%), linear-gradient(135deg, var(--ink2) 50%, transparent 50%);
+  background-position:
+    calc(100% - 22px) 50%,
+    calc(100% - 16px) 50%;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+  cursor: pointer;
 }
 
 textarea.input {
@@ -293,6 +399,255 @@ textarea.input {
   outline: none;
 }
 
+/* Rating scale: one button per number, words under the ends. */
+.scale {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.steps {
+  display: grid;
+  gap: 6px;
+}
+
+.step {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 44px;
+  border-radius: var(--r1);
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink);
+  font: 600 15px/1 var(--font-sans);
+  cursor: pointer;
+}
+
+.step input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.step:has(input:checked) {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: none;
+}
+
+.step:has(input:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--ink3);
+  font: 400 14px/1.3 var(--font-sans);
+}
+
+.ends span:last-child {
+  text-align: right;
+}
+
+/* File question: drop zone, then one row per file. */
+.files {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.drop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 28px 20px;
+  border: 2px dashed var(--line);
+  border-radius: var(--r2);
+  background: var(--bg);
+  color: var(--ink2);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color var(--d2),
+    background-color var(--d2);
+}
+
+.drop:hover,
+.drop[data-over] {
+  border-color: var(--accent);
+}
+
+.drop[data-over] {
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg));
+}
+
+.drop:has(input:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.drop[data-full] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.fileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dropIcon {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dropText {
+  color: var(--ink);
+  font: 500 16px/1.4 var(--font-sans);
+}
+
+.pick {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.dropHint {
+  color: var(--ink3);
+  font: 400 14px/1.4 var(--font-sans);
+}
+
+.fileList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fileRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 12px 14px;
+  border-radius: var(--r1);
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.fileRow[data-state="error"] {
+  box-shadow: inset 0 0 0 1px var(--danger);
+}
+
+.fileIcon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--ink2);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.fileMeta {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.fileName {
+  overflow: hidden;
+  color: var(--ink);
+  font: 600 15px/1.3 var(--font-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fileSub {
+  color: var(--ink3);
+  font: 400 13px/1.3 var(--font-sans);
+}
+
+.fileRow[data-state="error"] .fileSub {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.fileRow[data-state="done"] .fileSub {
+  color: var(--ok, var(--ink3));
+}
+
+.bar {
+  display: block;
+  height: 4px;
+  margin-top: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  transition: transform 160ms linear;
+}
+
+.fileRemove {
+  flex: none;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink2);
+  font: 600 14px/1 var(--font-sans);
+  cursor: pointer;
+}
+
+.fileRemove:hover {
+  background: var(--bg2);
+  color: var(--ink);
+}
+
+.fileRemove:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.fileRemove:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar span,
+  .drop {
+    transition: none;
+  }
+}
+
 @media (max-width: 1000px) {
   .hs,
   .ga {
@@ -313,7 +668,10 @@ textarea.input {
     height: 44px;
   }
   .fm {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .q {
+    grid-column: 1 / -1;
   }
   .emp {
     padding: 28px;
@@ -331,4 +689,20 @@ textarea.input {
 .consent a {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* How we work: the tools a new hire will use. */
+.tools {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: clamp(40px, 5vw, 56px);
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+.toolsTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink2);
 }

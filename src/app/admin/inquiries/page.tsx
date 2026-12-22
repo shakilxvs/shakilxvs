@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EmptyState, PageHead, StatusPill, fmtDate, statusLabel, ListCapNote } from "@/components/admin/ui";
-import { INQUIRY_STATUSES } from "@/lib/db/schema";
+import { INQUIRY_STATUSES, INQUIRY_TYPES } from "@/lib/db/schema";
 import { requireAdmin } from "@/modules/admin/context";
-import { adminCountInquiries, adminListInquiries, type InquiryStatus } from "@/modules/inquiries/admin";
+import { adminCountInquiries, adminListInquiries, type InquiryStatus, type InquiryType } from "@/modules/inquiries/admin";
+import { inquiryTypeLabel } from "@/modules/inquiries/routes";
 
 export const metadata: Metadata = { title: "Inquiries" };
 
@@ -15,15 +16,18 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const archived = one(sp.view) === "archived";
   const rawStatus = one(sp.status);
   const status = !archived && INQUIRY_STATUSES.includes(rawStatus as InquiryStatus) ? (rawStatus as InquiryStatus) : undefined;
+  const rawType = one(sp.type);
+  const type = INQUIRY_TYPES.includes(rawType as InquiryType) ? (rawType as InquiryType) : undefined;
   const q = one(sp.q).trim().slice(0, 80);
 
-  const [rows, counts] = await Promise.all([adminListInquiries(db, { status, archived, q }), adminCountInquiries(db)]);
+  const [rows, counts] = await Promise.all([adminListInquiries(db, { status, type, archived, q }), adminCountInquiries(db)]);
   const openTotal = Object.values(counts.open).reduce((a, b) => a + b, 0);
 
   const href = (p: { status?: string; view?: string }) => {
     const u = new URLSearchParams();
     if (p.status) u.set("status", p.status);
     if (p.view) u.set("view", p.view);
+    if (type) u.set("type", type);
     if (q) u.set("q", q);
     const s = u.toString();
     return s ? `/admin/inquiries?${s}` : "/admin/inquiries";
@@ -49,7 +53,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     <>
       <PageHead
         title="Inquiries"
-        lead="Briefs from the contact form, newest first. Move each one along the pipeline and keep private notes."
+        lead="Messages from every contact route (project briefs, partnerships, consultations, support), newest first. Move each one along the pipeline and keep private notes."
       />
       <div className="a-filters">
         <nav className="seg" aria-label="Filter inquiries">
@@ -74,6 +78,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         <form role="search" action="/admin/inquiries" style={{ display: "flex", gap: 8, flex: "1 1 280px" }}>
           {status ? <input type="hidden" name="status" value={status} /> : null}
           {archived ? <input type="hidden" name="view" value="archived" /> : null}
+          <select className="input" name="type" defaultValue={type ?? ""} aria-label="Inquiry type" style={{ flex: "0 1 220px", minWidth: 0 }}>
+            <option value="">All types</option>
+            {INQUIRY_TYPES.map((t) => (
+              <option key={t} value={t}>
+                {inquiryTypeLabel(t)}
+              </option>
+            ))}
+          </select>
           <input
             className="input"
             type="search"
@@ -85,7 +97,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             style={{ flex: 1, minWidth: 0 }}
           />
           <button type="submit" className="btn bs a-btn">
-            Search
+            Filter
           </button>
         </form>
       </div>
@@ -113,7 +125,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                       </span>
                     </td>
                     <td>{r.company || <span className="a-hint">None</span>}</td>
-                    <td>{statusLabel(r.type)}</td>
+                    <td>{inquiryTypeLabel(r.type)}</td>
                     <td>
                       <StatusPill status={r.status} />
                     </td>
@@ -127,11 +139,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           <EmptyState>
             {q
               ? `Nothing matches “${q}”.`
+              : type
+                ? `No ${archived ? "archived" : "open"} inquiries of type “${inquiryTypeLabel(type)}”.`
               : archived
                 ? "No archived inquiries."
                 : status
                   ? `No open inquiries with status “${statusLabel(status)}”.`
-                  : "No inquiries yet. Briefs sent from the contact page land here."}
+                  : "No inquiries yet. Messages sent from the contact page land here."}
           </EmptyState>
         )}
       </section>

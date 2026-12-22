@@ -20,6 +20,7 @@ export const ROUTE_SLUGS = [
   "pay",
   "payment",
   "portal",
+  "preview",
   "privacy",
   "projects",
   "reset-password",
@@ -31,6 +32,7 @@ export const ROUTE_SLUGS = [
   "team",
   "terms",
   "two-factor",
+  "u",
   "unsubscribe",
   "work",
   // Files and framework paths at the root.

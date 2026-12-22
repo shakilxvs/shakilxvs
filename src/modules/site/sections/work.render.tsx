@@ -21,29 +21,24 @@ const Grid: SectionComponent<WorkGridProps> = async ({ props: p, ctx }) => {
   const empty = ctx.id("work-empty");
 
   return (
-    <section className="bgp hero" aria-labelledby={ctx.id("wk-h")}>
+    <section className={`bgp ${s.top}`} aria-labelledby={ctx.id("wk-h")}>
       <div className="w">
-        <h1 id={ctx.id("wk-h")} className="h1" style={{ maxWidth: "11ch" }}>
-          {p.lines.map((line, i) => (
-            <span key={i} className="lnw">
-              <span className="ln">{line}</span>
-            </span>
-          ))}
-        </h1>
-        <div className="hrow">
-          <p className="lead" style={{ fontSize: "clamp(18px, 1.5vw, 21px)" }}>
-            {p.lead}
-          </p>
-          {p.primary.label && p.primary.href ? (
-            <Link href={p.primary.href} className="btn bp">
-              {p.primary.label}
-            </Link>
-          ) : null}
+        <div className={s.head}>
+          <h1 id={ctx.id("wk-h")} className={`h1 ${s.title}`}>
+            {p.lines.map((line, i) => (
+              <span key={i} className="lnw">
+                <span className="ln">{line}</span>
+              </span>
+            ))}
+          </h1>
+          <p className={`lead ${s.lead}`}>{p.lead}</p>
         </div>
 
-        <div className={s.filters}>
-          <FilterBar label={p.filterLabel} options={options} param="practice" target={`#${list}`} empty={`#${empty}`} />
-        </div>
+        {options.length > 2 ? (
+          <div className={s.filters}>
+            <FilterBar label={p.filterLabel} options={options} param="practice" target={`#${list}`} empty={`#${empty}`} />
+          </div>
+        ) : null}
 
         <ul id={list} className={`wg ${s.grid}`}>
           {projects.map((pr, i) => (
@@ -52,9 +47,15 @@ const Grid: SectionComponent<WorkGridProps> = async ({ props: p, ctx }) => {
             </li>
           ))}
         </ul>
-        <p id={empty} className={s.empty} hidden>
-          {p.empty}
-        </p>
+        {/* Shown when a filter has no projects (or there are none yet): say so and offer the next step. */}
+        <div id={empty} className={s.empty} hidden={projects.length > 0}>
+          <p>{p.empty}</p>
+          {p.primary.label && p.primary.href ? (
+            <Link href={p.primary.href} className="btn bp">
+              {p.primary.label}
+            </Link>
+          ) : null}
+        </div>
       </div>
     </section>
   );

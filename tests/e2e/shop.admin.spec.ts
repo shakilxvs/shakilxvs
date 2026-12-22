@@ -115,7 +115,7 @@ test("closing the shop removes every link and quiets its pages", async ({ page }
     expect(llms).not.toContain("## Shop");
   }).toPass({ timeout: 20_000 });
 
-  await page.goto("/shop/sample-studio-tee");
+  await page.goto("/shop/studio-tee");
   await expect(page.getByRole("heading", { level: 1, name: "Opening soon." })).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   await expect(page.getByText("Studio Tee")).toHaveCount(0);

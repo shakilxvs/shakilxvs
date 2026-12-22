@@ -29,7 +29,6 @@ Good to know:
 The left sidebar has everything (on a phone, tap the menu button at the top left). Press the search box at the top, or Ctrl K (⌘K on a Mac), to jump anywhere by name. The sun/moon button beside it switches light and dark. Your account and **Sign out** stay at the bottom of the sidebar.
 
 - **Case studies** (under Content) = the projects on the public /work page.
-- **Tasks** = the task tool that replaces XVSTask.
 
 ---
 
@@ -37,20 +36,21 @@ The left sidebar has everything (on a phone, tap the menu button at the top left
 
 | I want to… | Go to |
 |---|---|
-| Change words or sections on a page (home, about, services…) | **Pages** |
-| Make a new page (like a landing page) | **Pages** → new page |
-| Change the header menu, footer, contact details, announcement bar, or the 404 and error pages | **Site** |
-| Change button labels and form messages | **Texts** (leave a field empty to keep the built-in text) |
-| Change colours, fonts, heading sizes, corner roundness | **Theme** |
+| Change words or sections on a page (home, about, services…) | **Pages** → open the page (the site editor) |
+| Make a new page (like a landing page) | Site editor → page menu at the top → **New page** |
+| Change the header menu, footer, contact details, announcement bar, or the 404 and error pages | Site editor → **Site** (or click the header or footer in the preview) |
+| Change button labels and form messages | Site editor → **Texts** (leave a field empty to keep the built-in text) |
+| Change colours, fonts, heading sizes, corner roundness | Site editor → **Theme** (the preview changes as you pick) |
 | Change the default search title and description, socials, reply window, contact email | **Settings** |
 
-How Pages works:
-1. Open a page. It is made of sections.
-2. Edit, reorder, hide or add sections.
-3. **Preview draft**. Visitors don't see it yet.
-4. **Publish** when happy.
+How the site editor works (`/admin/editor`; the old Pages, Site, Texts and Theme screens open it):
+1. Pick a page at the top. The big preview is the real page.
+2. Click any part of the preview, or a section in the list on the left, and edit its fields on the right. Drag sections to reorder; the eye hides one; **Add section** opens the library.
+3. Every change saves as a draft by itself. Visitors don't see it yet. Undo and redo cover everything (⌘Z, ⇧⌘Z).
+4. Check it on desktop, tablet and phone with the buttons at the top, and in dark mode with the moon.
+5. **Publish** when happy: it puts this page and any header, footer, theme or text changes live together.
 
-The last 20 saved versions are kept.
+The last 20 published versions of each page and area are kept. **History** puts any of them back into the draft.
 
 Light and dark: visitors choose **System, Light or Dark** with the switch on the site. The admin has its own switch in the sidebar.
 
@@ -69,7 +69,9 @@ Light and dark: visitors choose **System, Light or Dark** with the switch on the
 - **Case studies** = the projects at /work.
 - **22 case studies came from the old site. They are drafts marked "needs review".** Check each one (client name, practice, industry, summary), then publish.
 - Results figures stay hidden until a client confirms them. Add only numbers the client agreed to.
-- **Services** = the practices at /services.
+- The old "… Shopify Store" case studies (18 of them) are **archived**: off /work, the sitemap, llms.txt and the assistant. Nothing was deleted. To bring one back, rewrite it around the outcome, then **Publish**.
+- A case study also has: **Our role**, **Public repository**, **Project state** (concept, in progress, live, maintained, archived; this is not the same as publishing), **Challenges**, **Solutions**, a **Gallery** of extra screenshots and **Related services**. Leave any of them empty if you have nothing true to say.
+- **Services** = the practices at /services. Each can have a **Category**, an **Image**, its own **Questions** (the shared questions still show) and **Related projects**.
 
 ---
 
@@ -90,8 +92,11 @@ How someone joins the team:
 
 ## 7. Careers and applications
 
-- **Careers** = roles on /careers. Only published roles show. Each role has "What you will do", "What we provide", "What we look for" and "Nice to have". An empty list is hidden.
-- **Forms** = the questions applicants answer. Attach a form to a role. Question types: short text, long text, email, phone, link, single choice, multiple choice, number, date, file upload and checkbox, each with a **Required** switch. A role with no form asks for a CV, a link and a short note. The Social Media & Marketing role uses the form "Social Media & Marketing".
+- **Post a role:** Careers → **New role**. Fill in the **Details** tab (title, intro, full description, responsibilities, what we provide, requirements, pay, deadline). It saves as a draft and starts with the Standard application form. When it is ready, open the **Publish** tab and press **Open role**. **Close role** takes it off the site and keeps every applicant.
+- **The list** shows each role as Open, Draft or Closed, with its applicant count. The top line counts only roles that are really on the live site. Roles marked **Sample** came with the site as examples and stay hidden on the live site; untick "Sample listing" on the Publish tab to make one real.
+- **Application form tab:** the questions applicants answer, with a live preview beside them. Press **Add a field** and pick a type: short or long text, email, phone, link, number, date, single choice, dropdown, multiple choice, yes or no, checkbox, rating scale, file upload (pick the file types, the size and how many files) or a heading with text. Open a question to change its wording, help text, placeholder, Required, full or half width, and **Show this question** (only when an earlier answer matches, for example "Who referred you?" only after "Yes"). Drag the handle to reorder (or use the arrow keys), and use the icons to duplicate or delete. **Start from** loads the Standard or Creative role template, or copies another role's form. Press **Save form**; the apply page changes at once. Name and email are always asked first and the privacy checkbox always comes last.
+- **Applicants tab:** how many people are at each stage, the latest ones, and a link to all of them.
+- **Forms** (in the menu) lists every form, including spare ones to copy from. Most of the time you edit a role's form from its own Application form tab.
 - **Applications** = everyone who applied, as a list or a board by stage. Open one to read answers, move it to the next stage and email the applicant. **Export CSV** downloads the applications you are looking at (same role, stage and search), with one column per question.
 - The wording on the apply page (buttons, the "What happens next" steps, error messages) is in **Texts → Apply page**.
 
@@ -108,7 +113,7 @@ How someone joins the team:
 
 ## 8b. Selected work and sample photos
 
-- The home page shows six **concept** projects: studio ideas, one per service, each tagged **Concept**. They are not client work. Your client projects are all still in **Work**, just not featured.
+- The home page shows six **concept** projects: studio ideas, one per service. They carry the **Concept** tag in the admin only; on the site they read as studio work, with no client name, live link or results. Your client projects are all still in **Work**, just not featured.
 - To change what the home page shows, tick or untick **Featured** on a project in **Work**.
 - Concept covers and the two About photos are **sample photos** (free stock photos). Replace them with your own when you have them.
 
@@ -117,7 +122,7 @@ How someone joins the team:
 ## 8c. Sample content
 
 - **Published always means on the live site.** The dashboard numbers match what visitors see.
-- Some items are **samples** so the pages are full until your own are in: five team members (stock photos, not real people), some careers roles, LogBook posts and shop items. Each shows a **Sample** badge in the admin, and on the site.
+- Some items are **samples** so the pages are full until your own are in: five team members (stock photos, not real people), some careers roles, LogBook posts and shop items. Each shows a **Sample** badge in the admin only. The public site never says sample or placeholder: visitors see them as normal items.
 - **Replace** (beside the badge) opens the item: put in your own content and untick **Sample**.
 - **Remove all samples** is on the dashboard. It hides them all at once; nothing is deleted.
 - **Settings → Show sample content** turns all samples on or off. It starts on.
@@ -128,7 +133,7 @@ How someone joins the team:
 
 The strip on the home, about and work pages.
 
-**Right now these are 12 sample marks**: made-up brands, drawn for the site. The wall says "Sample marks" until none is left. Replace them with real logos.
+**Right now these are 12 sample marks**: made-up brands, drawn for the site. The site shows them with no label, so replace them with real logos (or hide them) before you rely on this strip.
 
 1. **Logos** → open a mark (or **New mark**).
 2. Pick the logo from Media. Use only the client's real logo, and only if they're happy to be named.
@@ -228,23 +233,14 @@ Newsletter: people sign up in the site footer and must click a confirm link. Onl
 
 ---
 
-## 16. Tasks (the XVSTask replacement)
-
-- **Tasks** (sidebar) is your view. Team members use **/hub/work**.
-- Tabs: Tasks, Calendar, Businesses, **Team access** (add or remove members, send a password link), Activity, Notifications.
-- Overdue alerts and your deadline digest are emailed daily.
-- **XVSTask is still running on its old server.** Its data is being moved in. Keep using XVSTask until you're told the move is checked.
-
----
-
-## 17. Audit log
+## 16. Audit log
 
 - **Audit log** (sidebar) = every admin change, sign-in and export: who, what and when.
 - Filter it, or download it as CSV. Entries can't be edited or removed.
 
 ---
 
-## 18. Undo a bad update to the site
+## 17. Undo a bad update to the site
 
 If the site breaks right after an update:
 1. Go to **vercel.com** → project **shakilxvs** → **Deployments**.
@@ -257,7 +253,7 @@ This undoes code only. Your content in the admin is not changed. The old site (b
 
 ---
 
-## 19. Your to-do list
+## 18. Your to-do list
 
 Content:
 - [ ] Review and publish the **22 draft case studies** (Case studies).
@@ -272,4 +268,4 @@ Accounts and services (your developer can help):
 - [ ] **Resend webhook secret**: add the webhook in Resend and put its secret in Vercel. Until then, email status stays at "sent".
 - [ ] **Google Search Console**: add shakilxvs.com and submit the sitemap.
 - [ ] **Turnstile** (optional): the forms are already protected by Vercel BotID.
-- [ ] **XVSTask on Render (`taskxvs`)**: **suspend** it only after the Tasks data is checked and has worked well for a week. **Never delete it.**
+- [ ] **XVSTask on Render (`taskxvs`)**: you now manage tasks in another app. Your spreadsheet export has all its data, and XVSTask's own database still holds it; this site no longer does. You may **suspend** XVSTask when you're done with it. **Never delete it.**

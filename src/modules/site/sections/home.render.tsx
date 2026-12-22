@@ -9,6 +9,9 @@ import { OpsConsoleMock, ParcelAppMock, StoreBagMock, SupportInboxMock } from "@
 import { CldImage } from "@/components/ui/cld-image";
 import { DraftTag, PhotoSlot } from "@/components/ui/placeholders";
 import { SectionHead } from "@/components/ui/section-head";
+import { ExplodedStack } from "@/components/tech/exploded-stack";
+import { ProcessSteps } from "@/components/tech/process-steps";
+import { stackKeys } from "@/modules/tech/fields";
 import { SITE } from "@/lib/site";
 import { listLatestPosts } from "@/modules/blog";
 import { listLatestLogPosts } from "@/modules/log";
@@ -16,7 +19,7 @@ import { getFounder } from "@/modules/people";
 import { listFeaturedProjects } from "@/modules/projects";
 import { getServiceExtras, listPractices } from "@/modules/services";
 import type { LinkValue } from "../fields";
-import type { CountedHeadProps, HeadProps, HomeFounderProps, HomeHeroProps } from "./home.defs";
+import type { CountedHeadProps, HeadProps, HomeFounderProps, HomeHeroProps, HomeProcessProps } from "./home.defs";
 import type { SectionComponent } from "./types";
 
 /** A section head's button, or none when its label or link is empty. */
@@ -37,32 +40,38 @@ const Hero: SectionComponent<HomeHeroProps> = ({ props: p, ctx }) => {
     seen.add(m.id);
     return { id, label: t.label, url: t.url, pastel: t.pastel, panel: m.panel };
   });
+  const layers = (p.layers ?? []).map((l) => ({ ...l, stack: stackKeys(l.stack) }));
   return (
     <section className="bgp hero" aria-labelledby={ctx.id("hero-h")}>
       <div className="w">
-        <h1 id={ctx.id("hero-h")} className="h1" style={{ maxWidth: "12ch" }}>
-          {p.lines.map((line, i) => (
-            <span key={i} className="lnw">
-              <span className="ln">{line}</span>
-            </span>
-          ))}
-        </h1>
-        <div className="hrow">
-          <p className="lead" style={{ fontSize: "clamp(18px, 1.5vw, 21px)" }}>
-            {p.lead}
-          </p>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-            {p.primary.label && p.primary.href ? (
-              <Link href={p.primary.href} className="btn bp">
-                {p.primary.label}
-              </Link>
-            ) : null}
-            {p.secondary.label && p.secondary.href ? (
-              <Link href={p.secondary.href} className="btn bs">
-                {p.secondary.label}
-              </Link>
-            ) : null}
+        <div className={`htop${layers.length ? " has-stack" : ""}`}>
+          <div className="hcopy">
+            <h1 id={ctx.id("hero-h")} className="h1">
+              {p.lines.map((line, i) => (
+                <span key={i} className="lnw">
+                  <span className="ln">{line}</span>
+                </span>
+              ))}
+            </h1>
+            <p className="lead">{p.lead}</p>
+            <div className="hcta">
+              {p.primary.label && p.primary.href ? (
+                <Link href={p.primary.href} className="btn bp">
+                  {p.primary.label}
+                </Link>
+              ) : null}
+              {p.secondary.label && p.secondary.href ? (
+                <Link href={p.secondary.href} className="btn bs">
+                  {p.secondary.label}
+                </Link>
+              ) : null}
+            </div>
           </div>
+          {layers.length ? (
+            <div className="hstack">
+              <ExplodedStack layers={layers} alt={p.diagramAlt} pauseLabel={p.pauseLabel || "Pause"} playLabel={p.playLabel || "Play"} />
+            </div>
+          ) : null}
         </div>
         {tabs.length ? <HeroTabs tabs={tabs} /> : null}
       </div>
@@ -77,9 +86,9 @@ const Practices: SectionComponent<HeadProps> = async ({ props: p, ctx }) => {
       <div className="w">
         <SectionHead id={ctx.id("pr-h")} title={p.title} lead={p.lead || undefined} action={action(p.action)} />
         <ul className="pg">
-          {practices.map((pr) => (
+          {practices.map((pr, i) => (
             <li key={pr.slug}>
-              <PracticeCard practice={pr} />
+              <PracticeCard practice={pr} index={i} />
             </li>
           ))}
         </ul>
@@ -106,29 +115,21 @@ const Work: SectionComponent<CountedHeadProps> = async ({ props: p, ctx }) => {
   );
 };
 
-const Process: SectionComponent<HeadProps> = async ({ props: p, ctx }) => {
+const Process: SectionComponent<HomeProcessProps> = async ({ props: p, ctx }) => {
   const extras = await getServiceExtras();
   return (
     <section className="bgp sec" aria-labelledby={ctx.id("hw-h")} style={{ paddingTop: 0 }}>
       <div className="w">
         <SectionHead id={ctx.id("hw-h")} title={p.title} lead={p.lead || undefined} action={action(p.action)} />
-        <ol className="sq">
-          {extras.process.map((s, i) => (
-            <li key={s.title} className="rv">
-              <div className="sn" aria-hidden="true">
-                {String(i + 1).padStart(2, "0")}
-              </div>
-              <h3 className="h3" style={{ margin: "16px 0 8px", fontSize: 26 }}>
-                {s.title}
-              </h3>
-              <p style={{ margin: 0, color: "var(--ink2)" }}>{s.text}</p>
-            </li>
-          ))}
-        </ol>
+        <ProcessSteps steps={extras.process} drawings={drawingsOf(p.drawings)} />
       </div>
     </section>
   );
 };
+
+/** CMS drawings (stack fields) as plain logo keys. */
+export const drawingsOf = (drawings: HomeProcessProps["drawings"] | undefined) =>
+  (drawings ?? []).map((d) => ({ kind: d.kind, stack: stackKeys(d.stack) }));
 
 const Founder: SectionComponent<HomeFounderProps> = async ({ props: p, ctx }) => {
   const founder = await getFounder();

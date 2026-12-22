@@ -55,7 +55,7 @@ export async function saveMyProfile(_prev: ActionState, fd: FormData): Promise<A
   const db = getDb();
   const me = await getMemberProfile(db, session.user.id);
   if (!me) return fail("Your account has no team profile yet. Ask the owner to link one.");
-  if (me.status === "former") return fail("Your profile is closed.");
+  if (me.status === "former" || me.status === "archived" || me.suspendedAt) return fail("Your profile is closed.");
 
   const raw = Object.fromEntries([...fd.entries()].filter(([k]) => !k.startsWith("link")).map(([k, v]) => [k, String(v)]));
   const parsed = schema.safeParse(raw);

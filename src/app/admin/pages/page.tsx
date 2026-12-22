@@ -18,8 +18,12 @@ export default async function Page() {
     <>
       <PageHead
         title="Pages"
-        lead="Every public page is built from sections. Edit, reorder, hide or add sections, preview the draft, then publish."
-      />
+        lead="Every public page is built from sections. Open a page to edit it in the site editor, with a live preview."
+      >
+        <Link className="btn bp a-btn" href="/admin/editor">
+          Open the site editor
+        </Link>
+      </PageHead>
       {contentFromDb() ? null : (
         <p className="a-banner" data-tone="error" style={{ margin: "0 0 16px" }}>
           The public site reads the seed files right now (no database configured), so published changes show up once the database is
@@ -60,7 +64,7 @@ function PageTable({ title, rows }: { title: string; rows: Awaited<ReturnType<ty
             {rows.map((r) => (
               <tr key={r.id}>
                 <td>
-                  <Link href={`/admin/pages/${r.id}`}>{r.title}</Link>
+                  <Link href={`/admin/editor?page=${encodeURIComponent(r.slug)}`}>{r.title}</Link>
                 </td>
                 <td>{pagePath(r.slug)}</td>
                 <td>

@@ -13,6 +13,8 @@ import { pageMetadata } from "@/lib/seo/metadata";
 import { SITE } from "@/lib/site";
 import { listLatestPosts } from "@/modules/blog";
 import { disciplineName, getPerson, listPersonHandles } from "@/modules/people";
+import { getPortfolioForHandle } from "@/modules/portfolio/queries";
+import { portfolioUrl } from "@/modules/portfolio/urls";
 import { listFeaturedProjects } from "@/modules/projects";
 import s from "./profile.module.css";
 
@@ -49,6 +51,7 @@ export default async function ProfilePage({ params }: Props) {
   const last = rest.join(" ");
   // The studio's case studies and Insights are the founder's work; other members get theirs in Phase 6.
   const [projects, posts] = p.isFounder ? await Promise.all([listFeaturedProjects(3), listLatestPosts(3)]) : [[], []];
+  const folio = await getPortfolioForHandle(p.handle);
   const sameAs = p.isFounder ? SITE.socials.map((x) => x.href) : p.socials.map((x) => x.href);
 
   return (
@@ -80,7 +83,6 @@ export default async function ProfilePage({ params }: Props) {
             </Link>
             <span style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
               <span className="tag">{p.alumni ? "Alumni" : p.isFounder ? "Founder" : disciplineName(p.discipline)}</span>
-              {p.sample ? <span className="tag">Sample</span> : null}
             </span>
             <h1 id="hero-h" className="h1" aria-label={p.name}>
               <span className="lnw" aria-hidden="true">
@@ -106,6 +108,11 @@ export default async function ProfilePage({ params }: Props) {
               <a href={`mailto:${SITE.email}`} className="btn bs">
                 {SITE.email}
               </a>
+              {folio ? (
+                <a href={portfolioUrl(folio)} className="btn bs" data-portfolio-link>
+                  {portfolioUrl(folio).replace(/^https?:\/\//, "")}
+                </a>
+              ) : null}
             </div>
             {p.socials.length ? (
               <ul className={s.links} aria-label="Profiles">
@@ -244,6 +251,11 @@ export default async function ProfilePage({ params }: Props) {
               <a href={`mailto:${SITE.email}`} className="btn bo">
                 {SITE.email}
               </a>
+              {folio ? (
+                <a href={portfolioUrl(folio)} className="btn bs" data-portfolio-link>
+                  {portfolioUrl(folio).replace(/^https?:\/\//, "")}
+                </a>
+              ) : null}
             </div>
           </div>
         </div>

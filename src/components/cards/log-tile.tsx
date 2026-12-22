@@ -9,16 +9,10 @@ const WAVE = [18, 30, 44, 26, 38, 48, 34, 20, 40, 46, 28, 16, 36, 24];
 /** Compact LogBook tile for the home page: photo, note, voice memo or video. */
 export function LogTile({ post }: { post: LogPost }) {
   const href = `/log/${post.id}`;
-  const sample = post.sample ? <span className="tag">Sample</span> : null;
 
   if (post.type === "text") {
     return (
       <Link href={href} className="lt lift pastel" style={{ ...pastel(2), padding: 28, justifyContent: "flex-end" }}>
-        {post.sample ? (
-          <span className="tag" style={{ background: "var(--surface)" }}>
-            Sample
-          </span>
-        ) : null}
         <span className="d" style={{ fontWeight: 700, fontSize: 26, lineHeight: 1.2, letterSpacing: "-0.03em" }}>
           {post.title}
         </span>
@@ -29,7 +23,6 @@ export function LogTile({ post }: { post: LogPost }) {
   if (post.type === "audio") {
     return (
       <Link href={href} className="lt lift" style={{ background: "var(--surface)", padding: 24, justifyContent: "flex-end", gap: 18, boxShadow: "inset 0 0 0 1px var(--line)" }}>
-        {sample}
         <span style={{ display: "flex", alignItems: "center", gap: 14 }}>
           <span className="play">
             <PlayIcon />
@@ -54,7 +47,6 @@ export function LogTile({ post }: { post: LogPost }) {
         {post.title}
         {post.type === "video" ? ", video" : ", photo"}
       </span>
-      {sample}
       {post.media ? (
         <CldImage
           path={post.media.path}

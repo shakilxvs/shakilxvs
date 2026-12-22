@@ -3,7 +3,8 @@ import type { AnswerSnapshot } from "@/lib/db/schema";
 /** One answer as plain text (admin view and CSV). Files are their names; nothing is linked. */
 export function answerText(a: AnswerSnapshot): string {
   if (a.value === null || a.value === "") return "";
-  if (a.type === "consent") return a.value ? "Agreed" : "Not agreed";
+  // A checkbox question ("I can work weekends"): ticked or not.
+  if (a.type === "consent") return a.value ? "Yes" : "No";
   if (Array.isArray(a.value)) return a.value.join(", ");
   return String(a.value);
 }

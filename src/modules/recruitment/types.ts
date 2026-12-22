@@ -22,6 +22,8 @@ export type Job = {
   remote: RemoteType;
   employmentType: EmploymentType;
   summary: string;
+  /** Longer description (Markdown) after the intro. Optional in the seed. */
+  description?: string;
   responsibilities: string[];
   requirements: string[];
   niceToHave: string[];

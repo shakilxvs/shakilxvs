@@ -13,7 +13,7 @@ export default async function Page() {
     <>
       <PageHead
         title="Application forms"
-        lead="The questions applicants answer. Attach a form to a role in its editor; roles without one ask for a CV, a link and a short note."
+        lead="Every role has its own form, edited on the role’s Application form tab under Careers. This list shows them all, plus spare forms you can copy from."
       >
         <Link className="btn bp a-btn" href="/admin/forms/new">
           New form

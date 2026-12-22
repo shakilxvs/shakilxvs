@@ -1,6 +1,7 @@
 import { asc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/db";
 import { projects } from "@/lib/db/schema";
+import { isRetiredProject } from "./retired";
 import type { Project, ProjectImage } from "./types";
 
 export type ProjectRow = typeof projects.$inferSelect;
@@ -30,6 +31,13 @@ export function rowToProject(r: ProjectRow): Project {
     tags: r.tags ?? [],
     image: r.image ?? EMPTY_IMAGE,
     liveUrl: r.liveUrl,
+    role: r.role,
+    challenges: bodyToParagraphs(r.challenges),
+    solutions: bodyToParagraphs(r.solutions),
+    gallery: r.gallery ?? [],
+    repoUrl: r.repoUrl,
+    projectState: r.projectState,
+    relatedServices: r.relatedServices ?? [],
     featured: r.featured,
     order: r.sortOrder,
     ...(r.needsReview ? { draft: true } : {}),
@@ -37,7 +45,9 @@ export function rowToProject(r: ProjectRow): Project {
   };
 }
 
+/** Seed row for a project. Retired legacy entries are seeded archived, so a fresh database never lists them. */
 export function projectToRow(p: Project): ProjectInsert {
+  const archived = isRetiredProject(p);
   return {
     slug: p.slug,
     title: p.title,
@@ -50,11 +60,18 @@ export function projectToRow(p: Project): ProjectInsert {
     tags: p.tags,
     image: p.image,
     liveUrl: p.liveUrl,
+    role: p.role,
+    challenges: p.challenges.join("\n\n"),
+    solutions: p.solutions.join("\n\n"),
+    gallery: p.gallery,
+    repoUrl: p.repoUrl,
+    projectState: p.projectState,
+    relatedServices: p.relatedServices,
     featured: p.featured,
     needsReview: Boolean(p.draft),
     sortOrder: p.order,
-    status: "published",
-    publishedAt: new Date(),
+    status: archived ? "archived" : "published",
+    publishedAt: archived ? null : new Date(),
   };
 }
 

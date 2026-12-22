@@ -54,6 +54,9 @@ const TONES: Record<string, "ok" | "warn" | "accent" | "danger" | undefined> = {
   unpaid: "warn",
   // team members
   team: "accent",
+  invited: "accent",
+  on_leave: "warn",
+  suspended: "danger",
   // email (delivered, confirmed and cancelled are shared with orders above)
   queued: "accent",
   opened: "ok",

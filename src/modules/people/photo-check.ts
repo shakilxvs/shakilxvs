@@ -1,4 +1,4 @@
-import { destroyAsset, fetchAsset, type CloudinaryCfg } from "@/modules/work/attachments";
+import { destroyAsset, fetchAsset, type CloudinaryCfg } from "@/modules/media/admin-api";
 
 /** Largest profile photo the hub accepts. */
 export const HUB_PHOTO_MAX_BYTES = 5 * 1024 * 1024;

@@ -1,4 +1,4 @@
-import type { SeoFields } from "@/lib/db/schema";
+import type { FaqItem, ImageRef, SeoFields } from "@/lib/db/schema";
 /**
  * Practice catalogue (docs/FEATURE-ROADMAP.md). Shaped like the future `services` table so
  * Phase 5 can move it to the CMS without touching pages: read it through ./queries only.
@@ -6,7 +6,7 @@ import type { SeoFields } from "@/lib/db/schema";
 
 export type Pastel = 1 | 2 | 3 | 4 | 5 | 6;
 
-export type Faq = { q: string; a: string };
+export type Faq = FaqItem;
 export type Step = { title: string; text: string };
 
 export type Practice = {
@@ -28,10 +28,24 @@ export type Practice = {
   tools: string[];
   /** Search phrases this practice answers (JSON-LD serviceType). */
   serviceTypes: string[];
+  /** Grouping above the practice, e.g. "Build". Empty = none. */
+  category: string;
+  /** Hero image or illustration. Null = none. */
+  image: ImageRef | null;
+  /** Questions specific to this practice. The shared FAQS still apply. May be empty. */
+  faqs: Faq[];
+  /** Project slugs to show with this practice, in order. Unknown or unpublished ones are the renderer's to skip. */
+  relatedProjects: string[];
   order: number;
   /** Own search fields (admin); empty = name and lead. */
   seo?: SeoFields | null;
 };
+
+/** Fields added in 0019 (D3). Seed entries may leave them out. */
+type PracticeSeed = Omit<Practice, "category" | "image" | "faqs" | "relatedProjects"> &
+  Partial<Pick<Practice, "category" | "image" | "faqs" | "relatedProjects">>;
+
+const withPracticeDefaults = (p: PracticeSeed): Practice => ({ category: "", image: null, faqs: [], relatedProjects: [], ...p });
 
 export const PROCESS: Step[] = [
   { title: "Talk", text: "Goals, users and limits, in one call." },
@@ -56,7 +70,7 @@ export const ADVISORY = {
   text: "Audits, technical consulting and discovery sprints, on any practice.",
 };
 
-export const PRACTICES: Practice[] = [
+const PRACTICE_SEEDS: PracticeSeed[] = [
   {
     slug: "product-engineering",
     name: "Product Engineering",
@@ -166,3 +180,5 @@ export const PRACTICES: Practice[] = [
     order: 6,
   },
 ];
+
+export const PRACTICES: Practice[] = PRACTICE_SEEDS.map(withPracticeDefaults);

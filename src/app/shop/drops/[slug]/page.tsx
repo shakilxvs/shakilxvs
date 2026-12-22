@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { closedMetadata, dropDate, dropNumber, shopMetadata } from "@/modules/shop/display";
-import { getShopConfig, getShopDrop, getShopEnabled, listShopProducts } from "@/modules/shop/queries";
+import { getShopConfig, getShopDrop, getShopVisible, listShopProducts } from "@/modules/shop/queries";
 import { getStrings } from "@/modules/site/site-queries";
 import { fmt } from "@/modules/site/strings";
 import { OpeningSoon } from "../../_components/opening-soon";
@@ -16,7 +16,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/shop/drops/[slug]">): Promise<Metadata> {
   const t = await getStrings();
-  if (!(await getShopEnabled())) return closedMetadata(t);
+  if (!(await getShopVisible())) return closedMetadata(t);
   const { slug } = await params;
   const d = await getShopDrop(slug);
   if (!d) return { title: t["shop.meta.not_found"], robots: { index: false } };
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: PageProps<"/shop/drops/[slug]
 
 /** One Drop: its number, date and story, then what is in it. */
 export default async function DropPage({ params }: PageProps<"/shop/drops/[slug]">) {
-  if (!(await getShopEnabled())) return <OpeningSoon />;
+  if (!(await getShopVisible())) return <OpeningSoon />;
   const { slug } = await params;
   const [drop, products, config, t] = await Promise.all([getShopDrop(slug), listShopProducts(), getShopConfig(), getStrings()]);
   if (!drop) notFound();
@@ -46,7 +46,6 @@ export default async function DropPage({ params }: PageProps<"/shop/drops/[slug]
           <span>{dropNumber(drop.number, t)}</span>
           {drop.releasedOn ? <span>{dropDate(drop.releasedOn)}</span> : null}
           <span>{fmt(t[items.length === 1 ? "shop.drop.pieces_one" : "shop.drop.pieces_many"], { count: items.length })}</span>
-          {drop.sample ? <span className="tag">{t["shop.sample"]}</span> : null}
         </p>
         <h1 id="drop-h" className={s.title}>
           {drop.name}

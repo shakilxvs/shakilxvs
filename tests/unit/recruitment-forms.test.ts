@@ -38,8 +38,10 @@ function fd(entries: [string, string][]) {
   return f;
 }
 
+const DOCS = ["pdf", "doc", "docx"];
+
 function upload(overrides: Partial<UploadRef> = {}): UploadRef {
-  const signed = signApplicantUpload(KEYS, "documents", TICKET);
+  const signed = signApplicantUpload(KEYS, DOCS, TICKET);
   const publicId = signed.fields.public_id;
   return {
     ticket: signed.ticket,
@@ -147,7 +149,7 @@ describe("form builder payload", () => {
 
   it("refuses unknown config keys and too many questions", () => {
     expect(formDefSchema.safeParse({ name: "x", fields: [{ type: "text", label: "A", config: { evil: 1 } }] }).success).toBe(false);
-    const many = Array.from({ length: 31 }, (_, i) => ({ type: "text", label: `Q${i}` }));
+    const many = Array.from({ length: 51 }, (_, i) => ({ type: "text", label: `Q${i}` }));
     expect(formDefSchema.safeParse({ name: "x", fields: many }).success).toBe(false);
   });
 });
@@ -207,19 +209,19 @@ describe("invite tokens", () => {
 
 describe("private applicant uploads", () => {
   it("signs a private (authenticated) upload with a server-chosen id and formats", () => {
-    const s = signApplicantUpload(KEYS, "documents", TICKET);
-    expect(s.fields).toMatchObject({ type: "authenticated", allowed_formats: "pdf,doc,docx", api_key: "123" });
+    const s = signApplicantUpload(KEYS, DOCS, TICKET);
+    expect(s.fields).toMatchObject({ type: "authenticated", allowed_formats: "doc,docx,pdf", api_key: "123" });
     expect(s.fields.public_id).toMatch(/^shakilxvs\/applications\/[0-9a-f-]{36}$/);
   });
 
   it("verifies our ticket and Cloudinary's signature", () => {
-    expect(verifyApplicantUpload(upload(), "documents", KEYS, TICKET)).toEqual({ ok: true });
-    expect(verifyApplicantUpload(upload({ publicId: "shakilxvs/applications/other" }), "documents", KEYS, TICKET)).toMatchObject({ ok: false });
-    expect(verifyApplicantUpload(upload({ signature: "0".repeat(40) }), "documents", KEYS, TICKET)).toMatchObject({ ok: false, reason: "bad-signature" });
-    expect(verifyApplicantUpload(upload(), "images", KEYS, TICKET)).toMatchObject({ ok: false, reason: "wrong-kind" });
-    expect(verifyApplicantUpload(upload(), "documents", KEYS, "x".repeat(40))).toMatchObject({ ok: false, reason: "bad-ticket" });
+    expect(verifyApplicantUpload(upload(), DOCS, KEYS, TICKET)).toEqual({ ok: true });
+    expect(verifyApplicantUpload(upload({ publicId: "shakilxvs/applications/other" }), DOCS, KEYS, TICKET)).toMatchObject({ ok: false });
+    expect(verifyApplicantUpload(upload({ signature: "0".repeat(40) }), DOCS, KEYS, TICKET)).toMatchObject({ ok: false, reason: "bad-signature" });
+    expect(verifyApplicantUpload(upload(), ["jpg", "jpeg", "png", "webp"], KEYS, TICKET)).toMatchObject({ ok: false, reason: "wrong-kind" });
+    expect(verifyApplicantUpload(upload(), DOCS, KEYS, "x".repeat(40))).toMatchObject({ ok: false, reason: "bad-ticket" });
     const late = Date.now() + 3 * 24 * 3600_000;
-    expect(verifyApplicantUpload(upload(), "documents", KEYS, TICKET, late)).toMatchObject({ ok: false, reason: "expired" });
+    expect(verifyApplicantUpload(upload(), DOCS, KEYS, TICKET, late)).toMatchObject({ ok: false, reason: "expired" });
   });
 
   it("opens files only through short-lived signed download links", () => {

@@ -1,3 +1,6 @@
+import { LAYER_KINDS, type LayerKind } from "@/components/tech/layer-kinds";
+import { STATION_KINDS, type StationKind } from "@/components/tech/station-kinds";
+import { stackField, stackOf, type StackValue } from "@/modules/tech/fields";
 import type { Field, LinkValue } from "../fields";
 import { defineSection, type SystemPageSeed } from "./types";
 
@@ -25,6 +28,10 @@ export type HomeHeroProps = {
   primary: LinkValue;
   secondary: LinkValue;
   tabs: { label: string; url: string; pastel: number; mock: string }[];
+  layers: { kind: LayerKind; label: string; sub: string; stack: StackValue }[];
+  diagramAlt: string;
+  pauseLabel: string;
+  playLabel: string;
 };
 
 export const homeHero = defineSection<HomeHeroProps>({
@@ -45,11 +52,28 @@ export const homeHero = defineSection<HomeHeroProps>({
       itemLabel: "Tab",
       fields: [
         { key: "label", label: "Tab label", kind: "text", max: 40 },
-        { key: "url", label: "Address bar text", kind: "text", max: 80 },
+        { key: "url", label: "Bar caption", kind: "text", max: 80, hint: "What the screen shows, e.g. \"Ops console, today\". Not a web address: never an example.com or a made-up domain." },
         { key: "pastel", label: "Colour (1–6)", kind: "number", min: 1, max: 6 },
         { key: "mock", label: "Illustration", kind: "select", options: HERO_MOCKS },
       ],
     },
+    {
+      key: "layers",
+      label: "Stack drawing",
+      kind: "list",
+      max: 5,
+      itemLabel: "Layer",
+      hint: "The exploded view beside the headline, top layer first. Leave empty to hide it.",
+      fields: [
+        { key: "kind", label: "Drawing", kind: "select", options: LAYER_KINDS },
+        { key: "label", label: "Label", kind: "text", max: 24 },
+        { key: "sub", label: "Detail line", kind: "text", max: 40 },
+        stackField("stack", "Logos on this layer", { max: 6 }),
+      ],
+    },
+    { key: "diagramAlt", label: "Drawing description (for screen readers)", kind: "textarea", max: 300, rows: 2 },
+    { key: "pauseLabel", label: "Pause button text", kind: "text", max: 24 },
+    { key: "playLabel", label: "Play button text", kind: "text", max: 24 },
   ],
   defaults: {
     lines: ["We build the", "software your", "business runs on."],
@@ -57,11 +81,22 @@ export const homeHero = defineSection<HomeHeroProps>({
     primary: { label: "Start a project", href: "/contact" },
     secondary: { label: "See our work", href: "/work" },
     tabs: [
-      { label: "Platforms", url: "ops.example.com/today", pastel: 1, mock: "ops" },
-      { label: "Commerce", url: "store.example.com/bag", pastel: 2, mock: "store" },
-      { label: "AI & automation", url: "support.example.com/inbox", pastel: 4, mock: "support" },
+      { label: "Platforms", url: "Ops console, today", pastel: 1, mock: "ops" },
+      { label: "Commerce", url: "Storefront, your bag", pastel: 2, mock: "store" },
+      { label: "AI & automation", url: "Support inbox", pastel: 4, mock: "support" },
       { label: "Apps", url: "Parcel, iOS and Android", pastel: 6, mock: "parcel" },
     ],
+    layers: [
+      { kind: "channels", label: "Channels", sub: "Social, ads and analytics", stack: stackOf("facebook", "instagram", "tiktok", "whatsapp", "youtube", "googleanalytics") },
+      { kind: "apps", label: "Apps", sub: "Web, iOS and Android", stack: stackOf("react", "nextdotjs", "flutter", "swift") },
+      { kind: "api", label: "API", sub: "Integrations and payments", stack: stackOf("graphql", "nodedotjs", "typescript", "python", "stripe") },
+      { kind: "services", label: "Services", sub: "Servers, queues and the cloud", stack: stackOf("docker", "cloudflare", "vercel") },
+      { kind: "data", label: "Data", sub: "Databases and media", stack: stackOf("postgresql", "redis", "cloudinary") },
+    ],
+    diagramAlt:
+      "An exploded view of a product: channels such as Facebook, Instagram and WhatsApp on top, then web and mobile apps, the API, servers in the cloud, and databases at the base, joined by pipes that carry data between them.",
+    pauseLabel: "Pause",
+    playLabel: "Play",
   },
 });
 
@@ -90,13 +125,42 @@ export const homeWork = defineSection<CountedHeadProps>({
   },
 });
 
-export const homeProcess = defineSection<HeadProps>({
+export type StepDrawing = { kind: StationKind; stack: StackValue };
+export type HomeProcessProps = HeadProps & { drawings: StepDrawing[] };
+
+/** "Step drawings": one isometric drawing per process step, with the logos on it. */
+export const drawingsField: Field = {
+  key: "drawings",
+  label: "Step drawings",
+  kind: "list",
+  max: 6,
+  itemLabel: "Drawing",
+  hint: "One per step, in order. A step without a drawing shows text only.",
+  fields: [
+    { key: "kind", label: "Drawing", kind: "select", options: STATION_KINDS },
+    stackField("stack", "Logos in the drawing", { max: 3 }),
+  ],
+};
+
+export const DEFAULT_DRAWINGS: StepDrawing[] = [
+  { kind: "talk", stack: stackOf("whatsapp") },
+  { kind: "scope", stack: stackOf("figma") },
+  { kind: "build", stack: stackOf("typescript", "nextdotjs", "postgresql") },
+  { kind: "grow", stack: stackOf("googleanalytics", "meta") },
+];
+
+export const homeProcess = defineSection<HomeProcessProps>({
   type: "home.process",
   label: "How we work",
-  description: "The numbered process steps (edit the steps under Services).",
+  description: "The process steps, each with a small drawing (edit the steps themselves under Services).",
   pages: PAGES,
-  fields: headFields,
-  defaults: { title: "How we work", lead: "Four steps, for a two-week fix or a year-long build.", action: { label: "", href: "" } },
+  fields: [...headFields, drawingsField],
+  defaults: {
+    title: "How we work",
+    lead: "Four steps, for a two-week fix or a year-long build.",
+    action: { label: "", href: "" },
+    drawings: DEFAULT_DRAWINGS,
+  },
 });
 
 export type HomeFounderProps = { quote: string; action: LinkValue; showDraftTag: boolean };

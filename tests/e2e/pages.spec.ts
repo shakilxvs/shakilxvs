@@ -17,6 +17,7 @@ const ROUTES = [
   "/log",
   "/log/tKnWNOllPlSGBzUab6IE",
   "/contact",
+  "/contact/partnership",
   "/privacy",
   "/terms",
 ];
@@ -96,6 +97,8 @@ test("with reduced motion the showcase is plain tabs", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".hs")).toHaveAttribute("data-mode", "tabs");
   expect(await page.locator(".hs-pin").evaluate((el) => getComputedStyle(el).position)).not.toBe("sticky");
+  // The showcase sits below the hero: bring the tabs on screen first, then measure.
+  await page.getByRole("tab", { name: "Apps" }).scrollIntoViewIfNeeded();
   const y = await page.evaluate(() => window.scrollY);
   await page.getByRole("tab", { name: "Apps" }).click();
   await expect(page.getByRole("tab", { name: "Apps" })).toHaveAttribute("aria-selected", "true");
@@ -164,6 +167,16 @@ test("contact brief validates each step before moving on", async ({ page }) => {
   await expect(page.getByText("Pick the closest option, or Not sure yet.")).toBeVisible();
 });
 
+test("footer and the contact page link the social profiles", async ({ page }) => {
+  await page.goto("/contact");
+  const footer = page.getByRole("contentinfo").getByRole("list", { name: "Social profiles" });
+  await expect(footer.getByRole("link", { name: /GitHub/ })).toHaveAttribute("href", "https://github.com/shakilxvs");
+  await expect(footer.getByRole("link").first()).toHaveAttribute("rel", "me noopener");
+  const section = page.getByRole("region", { name: "Find us elsewhere" });
+  await expect(section.getByRole("link")).toHaveCount(await footer.getByRole("link").count());
+  await expect(section.getByRole("link", { name: /LinkedIn/ })).toHaveAttribute("rel", "me noopener");
+});
+
 test("SEO files are served", async ({ request }) => {
   const sitemap = await request.get("/sitemap.xml");
   expect(sitemap.ok()).toBe(true);
@@ -184,15 +197,23 @@ test("SEO files are served", async ({ request }) => {
   expect(og.headers()["content-type"]).toContain("image/png");
 });
 
-test("home publishes Organization JSON-LD", async ({ page }) => {
+test("home publishes Organization (ProfessionalService) JSON-LD", async ({ page }) => {
   await page.goto("/");
   const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
-  const types = blocks.flatMap((b) => [JSON.parse(b)].flat().map((n: { "@type": string }) => n["@type"]));
-  expect(types).toEqual(expect.arrayContaining(["Organization", "WebSite"]));
+  const nodes = blocks.flatMap((b) => [JSON.parse(b)].flat() as { "@type": string | string[]; hasOfferCatalog?: { itemListElement: unknown[] } }[]);
+  const types = nodes.flatMap((n) => [n["@type"]].flat());
+  expect(types).toEqual(expect.arrayContaining(["Organization", "ProfessionalService", "WebSite"]));
+  const org = nodes.find((n) => [n["@type"]].flat().includes("ProfessionalService"));
+  expect(org?.hasOfferCatalog?.itemListElement.length).toBeGreaterThan(0);
+});
+
+test("the assistant index links team profiles", async ({ request }) => {
+  const index = (await (await request.get("/api/assistant/index")).json()) as { urls: string[] };
+  expect(index.urls).toContain("/team/shakil");
 });
 
 // Accessibility: no serious or critical axe violations, in light and dark.
-for (const route of ["/", "/services", "/work", "/contact", "/careers", "/log", "/insights"]) {
+for (const route of ["/", "/services", "/work", "/contact", "/contact/partnership", "/contact/project-support", "/careers", "/log", "/insights"]) {
   for (const scheme of ["light", "dark"] as const) {
     test(`${route} passes axe in ${scheme}`, async ({ page, isMobile }) => {
       test.skip(isMobile, "desktop is enough for axe");

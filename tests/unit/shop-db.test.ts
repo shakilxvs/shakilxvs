@@ -25,7 +25,7 @@ class RedirectError extends Error {
 }
 class NotFoundError extends Error {}
 
-vi.mock("next/headers", () => ({ headers: async () => new Headers({ "user-agent": "vitest" }) }));
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ "user-agent": "vitest" }), draftMode: async () => ({ isEnabled: false }) }));
 vi.mock("next/navigation", () => ({
   redirect: (url: string) => {
     throw new RedirectError(url);
@@ -79,7 +79,7 @@ async function variant(sku: string) {
   return v!;
 }
 async function digitalVariant() {
-  const [p] = await db.select().from(products).where(eq(products.slug, "sample-field-notes-pdf"));
+  const [p] = await db.select().from(products).where(eq(products.slug, "field-notes-pdf"));
   const [v] = await db.select().from(productVariants).where(eq(productVariants.productId, p!.id));
   return v!;
 }

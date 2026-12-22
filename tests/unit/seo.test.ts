@@ -19,6 +19,28 @@ describe("JSON-LD builders", () => {
     expect(org.founder).toEqual({ "@id": `${ORIGIN}/#founder` });
   });
 
+  it("is also a ProfessionalService serving worldwide, with the published services as its catalogue", () => {
+    const org = organizationLd(undefined, [
+      { slug: "brand-identity", name: "Brand & Identity", description: "Brands that hold up." },
+      { slug: "commerce-engineering", name: "Commerce", description: "" },
+    ]);
+    expect(org["@type"]).toEqual(["Organization", "ProfessionalService"]);
+    expect(org.areaServed).toEqual({ "@type": "Place", name: "Worldwide" });
+    expect(org.logo).toBe(`${ORIGIN}/icons/icon-512.png`);
+    const catalogue = org.hasOfferCatalog as { "@type": string; itemListElement: { itemOffered: Record<string, unknown> }[] };
+    expect(catalogue["@type"]).toBe("OfferCatalog");
+    expect(catalogue.itemListElement.map((o) => o.itemOffered)).toEqual([
+      { "@type": "Service", name: "Brand & Identity", url: `${ORIGIN}/services/brand-identity`, description: "Brands that hold up.", provider: { "@id": `${ORIGIN}/#organization` } },
+      { "@type": "Service", name: "Commerce", url: `${ORIGIN}/services/commerce-engineering`, provider: { "@id": `${ORIGIN}/#organization` } },
+    ]);
+    // Valid JSON-LD: no undefined values, absolute URLs, and nothing invented.
+    const json = JSON.stringify(org);
+    expect(JSON.parse(json)).toEqual(org);
+    for (const key of ["aggregateRating", "review", "telephone", "priceRange", "offers"]) expect(json).not.toContain(`"${key}"`);
+    for (const url of json.match(/"(url|logo|image)":"[^"]*"/g) ?? []) expect(url).toContain(ORIGIN);
+    expect(organizationLd().hasOfferCatalog).toBeUndefined();
+  });
+
   it("gives the founder profile the shared founder id", () => {
     expect(personLd({ name: "Shakil Ahmed", path: "/team/shakil", jobTitle: "Founder" })["@id"]).toBe(`${ORIGIN}/#founder`);
     expect(personLd({ name: "A", path: "/team/a", jobTitle: "Dev" })["@id"]).toBe(`${ORIGIN}/team/a#person`);

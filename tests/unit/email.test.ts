@@ -43,6 +43,8 @@ describe("email templates", () => {
         "application-received",
         "application-status",
         "compose",
+        "contact-alert",
+        "contact-received",
         "inquiry-alert",
         "inquiry-received",
         "interview-invite",
@@ -64,11 +66,6 @@ describe("email templates", () => {
         "subscribe-confirm",
         "team-invite",
         "totp-enabled",
-        "work-activity",
-        "work-comment",
-        "work-deadline-digest",
-        "work-task-assigned",
-        "work-task-update",
       ].sort(),
     );
   });

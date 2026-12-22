@@ -56,12 +56,7 @@ export default async function ApplyPage({ params }: Props) {
               {tx("apply.title")}
             </h1>
             <p className="lead" style={{ margin: 0 }}>
-              {job.title}{" "}
-              {job.sample ? (
-                <span className="tag" style={{ verticalAlign: "middle", marginLeft: 6 }}>
-                  {tx("ui.sample")}
-                </span>
-              ) : null}
+              {job.title}
             </p>
           </div>
           <ApplicationForm

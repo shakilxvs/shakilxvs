@@ -1,7 +1,8 @@
 "use client";
 
 import { lazy, Suspense, useRef, useState } from "react";
-import { accentVars, type PublicCopy } from "@/modules/assistant/copy";
+import { accentVars } from "@/modules/assistant/accent";
+import type { PublicCopy } from "@/modules/assistant/copy";
 import s from "./launcher.module.css";
 
 /** The panel (chat, lead form, styles) is a separate chunk, fetched on first hover, focus or tap. */

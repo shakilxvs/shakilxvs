@@ -22,7 +22,7 @@ describe("CSP", () => {
     expect(THEME_SCRIPT_HASH).toBe(`'sha256-${expected}'`);
   });
 
-  it("always forbids framing, plugins and foreign form posts", () => {
+  it("forbids framing, plugins and foreign form posts outside the editor preview", () => {
     for (const csp of [buildCsp(), buildCsp({ nonce: "n" })]) {
       expect(directive(csp, "frame-ancestors")).toBe("frame-ancestors 'none'");
       expect(directive(csp, "object-src")).toBe("object-src 'none'");
@@ -37,7 +37,17 @@ describe("CSP", () => {
     expect(directive(pub, "frame-src")).toBe(`frame-src https://challenges.cloudflare.com ${EMBED_HOSTS.join(" ")}`);
     const strict = buildCsp({ nonce: "n" });
     expect(strict).not.toContain("challenges.cloudflare.com");
-    expect(directive(strict, "frame-src")).toBe("frame-src 'none'");
+    // Protected pages may frame only their own origin (the site editor's live preview).
+    expect(directive(strict, "frame-src")).toBe("frame-src 'self'");
+  });
+
+  it("lets only the editor preview be framed, and only by the site itself", () => {
+    const frame = buildCsp({ nonce: "n", editorFrame: true });
+    expect(directive(frame, "frame-ancestors")).toBe("frame-ancestors 'self'");
+    expect(directive(frame, "script-src")).toContain("'nonce-n'");
+    expect(directive(frame, "script-src")).not.toContain("unsafe-inline");
+    expect(matchesPrefix("/preview/home", NONCE_PREFIXES)).toBe(true);
+    expect(matchesPrefix("/previews", NONCE_PREFIXES)).toBe(false);
   });
 
   it("lets public pages frame only the page builder's embed hosts", () => {

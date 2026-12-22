@@ -20,7 +20,7 @@ export const shopIntro = defineSection<ShopIntroProps>({
   },
 });
 
-export type ShopLatestProps = { readLabel: string; sampleLabel: string };
+export type ShopLatestProps = { readLabel: string };
 
 export const shopLatest = defineSection<ShopLatestProps>({
   type: "shop.latest",
@@ -29,9 +29,8 @@ export const shopLatest = defineSection<ShopLatestProps>({
   pages: PAGES,
   fields: [
     { key: "readLabel", label: "Link label", kind: "text", max: 60 },
-    { key: "sampleLabel", label: "Sample marker", kind: "text", max: 40 },
   ],
-  defaults: { readLabel: "Read the Drop", sampleLabel: "Sample" },
+  defaults: { readLabel: "Read the Drop" },
 });
 
 export type ShopGridProps = { title: string; dropFilterLabel: string; typeFilterLabel: string; emptyFiltered: string; emptyNone: string };

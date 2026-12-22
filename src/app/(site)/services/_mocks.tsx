@@ -4,127 +4,13 @@ import { PlayIcon } from "@/components/ui/icons";
 import s from "./services.module.css";
 
 /*
- * Product UI previews for the services pages, drawn in HTML/CSS with sample data. The hero
- * previews sit in a BrowserFrame labelled "Sample data"; the mini previews are decorative.
+ * Product UI previews for the services pages, drawn in HTML/CSS with made-up data. The hero
+ * previews sit in a BrowserFrame with a plain caption (never a web address or a sample label).
  */
 
 const display: CSSProperties = { fontFamily: "var(--font-display)", fontWeight: 700, lineHeight: 1.2 };
 const muted: CSSProperties = { color: "var(--ink3)" };
 const GROWTH = [22, 30, 28, 40, 46, 58, 70, 88];
-
-/* ---------- Mini previews (Services index cards) ---------- */
-
-export function MiniMock({ slug }: { slug: string }) {
-  return (
-    <div className={s.mini} aria-hidden="true">
-      {MINI[slug] ?? null}
-    </div>
-  );
-}
-
-const MINI: Record<string, ReactNode> = {
-  "product-engineering": (
-    <>
-      <div className={s.mh}>
-        <strong>Ops console</strong>
-        <span className="pill p-ok">Live</span>
-      </div>
-      <div className={s.mbd}>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-          <div className="kp">
-            <div className="kl">Orders today</div>
-            <div className="kv">1,284</div>
-          </div>
-          <div className="kp">
-            <div className="kl">Late</div>
-            <div className="kv" style={{ color: "var(--warn)" }}>
-              12
-            </div>
-          </div>
-        </div>
-        <div className="row" style={{ padding: "6px 0 0" }}>
-          <strong>#4821</strong>
-          <span style={{ flex: 1, color: "var(--ink2)" }}>Picking</span>
-          <span className="pill p-a">Dock 2</span>
-        </div>
-      </div>
-    </>
-  ),
-  "commerce-engineering": (
-    <>
-      <div className={s.mh}>
-        <strong>Your bag</strong>
-        <span style={muted}>2 items</span>
-      </div>
-      <div className={s.mbd}>
-        <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-          <span style={{ width: 44, height: 54, borderRadius: 10, background: "var(--tint)", flex: "none" }} />
-          <span style={{ flex: 1 }}>
-            <strong style={{ display: "block" }}>Overshirt, sand</strong>
-            <span style={muted}>Size M</span>
-          </span>
-          <strong>$68</strong>
-        </div>
-        <span className="btn-mock" style={{ minHeight: 42, marginTop: "auto" }}>
-          Check out
-        </span>
-      </div>
-    </>
-  ),
-  "websites-platforms": (
-    <>
-      <div className="bar">
-        <span className="dot" />
-        <span className="dot" />
-        <span className="dot" />
-        <span className="url">example-freight.com</span>
-      </div>
-      <div className={s.mbd} style={{ justifyContent: "center" }}>
-        <strong style={{ ...display, fontSize: 23, lineHeight: 1.08, letterSpacing: "-0.035em" }}>Freight that shows up on time.</strong>
-        <Pill>Get a quote</Pill>
-      </div>
-    </>
-  ),
-  "ai-automation": (
-    <>
-      <div className={s.mh}>
-        <strong>Support inbox</strong>
-        <span className="pill p-a">Assistant on</span>
-      </div>
-      <div className={s.mbd}>
-        <div className="bub" style={{ background: "var(--bg2)", maxWidth: "88%" }}>
-          Where is my order #4821?
-        </div>
-        <div className="bub" style={{ alignSelf: "flex-end", maxWidth: "92%", background: "var(--accent-soft)", border: "1.5px dashed var(--accent)" }}>
-          <strong style={{ display: "block", fontSize: 12, color: "var(--accent)" }}>Draft reply, needs approval</strong>
-          It left this morning and arrives Thursday.
-        </div>
-      </div>
-    </>
-  ),
-  "growth-marketing": (
-    <>
-      <div className={s.mh}>
-        <strong>Organic visits</strong>
-        <span className="pill p-a">Sample data</span>
-      </div>
-      <div className={s.mbd} style={{ flexDirection: "row", alignItems: "flex-end", gap: 8 }}>
-        <Bars heights={GROWTH} />
-      </div>
-    </>
-  ),
-  "creative-studio": (
-    <div className={s.mbd} style={{ padding: 12 }}>
-      <div className="ph" style={{ flex: 1, borderRadius: 14 }}>
-        <span className="play" style={{ width: 52, height: 52 }}>
-          <PlayIcon size={20} />
-        </span>
-        <span>Launch film, 0:45</span>
-      </div>
-      <Progress pct={38} />
-    </div>
-  ),
-};
 
 /* ---------- Hero previews (practice pages) ---------- */
 
@@ -132,12 +18,12 @@ type Hero = { url: string; label: string; panel: ReactNode };
 
 /** Hero preview per practice: shared mocks where they fit, page-local ones for the rest. */
 export const HERO_MOCKS: Record<string, Hero> = {
-  "product-engineering": { url: "ops.example.com/today", label: "Sample operations console", panel: <OpsConsoleMock /> },
-  "commerce-engineering": { url: "store.example.com/bag", label: "Sample storefront with a shopping bag", panel: <StoreBagMock /> },
-  "websites-platforms": { url: "example-freight.com", label: "Sample company website with a page editor", panel: <SiteMock /> },
-  "ai-automation": { url: "support.example.com/inbox", label: "Sample support inbox with a drafted reply", panel: <SupportInboxMock /> },
-  "growth-marketing": { url: "reports.example.com/growth", label: "Sample growth report with visits and leads", panel: <GrowthMock /> },
-  "creative-studio": { url: "studio.example.com/launch-film", label: "Sample video edit with export sets", panel: <CreativeMock /> },
+  "product-engineering": { url: "Ops console, today", label: "Illustration of an operations console", panel: <OpsConsoleMock /> },
+  "commerce-engineering": { url: "Storefront, your bag", label: "Illustration of a storefront with a shopping bag", panel: <StoreBagMock /> },
+  "websites-platforms": { url: "Company site and page editor", label: "Illustration of a company website with a page editor", panel: <SiteMock /> },
+  "ai-automation": { url: "Support inbox", label: "Illustration of a support inbox with a drafted reply", panel: <SupportInboxMock /> },
+  "growth-marketing": { url: "Growth report", label: "Illustration of a growth report with visits and leads", panel: <GrowthMock /> },
+  "creative-studio": { url: "Launch film edit", label: "Illustration of a video edit with export sets", panel: <CreativeMock /> },
 };
 
 /** Websites & Platforms: a company home page next to the CMS editor that runs it. */

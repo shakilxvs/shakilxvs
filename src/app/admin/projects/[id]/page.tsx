@@ -35,6 +35,13 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           tags: r.tags,
           image: r.image,
           liveUrl: r.liveUrl ?? "",
+          role: r.role,
+          challenges: r.challenges,
+          solutions: r.solutions,
+          gallery: r.gallery,
+          repoUrl: r.repoUrl ?? "",
+          projectState: r.projectState ?? "",
+          relatedServices: r.relatedServices,
           featured: r.featured,
           needsReview: r.needsReview,
         }}

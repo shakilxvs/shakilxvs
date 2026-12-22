@@ -23,6 +23,8 @@ Main gaps: there is no `error.tsx`/`global-error.tsx`, and the contact email is 
 
 ## Status after Phase 5c (what is editable now)
 
+Since the site editor (`/admin/editor`), all of the below is edited in one place with a live preview: Pages, Site, Texts and Theme are its panels, and the old addresses redirect there.
+
 | Area | Where to edit | Notes |
 |---|---|---|
 | Every public page's copy and section order | Admin → Pages | Home, services, work, about, team, careers, insights, log, contact, privacy, terms and shop are built from sections. Seeded with today's copy. You can drag to reorder, show or hide, duplicate, add from the library, preview the draft, publish, and restore a revision (the last 20 are kept). |

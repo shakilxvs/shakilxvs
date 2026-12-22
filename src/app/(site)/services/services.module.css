@@ -20,57 +20,6 @@
 .grid {
   margin-top: clamp(56px, 7vw, 88px);
 }
-.card {
-  justify-content: flex-start;
-  gap: 28px;
-  min-height: 0;
-  padding: 20px 20px 28px;
-}
-.mini {
-  height: 210px;
-  border-radius: var(--r2);
-  background: var(--surface);
-  color: var(--ink);
-  box-shadow: var(--sh1);
-  overflow: hidden;
-  font-size: 13.5px;
-  line-height: 1.4;
-  display: flex;
-  flex-direction: column;
-}
-.mh {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--line);
-}
-.mh strong {
-  font: 700 15px/1.2 var(--font-display);
-}
-.mbd {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 14px 16px;
-}
-.cardBody {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 0 8px;
-  margin-top: auto;
-}
-.mini :global(.bub) {
-  padding: 10px 12px;
-  border-radius: 14px;
-  font-size: 13.5px;
-  line-height: 1.45;
-}
-
 /* Index: engagement models. */
 .models {
   display: grid;
@@ -85,15 +34,15 @@
   flex-direction: column;
   gap: 14px;
   min-height: 230px;
-  padding: 32px;
+  padding: 28px;
   background: var(--surface);
-  border-radius: var(--r3);
+  border-radius: var(--r2);
   box-shadow: inset 0 0 0 1px var(--line);
 }
 .modelIcon {
-  width: 52px;
-  height: 52px;
-  border-radius: 16px;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--r1);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -115,21 +64,41 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  min-height: 260px;
-  padding: 30px;
-  border-radius: var(--r3);
+  min-height: 240px;
+  padding: 28px;
+  border-radius: var(--r2);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 .buildIcon {
-  width: 52px;
-  height: 52px;
-  border-radius: 16px;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--r1);
   display: flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  background: var(--surface);
-  color: var(--ink);
+  background: var(--accent-soft);
+  color: var(--accent);
   margin-bottom: auto;
+}
+/* Detail hero: lead and the practice's tools; the sample screen on a dotted plate. */
+.heroCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.mockPlate {
+  background:
+    radial-gradient(circle, var(--grid) 1.1px, transparent 1.4px) 0 0 / 14px 14px,
+    var(--tint);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.toolsTitle {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink2);
 }
 
 /* Detail: two-column bands (deliverables, FAQ). */
@@ -159,7 +128,7 @@
 .check {
   width: 30px;
   height: 30px;
-  border-radius: 50%;
+  border-radius: 8px;
   flex: none;
   display: flex;
   align-items: center;

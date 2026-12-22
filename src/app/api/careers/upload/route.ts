@@ -2,12 +2,11 @@ import { NextResponse } from "next/server";
 import { env } from "@/env";
 import { clientIp, limit } from "@/modules/forms/guard";
 import { mediaConfig } from "@/modules/media/config";
-import type { FileKind } from "@/modules/recruitment/form-schema";
-import { signApplicantUpload } from "@/modules/recruitment/uploads";
+import { FILE_GROUPS, FILE_KINDS, type FileKind } from "@/modules/recruitment/form-schema";
+import { signApplicantUpload, uploadFormats } from "@/modules/recruitment/uploads";
 
 export const dynamic = "force-dynamic";
 
-const KINDS: FileKind[] = ["documents", "images", "any"];
 
 /**
  * Signature for one private applicant upload (CV, portfolio). Public, so it is rate limited per
@@ -23,8 +22,11 @@ export async function POST(request: Request) {
   if (!cfg.uploads || !cfg.apiKey || !cfg.apiSecret) {
     return NextResponse.json({ error: "File uploads are not available right now." }, { status: 503 });
   }
-  const body = (await request.json().catch(() => ({}))) as { kind?: string };
-  const kind = KINDS.includes(body.kind as FileKind) ? (body.kind as FileKind) : "documents";
-  const signed = signApplicantUpload({ cloud: cfg.cloud, apiKey: cfg.apiKey, apiSecret: cfg.apiSecret, folder: cfg.folder }, kind, env().authSecret);
+  // The question's file types ({ formats }); pages from before this change send a kind instead.
+  const body = (await request.json().catch(() => ({}))) as { formats?: unknown; kind?: string };
+  const formats = Array.isArray(body.formats)
+    ? uploadFormats(body.formats)
+    : uploadFormats(body.kind && body.kind in FILE_KINDS ? FILE_KINDS[body.kind as FileKind].groups.flatMap((g) => [...FILE_GROUPS[g].formats]) : []);
+  const signed = signApplicantUpload({ cloud: cfg.cloud, apiKey: cfg.apiKey, apiSecret: cfg.apiSecret, folder: cfg.folder }, formats, env().authSecret);
   return NextResponse.json(signed, { headers: { "Cache-Control": "no-store" } });
 }
