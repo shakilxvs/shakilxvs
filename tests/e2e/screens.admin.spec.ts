@@ -43,13 +43,16 @@ async function ownPagesOnly(page: Page, origin: string) {
   });
 }
 
-async function check(page: Page, url: string, found: string[]) {
+/** Returns false when a record found through a link was deleted (by a parallel test) before the visit. */
+async function check(page: Page, url: string, found: string[], mayBeGone = false): Promise<boolean> {
   // A page's client code can still be navigating when the next goto starts: retry once.
   const res = await page.goto(url, { waitUntil: "load" }).catch(() => page.goto(url, { waitUntil: "load" }));
+  if (mayBeGone && res?.status() === 404) return false;
   expect(res?.status(), url).toBeLessThan(400);
   await page.evaluate(() => document.fonts.ready);
   for (const h of await page.evaluate(clippedText)) found.push(`${url}: ${h}`);
   for (const h of await page.evaluate(pageOverflow)) found.push(`${url}: ${h}`);
+  return true;
 }
 
 /**
@@ -102,16 +105,23 @@ test.describe("owner console and team hub screens", () => {
       const found: string[] = [];
       const queue = [...statics];
       const seen = new Set<string>();
+      // A record URL taken from a link → the [id] route it stands for. Other tests share the
+      // database and delete records, so a 404 there puts the route back to find another link.
+      const resolved = new Map<string, string>();
       while (queue.length) {
         const url = queue.shift()!;
         if (seen.has(url)) continue;
         seen.add(url);
-        await check(page, url, found);
+        if (!(await check(page, url, found, resolved.has(url)))) {
+          pending.add(resolved.get(url)!);
+          continue;
+        }
         const hrefs = await page.$$eval("a[href^='/admin/'], a[href^='/hub/']", (as) => as.map((a) => a.getAttribute("href") ?? ""));
         for (const r of [...pending]) {
-          const hit = hrefs.find((h) => pattern(r).test(h) && !statics.includes(h));
+          const hit = hrefs.find((h) => pattern(r).test(h) && !statics.includes(h) && !seen.has(h));
           if (hit) {
             pending.delete(r);
+            resolved.set(hit, r);
             queue.push(hit);
           }
         }
