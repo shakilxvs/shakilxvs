@@ -20,6 +20,7 @@ import {
   saveAssistantSettings,
   setLeadRef,
 } from "@/modules/assistant/store";
+import { NO_EXCLUDE } from "@/modules/assistant/exclude";
 import { DEFAULT_COPY } from "@/modules/assistant/copy";
 import { dhakaDay } from "@/lib/format";
 
@@ -43,7 +44,7 @@ describe("settings", () => {
     expect(await getAssistantSettings(db)).toEqual(DEFAULT_SETTINGS);
     const v = { enabled: false, dailyCap: 20, maxOutputTokens: 300, logConversations: false, retentionDays: 7 };
     await saveAssistantSettings(db, v, null);
-    expect(await getAssistantSettings(db)).toEqual({ ...v, copy: DEFAULT_COPY });
+    expect(await getAssistantSettings(db)).toEqual({ ...v, copy: DEFAULT_COPY, exclude: NO_EXCLUDE });
     await saveAssistantSettings(db, DEFAULT_SETTINGS, null);
   });
 

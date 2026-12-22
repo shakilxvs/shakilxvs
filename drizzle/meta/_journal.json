@@ -225,6 +225,13 @@
       "when": 1797958708510,
       "tag": "0031_studio_build_tag",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797965255689,
+      "tag": "0032_editable_seo_email_assistant",
+      "breakpoints": true
     }
   ]
 }

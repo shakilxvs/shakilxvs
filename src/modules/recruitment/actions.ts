@@ -9,9 +9,10 @@ import { zodFieldErrors } from "@/modules/forms/zod";
 import { guardSubmission, limit } from "@/modules/forms/guard";
 import { recordSubmission } from "@/modules/forms/record";
 import type { FormState } from "@/modules/forms/types";
+import { getStrings } from "@/modules/site/site-queries";
 import { emailLimitKey, storeApplication } from "./applications";
 import { DEPARTMENTS } from "./content";
-import { applicationFromFormData, generalApplicationSchema } from "./schema";
+import { applicationFromFormData, makeGeneralApplicationSchema } from "./schema";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -26,9 +27,10 @@ export async function submitGeneralApplication(_prev: FormState, formData: FormD
   if (!guard.ok) return { status: "error", message: guard.message };
   if (guard.bot) return { status: "success", ref: "OK" };
 
-  const parsed = generalApplicationSchema.safeParse(applicationFromFormData(formData));
+  const s = await getStrings();
+  const parsed = makeGeneralApplicationSchema(s).safeParse(applicationFromFormData(formData));
   if (!parsed.success) {
-    return { status: "error", message: "Some answers need a look.", fieldErrors: zodFieldErrors(parsed.error) };
+    return { status: "error", message: s["careers.general.err.fields"], fieldErrors: zodFieldErrors(parsed.error) };
   }
   const v = parsed.data;
   if (!contentFromDb()) {
@@ -37,7 +39,7 @@ export async function submitGeneralApplication(_prev: FormState, formData: FormD
   }
 
   if (!(await limit(emailLimitKey(v.email, env().authSecret), 3, DAY_MS)).ok) {
-    return { status: "error", message: "We already have applications from this email today. Write to us if something changed." };
+    return { status: "error", message: s["careers.general.err.email_limit"] };
   }
   const discipline = DEPARTMENTS.find((d) => d.slug === v.discipline)?.name ?? "";
   const { ref } = await storeApplication(getDb(), {

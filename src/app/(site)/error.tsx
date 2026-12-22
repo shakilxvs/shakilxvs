@@ -2,16 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useSyncExternalStore } from "react";
+import { SYSTEM_COPY } from "@/lib/copy/system";
 
+/** The script's shape (site-chrome ErrorCopy): the edited serverError words plus the email line. */
 type Copy = { kicker: string; lines: string[]; lead: string; retry: string; home: string; art?: string; contact?: string; email?: string };
 
-const FALLBACK: Copy = {
-  kicker: "Error",
-  lines: ["Something", "went wrong."],
-  lead: "We could not load this page. Try again in a moment, or head back home.",
-  retry: "Try again",
-  home: "Back home",
-};
+/** Until the layout's copy script is read (server render, early streaming): the built-in words. */
+const FALLBACK: Copy = { ...SYSTEM_COPY.siteError, lines: [...SYSTEM_COPY.siteError.lines] };
 
 let cached: Copy | null = null;
 function readCopy(): Copy {

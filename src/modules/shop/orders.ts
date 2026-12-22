@@ -99,8 +99,8 @@ export async function placeOrder(
           })),
         );
         await tx.insert(orderEvents).values([
-          { orderId: o.id, kind: "status" as const, status: "placed" as const, note: free ? "Order placed. Free." : cart.hasPhysical ? "Order placed. Cash on delivery." : "Order placed. Awaiting payment." },
-          ...(grantNow ? [{ orderId: o.id, kind: "grant" as const, status: "granted" as const, note: "Free download: access granted." }] : []),
+          { orderId: o.id, kind: "status" as const, status: "placed" as const, note: t(s, free ? "shop.order.note.placed_free" : cart.hasPhysical ? "shop.order.note.placed_cod" : "shop.order.note.placed_unpaid") },
+          ...(grantNow ? [{ orderId: o.id, kind: "grant" as const, status: "granted" as const, note: t(s, "shop.order.note.free_granted") }] : []),
         ]);
         return o;
       });
@@ -196,8 +196,9 @@ async function grantDigital(db: Db, orderId: string, now: Date): Promise<string[
 /**
  * Admin collected the cash (or confirmed payment): sets paid and paid_at. Digital items unlock
  * now; a digital-only order moves to `granted`. Cancelled or returned orders can't be paid.
+ * `strings`: the buyer-facing history notes (Admin → Texts); defaults when omitted.
  */
-export async function markPaid(db: Db, id: string, actorId: string | null): Promise<TransitionResult> {
+export async function markPaid(db: Db, id: string, actorId: string | null, strings: Partial<Record<string, string>> = {}): Promise<TransitionResult> {
   const order = await loadOrder(db, id);
   if (!order) return { ok: false, message: "This order no longer exists." };
   if (order.paymentStatus === "paid") return { ok: false, message: "This order is already paid." };
@@ -213,9 +214,9 @@ export async function markPaid(db: Db, id: string, actorId: string | null): Prom
       .where(and(eq(orders.id, id), eq(orders.paymentStatus, "unpaid"), eq(orders.status, order.status)))
       .returning();
     if (!updated) return { ok: false as const, message: "This order changed in the meantime. Reload and try again." };
-    await tx.insert(orderEvents).values({ orderId: id, kind: "payment", note: order.hasPhysical ? "Cash collected." : "Payment confirmed.", actorId });
+    await tx.insert(orderEvents).values({ orderId: id, kind: "payment", note: t(strings, order.hasPhysical ? "shop.order.note.cash_collected" : "shop.order.note.payment_confirmed"), actorId });
     const grantedItemIds = order.hasDigital ? await grantDigital(tx as unknown as Db, id, now) : [];
-    if (toGranted) await tx.insert(orderEvents).values({ orderId: id, kind: "grant", status: "granted", note: "Access granted.", actorId });
+    if (toGranted) await tx.insert(orderEvents).values({ orderId: id, kind: "grant", status: "granted", note: t(strings, "shop.order.note.access_granted"), actorId });
     return { ok: true as const, order: updated, grantedItemIds };
   });
 }

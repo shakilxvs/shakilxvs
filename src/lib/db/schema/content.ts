@@ -480,6 +480,12 @@ export const siteSettings = pgTable(
      * Empty = the link is off. Regenerating it makes the old link stop working.
      */
     testimonialLink: text("testimonial_link").notNull().default(""),
+    /**
+     * Search and sharing defaults (src/modules/settings/seo.ts): the studio's name and description
+     * in JSON-LD, extra `sameAs` profiles, and the site-wide share card (text, or an uploaded
+     * image). Null or missing fields = the built-in values.
+     */
+    seoDefaults: jsonb("seo_defaults").$type<Record<string, unknown>>(),
     ...editedBy,
     ...timestamps,
   },

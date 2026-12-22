@@ -102,6 +102,19 @@ export function createModel(env: Env = process.env): { info: ProviderInfo; model
   }
 }
 
+/** The env variables each provider reads, by name. Values are never read out, only whether they are set. */
+const PROVIDER_ENV: Record<ProviderId, string[]> = {
+  none: ["ASSISTANT_PROVIDER"],
+  cloudflare: ["ASSISTANT_PROVIDER", "ASSISTANT_MODEL", "CLOUDFLARE_AI_ACCOUNT_ID", "CLOUDFLARE_AI_API_TOKEN"],
+  gateway: ["ASSISTANT_PROVIDER", "ASSISTANT_MODEL", "AI_GATEWAY_API_KEY", "VERCEL_OIDC_TOKEN"],
+  "openai-compatible": ["ASSISTANT_PROVIDER", "ASSISTANT_MODEL", "ASSISTANT_BASE_URL", "ASSISTANT_API_KEY"],
+};
+
+/** Which of the selected provider's variables are set (names and yes/no only: never a value). */
+export function providerEnv(env: Env = process.env): { name: string; set: boolean }[] {
+  return PROVIDER_ENV[providerId(env)].map((name) => ({ name, set: Boolean(env[name]?.trim()) }));
+}
+
 /**
  * A short, secret-free description of a provider error for the admin status card.
  * Never includes the message body (it can echo the prompt) or headers.

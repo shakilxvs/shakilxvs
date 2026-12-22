@@ -12,6 +12,7 @@ import { formObject } from "@/modules/admin/form-data";
 import { INTENT_MESSAGES, nextStatus } from "@/modules/admin/publish";
 import { revalidateContent } from "@/modules/admin/revalidate";
 import { getShowSamples } from "@/modules/settings/queries";
+import { getStrings } from "@/modules/site/site-queries";
 import { fail, isUniqueViolation, ok, zodFail, type ActionState } from "@/modules/admin/state";
 import { auditAdmin, changes, isTaken, moveRow, nextSortOrder } from "@/modules/admin/write";
 import { dropSchema, orderUpdateSchema, productSchema, shopSettingsSchema, shopSwitchSchema } from "./admin-schema";
@@ -240,7 +241,7 @@ export async function updateOrder(_prev: ActionState, fd: FormData): Promise<Act
     return ok("Note added.");
   }
 
-  const result = intent === "paid" ? await markPaid(db, id, ctx.actorId) : await transitionOrder(db, id, intent, ctx.actorId, note);
+  const result = intent === "paid" ? await markPaid(db, id, ctx.actorId, await getStrings()) : await transitionOrder(db, id, intent, ctx.actorId, note);
   if (!result.ok) return fail(result.message);
   const { order, grantedItemIds } = result;
   await auditAdmin(ctx, intent === "paid" ? "order.paid" : "order.status", "order", id, { ref: order.ref, to: intent });

@@ -2,11 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { EmptyState, PageHead, StatusPill, fmtDate } from "@/components/admin/ui";
 import { requireAdmin } from "@/modules/admin/context";
-import { providerInfo } from "@/modules/assistant/provider";
+import { providerEnv, providerInfo } from "@/modules/assistant/provider";
+import { collectDocs } from "@/modules/assistant/docs";
+import { allowed, KIND_LABELS } from "@/modules/assistant/exclude";
+import { DOC_KINDS } from "@/modules/assistant/search";
 import { dhakaDay } from "@/lib/format";
 import { getAssistantSettings, listConversations, listUsage } from "@/modules/assistant/store";
 import { contentFromDb } from "@/modules/content/source";
 import { AssistantSettingsForm, AssistantTextForm, DeleteAllConversations } from "./assistant-forms";
+import { AssistantSourcesForm, ProviderCheckButton, type SourceKind } from "./sources-form";
 
 export const metadata: Metadata = { title: "Assistant" };
 
@@ -21,6 +25,22 @@ export default async function Page() {
   const { db } = await requireAdmin("/admin/assistant");
   const [settings, usage, convos] = await Promise.all([getAssistantSettings(db), listUsage(db, 14), listConversations(db, { limit: 50 })]);
   const provider = providerInfo();
+  const vars = providerEnv();
+  // Every public page the assistant could use, before the owner's exclusions.
+  const docs = await collectDocs().catch(() => []);
+  const ex = settings.exclude;
+  const sources: SourceKind[] = DOC_KINDS.map((kind) => {
+    const seen = new Set<string>();
+    const pages =
+      kind === "faq" // FAQ answers all link to /services: they are switched as a type only.
+        ? []
+        : docs
+            .filter((d) => d.kind === kind && !seen.has(d.url) && seen.add(d.url))
+            .map((d) => ({ url: d.url, title: d.title, used: allowed({ kind: "page", url: d.url }, { kinds: [], urls: ex.urls }) }));
+    return { kind, label: KIND_LABELS[kind], used: !ex.kinds.includes(kind), pages };
+  });
+  const listedUrls = new Set(sources.flatMap((k) => k.pages.map((p) => p.url)));
+  const extra = ex.urls.filter((u) => !listedUrls.has(u));
   const today = usage.find((u) => u.day === dhakaDay());
   const used = today?.llmAnswers ?? 0;
   const live = settings.enabled && provider.configured && contentFromDb();
@@ -92,8 +112,19 @@ export default async function Page() {
                   {today.lastErrorAt ? ` at ${fmtDate(today.lastErrorAt, true)}` : ""}. Visitors got search answers instead.
                 </p>
               ) : null}
+              <dl className="a-dl" data-testid="provider-env" style={{ margin: 0 }}>
+                {vars.map((v) => (
+                  <div key={v.name} style={{ display: "flex", gap: 8, justifyContent: "space-between" }}>
+                    <dt>
+                      <code>{v.name}</code>
+                    </dt>
+                    <dd style={{ margin: 0 }}>{v.set ? "Set" : "Not set"}</dd>
+                  </div>
+                ))}
+              </dl>
+              <ProviderCheckButton configured={provider.configured} />
               <p className="a-hint" style={{ margin: 0 }}>
-                Change the provider with the ASSISTANT_PROVIDER env variable (see docs/DEPLOYMENT.md, “Assistant”).
+                Read-only: keys are never shown here. Change the provider with the ASSISTANT_PROVIDER env variable (see docs/DEPLOYMENT.md, “Assistant”).
               </p>
             </div>
           </section>
@@ -185,6 +216,18 @@ export default async function Page() {
           </section>
         </div>
       </div>
+
+      <section className="a-card" aria-labelledby="as-sources" style={{ marginTop: 20 }}>
+        <div className="a-card-h">
+          <h2 id="as-sources">What it can use</h2>
+          <span className="a-hint">
+            {ex.kinds.length + ex.urls.length ? `${ex.kinds.length + ex.urls.length} left out` : "Every public page"}
+          </span>
+        </div>
+        <div className="a-card-b">
+          <AssistantSourcesForm kinds={sources} extra={extra} version={textVersion(ex)} />
+        </div>
+      </section>
 
       <section className="a-card" aria-labelledby="as-text" style={{ marginTop: 20 }}>
         <div className="a-card-h">

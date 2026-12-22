@@ -1,3 +1,4 @@
+import { copyFor, defineCopy, paragraphs } from "./_components/copy";
 import { Cta, Divider, EmailLayout, Facts, P, RawLink, Small } from "./_components/layout";
 
 export type ShopOrderPlacedProps = {
@@ -16,37 +17,68 @@ export type ShopOrderPlacedProps = {
   downloadsFollow?: boolean;
 };
 
+const COD = "Cash on Delivery";
+
+/** Editable words (Email → Templates). Placeholders: {name}, {order}. */
+export const TEXT = defineCopy(
+  {
+    subject: { label: "Subject", default: "Order {order} received | shakilxvs shop" },
+    preview: { label: "Preview line", default: "Order {order} is in." },
+    preview_cod: { label: "Preview line (cash on delivery)", default: "Order {order} is in. Pay in cash when it arrives." },
+    heading: { label: "Heading", default: "Thanks, {name}. Your order is in." },
+    intro: { label: "First paragraph", default: "We'll confirm it shortly.", multiline: true },
+    intro_cod: {
+      label: "First paragraph (cash on delivery)",
+      default: "We'll confirm it shortly. You pay in cash when it arrives: no card needed.",
+      multiline: true,
+    },
+    intro_downloads: {
+      label: "First paragraph (free downloads)",
+      default: "Your download link is on its way in a separate email.",
+      hint: "Free digital orders, whose files arrive in a separate email.",
+      multiline: true,
+    },
+    label_order: { label: "Label: order", default: "Order" },
+    label_subtotal: { label: "Label: subtotal", default: "Subtotal" },
+    label_delivery: { label: "Label: delivery charge", default: "Delivery" },
+    label_total: { label: "Label: total", default: "Total" },
+    label_payment: { label: "Label: payment", default: "Payment" },
+    label_ships_to: { label: "Label: ships to", default: "Ships to" },
+    button: { label: "Button", default: "Track your order" },
+    small: { label: "Small print", default: "Questions about your order? Reply to this email and mention {order}.", multiline: true },
+    footer_note: { label: "Why they got it", default: "You're getting this because you placed an order in the shakilxvs shop." },
+  },
+  ["name", "order"],
+);
+
 /** To the buyer, right after checkout. */
 export default function ShopOrderPlaced(props: ShopOrderPlacedProps) {
   const { name, orderRef, items, subtotal, shipping, total, payment, delivery, trackUrl, downloadsFollow } = props;
+  const t = copyFor("shop-order-placed", TEXT);
+  const v = { name, order: orderRef };
+  const cod = payment === COD;
   return (
-    <EmailLayout
-      preview={`Order ${orderRef} is in. ${payment === "Cash on Delivery" ? "Pay in cash when it arrives." : ""}`.trim()}
-      heading={`Thanks, ${name}. Your order is in.`}
-      footerNote="You're getting this because you placed an order in the shakilxvs shop."
-    >
-      <P>
-        {downloadsFollow
-          ? "Your download link is on its way in a separate email."
-          : payment === "Cash on Delivery"
-            ? "We'll confirm it shortly. You pay in cash when it arrives: no card needed."
-            : "We'll confirm it shortly."}
-      </P>
+    <EmailLayout preview={t(cod ? "preview_cod" : "preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
+      {paragraphs(t(downloadsFollow ? "intro_downloads" : cod ? "intro_cod" : "intro", v)).map((p, i) => (
+        <P key={i}>{p}</P>
+      ))}
       <Facts items={items.map((i) => [`${i.name}${i.qty > 1 ? ` × ${i.qty}` : ""}`, i.total] as const)} />
       <Facts
         items={[
-          ["Order", orderRef],
-          ["Subtotal", subtotal],
-          ["Delivery", shipping],
-          ["Total", total],
-          ["Payment", payment],
-          ["Ships to", delivery],
+          [t("label_order"), orderRef],
+          [t("label_subtotal"), subtotal],
+          [t("label_delivery"), shipping],
+          [t("label_total"), total],
+          [t("label_payment"), payment],
+          [t("label_ships_to"), delivery],
         ]}
       />
-      <Cta href={trackUrl}>Track your order</Cta>
+      <Cta href={trackUrl}>{t("button", v)}</Cta>
       <RawLink href={trackUrl} />
       <Divider />
-      <Small>Questions about your order? Reply to this email and mention {orderRef}.</Small>
+      {paragraphs(t("small", v)).map((p, i) => (
+        <Small key={i}>{p}</Small>
+      ))}
     </EmailLayout>
   );
 }
