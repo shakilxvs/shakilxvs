@@ -84,7 +84,7 @@ export const homeWork = defineSection<CountedHeadProps>({
   fields: [...headFields, { key: "count", label: "How many projects", kind: "number", min: 1, max: 9 }],
   defaults: {
     title: "Selected work",
-    lead: "Concept builds across our six practices. Client sites and stores are in the full archive.",
+    lead: "Concept builds, one for each of our practices. Client sites and stores are in the full archive.",
     action: { label: "See all work", href: "/work" },
     count: 6,
   },

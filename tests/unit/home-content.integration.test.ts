@@ -10,12 +10,12 @@ import { dbListClientMarks, dbListTestimonials } from "@/modules/showcase/repo";
 import { dbListProjects } from "@/modules/projects/repo";
 import type { PGlite } from "@electric-sql/pglite";
 
-// drizzle/0014_home_content.sql against a database that looks like production before it ran:
+// drizzle/0015_home_content.sql against a database that looks like production before it ran:
 // legacy projects featured, a Shopify review featured, text-only client marks, the old home copy.
-const SQL = readFileSync(path.join(process.cwd(), "drizzle/0014_home_content.sql"), "utf8").split("--> statement-breakpoint");
+const SQL = readFileSync(path.join(process.cwd(), "drizzle/0015_home_content.sql"), "utf8").split("--> statement-breakpoint");
 const PICK = "legacy:reviews/4z1uK8zHUcbNqqvGM7Ue";
 const OLD_LEAD = "Recent sites and stores, live for real clients.";
-const NEW_LEAD = "Concept builds across our six practices. Client sites and stores are in the full archive.";
+const NEW_LEAD = "Concept builds, one for each of our practices. Client sites and stores are in the full archive.";
 
 let db: Db;
 let client: PGlite;
@@ -68,12 +68,12 @@ async function seedOldState(opts: { pickPublished?: boolean } = {}) {
 
 beforeEach(async () => {
   const pg = createPgliteDb();
-  await migratePglite(pg.client); // 0014 runs here on an empty database and changes nothing.
+  await migratePglite(pg.client); // 0015 runs here on an empty database and changes nothing.
   db = pg.db;
   client = pg.client;
 });
 
-describe("0014_home_content migration", () => {
+describe("0015_home_content migration", () => {
   it("moves the home page to concepts, the picked review and sample marks, touching only old values", async () => {
     await seedOldState();
     await runMigration();
