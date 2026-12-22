@@ -1,13 +1,9 @@
 /**
- * Seed for the "Worked with" strip: the real clients behind our published case studies
- * (src/modules/projects/content.ts), as text wordmarks. No logo is invented: a logo is added
- * in the admin (/admin/logos) once the client's real mark is in our Cloudinary.
+ * Seed for the "Worked with" wall: sample brand marks (fictional brands, see
+ * src/modules/media/samples.ts). The wall labels them "Sample marks" while any is shown, and the
+ * owner replaces them with real client logos in /admin/logos.
  */
-import { PROJECTS } from "@/modules/projects/content";
+import { SAMPLE_LOGOS, sampleImage } from "@/modules/media/samples";
 import type { ClientMark } from "./types";
 
-export const CLIENT_MARKS: ClientMark[] = [...PROJECTS]
-  .filter((p) => p.client.trim() && !p.draft)
-  .sort((a, b) => Number(b.featured) - Number(a.featured) || a.order - b.order)
-  .filter((p, i, all) => all.findIndex((q) => q.client === p.client) === i)
-  .map((p) => ({ name: p.client.trim(), logo: null, href: `/work/${p.slug}` }));
+export const CLIENT_MARKS: ClientMark[] = SAMPLE_LOGOS.map((l) => ({ name: l.name, logo: sampleImage(l), href: "" }));

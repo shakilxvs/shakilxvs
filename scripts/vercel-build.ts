@@ -9,6 +9,7 @@ import { MIGRATIONS_DIR } from "@/lib/db/migrate";
 import { setUpDatabase, shouldSetUpDatabase } from "@/lib/db/preview-setup";
 import { describeDbUrl, isPostgresUrl, normalizeDbUrl } from "@/lib/db/url";
 import { WORK_MIGRATE_APPLY, workMigrateGate } from "@/lib/db/work-migrate-gate";
+import { ensureSampleAssets, sampleAssetsGate } from "@/modules/media/sample-upload";
 
 // Vercel runs `npm run vercel-build` instead of `build` (D-014, D-023).
 // Preview with DATABASE_URL: migrate (Neon serverless driver, works on the -pooler URL), seed
@@ -97,6 +98,25 @@ if (!work.run) {
     process.exit(1);
   }
   console.info("[work-migrate] OK");
+}
+
+// Sample images (src/modules/media/samples.ts): upload any missing from Cloudinary `samples/`.
+// Already-present assets are left alone, so after the first run this is a few HEAD requests.
+const samples = sampleAssetsGate(process.env);
+if (!samples.run) {
+  console.info(`[sample-assets] skipped (${samples.reason})`);
+} else {
+  const report = await ensureSampleAssets({
+    cloud: process.env.CLOUDINARY_CLOUD_NAME || "shakilxvs",
+    apiKey: process.env.CLOUDINARY_API_KEY!,
+    apiSecret: process.env.CLOUDINARY_API_SECRET!,
+  });
+  console.info(`[sample-assets] ${report.present} present, ${report.uploaded.length} uploaded`);
+  for (const f of report.failed) console.error(`[sample-assets] ${f.publicId}: ${f.reason}`);
+  if (report.failed.length) {
+    console.error("[sample-assets] FAILED, stopping the build (set SAMPLE_ASSETS=0 to skip)");
+    process.exit(1);
+  }
 }
 
 const build = spawnSync("npx", ["next", "build"], { stdio: "inherit", env: process.env });

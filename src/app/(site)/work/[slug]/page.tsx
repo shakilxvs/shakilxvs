@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/seo/json-ld";
 import { BrowserFrame } from "@/components/ui/browser-frame";
 import { CldImage } from "@/components/ui/cld-image";
+import { ConceptTag } from "@/components/ui/concept-tag";
 import { CtaPanel } from "@/components/ui/cta-panel";
 import { ArrowIcon, BackIcon, ExternalIcon } from "@/components/ui/icons";
 import { pastel } from "@/components/ui/pastel";
@@ -14,7 +15,7 @@ import { breadcrumbLd } from "@/lib/seo/jsonld";
 import { withEntitySeo } from "@/lib/seo/entity-seo";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { getShowPlaceholders } from "@/modules/settings";
-import { getAdjacentProjects, getProject, listProjectSlugs } from "@/modules/projects";
+import { getAdjacentProjects, getProject, isConcept, listProjectSlugs } from "@/modules/projects";
 import { practiceName, practicePastel } from "@/modules/services";
 import s from "../work.module.css";
 
@@ -55,6 +56,8 @@ export default async function CaseStudyPage({ params }: Props) {
   const path = `/work/${project.slug}`;
   const practice = practiceName(project.practice);
   const hasBody = project.body.length > 0;
+  // A studio concept has no client, live site, results or testimonial to show.
+  const concept = isConcept(project);
   // Screenshots taller than 4:3 scroll inside the frame instead of stretching the page.
   const tall = project.image.height / project.image.width > 0.75;
   const shot = (
@@ -86,6 +89,7 @@ export default async function CaseStudyPage({ params }: Props) {
             All work
           </Link>
           <div className="tags" style={{ marginBottom: 24 }}>
+            {concept ? <ConceptTag /> : null}
             <span className="tag">{practice}</span>
             <span className="tag">{project.industry}</span>
             {project.draft ? <DraftTag>Draft, awaiting owner copy</DraftTag> : null}
@@ -108,7 +112,7 @@ export default async function CaseStudyPage({ params }: Props) {
           <dl className={s.meta}>
             <div>
               <dt>Client</dt>
-              <dd>{project.client}</dd>
+              <dd>{project.client || (concept ? "Studio concept" : "")}</dd>
             </div>
             <div>
               <dt>Industry</dt>
@@ -126,7 +130,7 @@ export default async function CaseStudyPage({ params }: Props) {
             </div>
           </dl>
           <div className="tile pastel" style={{ ...pastel(practicePastel(project.practice)), marginTop: "clamp(48px, 6vw, 72px)" }}>
-            <BrowserFrame url={hostOf(project.liveUrl, project.client)} sample={false} className="top rise">
+            <BrowserFrame url={hostOf(project.liveUrl, project.client || "studio concept")} sample={false} className="top rise">
               {tall ? (
                 // Keyboard users can focus the region and scroll it with the arrow keys.
                 <div className={s.scroll} tabIndex={0} role="region" aria-label={`${project.image.alt}, scrollable`}>
@@ -179,7 +183,7 @@ export default async function CaseStudyPage({ params }: Props) {
         </div>
       </section>
 
-      {showPlaceholders ? (
+      {showPlaceholders && !concept ? (
         <section className="sec" aria-labelledby="rs-h" style={{ background: "var(--bg2)" }}>
           <div className="w">
             <SectionHead id="rs-h" title="Results" lead="Real figures go here once the client verifies them." />
@@ -195,7 +199,7 @@ export default async function CaseStudyPage({ params }: Props) {
         </section>
       ) : null}
 
-      <TestimonialSlot />
+      {concept ? null : <TestimonialSlot />}
 
       {prev || next ? (
         <nav className="bgp" aria-label="More case studies" style={{ paddingBottom: "clamp(88px, 10vw, 150px)" }}>

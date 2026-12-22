@@ -62,7 +62,7 @@ src/
   proxy.ts             route guard, nonce CSP, shop host rewrite
   instrumentation-client.ts   BotID client (production only)
 emails/                React Email templates
-drizzle/               SQL migrations 0000–0015 + meta/
+drizzle/               SQL migrations 0000–0016 + meta/
 scripts/               vercel-build, db-migrate, db-seed, db-local, grant-admin, legacy-import, xvstask-migrate, e2e-db
 tests/                 unit/ (Vitest, incl. PGlite integration), e2e/ (Playwright), fixtures/
 ```
@@ -141,7 +141,7 @@ New admins get no password: they set one at `/forgot-password` (D-017), then set
 ## 5. Database: migrations and seeding
 
 - Schema: `src/lib/db/schema/*`. Work tables live in their own `work` schema.
-- Migrations: `drizzle/0000_init` … `0015_job_offer_social_media` (adds `jobs.offer`, then inserts the Social Media & Marketing role and its form: a forward, idempotent data migration). Make a new one with `npm run db:generate` and review the SQL in the PR.
+- Migrations: `drizzle/0000_init` … `0015_job_offer_social_media` (adds `jobs.offer`, then inserts the Social Media & Marketing role and its form: a forward, idempotent data migration), `0016_home_content` (home content refresh: concept projects featured, picked testimonial, sample logo marks; data only). Make a new one with `npm run db:generate` and review the SQL in the PR.
 - **Migration numbering trap:** Drizzle orders by the journal timestamp. If a PR preview applied a migration to a shared or per-branch DB and the migration is later renumbered on rebase, that preview DB breaks. Fix by resetting that Neon preview branch from its parent. Don't let a PR deploy a preview until its migration number is final.
 - Seed: `npm run db:seed` inserts missing rows only. `--force` resets seeded rows to the seed values. A remote DB needs `--confirm`.
 - By hand against a remote DB: `npm run db:migrate -- --confirm`, `npm run db:seed -- --confirm`, `npm run admin:grant -- <email>`. Not normally needed: the build does it.

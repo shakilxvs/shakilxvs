@@ -1,0 +1,44 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+// Home content: the sample logo wall, concept projects marked as concepts, sample About photos.
+// Images point at Cloudinary (not reachable here), so these check the markup, labels and a11y.
+
+test("home shows the sample logo wall and six concept projects", async ({ page }) => {
+  await page.goto("/");
+  const wall = page.locator("section", { has: page.locator("#cl-h") });
+  await expect(wall.getByText("Sample marks")).toBeVisible();
+  await expect(wall.locator("li img")).toHaveCount(12);
+  await expect(wall.getByRole("img", { name: "Kestrel & Vale" })).toBeAttached();
+
+  const work = page.locator("section", { has: page.locator("#wk-h") });
+  const cards = work.locator("a[href^='/work/concept-']");
+  await expect(cards).toHaveCount(6);
+  for (const card of await cards.all()) await expect(card.getByText("Concept", { exact: true })).toBeVisible();
+  await expect(work.locator("a[href='/work/waypoint-dentistry-website']")).toHaveCount(0);
+
+  const axe = await new AxeBuilder({ page }).include("#cl-h").analyze();
+  expect(axe.violations).toEqual([]);
+});
+
+test("a concept case study says it is a concept, with no live link or results", async ({ page }) => {
+  await page.goto("/work/concept-warehouse-operations-platform");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Warehouse operations platform");
+  await expect(page.locator(".tags").first().getByText("Concept", { exact: true })).toBeVisible();
+  await expect(page.getByText("Studio concept", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Visit the live site/ })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Results" })).toHaveCount(0);
+});
+
+test("client projects stay in the Work archive", async ({ page }) => {
+  await page.goto("/work");
+  await expect(page.locator("a[href='/work/waypoint-dentistry-website']").first()).toBeAttached();
+  await expect(page.locator("a[href^='/work/concept-']").first()).toBeAttached();
+});
+
+test("About shows sample photos in place of the photo slots", async ({ page }) => {
+  await page.goto("/about");
+  await expect(page.getByRole("img", { name: /small team around a shared table/ })).toBeAttached();
+  await expect(page.getByRole("img", { name: /video call with teammates/ })).toBeAttached();
+  await expect(page.getByRole("img", { name: /Placeholder: (Studio|Team) photo/ })).toHaveCount(0);
+});

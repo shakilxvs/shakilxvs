@@ -102,7 +102,16 @@ How someone joins the team:
 
 - Client words are shown **exactly as given**. You can publish, hide or feature them. You can't edit the words.
 - The **featured** one shows on the home page. Pick it.
+- Right now it's Yassin's review (Electric Gadget).
 - 18 came from the old site's approved reviews. Check the published set.
+
+---
+
+## 8b. Selected work and sample photos
+
+- The home page shows six **concept** projects: studio ideas, one per service, each tagged **Concept**. They are not client work. Your client projects are all still in **Work**, just not featured.
+- To change what the home page shows, tick or untick **Featured** on a project in **Work**.
+- Concept covers and the two About photos are **sample photos** (free stock photos). Replace them with your own when you have them.
 
 ---
 
@@ -110,11 +119,13 @@ How someone joins the team:
 
 The strip on the home, about and work pages.
 
-**Right now these are text placeholders**: client names from the case studies, shown as plain text. Replace them with real logos.
+**Right now these are 12 sample marks**: made-up brands, drawn for the site. The wall says "Sample marks" until none is left. Replace them with real logos.
 
-1. **Logos** → open a client (or **New mark**).
+1. **Logos** → open a mark (or **New mark**).
 2. Pick the logo from Media. Use only the client's real logo, and only if they're happy to be named.
-3. Untick **Show on the site** to hide a client.
+3. Untick **Show on the site** to hide a mark. Hide every sample mark once your real ones are in.
+
+The old text-only client names are still there, hidden. Tick **Show on the site** to bring one back.
 
 Turn the whole strip on or off, and change its heading, in **Settings**.
 
