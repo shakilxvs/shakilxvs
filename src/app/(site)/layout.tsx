@@ -1,7 +1,11 @@
+import { Mark } from "@/components/brand/logo";
+import { AssistantLauncher } from "@/components/site/assistant/launcher";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
+import { getAssistantConfig } from "@/modules/assistant/server";
 
-export default function SiteLayout({ children }: LayoutProps<"/">) {
+export default async function SiteLayout({ children }: LayoutProps<"/">) {
+  const assistant = await getAssistantConfig();
   return (
     <>
       <a
@@ -13,6 +17,9 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
       <SiteHeader />
       <main id="main">{children}</main>
       <SiteFooter />
+      {assistant.enabled ? (
+        <AssistantLauncher mark={<Mark size={30} />} keepDays={assistant.logConversations ? assistant.retentionDays : 0} />
+      ) : null}
     </>
   );
 }

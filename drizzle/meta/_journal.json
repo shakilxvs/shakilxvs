@@ -57,6 +57,13 @@
       "when": 1797901964986,
       "tag": "0007_work",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797903457781,
+      "tag": "0008_assistant",
+      "breakpoints": true
     }
   ]
 }

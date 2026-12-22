@@ -129,6 +129,13 @@ export const ADMIN_NAV: AdminNavItem[] = [
     keywords: "team hub news notes",
   },
   {
+    label: "Assistant",
+    href: "/admin/assistant",
+    icon: "M4 5h16v11H9l-5 4zM8 9h8M8 12h5",
+    group: "Studio",
+    keywords: "ai chat bot assistant conversations llm quota",
+  },
+  {
     label: "Media",
     href: "/admin/media",
     icon: "M3 5h18v14H3zM3 15l5-5 4 4 3-3 6 6M15.5 9.5h.01",

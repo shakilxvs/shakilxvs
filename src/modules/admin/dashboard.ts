@@ -82,6 +82,9 @@ export function describeAction(action: string): string {
   if (action === "shop.sign") return "Signed a private upload";
   if (action === "order.paid") return "Marked an order paid";
   if (action === "order.export") return "Exported orders";
+  if (action === "assistant.settings") return "Edited the assistant settings";
+  if (action === "assistant.conversation_delete") return "Deleted an assistant conversation";
+  if (action === "assistant.conversation_delete_all") return "Deleted all assistant conversations";
   const [entity = "", verb = ""] = action.split(".");
   const noun: Record<string, string> = {
     service: "service",

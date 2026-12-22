@@ -60,6 +60,19 @@ const schema = z.object({
   /** Google sign-in (optional; both or neither). Without them the Google button is hidden. */
   GOOGLE_CLIENT_ID: z.string().min(1).optional(),
   GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
+  /**
+   * Site assistant model (src/modules/assistant/provider.ts). Unset: Cloudflare Workers AI when
+   * its two variables are set, else none (site search only). Every option runs on a free tier.
+   * Kept loose on purpose: a bad value only switches the assistant to site search (shown in
+   * /admin/assistant), it never stops the site from booting.
+   */
+  ASSISTANT_PROVIDER: z.string().min(1).optional(),
+  ASSISTANT_MODEL: z.string().min(1).optional(),
+  CLOUDFLARE_AI_ACCOUNT_ID: z.string().min(1).optional(),
+  CLOUDFLARE_AI_API_TOKEN: z.string().min(1).optional(),
+  AI_GATEWAY_API_KEY: z.string().min(1).optional(),
+  ASSISTANT_BASE_URL: z.string().min(1).optional(),
+  ASSISTANT_API_KEY: z.string().min(1).optional(),
 });
 
 export type Env = z.infer<typeof schema> & { strict: boolean; authSecret: string };

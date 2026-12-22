@@ -42,6 +42,8 @@ export default defineConfig({
       // Email goes to a local sink: never to Resend, even if a key is in the shell.
       EMAIL_SINK: "1",
       RESEND_API_KEY: "",
+      // The assistant runs on site search only: no model, never a provider call.
+      ASSISTANT_PROVIDER: "none",
     },
   },
 });
