@@ -4,16 +4,30 @@ import { expect, test, type Browser } from "@playwright/test";
 // from Admin → Team (no job application) → they open the link, set a password and send their
 // profile → the owner approves → the owner suspends (signed out, can't sign in) → reactivates.
 
-const MEMBER = { name: "Farhana Akter", email: "farhana.e2e@example.com", role: "Content designer", password: "farhana-e2e-password" };
-const HANDLE = "farhana-e2e";
-
 test.describe.configure({ mode: "serial" });
 
+// A fresh member for every run of the group, so a retry or --repeat-each starts clean instead of
+// meeting the person the last run invited ("already on the team").
+const MEMBER = { name: "", email: "", ip: "", role: "Content designer", password: "farhana-e2e-password" };
+let HANDLE = "";
 let inviteUrl = "";
 let personUrl = "";
 
+test.beforeAll(() => {
+  const id = `${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
+  MEMBER.name = `Farhana ${id}`;
+  MEMBER.email = `farhana.${id}@example.com`;
+  HANDLE = `farhana-${id}`;
+  const octet = () => 1 + Math.floor(Math.random() * 250);
+  MEMBER.ip = `10.${octet()}.${octet()}.${octet()}`;
+  inviteUrl = "";
+  personUrl = "";
+});
+
+// The member signs in from their own address, like a real person: sign-in is rate limited per
+// client IP (5 a minute), and with no forwarded address every sign-in in the suite shares one bucket.
 async function memberPage(browser: Browser) {
-  const ctx = await browser.newContext();
+  const ctx = await browser.newContext({ extraHTTPHeaders: { "x-forwarded-for": MEMBER.ip } });
   return { ctx, page: await ctx.newPage() };
 }
 

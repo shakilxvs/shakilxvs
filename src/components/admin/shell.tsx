@@ -44,7 +44,7 @@ export function AdminShell({ email, counts, children }: { email: string; counts:
           <div className="a-top-tools">
             <ThemeToggle className="a-theme" />
             <CommandSearch />
-            <Link className="a-ib a-tip" href="/" aria-label="View the public site" data-tip="View the site" target="_blank">
+            <Link className="a-ib a-tip" href="/" aria-label="View the public site" data-tip="View the site" target="_blank" prefetch={false}>
               <AdminIcon d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
             </Link>
           </div>

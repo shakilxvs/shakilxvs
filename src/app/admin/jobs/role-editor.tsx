@@ -452,12 +452,12 @@ function PublishPanel({ v, view, checklist }: { v: JobFormValues; view?: RoleVie
           </div>
           <div className="a-fields re-more">
             {view === "live" || view === "expired" || view === "closed" ? (
-              <Link href={`/careers/${v.slug}`} target="_blank" className="btn bs a-btn">
+              <Link href={`/careers/${v.slug}`} target="_blank" prefetch={false} className="btn bs a-btn">
                 View the role page
               </Link>
             ) : null}
             {view === "live" ? (
-              <Link href={`/careers/${v.slug}/apply`} target="_blank" className="btn bs a-btn">
+              <Link href={`/careers/${v.slug}/apply`} target="_blank" prefetch={false} className="btn bs a-btn">
                 View the apply page
               </Link>
             ) : null}
