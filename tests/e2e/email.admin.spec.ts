@@ -274,3 +274,37 @@ test("manual suppression and unsuppress", async ({ page }) => {
   await row.getByRole("button", { name: /Unsuppress/ }).click();
   await expect(page.getByText("Removed. This address can receive email again.")).toBeVisible();
 });
+
+test("footer switches: turning off the contact email hides it in the preview, until it is turned back on", async ({ page }) => {
+  await page.goto("/admin/email/templates?t=_layout");
+  const form = page.getByRole("form", { name: /^Text of/ });
+  const preview = page.frameLocator('[data-testid="email-preview"]');
+  const email = preview.locator('a[href^="mailto:"]');
+  const toggle = form.getByRole("switch", { name: "Contact email" });
+
+  // On by default: the footer shows the contact email and the company name.
+  await expect(toggle).toBeChecked();
+  await expect(email).toHaveCount(1);
+  const address = (await email.textContent())!.trim();
+
+  // Off: the live preview drops the line at once (nothing saved yet).
+  await toggle.uncheck();
+  await expect(email).toHaveCount(0);
+  await expect(preview.locator("body")).not.toContainText(address);
+  await expect(preview.locator("body")).toContainText("shakilxvs");
+  await expect(preview.getByRole("link", { name: "Privacy" })).toBeVisible();
+
+  // Saved, it stays off after a reload.
+  await form.getByRole("button", { name: "Save text" }).click();
+  await expect(page.getByText("Text saved. New emails use it.")).toBeVisible();
+  await page.reload();
+  await expect(form.getByRole("switch", { name: "Contact email" })).not.toBeChecked();
+  await expect(email).toHaveCount(0);
+
+  // Back to the built-in footer: the line returns.
+  await form.getByRole("button", { name: "Use the built-in text" }).click();
+  await page.getByRole("alertdialog", { name: "Go back to the built-in text for this email?" }).getByRole("button", { name: "Use the built-in text" }).click();
+  await expect(page.getByText("Back to the built-in text.")).toBeVisible();
+  await expect(form.getByRole("switch", { name: "Contact email" })).toBeChecked();
+  await expect(email).toHaveCount(1);
+});

@@ -9,7 +9,8 @@
  * A missing or blank override keeps the default, so an email never renders blank.
  */
 
-export type CopyEntry = { label: string; default: string; hint?: string; multiline?: boolean };
+/** `kind: "switch"` is an on/off setting stored as text: "on" (the default) or "off". */
+export type CopyEntry = { label: string; default: string; hint?: string; multiline?: boolean; kind?: "switch" };
 export type CopyDefs = Record<string, CopyEntry>;
 export type EmailTextDefs = { copy: CopyDefs; vars: readonly string[] };
 

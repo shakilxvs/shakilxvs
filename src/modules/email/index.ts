@@ -7,6 +7,7 @@ import { createDbEmailStore, type EmailStore } from "./store";
 import { lookupSuppression } from "./suppressions";
 import { DEFAULT_EMAIL_BRAND, setEmailBrand, type EmailBrand } from "../../../emails/_components/brand";
 import { setEmailCopy, type CopyOverrides } from "../../../emails/_components/copy";
+import { applyFooterSwitches } from "./footer";
 import { renderTemplate, type RenderedEmail, type TemplateName, type TemplateProps } from "./templates";
 
 /**
@@ -77,9 +78,17 @@ export function replyToAddress(): string {
 
 /**
  * The footer facts every email shows, from Admin → Settings (socials, contact email) and
- * Admin → Site → Contact (city, country, address, phone). Cached with the site content.
+ * Admin → Site → Contact (city, country, address, phone), less the lines switched off in
+ * Email → Templates → Shared footer. Cached with the site content and the email text.
  */
 export async function loadEmailBrand(): Promise<EmailBrand> {
+  // Unreadable email text means no switches are off: the footer then shows what the site has.
+  const [brand, copy] = await Promise.all([loadSiteBrand(), loadEmailCopy().catch((): CopyOverrides => ({}))]);
+  return applyFooterSwitches(brand, copy._layout);
+}
+
+/** The footer facts before the email-only switches. */
+async function loadSiteBrand(): Promise<EmailBrand> {
   const [{ getSiteSettings, getSocialProfiles }, { getSiteGlobals }] = await Promise.all([import("@/modules/settings"), import("@/modules/site/site-queries")]);
   const [settings, globals, profiles] = await Promise.all([getSiteSettings(), getSiteGlobals(), getSocialProfiles()]);
   const contact = globals.contact;
@@ -112,9 +121,11 @@ export async function renderEmail<N extends TemplateName>(
   props: TemplateProps<N>,
   draft?: { template: string; copy: Record<string, string> },
 ): Promise<RenderedEmail> {
-  setEmailBrand(await loadEmailBrand().catch(() => DEFAULT_EMAIL_BRAND));
-  const saved = await loadEmailCopy().catch((): CopyOverrides => ({}));
-  setEmailCopy(draft ? { ...saved, [draft.template]: draft.copy } : saved);
+  const [site, saved] = await Promise.all([loadSiteBrand().catch(() => DEFAULT_EMAIL_BRAND), loadEmailCopy().catch((): CopyOverrides => ({}))]);
+  const copy = draft ? { ...saved, [draft.template]: draft.copy } : saved;
+  // Unsaved footer switches show in the preview too.
+  setEmailBrand(applyFooterSwitches(site, copy._layout));
+  setEmailCopy(copy);
   return renderTemplate(name, props);
 }
 
