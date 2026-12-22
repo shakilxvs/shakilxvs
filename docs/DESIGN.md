@@ -35,6 +35,8 @@ changed still wins.
 One family, Mona Sans (variable: weight 200–900, width 75–125), loaded with `next/font`. Width is
 set with `font-stretch`. Sora stays only for the "shakilxvs" wordmark (`font-brand`), so the logo
 does not change. Inter and the other editor fonts load only when a theme picks them.
+Both are self-hosted from Google's own files (`src/app/_fonts/`, made by `scripts/subset-fonts.py`):
+pages preload only Mona Sans' Basic Latin and punctuation, and the wordmark's eight letters of Sora.
 
 | Class | Size / leading | Width | Weight | Tracking |
 |---|---|---|---|---|

@@ -1,0 +1,22 @@
+/*
+ * Metric-matched fallbacks shown until a web font loads (and for characters it lacks). The values are
+ * the ones next/font/google generated for Mona Sans and Sora, kept so text sets exactly as before.
+ * Used by sans.ts and the wordmark in src/app/layout.tsx.
+ */
+@font-face {
+  font-family: "shakilxvsSans Fallback";
+  src: local("Arial");
+  ascent-override: 104.72%;
+  descent-override: 30.74%;
+  line-gap-override: 0%;
+  size-adjust: 104.08%;
+}
+
+@font-face {
+  font-family: "soraWordmark Fallback";
+  src: local("Arial");
+  ascent-override: 85.29%;
+  descent-override: 25.5%;
+  line-gap-override: 0%;
+  size-adjust: 113.73%;
+}
