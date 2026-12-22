@@ -13,7 +13,10 @@ export async function waitSaved(page: Page) {
   await expect(page.locator('.se[data-unsaved="false"]').locator('[data-save-state="saved"], [data-save-state="idle"]')).toBeVisible({ timeout: 15_000 });
 }
 
-/** Publishes whatever the editor has pending. Another spec may have published it first. */
+/**
+ * Publishes whatever the editor has pending: this page and every site-wide draft. The cms project
+ * runs one spec at a time for that reason. A retry may find its change already live.
+ */
 export async function publish(page: Page) {
   await waitSaved(page);
   await page.getByTestId("publish").click();

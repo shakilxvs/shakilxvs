@@ -30,10 +30,13 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"], storageState: ADMIN_STATE, viewport: { width: 1440, height: 900 } },
     },
     // Site CMS edits change shared pages (home, theme), so they run after everything else.
+    // One file at a time: the editor's Publish puts every site-wide draft live (theme, texts,
+    // header and footer), so a Publish in one spec would put another spec's draft live mid-test.
     {
       name: "cms",
       expect: { timeout: 10_000 },
       testMatch: /cms\.admin\.spec\.ts/,
+      workers: 1,
       dependencies: ["admin-setup", "desktop", "phone", "admin"],
       use: { ...devices["Desktop Chrome"], storageState: ADMIN_STATE, viewport: { width: 1440, height: 900 } },
     },
