@@ -12,6 +12,11 @@ test.describe.configure({ mode: "serial" });
 const anonymous = (browser: Browser) => browser.newContext({ storageState: { cookies: [], origins: [] } });
 
 type LdNode = { "@type"?: string | string[]; name?: string; description?: string; sameAs?: string[] };
+async function saveSettings(page: Page) {
+  await page.getByRole("form", { name: "Site settings" }).getByRole("button", { name: "Save settings" }).click();
+  await expect(page.getByText("Settings saved.")).toBeVisible();
+}
+
 async function orgLd(page: Page): Promise<LdNode | undefined> {
   const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
   const nodes = blocks.flatMap((b) => [JSON.parse(b)].flat() as LdNode[]);
@@ -28,11 +33,10 @@ test("search and sharing defaults: studio name and description in JSON-LD, extra
   await form.getByLabel("Other profiles").fill("https://clutch.co/profile/e2e-studio");
   // The site-wide share image: an upload replaces the generated card.
   const share = form.getByRole("group", { name: "Share image" });
-  await share.getByRole("button", { name: "Choose image" }).click();
+  await share.getByRole("button", { name: /^(Choose|Change) image$/ }).click();
   await page.getByRole("dialog", { name: "Media library" }).getByLabel("Upload a file").setInputFiles({ name: "share.png", mimeType: "image/png", buffer: PNG });
   await expect(share.getByRole("img", { name: /e2e-share/ })).toBeVisible();
-  await form.getByRole("button", { name: "Save settings" }).click();
-  await expect(page.getByText("Settings saved.")).toBeVisible();
+  await saveSettings(page);
 
   // Kept after a reload.
   await page.reload();
@@ -62,8 +66,7 @@ test("search and sharing defaults: studio name and description in JSON-LD, extra
   await form.getByLabel("Studio description for search engines").fill("");
   await form.getByLabel("Other profiles").fill("");
   await share.getByRole("button", { name: "Remove" }).click();
-  await form.getByRole("button", { name: "Save settings" }).click();
-  await expect(page.getByText("Settings saved.")).toBeVisible();
+  await saveSettings(page);
   await expect(async () => {
     await pub.goto("/about");
     const org = await orgLd(pub);
@@ -106,6 +109,12 @@ test("system email text: edit with a live preview, save, then back to the built-
   await page.goto("/admin/email/templates?t=password-reset");
   const form = page.getByRole("form", { name: /^Text of/ });
   const subject = page.getByTestId("email-subject");
+  // A retry starts from the built-in text.
+  const reset = form.getByRole("button", { name: "Use the built-in text" });
+  if (await reset.isEnabled()) {
+    await reset.click();
+    await expect(page.getByText("Back to the built-in text.")).toBeVisible();
+  }
   await expect(subject).toHaveText("Reset your shakilxvs password");
 
   await form.getByLabel("Subject").fill("Choose a new password ({minutes} min)");
@@ -139,9 +148,16 @@ test("assistant: provider status without secrets, and leaving content types or p
   await expect(page.getByTestId("provider-check")).toContainText("No model is configured");
 
   const urls = async () => ((await (await request.get("/api/assistant/index")).json()) as { urls: string[] }).urls;
-  expect(await urls()).toContain("/team/shakil");
-
   const form = page.getByRole("form", { name: "What the assistant can use" });
+  // A retry starts with everything in.
+  if (await page.getByText(/^\d+ left out$/).count()) {
+    await form.locator('input[type="checkbox"]').evaluateAll((boxes) => boxes.forEach((b) => ((b as HTMLInputElement).checked = true)));
+    await form.getByLabel("Other paths to leave out").fill("");
+    await form.getByRole("button", { name: "Save what it can use" }).click();
+    await expect(page.getByText("Saved. The assistant can use every public page.")).toBeVisible();
+  }
+  await expect(async () => expect(await urls()).toContain("/team/shakil")).toPass({ timeout: 20_000 });
+
   // A whole content type…
   await form.getByRole("checkbox", { name: /^Team profiles/ }).uncheck();
   await form.getByRole("button", { name: "Save what it can use" }).click();

@@ -45,6 +45,7 @@ export function EmailTextEditor({
   scheme,
   device,
   saved,
+  version,
 }: {
   target: string;
   title: string;
@@ -56,6 +57,11 @@ export function EmailTextEditor({
   device: "desktop" | "mobile";
   /** Some text differs from the built-in words. */
   saved: boolean;
+  /**
+   * Changes when the saved text changes (a save or a reset). The fields remount with the new
+   * values; the form itself stays, so its "Text saved" message is kept.
+   */
+  version: string;
 }) {
   const form = useRef<HTMLFormElement | null>(null);
   const [subject, setSubject] = useState(initialSubject);
@@ -64,6 +70,14 @@ export function EmailTextEditor({
   const [dirty, setDirty] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const seq = useRef(0);
+  // After a save or reset, show what the server rendered from the stored text.
+  const [shown, setShown] = useState(version);
+  if (shown !== version) {
+    setShown(version);
+    setSubject(initialSubject);
+    setHtml(initialHtml);
+    setDirty(false);
+  }
 
   useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
 
@@ -113,6 +127,7 @@ export function EmailTextEditor({
         <EditorForm action={saveEmailText} aria-label={`Text of ${title}`} id={`email-text-${target}`}>
           <input type="hidden" name="template" value={target} />
           <div
+            key={version}
             className="a-fields"
             ref={(el) => {
               form.current = el?.closest("form") ?? form.current;

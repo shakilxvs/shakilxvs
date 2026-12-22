@@ -280,7 +280,7 @@ Vercel Hobby allows only daily crons. That is why finer schedules go through a C
 - **Turnstile** optional (BotID covers production).
 - **Shop subdomain:** only when the owner opens the shop (§9).
 - **Portfolio subdomains:** live (§9a).
-- **Not yet editable in admin** (against D-022): shop and pay page microcopy, the role page headings, form-guard errors and a few JSON-LD defaults are still in code. Emails and OG images are not themed.
+- **Editable since 0032** (D-022): shop and /payment microcopy, role page headings, form and guard errors and 404/500 words are in Site editor → Texts; JSON-LD name, description and extra sameAs, the title suffix and the site-wide share card or image are in Settings → Search and sharing; system email wording in Email center → Templates; the assistant's sources and provider status in Assistant. Still in code: the full-page crash screen (`global-error.tsx`), the careers share image's alt text, and admin-only messages.
 - Owner content gaps: see "Your to-do list" in [OWNER-GUIDE.md](OWNER-GUIDE.md).
 
 ---

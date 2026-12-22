@@ -13,8 +13,9 @@ export type SourceKind = { kind: string; label: string; used: boolean; pages: { 
  */
 export function AssistantSourcesForm({ kinds, extra, version }: { kinds: SourceKind[]; extra: string[]; version: string }) {
   return (
-    <EditorForm key={version} action={saveAssistantSources} aria-label="What the assistant can use">
-      <div className="a-fields">
+    <EditorForm action={saveAssistantSources} aria-label="What the assistant can use">
+      {/* Remounted with the saved choices after a save; the form stays, so its message is kept. */}
+      <div className="a-fields" key={version}>
         <fieldset className="a-fields" style={{ border: 0, padding: 0, margin: 0 }}>
           <legend className="a-hint" style={{ padding: 0, marginBottom: 6 }}>
             Untick a type to leave all of it out, or open a type and untick single pages.

@@ -191,7 +191,8 @@ export default async function Page({ searchParams }: PageProps<"/admin/email/tem
           </div>
           {text ? (
             <EmailTextEditor
-              key={`${target}-${JSON.stringify(own)}`}
+              key={`${target}-${scheme}-${device}`}
+              version={JSON.stringify(own)}
               target={target}
               title={layout ? "the shared footer" : name}
               fields={fields}

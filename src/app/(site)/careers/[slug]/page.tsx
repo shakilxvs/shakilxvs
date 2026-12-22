@@ -7,6 +7,7 @@ import { KeepHyphens } from "@/components/ui/keep-hyphens";
 import { Markdown } from "@/components/ui/markdown";
 import { stripInline } from "@/lib/markdown";
 import { getShowPlaceholders } from "@/modules/settings";
+import { getSeoDefaults } from "@/modules/settings/queries";
 import { breadcrumbLd, jobPostingLd } from "@/lib/seo/jsonld";
 import { withEntitySeo } from "@/lib/seo/entity-seo";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -73,7 +74,7 @@ function postingText(job: Job, strings: Strings) {
 
 export default async function JobPage({ params }: Props) {
   const { slug } = await params;
-  const [showPlaceholders, page, strings] = await Promise.all([getShowPlaceholders(), getRolePage(slug), getStrings()]);
+  const [showPlaceholders, page, strings, { org }] = await Promise.all([getShowPlaceholders(), getRolePage(slug), getStrings(), getSeoDefaults()]);
   if (!page) notFound();
   const { job, notice } = page;
   const noticeText = notice ? t(strings, NOTICE_KEYS[notice.status], { date: fmtDay(notice.date) }) : null;
@@ -102,6 +103,7 @@ export default async function JobPage({ params }: Props) {
               employmentType: job.employmentType,
               remote: job.remote === "remote",
               location: job.location,
+              orgName: org.name,
             }),
             breadcrumbLd([
               { name: strings["careers.role.crumb.home"], path: "/" },

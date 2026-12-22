@@ -7,10 +7,14 @@ import { PairsField } from "@/components/admin/form/pairs-field";
 import type { SiteSettings } from "@/modules/settings/defaults";
 import { saveSettings } from "@/modules/settings/admin-actions";
 
-export function SettingsForm({ v, updatedAt }: { v: SiteSettings; updatedAt?: string }) {
+/**
+ * `version` (the last save time) remounts the fields with the saved values after a save. The form
+ * itself stays mounted, so its "Settings saved" message is kept.
+ */
+export function SettingsForm({ v, updatedAt, version }: { v: SiteSettings; updatedAt?: string; version: string }) {
   return (
     <EditorForm action={saveSettings} aria-label="Site settings">
-      <div className="a-editor">
+      <div className="a-editor" key={version}>
         <div className="a-stack">
           <section className="a-card" aria-labelledby="set-site">
             <div className="a-card-h">

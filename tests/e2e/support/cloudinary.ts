@@ -12,10 +12,14 @@ export async function fakeCloudinary(page: Page, publicId: string, size = { widt
   await page.route("**/*", async (route) => {
     const req = route.request();
     if (req.method() !== "POST" || !req.headers()["next-action"]) return route.fallback();
-    const res = await route.fetch();
-    const body = await res.text();
-    if (!body.includes('"uploads":false')) return route.fulfill({ response: res, body });
-    return route.fulfill({ response: res, body: body.replace('"uploads":false', '"uploads":true') });
+    try {
+      const res = await route.fetch();
+      const body = await res.text();
+      if (!body.includes('"uploads":false')) return await route.fulfill({ response: res, body });
+      return await route.fulfill({ response: res, body: body.replace('"uploads":false', '"uploads":true') });
+    } catch {
+      // The test ended while this request was in flight: nothing is waiting for it.
+    }
   });
   await page.route("**/api/admin/media/sign", (route) =>
     route.fulfill({ json: { cloudName: "shakilxvs", apiKey: "e2e", folder: "site", allowedFormats: "jpg,png,webp", timestamp: 1700000000, signature: "e2e" } }),
