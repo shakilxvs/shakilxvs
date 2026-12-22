@@ -18,15 +18,79 @@ export const FIELD_TYPE_LABELS: Record<FieldType, string> = {
   url: "Link",
   number: "Number",
   date: "Date",
-  select: "Single choice",
+  select: "One choice",
   dropdown: "Dropdown",
-  multiselect: "Multiple choice",
+  multiselect: "Several choices",
   yesno: "Yes or no",
-  consent: "Checkbox",
+  consent: "Consent checkbox",
   rating: "Rating scale",
   file: "File upload",
-  section: "Heading and text",
+  section: "Section heading",
+  address: "Address",
+  money: "Money",
+  note: "Text block",
 };
+
+/** Types that show something but take no answer. */
+export const NO_ANSWER: readonly FieldType[] = ["section", "note"];
+export const takesAnswer = (t: FieldType) => !NO_ANSWER.includes(t);
+
+/** How a choice question looks: radio or tick-box list, a row of buttons, or a dropdown. Older forms: buttons. */
+export function choiceLook(f: { type: FieldType; config?: FieldConfig }): "list" | "buttons" | "dropdown" {
+  if (f.type === "dropdown") return "dropdown";
+  const look = f.config?.look;
+  if (look === "list" || look === "buttons") return look;
+  if (look === "dropdown" && f.type === "multiselect") return "dropdown";
+  return "buttons";
+}
+
+// ---------------------------------------------------------------- money
+
+/** Currencies a money question can offer (ISO 4217). */
+export const CURRENCIES = ["BDT", "USD", "EUR", "GBP", "INR", "AUD", "CAD", "SGD", "AED", "MYR", "PKR", "NPR"] as const;
+/** How often an amount is paid. */
+export const MONEY_PERIODS = ["hour", "day", "week", "month", "year", "once"] as const;
+export type MoneyPeriod = (typeof MONEY_PERIODS)[number];
+
+export function moneyCurrencies(c: FieldConfig): string[] {
+  const picked = (c.currencies ?? []).filter((x) => (CURRENCIES as readonly string[]).includes(x));
+  return picked.length ? picked : ["BDT"];
+}
+export function moneyPeriods(c: FieldConfig): MoneyPeriod[] {
+  const picked = MONEY_PERIODS.filter((x) => (c.periods ?? []).includes(x));
+  return picked.length ? picked : ["month"];
+}
+
+/** The day an application is made, as YYYY-MM-DD (UTC). */
+export const todayIso = (now = new Date()) => now.toISOString().slice(0, 10);
+/** A date limit as YYYY-MM-DD ("today" resolved), or undefined. */
+export function dateLimit(v: string | undefined, now = new Date()): string | undefined {
+  if (!v) return undefined;
+  if (v === "today") return todayIso(now);
+  return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined;
+}
+const shiftDay = (iso: string, days: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10);
+
+/** Address parts asked, in order. */
+export const ADDRESS_PARTS = ["street", "city", "region", "postcode", "country"] as const;
+export type AddressPart = (typeof ADDRESS_PARTS)[number];
+export const addressParts = (c: FieldConfig): AddressPart[] => (c.parts === "city" ? ["city", "country"] : [...ADDRESS_PARTS]);
+/** Parts a required address must have. */
+export const requiredAddressParts = (c: FieldConfig): AddressPart[] => (c.parts === "city" ? ["city", "country"] : ["street", "city", "country"]);
+
+const PERIOD_WORDS: Record<MoneyPeriod, string> = { hour: "per hour", day: "per day", week: "per week", month: "per month", year: "per year", once: "in total" };
+
+/** An address or money answer in one line, for admin and CSV. */
+export function compoundText(type: FieldType, v: Record<string, string | number>): string {
+  if (type === "money") {
+    const amount = typeof v.amount === "number" ? v.amount.toLocaleString("en") : String(v.amount ?? "");
+    const period = PERIOD_WORDS[v.period as MoneyPeriod] ?? "";
+    return [amount, v.currency, period].filter(Boolean).join(" ");
+  }
+  return ADDRESS_PARTS.map((k) => v[k])
+    .filter((x) => x !== undefined && String(x).trim())
+    .join(", ");
+}
 
 /** Types whose answers are picked from a list (they need choices). */
 export const CHOICE_TYPES: readonly FieldType[] = ["select", "dropdown", "multiselect"];
@@ -37,7 +101,8 @@ export const YES_NO = ["Yes", "No"] as const;
 
 /** Default width: short single-line answers share a row; everything else takes the full row. */
 export function fieldWidth(f: { type: FieldType; config?: FieldConfig }): "full" | "half" {
-  if (f.type === "section" || f.type === "textarea" || f.type === "file") return "full";
+  if (["section", "note", "textarea", "file", "address"].includes(f.type)) return "full";
+  if (choiceLook(f) === "list" && !f.config?.width) return "full";
   if (f.config?.width) return f.config.width;
   return ["text", "email", "phone", "url", "number", "date", "dropdown"].includes(f.type) ? "half" : "full";
 }
@@ -221,9 +286,9 @@ export function rawValues(fd: FormData, key: string): string[] {
     .filter(Boolean);
 }
 
-/** The questions to check and store for a submission: the visible ones, without headings. */
+/** The questions to check and store for a submission: the visible ones, without headings and text blocks. */
 export function askedFields(fields: FormFieldDef[], fd: FormData): FormFieldDef[] {
-  return visibleFields(fields, (k) => rawValues(fd, k)).filter((f) => f.type !== "section");
+  return visibleFields(fields, (k) => rawValues(fd, k)).filter((f) => takesAnswer(f.type));
 }
 
 /** A condition in words, for the builder ("Show when “Gender” is Female"). */
@@ -266,6 +331,15 @@ const uploadRef = z.object({
 /** A blank optional answer becomes null. */
 const blankToNull = (s: unknown) => (typeof s === "string" && s.trim() === "" ? null : s);
 
+/** A plain string with the question's shortest and longest answer. */
+function sized(f: FormFieldDef, fallback: number, cap: number, copy: ApplyCopy) {
+  const c = f.config ?? {};
+  const max = Math.min(c.maxLength ?? fallback, cap);
+  let inner = z.string().max(max);
+  if (c.minLength) inner = inner.min(Math.min(c.minLength, max), { error: msg(copy, f.label).m("too_short", { n: Math.min(c.minLength, max) }) });
+  return textLike(f, max, inner, copy);
+}
+
 function textLike(f: FormFieldDef, max: number, inner: z.ZodType<string, string>, copy: ApplyCopy) {
   const m = msg(copy, f.label);
   const base = z.string().trim().max(max, { error: m.long(max) });
@@ -280,9 +354,9 @@ export function answerSchema(f: FormFieldDef, opts: { uploads: boolean; copy?: A
   const c = f.config ?? {};
   switch (f.type) {
     case "text":
-      return textLike(f, Math.min(c.maxLength ?? 300, 1000), z.string().max(Math.min(c.maxLength ?? 300, 1000)), copy);
+      return sized(f, 300, 1000, copy);
     case "textarea":
-      return textLike(f, Math.min(c.maxLength ?? 4000, 10000), z.string().max(Math.min(c.maxLength ?? 4000, 10000)), copy);
+      return sized(f, 4000, 10000, copy);
     case "email":
       return textLike(f, 200, z.email({ error: m.m("email") }), copy);
     case "phone":
@@ -294,15 +368,23 @@ export function answerSchema(f: FormFieldDef, opts: { uploads: boolean; copy?: A
         z.url({ protocol: /^https?$/, hostname: z.regexes.domain, error: m.m("url") }),
         copy,
       );
-    case "date":
+    case "date": {
+      // "today" allows a day either side: the applicant's day may differ from the server's (UTC).
+      const lo = dateLimit(c.minDate);
+      const hi = dateLimit(c.maxDate);
+      const loOk = lo && c.minDate === "today" ? shiftDay(lo, -1) : lo;
+      const hiOk = hi && c.maxDate === "today" ? shiftDay(hi, 1) : hi;
       return textLike(
         f,
         10,
-        z.string().refine((s) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`)), {
-          error: m.m("date"),
-        }),
+        z
+          .string()
+          .refine((s) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`)), { error: m.m("date") })
+          .refine((s) => !loOk || s >= loOk, { error: m.m("date_min", { date: lo ?? "" }) })
+          .refine((s) => !hiOk || s <= hiOk, { error: m.m("date_max", { date: hi ?? "" }) }),
         copy,
       );
+    }
     case "number": {
       let n = z.coerce.number<string>({ error: m.m("number") }).refine(Number.isFinite, { error: m.m("number") });
       if (c.min !== undefined) n = n.refine((v) => v >= c.min!, { error: m.m("min", { n: c.min }) });
@@ -334,7 +416,10 @@ export function answerSchema(f: FormFieldDef, opts: { uploads: boolean; copy?: A
       let arr = z.array(choice).max(f.options.length);
       if (c.maxChoices) arr = arr.max(c.maxChoices, { error: m.m("max_choices", { n: c.maxChoices }) });
       if (f.required) arr = arr.min(1, { error: m.required });
-      return arr.transform((a) => [...new Set(a)]);
+      const fewest = c.minChoices && c.minChoices > 1 ? c.minChoices : 0;
+      return arr
+        .transform((a) => [...new Set(a)])
+        .refine((a) => !fewest || a.length === 0 || a.length >= fewest, { error: m.m("min_choices", { n: fewest }) });
     }
     case "consent":
       return f.required
@@ -352,13 +437,55 @@ export function answerSchema(f: FormFieldDef, opts: { uploads: boolean; copy?: A
       if (f.required && opts.uploads) arr = arr.min(1, { error: m.m("file_missing") });
       return arr;
     }
+    case "address": {
+      const parts = addressParts(c);
+      const words: Record<AddressPart, string> = { street: "street", city: "city", region: "region", postcode: "postcode", country: "country" };
+      const shape = Object.fromEntries(parts.map((p) => [p, z.string().trim().max(p === "postcode" ? 20 : 120, { error: m.long(p === "postcode" ? 20 : 120) }).default("")]));
+      return z
+        .object(shape)
+        .superRefine((v, ctx) => {
+          // An optional address may be left blank; once started, it needs at least the city and country.
+          const must: AddressPart[] = f.required ? requiredAddressParts(c) : parts.some((p) => v[p]) ? ["city", "country"] : [];
+          const missing = must.filter((p) => !v[p]);
+          if (missing.length) {
+            const list = missing.map((p) => words[p]);
+            const text = `the ${list.length > 1 ? `${list.slice(0, -1).join(", ")} and ${list.at(-1)}` : list[0]}`;
+            ctx.addIssue({ code: "custom", message: m.m("address", { parts: text }) });
+          }
+        })
+        .transform((v) => {
+          const out = Object.fromEntries(parts.filter((p) => v[p]).map((p) => [p, v[p]]));
+          return Object.keys(out).length ? out : null;
+        });
+    }
+    case "money": {
+      const currencies = moneyCurrencies(c);
+      const periods = moneyPeriods(c);
+      let amount = z.coerce.number<string>({ error: m.m("money") }).refine((v) => Number.isFinite(v) && v >= 0, { error: m.m("money") });
+      if (c.min !== undefined) amount = amount.refine((v) => v >= c.min!, { error: m.m("min", { n: c.min }) });
+      if (c.max !== undefined) amount = amount.refine((v) => v <= c.max!, { error: m.m("max", { n: c.max }) });
+      const s = z.string().trim().max(20).transform((x) => x.replace(/[,\s]/g, ""));
+      return z
+        .object({ amount: s, currency: z.string().trim().default(currencies[0]), period: z.string().trim().default(periods[0]) })
+        .superRefine((v, ctx) => {
+          if (!v.amount) {
+            if (f.required) ctx.addIssue({ code: "custom", message: m.required });
+            return;
+          }
+          const n = amount.safeParse(v.amount);
+          if (!n.success) ctx.addIssue({ code: "custom", message: n.error.issues[0]?.message ?? m.m("money") });
+          if (!currencies.includes(v.currency) || !(periods as string[]).includes(v.period)) ctx.addIssue({ code: "custom", message: m.m("money_choice") });
+        })
+        .transform((v) => (v.amount ? { amount: Number(v.amount), currency: v.currency, period: v.period } : null));
+    }
     case "section":
+    case "note":
       return z.any().transform(() => null);
   }
 }
 
-/** Questions that take an answer (headings don't). */
-export const answerable = (fields: FormFieldDef[]) => fields.filter((f) => f.type !== "section");
+/** Questions that take an answer (headings and text blocks don't). */
+export const answerable = (fields: FormFieldDef[]) => fields.filter((f) => takesAnswer(f.type));
 
 /** Server-side schema for a whole application: fixed name, email and consent, plus the form's questions. */
 export function buildApplicationSchema(fields: FormFieldDef[], opts: { uploads: boolean; copy?: ApplyCopy } = { uploads: true }) {
@@ -382,6 +509,8 @@ export function applicationInput(fields: FormFieldDef[], fd: FormData) {
   for (const f of answerable(fields)) {
     const name = fieldName(f.key);
     if (f.type === "multiselect") answers[name] = fd.getAll(name).map(String);
+    else if (f.type === "address") answers[name] = Object.fromEntries(addressParts(f.config ?? {}).map((p) => [p, s(`${name}.${p}`)]));
+    else if (f.type === "money") answers[name] = { amount: s(`${name}.amount`), currency: s(`${name}.currency`) || undefined, period: s(`${name}.period`) || undefined };
     else if (f.type === "file") {
       const raw = s(name);
       try {
@@ -430,7 +559,15 @@ const config = z
     min: z.number().finite().optional(),
     max: z.number().finite().optional(),
     maxLength: z.number().int().min(1).max(10000).optional(),
+    minLength: z.number().int().min(1).max(10000).optional(),
     maxChoices: z.number().int().min(1).max(30).optional(),
+    minChoices: z.number().int().min(1).max(30).optional(),
+    look: z.enum(["list", "buttons", "dropdown"]).optional(),
+    minDate: z.union([z.literal("today"), z.iso.date()]).optional(),
+    maxDate: z.union([z.literal("today"), z.iso.date()]).optional(),
+    parts: z.enum(["full", "city"]).optional(),
+    currencies: z.array(z.enum(CURRENCIES)).min(1).max(CURRENCIES.length).optional(),
+    periods: z.array(z.enum(MONEY_PERIODS)).min(1).max(MONEY_PERIODS.length).optional(),
     accept: z.enum(["documents", "images", "any"]).optional(),
     types: z.array(z.enum(FILE_GROUP_KEYS as [FileGroup, ...FileGroup[]])).max(FILE_GROUP_KEYS.length).optional(),
     maxMb: z.number().int().min(1).max(MAX_FILE_MB).optional(),
@@ -455,8 +592,8 @@ const fieldInput = z.object({
   id: z.uuid().optional(),
   key: z.string().trim().max(40).default(""),
   type: z.enum(Object.keys(FIELD_TYPE_LABELS) as [FieldType, ...FieldType[]]),
-  label: z.string().trim().min(1, { error: "Give every question a label." }).max(200, { error: "Keep labels under 200 characters." }),
-  help: z.string().trim().max(600, { error: "Keep help text under 600 characters." }).default(""),
+  label: z.string().trim().max(200, { error: "Keep labels under 200 characters." }).default(""),
+  help: z.string().trim().max(2000, { error: "Keep help text under 2,000 characters." }).default(""),
   required: z.boolean().default(false),
   options: options.default([]),
   config,
@@ -467,21 +604,24 @@ const RESERVED_KEYS = new Set(["name", "email", "consent"]);
 
 /** Settings that apply to a type; everything else is dropped so stored configs stay tidy. */
 const CONFIG_KEYS: Record<FieldType, (keyof FieldConfig)[]> = {
-  text: ["maxLength", "placeholder", "width"],
-  textarea: ["maxLength", "placeholder"],
+  text: ["minLength", "maxLength", "placeholder", "width"],
+  textarea: ["minLength", "maxLength", "placeholder"],
   email: ["placeholder", "width"],
   phone: ["placeholder", "width"],
   url: ["placeholder", "width"],
   number: ["min", "max", "placeholder", "width"],
-  date: ["width"],
-  select: ["width"],
+  date: ["minDate", "maxDate", "width"],
+  select: ["look", "width"],
   dropdown: ["placeholder", "width"],
-  multiselect: ["maxChoices", "width"],
+  multiselect: ["look", "minChoices", "maxChoices", "placeholder", "width"],
   yesno: ["width"],
   consent: ["width"],
   rating: ["min", "max", "lowLabel", "highLabel", "width"],
   file: ["accept", "types", "maxMb", "maxFiles"],
   section: [],
+  address: ["parts"],
+  money: ["min", "max", "currencies", "periods", "placeholder", "width"],
+  note: [],
 };
 
 function tidyConfig(type: FieldType, c: FieldConfig): FieldConfig {
@@ -492,6 +632,7 @@ function tidyConfig(type: FieldType, c: FieldConfig): FieldConfig {
     (out as Record<string, unknown>)[k] = v;
   }
   if (type === "file" && out.types?.length) delete out.accept;
+  if (type === "select" && out.look === "dropdown") delete out.look;
   return out;
 }
 
@@ -520,11 +661,24 @@ export const formDefSchema = z
       const key = keys[i];
       const opts = [...new Set(f.options)];
       const choice = isChoice(f.type);
-      if (choice && opts.length < 2) {
-        ctx.addIssue({ code: "custom", path: ["fields", i, "options"], message: `“${f.label}” needs at least two choices.` });
+      const issue = (path: string, message: string) => ctx.addIssue({ code: "custom", path: ["fields", i, path], message });
+      if (!f.label && f.type !== "note") issue("label", "Give every question a label.");
+      if (f.type === "note" && !f.help) issue("help", "Write the text for every text block.");
+      if (choice && opts.length < 2) issue("options", `“${f.label}” needs at least two choices.`);
+      const cfg = f.config;
+      if ((f.type === "number" || f.type === "money") && cfg.min !== undefined && cfg.max !== undefined && cfg.min > cfg.max) {
+        issue("config", `“${f.label}”: the minimum is above the maximum.`);
       }
-      if (f.type === "number" && f.config.min !== undefined && f.config.max !== undefined && f.config.min > f.config.max) {
-        ctx.addIssue({ code: "custom", path: ["fields", i, "config"], message: `“${f.label}”: the minimum is above the maximum.` });
+      if ((f.type === "text" || f.type === "textarea") && cfg.minLength && cfg.maxLength && cfg.minLength > cfg.maxLength) {
+        issue("config", `“${f.label}”: the shortest answer is longer than the longest.`);
+      }
+      if (f.type === "multiselect" && cfg.minChoices && (cfg.minChoices > opts.length || (cfg.maxChoices && cfg.minChoices > cfg.maxChoices))) {
+        issue("config", `“${f.label}”: the fewest choices is more than it allows.`);
+      }
+      if (f.type === "date") {
+        const lo = dateLimit(cfg.minDate);
+        const hi = dateLimit(cfg.maxDate);
+        if (lo && hi && lo > hi) issue("config", `“${f.label}”: the earliest date is after the latest.`);
       }
       if (f.type === "rating") {
         const min = f.config.min ?? 1;
@@ -557,7 +711,8 @@ export const formDefSchema = z
       return {
         ...f,
         key,
-        required: f.type === "section" ? false : f.required,
+        label: f.type === "note" ? f.label || "Text block" : f.label,
+        required: takesAnswer(f.type) ? f.required : false,
         options: choice ? opts : [],
         config,
       };

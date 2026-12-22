@@ -5,10 +5,10 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, useTransition
 import { ApplicationForm } from "@/components/careers/application-form";
 import type { FieldType } from "@/lib/db/schema";
 import type { ActionState } from "@/modules/admin/state";
-import { CONDITION_SOURCES, MAX_FIELDS, describeCondition, fieldWidth, isChoice, keyFromLabel, type FormFieldDef } from "@/modules/recruitment/form-schema";
+import { CONDITION_SOURCES, MAX_FIELDS, describeCondition, fieldWidth, isChoice, keyFromLabel, takesAnswer, type FormFieldDef } from "@/modules/recruitment/form-schema";
 import { FORM_TEMPLATES } from "@/modules/recruitment/form-templates";
 import { FieldSettings, type Row } from "./field-settings";
-import { ICONS, PALETTE, starter, typeLabel } from "./field-types";
+import { KINDS, KIND_GROUPS, cardTitle, kindById, kindLabel, kindOf, starter } from "./field-types";
 
 export type BuilderField = {
   id?: string;
@@ -48,7 +48,7 @@ function serialize(rows: Row[]): BuilderField[] {
     type: r.type,
     label: r.label.trim(),
     help: r.help.trim(),
-    required: r.type === "section" ? false : r.required,
+    required: takesAnswer(r.type) ? r.required : false,
     options: isChoice(r.type) ? r.options.map((o) => o.trim()).filter(Boolean) : [],
     config: Object.fromEntries(Object.entries(r.config).filter(([, v]) => v !== undefined && v !== "" && !(typeof v === "number" && Number.isNaN(v)))),
   }));
@@ -58,7 +58,7 @@ function serialize(rows: Row[]): BuilderField[] {
 function problems(rows: Row[]): Map<string, string> {
   const out = new Map<string, string>();
   rows.forEach((r, i) => {
-    if (!r.label.trim()) out.set(r.uid, r.type === "section" ? "Add a heading." : "Add the question.");
+    if (r.type === "note" ? !r.help.trim() : !r.label.trim()) out.set(r.uid, r.type === "section" ? "Add a heading." : r.type === "note" ? "Write the text." : "Add the question.");
     else if (isChoice(r.type) && r.options.filter((o) => o.trim()).length < 2) out.set(r.uid, "Add at least two choices.");
     else if (r.config.showIf) {
       const j = rows.findIndex((x) => x.key === r.config.showIf!.field);
@@ -215,15 +215,16 @@ export function FormBuilder({
   }, []);
   const { drag, offset, handle } = useDrag(listRef, move);
 
-  const add = (type: FieldType) => {
+  const add = (kindId: string) => {
     if (rows.length >= MAX_FIELDS) return;
-    const fresh = starter(type);
-    const row: Row = { uid: uid(), key: "", autoKey: true, type, label: fresh.label, help: "", required: false, options: fresh.options, config: fresh.config };
-    row.key = uniqueKey(typeLabel(type), rows, row.uid);
+    const fresh = starter(kindId);
+    const kind = kindById(kindId);
+    const row: Row = { uid: uid(), key: "", autoKey: true, type: fresh.type, label: fresh.label, help: "", required: false, options: fresh.options, config: fresh.config };
+    row.key = uniqueKey(kind.label, rows, row.uid);
     setRows((list) => [...list, row]);
     setOpen(row.uid);
     setAdding(false);
-    setSaid(`${typeLabel(type)} added at the end.`);
+    setSaid(`${kind.label} added at the end.`);
     requestAnimationFrame(() => {
       document.getElementById(`fb-card-${row.uid}`)?.scrollIntoView({ block: "center", behavior: "smooth" });
       labelRef.current?.focus({ preventScroll: true });
@@ -289,7 +290,7 @@ export function FormBuilder({
     setState({ status: "idle" });
   };
 
-  const previewFields: FormFieldDef[] = current.map((f) => ({ ...f, label: f.label || (f.type === "section" ? "Untitled heading" : "Untitled question") }));
+  const previewFields: FormFieldDef[] = current.map((f) => ({ ...f, label: f.label || cardTitle(f) }));
 
   return (
     <div className="fb" data-view={view}>
@@ -361,9 +362,9 @@ export function FormBuilder({
               const issue = issues.get(r.uid);
               const src = r.config.showIf ? rows.find((x) => x.key === r.config.showIf!.field) : undefined;
               const meta = [
-                typeLabel(r.type),
-                r.type !== "section" && r.required ? "Required" : null,
-                r.type !== "section" && fieldWidth(r) === "half" ? "Half row" : null,
+                kindLabel(r),
+                takesAnswer(r.type) && r.required ? "Required" : null,
+                takesAnswer(r.type) && fieldWidth(r) === "half" ? "Half row" : null,
                 isChoice(r.type) ? `${r.options.filter((o) => o.trim()).length} choices` : null,
               ].filter(Boolean);
               return (
@@ -374,14 +375,14 @@ export function FormBuilder({
                   data-open={expanded || undefined}
                   data-drag={drag?.from === i || undefined}
                   data-invalid={issue ? "" : undefined}
-                  data-section={r.type === "section" || undefined}
+                  data-section={!takesAnswer(r.type) || undefined}
                   style={drag ? { transform: `translateY(${offset(i)}px)` } : undefined}
                 >
                   <div className="fb-head">
                     <button
                       type="button"
                       className="fb-handle"
-                      aria-label={`Reorder “${r.label || "Untitled question"}”, ${i + 1} of ${rows.length}. Drag, or use the arrow keys.`}
+                      aria-label={`Reorder “${cardTitle(r)}”, ${i + 1} of ${rows.length}. Drag, or use the arrow keys.`}
                       {...handle(i)}
                       onKeyDown={(e) => {
                         if (e.key === "ArrowUp" || e.key === "ArrowDown") {
@@ -396,10 +397,10 @@ export function FormBuilder({
                     </button>
                     <button type="button" className="fb-sum" aria-expanded={expanded} aria-controls={`fb-set-${r.uid}`} onClick={() => setOpen(expanded ? null : r.uid)}>
                       <span className="fb-type" aria-hidden="true">
-                        <Icon d={ICONS[r.type]} />
+                        <Icon d={kindOf(r).icon} />
                       </span>
                       <span className="fb-text">
-                        <span className="fb-label">{r.label || (r.type === "section" ? "Untitled heading" : "Untitled question")}</span>
+                        <span className="fb-label">{cardTitle(r)}</span>
                         <span className="fb-meta">
                           {meta.join(" · ")}
                           {r.config.showIf ? (
@@ -414,10 +415,10 @@ export function FormBuilder({
                       <Icon d={expanded ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"} className="fb-i fb-chev" />
                     </button>
                     <div className="fb-acts">
-                      <button type="button" className="a-icon-btn" onClick={() => duplicate(i)} disabled={rows.length >= MAX_FIELDS} aria-label={`Duplicate “${r.label || "Untitled question"}”`} title="Duplicate">
+                      <button type="button" className="a-icon-btn" onClick={() => duplicate(i)} disabled={rows.length >= MAX_FIELDS} aria-label={`Duplicate “${cardTitle(r)}”`} title="Duplicate">
                         <Icon d="M8 8h12v12H8zM4 16V4h12" />
                       </button>
-                      <button type="button" className="a-icon-btn fb-del" onClick={() => remove(i)} aria-label={`Delete “${r.label || "Untitled question"}”`} title="Delete">
+                      <button type="button" className="a-icon-btn fb-del" onClick={() => remove(i)} aria-label={`Delete “${cardTitle(r)}”`} title="Delete">
                         <Icon d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />
                       </button>
                     </div>
@@ -447,19 +448,26 @@ export function FormBuilder({
                   Cancel
                 </button>
               </div>
-              <div className="fb-grid">
-                {PALETTE.map((p) => (
-                  <button key={p.type} type="button" className="fb-pick" onClick={() => add(p.type)}>
-                    <span className="fb-type" aria-hidden="true">
-                      <Icon d={p.icon} />
-                    </span>
-                    <span>
-                      <strong>{typeLabel(p.type)}</strong>
-                      <span className="a-hint">{p.use}</span>
-                    </span>
-                  </button>
-                ))}
-              </div>
+              {KIND_GROUPS.map((g) => (
+                <div key={g} className="fb-group" role="group" aria-label={g}>
+                  <p className="fb-group-h" aria-hidden="true">
+                    {g}
+                  </p>
+                  <div className="fb-grid">
+                    {KINDS.filter((k) => k.group === g).map((k) => (
+                      <button key={k.id} type="button" className="fb-pick" onClick={() => add(k.id)}>
+                        <span className="fb-type" aria-hidden="true">
+                          <Icon d={k.icon} />
+                        </span>
+                        <span>
+                          <strong>{k.label}</strong>
+                          <span className="a-hint">{k.use}</span>
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
             </div>
           ) : (
             <button type="button" className="fb-add-btn" disabled={rows.length >= MAX_FIELDS} onClick={() => setAdding(true)}>
