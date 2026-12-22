@@ -30,13 +30,13 @@ beforeAll(async () => {
 });
 
 describe("migrations", () => {
-  it("create the auth, public and work schemas", async () => {
+  it("create the auth and public schemas, and drop the archived work schema (D-024)", async () => {
     const pg = createPgliteDb();
     await migratePglite(pg.client);
     const { rows } = await pg.client.query<{ nspname: string }>(
       "select nspname from pg_namespace where nspname in ('auth','public','work') order by 1",
     );
-    expect(rows.map((r) => r.nspname)).toEqual(["auth", "public", "work"]);
+    expect(rows.map((r) => r.nspname)).toEqual(["auth", "public"]);
   });
 });
 
