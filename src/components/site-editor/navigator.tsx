@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import type { SectionDoc } from "@/lib/db/schema";
+import { contentToPlainText, isRichDoc } from "@/lib/rich-text";
 import type { SectionProblem } from "@/modules/site/admin-schema";
 import { DRAFT_LABELS, type DraftKey } from "@/modules/site/drafts";
 import { GLOBAL_KEYS, GLOBALS, type GlobalKey } from "@/modules/site/globals";
@@ -36,7 +37,7 @@ export function sectionSummary(s: SectionDoc): string {
   const p = s.props ?? {};
   for (const k of ["heading", "title", "headline", "lines", "kicker", "text", "body", "label"]) {
     const v = p[k];
-    const text = Array.isArray(v) ? v.filter((x) => typeof x === "string").join(" ") : typeof v === "string" ? v : "";
+    const text = Array.isArray(v) ? v.filter((x) => typeof x === "string").join(" ") : typeof v === "string" ? (isRichDoc(v) ? contentToPlainText(v) : v) : "";
     const clean = text.replace(/[#*_`>[\]]/g, "").replace(/\s+/g, " ").trim();
     if (clean) return clean.length > 52 ? `${clean.slice(0, 50)}…` : clean;
   }

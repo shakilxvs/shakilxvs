@@ -1,7 +1,8 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { slugify } from "@/lib/markdown";
+import { CharCount, useAutoGrow } from "../controls/char-count";
 import { ColorInput } from "../controls/color-input";
 import { DateInput } from "../controls/date-input";
 import { NumberInput } from "../controls/number-input";
@@ -111,37 +112,46 @@ export function TextField({
   );
 }
 
+/** A text box that grows as you type, with a character count against `maxLength`. */
 export function TextArea({
   name,
   label,
   hint,
   required,
   defaultValue,
-  rows = 4,
+  rows = 3,
   maxLength = 2000,
-}: Base & { defaultValue?: string | null; rows?: number; maxLength?: number }) {
+  count = true,
+}: Base & { defaultValue?: string | null; rows?: number; maxLength?: number; count?: boolean }) {
   const id = useId();
   const error = useFieldError(name);
+  const ref = useRef<HTMLTextAreaElement>(null);
+  const [length, setLength] = useState((defaultValue ?? "").length);
+  useAutoGrow(ref);
   return (
     <Shell id={id} label={label} hint={hint} error={error} required={required}>
       <textarea
+        ref={ref}
         id={id}
         className="input"
         name={name}
         rows={rows}
+        style={{ "--rows": rows } as React.CSSProperties}
         defaultValue={defaultValue ?? ""}
         maxLength={maxLength}
+        onInput={(e) => setLength(e.currentTarget.value.length)}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, hint, error)}
         aria-required={required || undefined}
       />
+      {count ? <CharCount length={length} max={maxLength} /> : null}
     </Shell>
   );
 }
 
 /** One item per line (stored as a list). */
 export function LinesField({ defaultValue, ...rest }: Base & { defaultValue?: readonly string[] | null; rows?: number }) {
-  return <TextArea {...rest} defaultValue={(defaultValue ?? []).join("\n")} hint={rest.hint ?? "One per line."} maxLength={12000} />;
+  return <TextArea {...rest} defaultValue={(defaultValue ?? []).join("\n")} hint={rest.hint ?? "One per line."} maxLength={12000} count={false} />;
 }
 
 /** The site's own colours, offered as one-click swatches beside any colour field. */

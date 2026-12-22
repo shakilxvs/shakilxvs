@@ -725,3 +725,11 @@
 .rt .ProseMirror-hideselection * {
   caret-color: transparent;
 }
+
+/* Compact: inside panels (the site editor's inspector), where the page itself doesn't scroll. */
+.rt-field[data-size="sm"] {
+  --rt-sticky-top: 0px;
+}
+.rt-field[data-size="sm"] .rt-content {
+  min-height: 140px;
+}

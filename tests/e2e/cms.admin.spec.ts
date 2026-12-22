@@ -149,7 +149,7 @@ test("build a custom page from library blocks, publish it, then delete it", asyn
   await page.getByTestId("add-section").click();
   await page.getByRole("region", { name: "Section library" }).getByRole("button", { name: /^Rich text/ }).click();
   await page.getByLabel("Heading (optional)").fill("Hello from a custom page");
-  await page.getByLabel("Text", { exact: true }).fill("This page was **built in the admin**.");
+  await page.getByLabel("Text", { exact: true }).fill("This page was built in the admin.");
   await waitSaved(page);
   await expect(frame(page).getByRole("heading", { name: "Hello from a custom page" })).toBeVisible({ timeout: 15_000 });
 
