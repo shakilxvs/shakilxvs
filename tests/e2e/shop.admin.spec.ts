@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { autoConfirm } from "./support/confirm";
 
 // The whole shop, end to end, as the signed-in admin plus a shopper (same browser, no cart cookie):
 // open the shop → browse → pick a quantity → add to cart → COD checkout → a second shopper does the
@@ -19,7 +20,7 @@ test("open the shop from the admin", async ({ page }) => {
   // Always write the switch here (closing first on a retry), so the cache is cleared afresh.
   const close = page.getByRole("button", { name: "Close the shop" });
   if (await close.isVisible()) {
-    page.once("dialog", (d) => void d.accept());
+    await autoConfirm(page);
     await close.click();
     await expect(page.getByRole("button", { name: "Open the shop" })).toBeVisible();
   }
@@ -192,7 +193,7 @@ test("the admin confirms (stock goes down), packs, ships and delivers; the buyer
 });
 
 test("closing the shop removes every link and quiets its pages", async ({ page }) => {
-  page.on("dialog", (d) => void d.accept());
+  await autoConfirm(page);
   await page.goto("/admin/shop");
   await page.getByRole("button", { name: "Close the shop" }).click();
   await expect(page.getByRole("button", { name: "Open the shop" })).toBeVisible();

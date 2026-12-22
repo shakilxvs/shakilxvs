@@ -7,14 +7,14 @@ import { BrowserFrame } from "@/components/ui/browser-frame";
 import { CldImage } from "@/components/ui/cld-image";
 import { CtaPanel } from "@/components/ui/cta-panel";
 import { ArrowIcon, BackIcon, ExternalIcon } from "@/components/ui/icons";
-import { InlineText } from "@/components/ui/inline-text";
 import { TestimonialSlot } from "@/components/ui/placeholders";
+import { RichContent } from "@/components/ui/rich-content";
 import { SectionHead } from "@/components/ui/section-head";
 import { breadcrumbLd } from "@/lib/seo/jsonld";
 import { withEntitySeo } from "@/lib/seo/entity-seo";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { getShowPlaceholders } from "@/modules/settings";
-import { getAdjacentProjects, getProject, isConcept, listProjectSlugs, PROJECT_STATE_LABELS } from "@/modules/projects";
+import { getAdjacentProjects, getProject, isConcept, listProjectSlugs, longText, PROJECT_STATE_LABELS } from "@/modules/projects";
 import { studioTagOf } from "@/modules/projects/types";
 import { practiceName } from "@/modules/services";
 import { getStrings } from "@/modules/site/site-queries";
@@ -55,15 +55,16 @@ export default async function CaseStudyPage({ params }: Props) {
   if (!project) notFound();
 
   const [{ prev, next }, t] = await Promise.all([getAdjacentProjects(project.slug), getStrings()]);
-  // Entries cached before the 0019 fields existed have none of them.
-  const challenges = project.challenges ?? [];
-  const solutions = project.solutions ?? [];
+  // Entries cached before the 0019 fields existed have none of them; older ones hold paragraph lists.
+  const body = longText(project.body);
+  const challenges = longText(project.challenges);
+  const solutions = longText(project.solutions);
   const gallery = project.gallery ?? [];
   // The "concept" state is an admin marker too: no public page says "concept".
   const state = project.projectState && project.projectState !== "concept" && !isConcept(project) ? PROJECT_STATE_LABELS[project.projectState] : null;
   const path = `/work/${project.slug}`;
   const practice = practiceName(project.practice);
-  const hasBody = project.body.length > 0;
+  const hasBody = body.trim() !== "";
   // A studio concept has no client, live site, results or testimonial to show.
   const concept = isConcept(project);
   // The Concept tag stays an admin marker: the page frames a concept as studio work in its copy.
@@ -199,11 +200,7 @@ export default async function CaseStudyPage({ params }: Props) {
           </div>
           {hasBody ? (
             <div className={s.body}>
-              {project.body.map((para, i) => (
-                <p key={i}>
-                  <InlineText text={para} />
-                </p>
-              ))}
+              <RichContent value={body} />
             </div>
           ) : (
             <div className={s.body}>
@@ -219,23 +216,19 @@ export default async function CaseStudyPage({ params }: Props) {
         </div>
       </section>
 
-      {challenges.length || solutions.length ? (
+      {challenges.trim() || solutions.trim() ? (
         <section className="sec" aria-label={`${t["case.challenge"]}, ${t["case.solution"]}`} style={{ background: "var(--bg2)" }}>
           <div className={`w ${s.cs}`}>
             {[
-              { title: t["case.challenge"], paras: challenges },
-              { title: t["case.solution"], paras: solutions },
+              { title: t["case.challenge"], text: challenges },
+              { title: t["case.solution"], text: solutions },
             ]
-              .filter((b) => b.paras.length)
+              .filter((b) => b.text.trim())
               .map((b) => (
                 <div key={b.title} className={`${s.csCol} rv`}>
                   <h2 className="h3">{b.title}</h2>
                   <div className={s.body}>
-                    {b.paras.map((para, i) => (
-                      <p key={i}>
-                        <InlineText text={para} />
-                      </p>
-                    ))}
+                    <RichContent value={b.text} />
                   </div>
                 </div>
               ))}

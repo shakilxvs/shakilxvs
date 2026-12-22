@@ -1,7 +1,8 @@
 import "server-only";
+import { contentToPlainText } from "@/lib/rich-text";
 import { SITE } from "@/lib/site";
 import { listPosts, postText } from "@/modules/blog";
-import { isConcept, listProjects } from "@/modules/projects";
+import { isConcept, listProjects, longText } from "@/modules/projects";
 import { listProfilePeople } from "@/modules/people";
 import { departmentName, listJobs } from "@/modules/recruitment";
 import { getServiceExtras, listPractices, practiceName } from "@/modules/services";
@@ -47,8 +48,12 @@ export async function collectDocs(): Promise<AssistantDoc[]> {
       summary: p.summary,
       text: [
         `${isConcept(p) || !p.client.trim() ? "A studio exploration, not a client project." : `Client: ${p.client}.`} Industry: ${p.industry}. Practice: ${practiceName(p.practice)}.`,
-        ...p.body,
-      ].join("\n"),
+        contentToPlainText(longText(p.body)),
+        contentToPlainText(longText(p.challenges)),
+        contentToPlainText(longText(p.solutions)),
+      ]
+        .filter(Boolean)
+        .join("\n"),
       keywords: [...p.stack, ...p.tags, p.industry],
     });
   }
@@ -72,9 +77,12 @@ export async function collectDocs(): Promise<AssistantDoc[]> {
       summary: j.summary,
       text: [
         `${departmentName(j.department)}. ${j.location}.${j.pay ? ` Pay: ${j.pay}.` : ""}`,
+        contentToPlainText(j.description),
         ...j.responsibilities,
         ...j.requirements,
-      ].join("\n"),
+      ]
+        .filter(Boolean)
+        .join("\n"),
       keywords: ["job", "hiring", "career", "role", departmentName(j.department)],
     });
   }
@@ -97,7 +105,7 @@ export async function collectDocs(): Promise<AssistantDoc[]> {
       title: p.name,
       url: shopUrl(`/${p.slug}`),
       summary: p.summary,
-      text: [p.description, p.pricing === "free" ? "Free." : `Price: ৳${p.price}.`, p.drop ? `Part of ${p.drop.name}.` : ""].join("\n"),
+      text: [contentToPlainText(p.description), p.pricing === "free" ? "Free." : `Price: ৳${p.price}.`, p.drop ? `Part of ${p.drop.name}.` : ""].join("\n"),
       keywords: ["shop", "buy", p.type],
     });
   }

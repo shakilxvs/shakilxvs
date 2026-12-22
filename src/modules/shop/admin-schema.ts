@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { checkbox, int, isoDate, json, required, slug, str } from "@/modules/admin/form-data";
+import { checkbox, int, isoDate, json, required, richText, slug, str } from "@/modules/admin/form-data";
 import { intentField, optionalId } from "@/modules/admin/publish";
 import { seoShape, toSeo } from "@/modules/admin/seo-schema";
 import { CURRENCIES, parseMajor } from "./money";
@@ -59,7 +59,7 @@ export const productSchema = z
     compareAt: money("compare-at price"),
     dropId: z.uuid().optional().or(z.literal("").transform(() => undefined)),
     summary: str(160),
-    description: str(20000),
+    description: richText("the description", 20000),
     media: json(z.array(image).max(12).nullable().transform((a) => a ?? [])),
     weightGrams: z
       .string()

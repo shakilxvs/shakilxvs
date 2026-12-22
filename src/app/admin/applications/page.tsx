@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Select } from "@/components/admin/controls/select";
 import { DeletedNote, EmptyState, PageHead, fmtDate } from "@/components/admin/ui";
 import { APPLICATION_STAGES, type ApplicationStage } from "@/lib/db/schema";
 import { requireAdmin } from "@/modules/admin/context";
@@ -82,15 +83,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
           <label className="a-sr" htmlFor="app-job">
             Role
           </label>
-          <select id="app-job" className="input" name="job" defaultValue={job}>
-            <option value="">All roles</option>
-            <option value="general">General applications</option>
-            {jobOptions.map((j) => (
-              <option key={j.id} value={j.id}>
-                {j.title}
-              </option>
-            ))}
-          </select>
+          <Select
+            id="app-job"
+            name="job"
+            className="a-search-sel"
+            defaultValue={job ?? ""}
+            options={[{ value: "", label: "All roles" }, { value: "general", label: "General applications" }, ...jobOptions.map((j) => ({ value: j.id, label: j.title }))]}
+          />
           <label className="a-sr" htmlFor="app-q">
             Search
           </label>

@@ -1,4 +1,5 @@
 import { expect as base, test, type Page } from "@playwright/test";
+import { autoConfirm } from "./support/confirm";
 
 // Whole lifecycles in one test, run beside the rest of the suite: allow for a busy server.
 const expect = base.configure({ timeout: 20_000 });
@@ -30,8 +31,8 @@ async function createDraft(page: Page, k: Kind, title: string) {
   return new URL(page.url()).pathname;
 }
 
-test.beforeEach(({ page }) => {
-  page.on("dialog", (d) => d.accept());
+test.beforeEach(async ({ page }) => {
+  await autoConfirm(page);
 });
 
 for (const k of KINDS) {

@@ -86,9 +86,9 @@ export function ProjectForm({ v, practices }: { v: ProjectFormValues; practices:
           <section className="a-card" aria-label="Case study">
             <div className="a-fields">
               <ImageField name="image" label="Screenshot" hint="Full-page screenshot of the live site." defaultValue={v.image} />
-              <MarkdownField name="body" label="Overview" hint="Paragraphs separated by a blank line." defaultValue={v.body} maxLength={40000} />
-              <MarkdownField name="challenges" label="Challenges" hint="The problem. Paragraphs separated by a blank line." defaultValue={v.challenges} maxLength={20000} />
-              <MarkdownField name="solutions" label="Solutions" hint="What was built. Paragraphs separated by a blank line." defaultValue={v.solutions} maxLength={20000} />
+              <MarkdownField name="body" label="Overview" hint="The story of the project, shown on its case study page." defaultValue={v.body} maxLength={40000} />
+              <MarkdownField name="challenges" label="Challenges" hint="The problem the client had." defaultValue={v.challenges} maxLength={20000} />
+              <MarkdownField name="solutions" label="Solutions" hint="What was built to solve it." defaultValue={v.solutions} maxLength={20000} />
               <GalleryField name="gallery" label="Gallery" hint="More screenshots after the cover, in this order." defaultValue={v.gallery} />
               <div className="a-row2">
                 <TagsField name="stack" label="Stack" defaultValue={v.stack} />

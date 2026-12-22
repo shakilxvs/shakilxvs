@@ -5,12 +5,15 @@ import { useActionState, useEffect, useState, useTransition } from "react";
 import { bulkRecordsAction, deleteRecordAction, duplicateRecordAction, undoBulkAction, type BulkState } from "@/modules/admin/record-actions";
 import type { RecordKind } from "@/modules/admin/records";
 import { IDLE, type ActionState } from "@/modules/admin/state";
+import { ActionGroup } from "./controls/action-group";
+import { confirmDialog, confirmThenSubmit } from "./controls/confirm";
 
 /**
- * Editor side-panel buttons shared by every content record: Duplicate (opens the draft copy)
- * and Delete (asks first; never offered while the item is live).
+ * A saved record's secondary actions in the shared ActionGroup pattern: whatever the caller passes
+ * (Archive, View page…) and Duplicate in one wrapping row, then Delete apart in red. Delete asks
+ * first and is never offered while the item is live.
  */
-export function RecordActions({ kind, id, status, noun }: { kind: RecordKind; id: string; status?: string; noun: string }) {
+export function RecordActions({ kind, id, status, noun, children }: { kind: RecordKind; id: string; status?: string; noun: string; children?: React.ReactNode }) {
   const [pending, start] = useTransition();
   const copied = useSearchParams().get("copied") === "1";
   const [msg, setMsg] = useState<ActionState>(IDLE);
@@ -22,37 +25,51 @@ export function RecordActions({ kind, id, status, noun }: { kind: RecordKind; id
     });
   const live = status === "published";
   return (
-    <div className="a-rec-actions" style={{ display: "grid", gap: 8, borderTop: "1px solid var(--line, #0001)", paddingTop: 12 }}>
-      <button type="button" className="btn bs a-btn" disabled={pending} onClick={() => run(() => duplicateRecordAction(kind, id))}>
-        Duplicate
-      </button>
-      {live ? (
-        <p className="a-hint" style={{ margin: 0 }}>
-          To delete, unpublish or archive it first.
-        </p>
-      ) : (
-        <button
-          type="button"
-          className="btn bs a-btn a-danger"
-          disabled={pending}
-          onClick={() => {
-            if (window.confirm(`Delete this ${noun} for good? This can't be undone. Archive keeps it instead.`)) run(() => deleteRecordAction(kind, id));
-          }}
-        >
-          Delete permanently
+    <div className="a-actions">
+      <ActionGroup
+        label={`More for this ${noun}`}
+        danger={
+          live ? undefined : (
+            <button
+              type="button"
+              className="btn bs a-btn a-btn-sm a-danger"
+              disabled={pending}
+              onClick={async () => {
+                if (await confirmDialog({ title: `Delete this ${noun} for good?`, body: "This can't be undone. Archive keeps it out of sight instead.", confirmLabel: "Delete", tone: "danger" }))
+                  run(() => deleteRecordAction(kind, id));
+              }}
+            >
+              <TrashIcon />
+              Delete permanently
+            </button>
+          )
+        }
+        note={live ? "To delete, unpublish or archive it first." : undefined}
+      >
+        {children}
+        <button type="button" className="btn bs a-btn a-btn-sm" disabled={pending} onClick={() => run(() => duplicateRecordAction(kind, id))}>
+          Duplicate
         </button>
-      )}
+      </ActionGroup>
       {copied && msg.status === "idle" ? (
-        <p className="a-banner" role="status" data-tone="ok" style={{ margin: 0 }}>
+        <p className="a-banner" role="status" data-tone="ok">
           This is a copy, saved as a draft. Rename it, then publish when ready.
         </p>
       ) : null}
       {msg.status !== "idle" ? (
-        <p className="a-banner" role={msg.status === "error" ? "alert" : "status"} data-tone={msg.status === "ok" ? "ok" : "error"} style={{ margin: 0 }}>
+        <p className="a-banner" role={msg.status === "error" ? "alert" : "status"} data-tone={msg.status === "ok" ? "ok" : "error"}>
           {msg.message}
         </p>
       ) : null}
     </div>
+  );
+}
+
+export function TrashIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
+    </svg>
   );
 }
 
@@ -139,11 +156,9 @@ export function BulkList({
               type="submit"
               name="intent"
               value={a}
-              className={`btn bs a-btn${a === "delete" ? " a-danger" : ""}`}
+              className={`btn bs a-btn a-btn-sm${a === "delete" ? " a-danger" : ""}`}
               disabled={pending}
-              onClick={(e) => {
-                if (a === "delete" && !window.confirm(`Delete ${picked === 1 ? `this ${noun}` : `these ${picked} ${nouns}`} for good? This can't be undone.`)) e.preventDefault();
-              }}
+              onClick={a === "delete" ? confirmThenSubmit({ title: `Delete ${picked === 1 ? `this ${noun}` : `these ${picked} ${nouns}`} for good?`, body: "This can't be undone.", confirmLabel: "Delete", tone: "danger" }) : undefined}
             >
               {label[a]}
             </button>
@@ -197,7 +212,7 @@ export function DangerZone({
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<ActionState>(IDLE);
   return (
-    <section className="a-card" aria-label="Delete" style={{ maxWidth: 720, marginTop: 16 }}>
+    <section className="a-card a-danger-card" aria-label="Delete" style={{ maxWidth: 720, marginTop: 16 }}>
       <div className="a-card-h">
         <h2>Delete</h2>
       </div>
@@ -215,16 +230,17 @@ export function DangerZone({
           <div>
             <button
               type="button"
-              className="btn bs a-btn a-danger"
+              className="btn bs a-btn a-btn-sm a-danger"
               disabled={pending}
-              onClick={() => {
-                if (!window.confirm(confirm)) return;
+              onClick={async () => {
+                if (!(await confirmDialog(confirm))) return;
                 start(async () => {
                   const res = await action();
                   if (res) setMsg(res);
                 });
               }}
             >
+              <TrashIcon />
               {label}
             </button>
           </div>
@@ -249,10 +265,10 @@ export function InlineAction({ action, label, confirm }: { action: () => Promise
       <div>
         <button
           type="button"
-          className="btn bs a-btn"
+          className="btn bs a-btn a-btn-sm"
           disabled={pending}
-          onClick={() => {
-            if (confirm && !window.confirm(confirm)) return;
+          onClick={async () => {
+            if (confirm && !(await confirmDialog(confirm))) return;
             start(async () => {
               const res = await action();
               if (res) setMsg(res);

@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog, confirmThenSubmit } from "@/components/admin/controls/confirm";
 import Link from "next/link";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { EditorForm, useFieldError, useFormPending } from "@/components/admin/form/editor-form";
@@ -85,10 +86,10 @@ export function Composer({
     return t && Number.isFinite(t.getTime()) ? t.toISOString() : "";
   }, [when]);
 
-  const applyTemplate = (id: string) => {
+  const applyTemplate = async (id: string) => {
     const t = templates.find((x) => x.id === id);
     if (!t) return;
-    if (!editor.current?.isEmpty() && !window.confirm(`Replace the message with “${t.name}”?`)) return;
+    if (!editor.current?.isEmpty() && !(await confirmDialog({ title: `Replace the message with “${t.name}”?`, body: "What you wrote here is replaced.", confirmLabel: "Replace" }))) return;
     editor.current?.load(t.body);
     if (!subject.trim()) setSubject(t.subject);
     if (!preheader.trim()) setPreheader(t.preheader);
@@ -369,9 +370,7 @@ function Btn({
       className={`btn ${variant} a-btn`}
       disabled={pending || disabled}
       title={title}
-      onClick={(e) => {
-        if (confirm && !window.confirm(confirm)) e.preventDefault();
-      }}
+      onClick={confirm ? confirmThenSubmit(confirm) : undefined}
     >
       {children}
     </button>

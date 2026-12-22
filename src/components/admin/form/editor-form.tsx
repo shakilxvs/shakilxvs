@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmThenSubmit } from "../controls/confirm";
 import { usePathname, useRouter } from "next/navigation";
 import { setFlash, useFlash } from "../cms/flash";
 import { createContext, useActionState, useContext, useEffect, useRef, useState } from "react";
@@ -96,11 +97,14 @@ export function SubmitButton({
   confirm,
   form,
   busy = false,
+  size = "md",
 }: {
   intent: string;
   children: React.ReactNode;
-  variant?: "bp" | "bs";
+  variant?: "bp" | "bs" | "danger" | "ghost";
+  /** Ask first (a styled dialog); the button's verb becomes the dialog's button. */
   confirm?: string;
+  size?: "sm" | "md";
   /** The form's id, for a button placed outside it. */
   form?: string;
   /** Saving, for a button outside the form (inside, the form tells it). */
@@ -113,11 +117,9 @@ export function SubmitButton({
       form={form}
       name="intent"
       value={intent}
-      className={`btn ${variant} a-btn`}
+      className={`btn a-btn${size === "sm" ? " a-btn-sm" : ""} ${variant === "danger" ? "bs a-danger" : variant === "ghost" ? "a-btn-ghost" : variant}`}
       disabled={pending || busy}
-      onClick={(e) => {
-        if (confirm && !window.confirm(confirm)) e.preventDefault();
-      }}
+      onClick={confirm ? confirmThenSubmit(confirm) : undefined}
     >
       {children}
     </button>

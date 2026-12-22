@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmThenSubmit } from "@/components/admin/controls/confirm";
 import {
   EditorForm,
   SubmitButton,
@@ -138,15 +139,7 @@ function ArchiveButton({ archived }: { archived: boolean }) {
       className="btn bs a-btn"
       disabled={pending}
       style={{ width: "100%" }}
-      onClick={(e) => {
-        if (
-          !archived &&
-          !window.confirm(
-            "Archive this client? Their invoices are kept, and you can restore them later.",
-          )
-        )
-          e.preventDefault();
-      }}
+      onClick={archived ? undefined : confirmThenSubmit("Archive this client? Their invoices are kept, and you can restore them later.")}
     >
       {archived ? "Restore client" : "Archive client"}
     </button>

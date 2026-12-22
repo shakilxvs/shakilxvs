@@ -40,6 +40,9 @@ export const DARK_CSS = `${DARK_MEDIA}{
 .sx-link{color:${dark.link}!important}
 .sx-btn{background-color:${dark.violet}!important;color:${brand.ink}!important}
 .sx-rule{border-color:${dark.line}!important}
+.sx-ok{color:#6FD3A0!important}
+.sx-warn{color:#F2B866!important}
+.sx-danger{color:#FF8A80!important}
 }`;
 
 /** Narrow screens: less card padding so the text column stays wide on a phone. */

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useFieldError } from "@/components/admin/form/editor-form";
+import { Toggle } from "@/components/admin/controls/toggle";
 
 export type ZoneRow = { code: string; name: string; fee: string; eta: string; active: boolean };
 
@@ -22,10 +23,7 @@ export function ZonesField({ defaultValue }: { defaultValue: ZoneRow[] }) {
             <input className="input" aria-label={`Area ${i + 1} name`} placeholder="Inside Dhaka" value={row.name} maxLength={60} onChange={(e) => set(i, { name: e.target.value })} />
             <input className="input" aria-label={`Area ${i + 1} fee`} placeholder="Fee" inputMode="decimal" value={row.fee} onChange={(e) => set(i, { fee: e.target.value })} />
             <input className="input" aria-label={`Area ${i + 1} delivery time`} placeholder="1–2 days" value={row.eta} maxLength={40} onChange={(e) => set(i, { eta: e.target.value })} />
-            <label className="a-check" style={{ whiteSpace: "nowrap" }}>
-              <input type="checkbox" checked={row.active} onChange={(e) => set(i, { active: e.target.checked })} />
-              <span>On</span>
-            </label>
+            <Toggle label={<span className="sr-only">Area {i + 1} delivers</span>} checked={row.active} onChange={(on) => set(i, { active: on })} />
             <button type="button" className="a-icon-btn" aria-label={`Remove area ${i + 1}`} onClick={() => setRows((r) => (r.length > 1 ? r.filter((_, j) => j !== i) : r))}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <path d="M6 6l12 12M18 6L6 18" />

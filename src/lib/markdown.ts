@@ -96,6 +96,10 @@ const INLINE_RE = /\*\*(.+?)\*\*|\*(?!\s)(.+?)\*|`([^`]+)`|\[([^\]]+)\]\(([^)\s]
 
 /** Only http(s), mailto and same-site paths become links; anything else stays text. */
 export function safeHref(href: string): string | null {
+  // Browsers read a backslash as a slash and drop tabs and newlines inside URLs, so a path that
+  // starts slash-backslash, or slash-tab-slash, leaves the site. Refuse those characters outright.
+  // eslint-disable-next-line no-control-regex
+  if (/[\\\s\x00-\x1f\x7f]/.test(href)) return null;
   if (/^https?:\/\//i.test(href) || /^mailto:/i.test(href)) return href;
   if (href.startsWith("/") && !href.startsWith("//")) return href;
   return null;

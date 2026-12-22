@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { imageRef, int, isoDate, required, slug, str, tags } from "@/modules/admin/form-data";
+import { imageRef, int, isoDate, required, richText, slug, str, tags } from "@/modules/admin/form-data";
 import { intentField, optionalId } from "@/modules/admin/publish";
 import { withSeo } from "@/modules/admin/seo-schema";
 import { practiceField } from "@/modules/projects/admin-schema";
@@ -13,7 +13,7 @@ export const postSchema = withSeo(z.object({
   excerpt: str(300),
   practice: practiceField,
   tags: tags(12),
-  body: str(60000),
+  body: richText("the body", 60000),
   cover: imageRef,
   author: z
     .string()

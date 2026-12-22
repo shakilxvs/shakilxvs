@@ -56,7 +56,7 @@ export function PostForm({ v, practices }: { v: PostFormValues; practices: { val
             <div className="a-fields">
               <div className="a-row2">
                 <TextField name="author" label="Author" hint="Team handle." defaultValue={v.author} maxLength={40} />
-                <TextField name="readMinutes" label="Reading time (minutes)" type="number" hint="0 works it out from the body." defaultValue={v.readMinutes} />
+                <TextField name="readMinutes" label="Reading time (minutes)" type="number" min={0} max={120} suffix="min" hint="0 works it out from the body." defaultValue={v.readMinutes} />
               </div>
               <div className="a-row2">
                 <TextField name="publishedOn" label="Published on" type="date" hint="Empty: set to today when published." defaultValue={v.publishedOn} />

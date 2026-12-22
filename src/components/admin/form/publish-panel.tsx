@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { RecordKind } from "@/modules/admin/records";
+import { ActionGroup } from "../controls/action-group";
 import { RecordActions } from "../records";
 import { StatusPill } from "../ui";
 import { SubmitButton } from "./editor-form";
@@ -31,35 +32,52 @@ export function PublishPanel({
         <h2>Status</h2>
         <StatusPill status={status ?? "draft"} label={isNew ? "New draft" : undefined} />
       </div>
-      <div className="a-fields" style={{ gap: 12 }}>
-        {status === "published" ? (
-          <>
-            <SubmitButton intent="save">Save and update site</SubmitButton>
-            <SubmitButton intent="unpublish" variant="bs">
-              Unpublish
-            </SubmitButton>
-          </>
-        ) : status === "archived" ? (
-          <SubmitButton intent="restore">Restore to drafts</SubmitButton>
-        ) : (
-          <>
-            <SubmitButton intent="publish">Publish</SubmitButton>
-            <SubmitButton intent="save" variant="bs">
-              Save draft
-            </SubmitButton>
-          </>
-        )}
-        {status && status !== "archived" ? (
-          <SubmitButton intent="archive" variant="bs" confirm="Archive this item? It is hidden everywhere but kept in history.">
-            Archive
-          </SubmitButton>
-        ) : null}
+      <div className="a-fields" style={{ gap: 16 }}>
+        <ActionGroup label="Save" stack>
+          {status === "published" ? (
+            <>
+              <SubmitButton intent="save">Save and update site</SubmitButton>
+              <SubmitButton intent="unpublish" variant="bs">
+                Unpublish
+              </SubmitButton>
+            </>
+          ) : status === "archived" ? (
+            <SubmitButton intent="restore">Restore to drafts</SubmitButton>
+          ) : (
+            <>
+              <SubmitButton intent="publish">Publish</SubmitButton>
+              <SubmitButton intent="save" variant="bs">
+                Save draft
+              </SubmitButton>
+            </>
+          )}
+        </ActionGroup>
         {children}
-        {status && record?.id ? <RecordActions kind={record.kind} id={record.id} status={status} noun={record.noun} /> : null}
-        {status === "published" && publicHref ? (
-          <Link href={publicHref} target="_blank" prefetch={false} className="a-hint" style={{ textDecoration: "underline" }}>
-            View on the site
-          </Link>
+        {status ? (
+          (() => {
+            const more = (
+              <>
+                {status === "published" && publicHref ? (
+                  <Link href={publicHref} target="_blank" prefetch={false} className="btn bs a-btn a-btn-sm">
+                    View on the site
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </Link>
+                ) : null}
+                {status !== "archived" ? (
+                  <SubmitButton intent="archive" variant="bs" size="sm" confirm="Archive this item? It is hidden everywhere but kept in history.">
+                    Archive
+                  </SubmitButton>
+                ) : null}
+              </>
+            );
+            return record?.id ? (
+              <RecordActions kind={record.kind} id={record.id} status={status} noun={record.noun}>
+                {more}
+              </RecordActions>
+            ) : (
+              <ActionGroup label="More">{more}</ActionGroup>
+            );
+          })()
         ) : null}
         {updatedAt ? <p className="a-hint" style={{ margin: 0 }}>Last saved {updatedAt}</p> : null}
       </div>

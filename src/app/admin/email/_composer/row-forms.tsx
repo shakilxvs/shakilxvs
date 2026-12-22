@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmThenSubmit } from "@/components/admin/controls/confirm";
 import { EditorForm, useFormPending } from "@/components/admin/form/editor-form";
 import {
   cancelScheduledAction,
@@ -17,9 +18,7 @@ function Small({ children, confirm, variant = "bs" }: { children: React.ReactNod
       type="submit"
       className={`btn ${variant} a-btn a-btn-sm`}
       disabled={pending}
-      onClick={(e) => {
-        if (confirm && !window.confirm(confirm)) e.preventDefault();
-      }}
+      onClick={confirm ? confirmThenSubmit(confirm) : undefined}
     >
       {pending ? "Working…" : children}
     </button>

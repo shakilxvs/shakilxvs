@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { autoConfirm } from "./support/confirm";
 
 // The email center on the local PGlite database. The e2e server runs with EMAIL_SINK=1, so
 // "sent" mail goes to a local sink and never reaches Resend or a real inbox.
@@ -36,7 +37,7 @@ test("template gallery previews light and dark, and test send goes only to me", 
 
 test("compose: typed address, contact suggestion, Cc, live preview, send", async ({ page }) => {
   const stamp = Date.now().toString(36);
-  page.on("dialog", (d) => void d.accept());
+  await autoConfirm(page);
 
   // A client, so the To field can suggest it while typing.
   await page.goto("/admin/clients/new");
@@ -126,7 +127,7 @@ test("editor: heading, text, list and button stay separate blocks", async ({ pag
 
 test("compose: save a draft, schedule it, then cancel", async ({ page }) => {
   const stamp = Date.now().toString(36);
-  page.on("dialog", (d) => void d.accept());
+  await autoConfirm(page);
   await page.goto("/admin/email/compose");
   const to = page.getByRole("combobox", { name: "To" });
   await to.fill(`later-${stamp}@example.com`);
@@ -155,7 +156,7 @@ test("compose: save a draft, schedule it, then cancel", async ({ page }) => {
 
 test("signatures: create one and sign an email with it", async ({ page }) => {
   const stamp = Date.now().toString(36);
-  page.on("dialog", (d) => void d.accept());
+  await autoConfirm(page);
   await page.goto("/admin/email/signatures?s=new");
   await page.getByLabel("Name of this signature").fill(`Studio ${stamp}`);
   await page.getByLabel("Sign with").fill(`Sam Rivera ${stamp}`);
@@ -196,7 +197,7 @@ test("saved template: create it, then start an email from it", async ({ page }) 
 
 test("invoice: email the pay link to any address with a Cc", async ({ page }) => {
   const stamp = Date.now().toString(36);
-  page.on("dialog", (d) => void d.accept());
+  await autoConfirm(page);
   await page.goto("/admin/clients/new");
   await page.getByLabel("Name").fill(`Noor ${stamp}`);
   await page.getByLabel("Billing email").fill(`noor-${stamp}@example.com`);
@@ -232,7 +233,7 @@ test("invoice: email the pay link to any address with a Cc", async ({ page }) =>
 
 test("broadcast to opted-in subscribers runs through the queue", async ({ page }) => {
   const stamp = Date.now().toString(36);
-  page.on("dialog", (d) => void d.accept());
+  await autoConfirm(page);
 
   await page.goto("/admin/email/broadcasts/new");
   // Two seeded subscribers confirmed; the pending one is never counted.
@@ -259,7 +260,7 @@ test("broadcast to opted-in subscribers runs through the queue", async ({ page }
 
 test("manual suppression and unsuppress", async ({ page }) => {
   const stamp = Date.now().toString(36);
-  page.on("dialog", (d) => void d.accept());
+  await autoConfirm(page);
   await page.goto("/admin/email/suppressions");
   const form = page.getByRole("form", { name: "Suppress an address" });
   await form.getByLabel("Email address").fill(`blocked-${stamp}@example.org`);

@@ -18,7 +18,7 @@ export function DropForm({ v }: { v: DropFormValues }) {
               <TextField name="name" label="Name" required defaultValue={v.name} maxLength={80} />
               <SlugField from="name" prefix="/shop/drops/" defaultValue={v.slug} />
               <div className="a-row2">
-                <TextField name="number" label="Number" type="number" hint="Shown as Drop 01, Drop 02…" defaultValue={v.number} />
+                <TextField name="number" label="Number" type="number" min={1} hint="Shown as Drop 01, Drop 02…" defaultValue={v.number} />
                 <TextField name="releasedOn" label="Release date" type="date" defaultValue={v.releasedOn} />
               </div>
               <TextArea name="story" label="Story" hint="A few lines about the Drop. The first paragraph shows on the shop's front page." defaultValue={v.story} rows={8} maxLength={8000} />

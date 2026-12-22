@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import { autoConfirm } from "./support/confirm";
+import { choose } from "./support/controls";
 
 // Client portal end to end on the local PGlite database: the owner bills a client and invites
 // them from the client record → the client opens the single-use link, accepts and lands signed in
@@ -8,7 +10,7 @@ import { expect, test } from "@playwright/test";
 test("invite to portal → accept → the client sees their invoices and projects", async ({ page, browser }) => {
   const stamp = Date.now().toString(36);
   const email = `portal-${stamp}@example.com`;
-  page.on("dialog", (d) => void d.accept());
+  await autoConfirm(page);
 
   // 1. A client with one issued invoice
   await page.goto("/admin/clients/new");
@@ -99,7 +101,7 @@ test("audit log: filter and export CSV", async ({ page }) => {
   await page.goto("/admin/audit");
   await expect(page.getByRole("heading", { level: 1, name: "Audit log" })).toBeVisible();
   await expect(page.getByRole("table")).toBeVisible();
-  await page.getByLabel("Action").selectOption("role.grant");
+  await choose(page.getByLabel("Action"), "role.grant");
   await page.getByRole("button", { name: "Filter" }).click();
   await expect(page).toHaveURL(/action=role\.grant/);
   const rows = page.getByRole("table").getByRole("row");

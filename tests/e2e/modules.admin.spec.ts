@@ -1,4 +1,5 @@
 import { expect as base, test, type Page } from "@playwright/test";
+import { autoConfirm } from "./support/confirm";
 
 // Whole lifecycles in one test, run beside the rest of the suite: allow for a busy server.
 const expect = base.configure({ timeout: 20_000 });
@@ -13,7 +14,7 @@ const status = (page: Page, text: string | RegExp) => page.locator(".a-banner").
 const danger = (page: Page) => page.getByRole("region", { name: "Delete" });
 
 test.beforeEach(async ({ page }) => {
-  page.on("dialog", (d) => void d.accept());
+  await autoConfirm(page);
 });
 
 test("client mark: add, edit, hide, show, hide and delete", async ({ page }) => {

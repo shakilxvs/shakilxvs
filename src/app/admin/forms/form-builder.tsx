@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/admin/controls/confirm";
 import { useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { FormBuilder as Builder, type BuilderField, type CopySource } from "@/components/admin/form-builder/form-builder";
@@ -43,9 +44,9 @@ export function FormBuilder({
   const live = status === "active";
   const statusWord = template ? (live ? "Published" : "Unpublished") : live ? "Active" : "Archived";
 
-  const toggle = () => {
+  const toggle = async () => {
     if (!formId || !status) return;
-    if (live && !template && !window.confirm("Archive this form? Roles using it go back to the default questions.")) return;
+    if (live && !template && !(await confirmDialog("Archive this form? Roles using it go back to the default questions."))) return;
     start(async () => {
       setMsg(await setFormStatus(formId, live ? "archived" : "active"));
       router.refresh();

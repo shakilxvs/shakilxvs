@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/admin/controls/confirm";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import type { TestimonialRow } from "@/modules/showcase/admin";
@@ -69,8 +70,8 @@ export function TestimonialsManager({ rows, link, origin, onChanged }: Props) {
       await moveTestimonial(id, dir);
       done();
     });
-  const remove = (r: TestimonialRow) => {
-    if (!confirm(`Delete the testimonial from ${r.name} for good? This can't be undone. Archive keeps it instead.`)) return;
+  const remove = async (r: TestimonialRow) => {
+    if (!(await confirmDialog({ title: `Delete the testimonial from ${r.name} for good?`, body: "This can't be undone. Archive keeps it instead.", confirmLabel: "Delete", tone: "danger" }))) return;
     start(async () => {
       await deleteTestimonial(r.id);
       done(`Deleted the testimonial from ${r.name}.`);

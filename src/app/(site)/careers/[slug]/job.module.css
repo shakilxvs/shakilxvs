@@ -278,3 +278,20 @@
 .prose strong {
   color: var(--ink);
 }
+
+/* Rich-text additions: h4 and nested blocks in lists and quotes. */
+.prose h4 {
+  margin: 8px 0 0;
+  color: var(--ink);
+  font: 700 17px/1.3 var(--font-display, var(--font-sans));
+}
+
+.prose li > *,
+.prose blockquote > * {
+  margin: 0;
+}
+
+.prose li > * + *,
+.prose blockquote > * + * {
+  margin-top: 8px;
+}

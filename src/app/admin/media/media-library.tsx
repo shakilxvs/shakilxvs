@@ -1,227 +1,176 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { addPasted, thumbUrl, uploadFile } from "@/components/admin/media-client";
-import { listMedia, removeMedia, updateMediaAlt, type MediaItem } from "@/modules/media/actions";
+import "@/components/admin/media/media.css";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { confirmDialog } from "@/components/admin/controls/confirm";
+import { thumbUrl } from "@/components/admin/media-client";
+import { AltEditor } from "@/components/admin/media/alt-editor";
+import { Dropzone } from "@/components/admin/media/dropzone";
+import { Icon, KIND_LABEL, KindIcon } from "@/components/admin/media/icons";
+import { LinkImport } from "@/components/admin/media/link-import";
+import { fileName, matchesQuery, prependUnique } from "@/components/admin/media/upload-core";
+import { listMedia, removeMedia, type MediaItem } from "@/modules/media/actions";
 
-const fileName = (it: MediaItem) => it.path.split("/").pop() ?? it.path;
+const LIMIT = 120;
 
-function MediaCard({ item, onSaved, onRemoved }: { item: MediaItem; onSaved: (alt: string) => void; onRemoved: () => void }) {
-  const [alt, setAlt] = useState(item.alt);
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState("");
-  const dirty = alt.trim() !== item.alt;
-  const thumb = thumbUrl(item);
-  const altId = `alt-${item.id}`;
-
-  const save = async () => {
-    setBusy(true);
-    setMsg("");
-    const r = await updateMediaAlt(item.id, alt).catch(() => ({ ok: false }));
-    setBusy(false);
-    if (r.ok) {
-      onSaved(alt.trim());
-      setMsg("Saved.");
-    } else setMsg("Could not save.");
-  };
-
-  const remove = async () => {
-    if (
-      !window.confirm(`Remove “${fileName(item)}” from the library? Pages that already use it keep working; the file stays in Cloudinary.`)
-    )
-      return;
-    setBusy(true);
-    const r = await removeMedia(item.id).catch(() => ({ ok: false }));
-    setBusy(false);
-    if (r.ok) onRemoved();
-    else setMsg("Could not remove.");
-  };
-
-  return (
-    <li className="a-lib-item">
-      <a href={item.url} target="_blank" rel="noreferrer" aria-label={`Open ${fileName(item)} in a new tab`}>
-        <span className="a-img-thumb" style={{ backgroundImage: thumb ? `url("${thumb}")` : undefined }}>
-          {thumb ? null : item.kind}
-        </span>
-      </a>
-      <p className="a-lib-name" title={item.path}>
-        {fileName(item)}
-        {item.width && item.height ? ` · ${item.width}×${item.height}` : ""}
-      </p>
-      <form
-        className="a-stack"
-        style={{ gap: 8 }}
-        onSubmit={(e) => {
-          e.preventDefault();
-          void save();
-        }}
-      >
-        <label htmlFor={altId} className="a-hint">
-          Alt text
-        </label>
-        <input
-          id={altId}
-          className="input"
-          value={alt}
-          maxLength={300}
-          onChange={(e) => setAlt(e.target.value)}
-          placeholder="Describe what it shows"
-        />
-        <div className="a-lib-actions">
-          <button type="submit" className="btn bs a-btn a-btn-sm" disabled={busy || !dirty}>
-            Save
-          </button>
-          <button type="button" className="btn bs a-btn a-btn-sm" disabled={busy} onClick={() => void remove()}>
-            Remove
-          </button>
-          <span role="status" className="a-hint">
-            {msg}
-          </span>
-        </div>
-      </form>
-    </li>
-  );
-}
-
-/** The media page: add (upload or paste), search, edit alt text, remove. */
+/** The media page: add files (drop, browse, paste, or a Cloudinary link), search, write alt text, remove. */
 export function MediaLibrary({ initial, uploads, cloud }: { initial: MediaItem[]; uploads: boolean; cloud: string }) {
-  const [items, setItems] = useState(initial);
+  const uid = useId();
+  const [server, setServer] = useState(initial);
+  const [resultsFor, setResultsFor] = useState("");
+  const [added, setAdded] = useState<MediaItem[]>([]);
+  const [alts, setAlts] = useState<Record<string, string>>({});
+  const [removed, setRemoved] = useState<string[]>([]);
   const [q, setQ] = useState("");
-  const [url, setUrl] = useState("");
-  const [alt, setAlt] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
+  const [error, setError] = useState("");
+  const [note, setNote] = useState("");
   const first = useRef(true);
 
   useEffect(() => {
+    // The first list comes from the server render.
     if (first.current) {
       first.current = false;
       return;
     }
     let live = true;
     const t = setTimeout(() => {
-      listMedia(q, 120)
-        .then((r) => live && setItems(r.items))
-        .catch(() => live && setMsg({ tone: "error", text: "Could not load the library." }));
-    }, 200);
+      listMedia(q, LIMIT)
+        .then((r) => {
+          if (!live) return;
+          setServer(r.items);
+          setResultsFor(q);
+          setError("");
+        })
+        .catch(() => {
+          if (live) setError("Could not search the library. Try again.");
+        });
+    }, 220);
     return () => {
       live = false;
       clearTimeout(t);
     };
   }, [q]);
 
-  const add = async (fn: () => Promise<MediaItem>) => {
-    setBusy(true);
-    setMsg(null);
-    try {
-      const item = await fn();
-      setItems((list) => [item, ...list.filter((i) => i.id !== item.id)]);
-      setUrl("");
-      setAlt("");
-      setMsg({ tone: "ok", text: "Added to the library." });
-    } catch (e) {
-      setMsg({ tone: "error", text: (e as Error).message });
-    } finally {
-      setBusy(false);
-    }
+  const add = useCallback((item: MediaItem) => setAdded((a) => [item, ...a.filter((x) => x.id !== item.id)]), []);
+  const onAltSaved = useCallback((item: MediaItem) => setAlts((m) => ({ ...m, [item.id]: item.alt })), []);
+
+  const withAlt = (it: MediaItem): MediaItem => (alts[it.id] === undefined ? it : { ...it, alt: alts[it.id] });
+  const visible = prependUnique(
+    added.filter((it) => matchesQuery(withAlt(it), q)),
+    server,
+  )
+    .filter((it) => !removed.includes(it.id))
+    .map(withAlt);
+  const searching = q !== resultsFor;
+
+  const remove = async (it: MediaItem) => {
+    const name = fileName(it.path);
+    const yes = await confirmDialog({
+      title: `Remove “${name}” from the library?`,
+      body: "Pages that already use it keep working, and the file stays in Cloudinary.",
+      confirmLabel: "Remove",
+    });
+    if (!yes) return;
+    const r = await removeMedia(it.id).catch(() => ({ ok: false }));
+    if (r.ok) {
+      setRemoved((x) => [...x, it.id]);
+      setNote(`Removed ${name} from the library.`);
+    } else setNote(`Could not remove ${name}. Try again.`);
   };
 
+  const count = visible.length;
   return (
-    <div className="a-stack">
-      <section className="a-card" aria-labelledby="media-add">
-        <div className="a-card-h">
-          <h2 id="media-add">Add a file</h2>
-        </div>
-        <div className="a-fields" style={{ gap: 14 }}>
-          {uploads ? null : (
-            <p className="a-banner" data-tone="error" style={{ margin: 0 }}>
-              Uploads are off until the Cloudinary API key and secret are set. You can still paste a link to a file in the {cloud}{" "}
-              Cloudinary account.
-            </p>
-          )}
-          <div className="a-row2">
-            <label className="field">
-              Alt text for the new file
-              <input
-                className="input"
-                value={alt}
-                maxLength={300}
-                onChange={(e) => setAlt(e.target.value)}
-                placeholder="Describe what the image shows"
-              />
-            </label>
-            {uploads ? (
-              <label className="field">
-                Upload a file
-                <input
-                  className="input"
-                  type="file"
-                  accept="image/*,video/mp4,video/webm,audio/mpeg,audio/wav"
-                  disabled={busy}
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (f) void add(() => uploadFile(f, alt));
-                    e.target.value = "";
-                  }}
-                  style={{ paddingTop: 10 }}
-                />
-              </label>
-            ) : null}
-          </div>
-          <form
-            style={{ display: "flex", gap: 8, alignItems: "flex-end" }}
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (url.trim()) void add(() => addPasted(url, alt));
-            }}
-          >
-            <label className="field" style={{ flex: 1 }}>
-              {uploads ? "Or paste a Cloudinary link" : "Paste a Cloudinary link"}
-              <input
-                className="input"
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-                placeholder={`https://res.cloudinary.com/${cloud}/image/upload/v123/folder/file.jpg`}
-              />
-            </label>
-            <button type="submit" className="btn bs a-btn" disabled={busy || !url.trim()}>
-              Add link
-            </button>
-          </form>
-          <p role="status" className={msg?.tone === "error" ? "a-err" : "a-hint"} style={{ margin: 0 }}>
-            {busy ? "Working…" : (msg?.text ?? "")}
-          </p>
-        </div>
+    <div className="mz-page">
+      <section className="a-card mz-add" aria-label="Add files">
+        <Dropzone uploads={uploads} cloud={cloud} kind="any" onUploaded={add} onAltSaved={onAltSaved} />
+        <LinkImport cloud={cloud} defaultOpen={!uploads} onAdded={add} />
       </section>
 
-      <section className="a-card" aria-labelledby="media-lib">
-        <div className="a-card-h">
-          <h2 id="media-lib">Library</h2>
-          <input
-            className="input"
-            type="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            aria-label="Search the library"
-            placeholder="Alt text or file name"
-            style={{ maxWidth: 320, minHeight: 44 }}
-          />
+      <section className="a-card" aria-labelledby={`${uid}-h`}>
+        <div className="a-card-h mz-lib-head">
+          <div className="mz-lib-title">
+            <h2 id={`${uid}-h`}>Library</h2>
+            <span className="a-hint" aria-live="polite">
+              {searching ? "Searching…" : `${count} ${count === 1 ? "file" : "files"}${q ? " found" : ""}`}
+            </span>
+          </div>
+          <div className="mz-search">
+            <Icon name="search" size={16} />
+            <input
+              className="input"
+              type="search"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              aria-label="Search the library"
+              placeholder="Search alt text or file name"
+              autoComplete="off"
+            />
+          </div>
         </div>
-        {items.length ? (
-          <ul className="a-lib-grid">
-            {items.map((it) => (
-              <MediaCard
-                key={it.id}
-                item={it}
-                onSaved={(a) => setItems((list) => list.map((i) => (i.id === it.id ? { ...i, alt: a } : i)))}
-                onRemoved={() => setItems((list) => list.filter((i) => i.id !== it.id))}
-              />
-            ))}
-          </ul>
-        ) : (
-          <p className="a-empty">{q ? `Nothing matches “${q}”.` : "No files yet. Upload one or paste a link above."}</p>
-        )}
+        <div className="mz-page-b">
+          {error ? (
+            <p className="a-err" role="alert">
+              {error}
+            </p>
+          ) : null}
+          <p className={note.startsWith("Could not") ? "a-err" : "a-hint"} role="status">
+            {note}
+          </p>
+          {count ? (
+            <ul className="mz-cards" aria-busy={searching || undefined}>
+              {visible.map((it) => (
+                <MediaCard key={it.id} item={it} isNew={added.some((a) => a.id === it.id)} onAltSaved={onAltSaved} onRemove={() => void remove(it)} />
+              ))}
+            </ul>
+          ) : (
+            <p className="a-empty">
+              {q ? `Nothing matches “${q}”.` : uploads ? "No files yet. Drop, paste or browse above to add the first." : "No files yet. Import one with a Cloudinary link above."}
+            </p>
+          )}
+          {!q && server.length >= LIMIT ? <p className="a-hint mz-more">Showing the newest {LIMIT}. Search to find older files.</p> : null}
+        </div>
       </section>
     </div>
+  );
+}
+
+function MediaCard({ item, isNew, onAltSaved, onRemove }: { item: MediaItem; isNew: boolean; onAltSaved: (item: MediaItem) => void; onRemove: () => void }) {
+  const name = fileName(item.path);
+  const size = item.width && item.height ? `${item.width}×${item.height}` : null;
+  return (
+    <li className="mz-card">
+      <a className="mz-thumb mz-card-thumb" href={item.url} target="_blank" rel="noreferrer" aria-label={`Open ${name} in a new tab`} draggable={false}>
+        {item.kind === "image" ? (
+          // eslint-disable-next-line @next/next/no-img-element -- Cloudinary thumbnail; lazy so a big library stays light
+          <img src={thumbUrl(item, 440, 330)} alt="" loading="lazy" decoding="async" draggable={false} />
+        ) : (
+          <KindIcon kind={item.kind} />
+        )}
+        {isNew ? <span className="mz-badge">New</span> : null}
+        <span className="mz-card-open" aria-hidden="true">
+          <Icon name="open" size={14} />
+        </span>
+      </a>
+      <div className="mz-card-meta">
+        <div className="mz-card-text">
+          <span className="mz-card-name" title={item.path}>
+            {name}
+          </span>
+          <span className="mz-card-sub">
+            {KIND_LABEL[item.kind]}
+            {size ? ` · ${size}` : ""}
+            {item.kind === "image" && !item.alt ? (
+              <span className="a-pill mz-noalt" data-tone="warn">
+                No alt text
+              </span>
+            ) : null}
+          </span>
+        </div>
+        <button type="button" className="a-icon-btn" aria-label={`Remove ${name}`} title="Remove from the library" onClick={onRemove}>
+          <Icon name="trash" size={17} />
+        </button>
+      </div>
+      <AltEditor id={item.id} alt={item.alt} name={name} kind={item.kind} onSaved={(alt) => onAltSaved({ ...item, alt })} />
+    </li>
   );
 }

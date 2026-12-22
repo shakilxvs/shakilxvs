@@ -57,14 +57,24 @@ export function GalleryField({ name, label, hint, defaultValue, max = 24 }: { na
       </div>
       {items.length < max ? (
         <button type="button" className="btn bs a-btn a-btn-sm" style={{ alignSelf: "flex-start" }} onClick={() => setOpen(true)}>
-          Add image
+          Add images
         </button>
       ) : null}
       {error ? <p className="a-err">{error}</p> : null}
       <MediaPicker
         open={open}
+        multiple
+        max={Math.max(1, max - items.length)}
         onClose={() => setOpen(false)}
-        onPick={(it: MediaItem) => setItems((list) => [...list, { path: it.path, alt: it.alt, width: it.width ?? 1600, height: it.height ?? 1000 }])}
+        // Several at once, in the order they were chosen; a picture already in the gallery isn't added twice.
+        onPickMany={(picked: MediaItem[]) =>
+          setItems((list) => [
+            ...list,
+            ...picked
+              .filter((it, i) => !list.some((x) => x.path === it.path) && picked.findIndex((p) => p.path === it.path) === i)
+              .map((it) => ({ path: it.path, alt: it.alt, width: it.width ?? 1600, height: it.height ?? 1000 })),
+          ].slice(0, max))
+        }
       />
     </fieldset>
   );

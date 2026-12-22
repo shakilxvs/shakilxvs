@@ -1,0 +1,896 @@
+/*
+ * Owner console kit: one set of controls for every admin screen. Loaded after admin.css (same
+ * layer, later wins). Calm and dense, in the brand's ink/violet: hairline borders, 9px corners on
+ * controls, one accent for focus and the primary action, red only for destructive actions.
+ */
+@layer components {
+  .a-shell,
+  .a-confirm {
+    --k-h: 38px; /* control height */
+    --k-h-sm: 32px;
+    --k-r: 9px; /* control corners */
+    --k-line: color-mix(in srgb, var(--line) 85%, var(--ink) 15%);
+    --k-ring: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+    --k-sh: 0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent);
+    --k-pop: 0 1px 2px color-mix(in srgb, var(--ink) 8%, transparent), 0 16px 40px -12px color-mix(in srgb, var(--ink) 30%, transparent);
+  }
+
+  /* ---- Buttons: primary, secondary, ghost, danger; md (38) and sm (32) ---- */
+  .a-shell .btn,
+  .a-confirm .btn {
+    min-height: var(--k-h);
+    padding: 0 16px;
+    gap: 8px;
+    border-radius: var(--k-r);
+    font: 600 14px/1 var(--font-sans);
+    font-stretch: 100%;
+    letter-spacing: -0.003em;
+    white-space: nowrap;
+    transition:
+      background-color var(--d1),
+      color var(--d1),
+      box-shadow var(--d1),
+      transform var(--d1) var(--ease);
+  }
+  .a-shell .a-btn {
+    min-height: var(--k-h);
+    padding: 0 16px;
+    font-size: 14px;
+  }
+  .a-shell .a-btn-sm,
+  .a-confirm .a-btn-sm {
+    min-height: var(--k-h-sm);
+    padding: 0 12px;
+    font-size: 13.5px;
+  }
+  .a-shell .a-btn-lg {
+    min-height: 44px;
+    padding: 0 20px;
+    font-size: 15px;
+  }
+  .a-shell .bp,
+  .a-confirm .bp {
+    background: var(--accent);
+    color: var(--accent-ink) !important;
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, #fff 18%, transparent),
+      var(--k-sh);
+  }
+  .a-shell .bp:hover:not(:disabled),
+  .a-confirm .bp:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--accent) 86%, var(--ink));
+    color: var(--accent-ink) !important;
+  }
+  .a-shell .bs,
+  .a-confirm .bs {
+    background: var(--surface);
+    color: var(--ink) !important;
+    box-shadow:
+      inset 0 0 0 1px var(--k-line),
+      var(--k-sh);
+  }
+  .a-shell .bs:hover:not(:disabled),
+  .a-confirm .bs:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--bg2) 55%, var(--surface));
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--ink) 30%, var(--line)),
+      var(--k-sh);
+  }
+  .a-shell .a-btn-ghost,
+  .a-confirm .a-btn-ghost {
+    background: transparent;
+    color: var(--ink2) !important;
+    box-shadow: none;
+  }
+  .a-shell .a-btn-ghost:hover:not(:disabled) {
+    background: var(--bg2);
+    color: var(--ink) !important;
+  }
+  /* Secondary in red: a destructive action that still asks first. */
+  .a-shell .btn.a-danger {
+    color: var(--danger) !important;
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--danger) 35%, var(--line)),
+      var(--k-sh);
+  }
+  .a-shell .btn.a-danger:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--danger) 8%, var(--surface));
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--danger) 60%, transparent),
+      var(--k-sh);
+  }
+  /* Solid red: only the confirming button of a destructive dialog. */
+  .a-shell .a-btn-danger,
+  .a-confirm .a-btn-danger {
+    background: var(--danger);
+    color: var(--surface) !important;
+    box-shadow: var(--k-sh);
+  }
+  .a-shell .a-btn-danger:hover:not(:disabled),
+  .a-confirm .a-btn-danger:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--danger) 86%, var(--ink));
+  }
+  .a-shell .btn:focus-visible,
+  .a-confirm .btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .a-shell .btn:disabled {
+    opacity: 0.5;
+  }
+
+  /* ---- Fields: label, hint, control, error ---- */
+  .a-shell .field {
+    gap: 6px;
+    font: 600 13.5px/1.35 var(--font-sans);
+    color: var(--ink);
+  }
+  .a-shell .field > .a-hint,
+  .a-shell .a-hint {
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  .a-shell .field > .a-hint {
+    margin-top: -2px;
+  }
+  .a-shell .a-fields {
+    gap: 20px;
+  }
+  .a-shell .input,
+  .a-shell .a-fields .input,
+  .a-shell .a-filters .input {
+    min-height: var(--k-h);
+    padding: 0 12px;
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-r);
+    background-color: var(--surface);
+    box-shadow: var(--k-sh);
+    font: 420 14.5px/1.4 var(--font-sans);
+    color: var(--ink);
+    transition:
+      border-color var(--d1),
+      box-shadow var(--d1);
+  }
+  .a-shell .input::placeholder {
+    color: color-mix(in srgb, var(--ink3) 75%, transparent);
+  }
+  .a-shell .input:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--ink) 32%, var(--line));
+  }
+  .a-shell .input:focus-visible,
+  .a-shell .input:focus-within:not(.a-tags) {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: var(--k-ring);
+  }
+  .a-shell .input[aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+  .a-shell .input:disabled {
+    background: var(--bg);
+    color: var(--ink3);
+  }
+  .a-shell textarea.input,
+  .a-shell .a-fields textarea.input {
+    min-height: 104px;
+    padding: 9px 12px;
+    line-height: 1.55;
+    resize: vertical;
+  }
+
+  /* ---- Select: native (short lists) and combobox (long lists) share the closed look ---- */
+  /* Every native select in the console, wrapped or not: no OS chrome, the kit's chevron. */
+  .a-shell select.input,
+  .a-shell .a-fields select.input,
+  .a-shell .a-filters select.input {
+    padding-right: 36px;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237a7699' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 11px center;
+    background-size: 16px;
+    cursor: pointer;
+    text-overflow: ellipsis;
+  }
+  .a-shell .a-select-native select.input {
+    background-image: none;
+  }
+  .a-select {
+    position: relative;
+    min-width: 0;
+  }
+  .a-shell .a-select-native select.input {
+    width: 100%;
+  }
+  .a-select-chev {
+    position: absolute;
+    right: 11px;
+    top: 50%;
+    translate: 0 -50%;
+    color: var(--ink3);
+    pointer-events: none;
+  }
+  .a-select-btn {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding-right: 36px !important;
+    text-align: left;
+    cursor: pointer;
+  }
+  .a-select-btn .a-select-v {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .a-select-btn[data-placeholder] .a-select-v {
+    color: var(--ink3);
+  }
+  .a-select-btn .a-select-chev {
+    transition: rotate var(--d1);
+  }
+  .a-select[data-open] .a-select-chev {
+    rotate: 180deg;
+  }
+
+  /* Popovers (select list, calendar) */
+  .a-pop {
+    position: absolute;
+    z-index: 40;
+    top: calc(100% + 6px);
+    left: 0;
+    min-width: 100%;
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: var(--k-pop);
+    animation: a-pop-in 140ms var(--ease);
+  }
+  .a-pop[data-up] {
+    top: auto;
+    bottom: calc(100% + 6px);
+  }
+  @keyframes a-pop-in {
+    from {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
+  .a-select-q {
+    width: 100%;
+    min-height: 34px;
+    margin-bottom: 4px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--ink);
+    font: 450 14px var(--font-sans);
+  }
+  .a-select-q:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -1px;
+  }
+  .a-select-pop ul {
+    max-height: 264px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+    outline: none;
+  }
+  .a-select-pop li[role="option"] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 34px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    font: 500 14px/1.3 var(--font-sans);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .a-select-pop li[role="option"] small {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--ink3);
+  }
+  .a-select-pop li[data-active] {
+    background: var(--bg2);
+  }
+  .a-select-pop li[aria-selected="true"] {
+    color: var(--accent);
+  }
+  .a-select-pop li[aria-disabled] {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .a-select-pop ul:focus-visible li[data-active] {
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+  .a-select-none {
+    padding: 10px;
+    font-size: 13.5px;
+    color: var(--ink3);
+  }
+
+  /* ---- Number stepper ---- */
+  .a-num-in {
+    display: inline-flex;
+    align-items: stretch;
+    max-width: 220px;
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-r);
+    background: var(--surface);
+    box-shadow: var(--k-sh);
+    transition:
+      border-color var(--d1),
+      box-shadow var(--d1);
+  }
+  .a-num-in:focus-within {
+    border-color: var(--accent);
+    box-shadow: var(--k-ring);
+  }
+  .a-shell .a-num-in .input {
+    min-width: 0;
+    width: 100%;
+    border: 0;
+    box-shadow: none !important;
+    background: transparent;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .a-num-field {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 56px;
+  }
+  .a-num-fix {
+    flex: none;
+    padding: 0 10px 0 0;
+    font-size: 13.5px;
+    color: var(--ink3);
+  }
+  .a-num-fix:first-child {
+    padding: 0 0 0 10px;
+  }
+  /* With a unit beside it the number sits next to the unit, not centred away from it. */
+  .a-shell .a-num-field:has(.a-num-fix:last-child) .input {
+    padding-right: 6px;
+    text-align: right;
+  }
+  .a-shell .a-num-field:has(.a-num-fix:first-child) .input {
+    padding-left: 6px;
+    text-align: left;
+  }
+  .a-num-step {
+    flex: none;
+    width: 34px;
+    border: 0;
+    background: transparent;
+    color: var(--ink2);
+    cursor: pointer;
+  }
+  .a-num-step:first-child {
+    border-right: 1px solid var(--line);
+    border-radius: var(--k-r) 0 0 var(--k-r);
+  }
+  .a-num-step:last-child {
+    border-left: 1px solid var(--line);
+    border-radius: 0 var(--k-r) var(--k-r) 0;
+  }
+  .a-num-step:hover:not(:disabled) {
+    background: var(--bg2);
+    color: var(--ink);
+  }
+  .a-num-step:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  /* ---- Toggle (switch) ---- */
+  .a-toggle {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    cursor: pointer;
+  }
+  .a-toggle-t {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .a-toggle-l {
+    font: 600 13.5px/1.35 var(--font-sans);
+    color: var(--ink);
+  }
+  .a-toggle input[role="switch"] {
+    flex: none;
+    position: relative;
+    width: 36px;
+    height: 22px;
+    margin: 0;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ink3) 40%, var(--line));
+    appearance: none;
+    cursor: pointer;
+    transition: background-color var(--d1);
+  }
+  .a-toggle input[role="switch"]::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    transition: translate var(--d1) var(--ease);
+  }
+  .a-toggle input[role="switch"]:checked {
+    background: var(--accent);
+  }
+  .a-toggle input[role="switch"]:checked::after {
+    translate: 14px 0;
+  }
+  .a-toggle input[role="switch"]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .a-toggle[data-disabled] {
+    opacity: 0.55;
+    cursor: default;
+  }
+  .a-shell .a-check {
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .a-shell .a-check input {
+    width: 18px;
+    height: 18px;
+  }
+  .a-shell .a-filters {
+    align-items: flex-end;
+    gap: 12px 14px;
+  }
+  .a-shell .a-filters .field {
+    min-width: 0;
+  }
+  /* A plain checkbox (lists, consent) keeps the accent tick. */
+  .a-shell input[type="checkbox"]:not([role="switch"]) {
+    accent-color: var(--accent);
+  }
+
+  /* ---- Tags ---- */
+  .a-shell .a-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    height: auto;
+    min-height: var(--k-h);
+    padding: 4px 6px;
+    cursor: text;
+  }
+  .a-tags:focus-within {
+    border-color: var(--accent) !important;
+    box-shadow: var(--k-ring) !important;
+  }
+  .a-tags > input:not([type="hidden"]) {
+    flex: 1 1 120px;
+    min-width: 80px;
+    min-height: 26px;
+    padding: 0 6px;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font: 420 14.5px var(--font-sans);
+    outline: none;
+  }
+  .a-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    height: 26px;
+    padding: 0 4px 0 9px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    color: var(--ink);
+    font: 550 13px/1 var(--font-sans);
+  }
+  .a-tag button {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--ink2);
+    cursor: pointer;
+  }
+  .a-tag button:hover {
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    color: var(--ink);
+  }
+
+  /* ---- Date ---- */
+  .a-date {
+    position: relative;
+    max-width: 260px;
+  }
+  .a-shell .a-date > .input {
+    width: 100%;
+    padding-right: 40px;
+  }
+  .a-date-btn {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--ink2);
+    cursor: pointer;
+  }
+  .a-date-btn:hover {
+    background: var(--bg2);
+    color: var(--ink);
+  }
+  .a-date-bad {
+    display: block;
+    margin-top: 4px;
+    font-size: 12.5px;
+  }
+  .a-cal {
+    width: 284px;
+    padding: 10px;
+  }
+  .a-cal-h {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .a-cal-h strong {
+    font: 650 14px var(--font-sans);
+  }
+  .a-cal-g [role="row"] {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+  }
+  .a-cal-w span {
+    padding: 4px 0;
+    text-align: center;
+    font: 600 11.5px var(--font-sans);
+    color: var(--ink3);
+  }
+  .a-cal-g button {
+    width: 100%;
+    aspect-ratio: 1;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ink);
+    font: 500 13.5px var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+  .a-cal-g button:hover:not(:disabled) {
+    background: var(--bg2);
+  }
+  .a-cal-g button[data-out] {
+    color: var(--ink3);
+    opacity: 0.6;
+  }
+  .a-cal-g button[data-today] {
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  .a-cal-g button[data-on] {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .a-cal-g button:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+  .a-cal-g button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .a-cal-f {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+
+  /* ---- Colour ---- */
+  .a-color {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .a-color-sw {
+    position: relative;
+    flex: none;
+    width: var(--k-h);
+    height: var(--k-h);
+    overflow: hidden;
+    border-radius: var(--k-r);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent),
+      var(--k-sh);
+  }
+  .a-color-sw[data-empty] {
+    background: repeating-conic-gradient(var(--bg2) 0 25%, var(--surface) 0 50%) 50% / 12px 12px;
+  }
+  .a-color-sw input {
+    position: absolute;
+    inset: -8px;
+    width: calc(100% + 16px);
+    height: calc(100% + 16px);
+    opacity: 0;
+    cursor: pointer;
+  }
+  .a-shell .a-color > .input {
+    width: 120px;
+  }
+  .a-shell .a-color > .input:not(:placeholder-shown) {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13.5px;
+    text-transform: lowercase;
+  }
+  .a-color-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .a-color-p {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent);
+    cursor: pointer;
+  }
+  .a-color-p[aria-pressed="true"] {
+    box-shadow:
+      0 0 0 2px var(--surface),
+      0 0 0 4px var(--accent);
+  }
+
+  /* ---- Action group ---- */
+  .a-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .a-actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .a-actions-row[data-stack] {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .a-actions-row[data-stack] > * {
+    width: 100%;
+  }
+  .a-actions-danger {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .a-actions-note {
+    margin: 0;
+  }
+  .a-actions .a-banner {
+    margin: 0;
+  }
+
+  /* ---- Confirm dialog ---- */
+  .a-confirm {
+    /* Tailwind's reset zeroes the UA margin that centres a modal dialog. */
+    margin: max(12vh, 24px) auto auto;
+    width: min(440px, calc(100vw - 32px));
+    max-height: none;
+    padding: 0;
+    overflow: hidden;
+    animation: a-pop-in 160ms var(--ease);
+  }
+  .a-confirm-b {
+    display: flex;
+    gap: 14px;
+    padding: 22px 22px 18px;
+  }
+  .a-confirm-i {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .a-confirm[data-tone="danger"] .a-confirm-i {
+    background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+    color: var(--danger);
+  }
+  .a-confirm h2 {
+    margin: 6px 0 0;
+    font: 650 16px/1.35 var(--font-sans);
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .a-confirm p {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink2);
+  }
+  .a-confirm-f {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 14px 22px;
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+  }
+
+  /* ---- Layout safety: a wide table or row never widens the page on a phone ---- */
+  /* Grid and flex items default to min-width:auto, so a table's intrinsic width stretched the
+     column (and the page) past the screen. Cards and stacks shrink; tables scroll inside them. */
+  .a-shell .a-main :is(.a-card, .a-stack, .a-side-panel, .a-editor > *, .field) {
+    min-width: 0;
+  }
+  /* The last topbar icon's tooltip opens leftwards, inside the screen. */
+  .a-shell .a-top-tools > .a-tip:last-child::after {
+    left: auto;
+    right: 0;
+    translate: 0 -4px;
+  }
+  .a-shell .a-top-tools > .a-tip:last-child:is(:hover, :focus-visible)::after {
+    translate: 0 0;
+  }
+  /* Scroll boxes contain their absolutely positioned children (sr-only labels in table cells
+     escaped them and pushed the page hundreds of pixels wide on phones). */
+  .a-shell :is(.a-tbl-wrap, .seg) {
+    position: relative;
+  }
+
+  /* ---- Cards, heads and tables: quieter, denser ---- */
+  .a-shell .a-card {
+    border-color: color-mix(in srgb, var(--line) 80%, transparent);
+    border-radius: 14px;
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 4%, transparent);
+  }
+  .a-shell .a-card-h {
+    min-height: 56px;
+    padding: 12px 20px;
+  }
+  .a-shell .a-card-h h2 {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+  .a-shell .a-fields {
+    padding: 20px;
+  }
+  .a-shell .a-card-b {
+    padding: 18px 20px;
+  }
+  .a-shell .a-head {
+    margin-bottom: 24px;
+  }
+  .a-shell .a-title {
+    font-size: clamp(26px, 2.2vw, 32px);
+    letter-spacing: -0.03em;
+  }
+  .a-shell .a-lead {
+    margin-top: 6px;
+    font-size: 15px;
+  }
+  .a-shell .a-sub-h {
+    margin: 6px 0 -8px;
+    font-size: 12.5px;
+    letter-spacing: 0;
+    text-transform: none;
+    font-weight: 650;
+    color: var(--ink2);
+  }
+  .a-shell .a-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 44px 24px;
+    font-size: 14.5px;
+    line-height: 1.5;
+  }
+  .a-empty-i {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 6px;
+    border-radius: 12px;
+    background: var(--bg2);
+    color: var(--ink2);
+  }
+  .a-empty-t {
+    margin: 0;
+    font: 650 15px/1.35 var(--font-sans);
+    color: var(--ink);
+  }
+  .a-empty-b {
+    max-width: 52ch;
+    margin: 0;
+  }
+  .a-empty .btn {
+    margin-top: 12px;
+  }
+  .a-shell .a-danger-card {
+    border-color: color-mix(in srgb, var(--danger) 22%, var(--line));
+  }
+  .a-shell .a-danger-card .a-card-h h2 {
+    color: var(--danger);
+  }
+  .a-shell .a-banner {
+    padding: 10px 14px;
+    font-size: 14px;
+    border-radius: var(--k-r);
+  }
+  .a-shell .a-side-panel .a-fields {
+    gap: 12px;
+  }
+
+  @media (max-width: 900px) {
+    /* 16px stops iOS zooming into a focused field. */
+    .a-shell .input,
+    .a-shell .a-fields .input,
+    .a-tags > input:not([type="hidden"]) {
+      font-size: 16px;
+    }
+    .a-shell .a-btn,
+    .a-shell .btn {
+      min-height: 42px;
+    }
+    .a-shell .a-btn-sm {
+      min-height: 36px;
+    }
+    .a-date,
+    .a-num-in {
+      max-width: none;
+    }
+    .a-shell .a-fields {
+      padding: 16px;
+    }
+    .a-cal {
+      width: min(300px, calc(100vw - 48px));
+    }
+  }
+}

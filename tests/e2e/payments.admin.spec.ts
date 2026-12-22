@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { autoConfirm } from "./support/confirm";
 
 // The whole invoice journey on the local PGlite database: the admin bills a client, the client
 // sends proof on the public pay page, and only the admin's confirmation marks it paid.
@@ -6,7 +7,7 @@ const PNG = Buffer.from("89504e470d0a1a0a0000000d4948445200000001000000010806000
 
 test("invoice → pay page → proof → admin verifies → paid", async ({ page, browser }) => {
   const stamp = Date.now().toString(36);
-  page.on("dialog", (d) => void d.accept());
+  await autoConfirm(page);
 
   // 1. Client
   await page.goto("/admin/clients/new");

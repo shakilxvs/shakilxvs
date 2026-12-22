@@ -6,7 +6,7 @@ export type AnnouncementProps = {
   preview: string;
   /** Plain-text paragraphs, in order. No HTML: everything is escaped. */
   paragraphs?: readonly string[];
-  /** Body in the CMS markdown subset (email center compose and broadcasts). Rendered after `paragraphs`. */
+  /** Body as rich text (document JSON) or the CMS markdown subset (broadcasts). Rendered after `paragraphs`. */
   markdown?: string;
   cta?: { label: string; url: string };
   /** Why the reader gets this (audience note), shown in the footer. */

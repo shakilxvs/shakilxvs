@@ -1,4 +1,5 @@
 import type { SeoFields } from "@/lib/db/schema";
+/** A seed paragraph's text may hold line breaks meaning separate paragraphs. */
 export type Block =
   | { type: "p" | "h2" | "h3" | "blockquote"; text: string }
   | { type: "ul" | "ol"; items: string[] };
@@ -19,7 +20,11 @@ export type Post = {
   cover: { path: string; alt: string; width: number; height: number } | null;
   /** Team handle of the author. */
   author: string;
-  blocks: Block[];
+  /** The article: rich text (document JSON) or legacy markdown. Render with <RichContent>. */
+  body: string;
   /** Own search fields (admin); empty = title and excerpt. */
   seo?: SeoFields | null;
 };
+
+/** Seed posts are written as blocks; `postFromSeed` turns them into the stored body. */
+export type PostSeed = Omit<Post, "body"> & { blocks: Block[] };

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { autoConfirm } from "./support/confirm";
 
 // A visitor asks for a quote in the assistant (no model: fallback mode), sends a brief, and the
 // owner finds it in the inbox and in the assistant log, then deletes the log.
@@ -56,7 +57,7 @@ test("the assistant admin shows status, usage and the log, and deletes it", asyn
   await expect(page.getByRole("heading", { level: 1, name: "Conversation" })).toBeVisible();
   await expect(page.getByText("Assistant (site search)").first()).toBeVisible();
 
-  page.once("dialog", (d) => d.accept());
+  await autoConfirm(page);
   await page.getByRole("button", { name: "Delete conversation" }).click();
   await expect(page).toHaveURL(/\/admin\/assistant$/);
   await expect(page.getByRole("row").filter({ hasText: "I'd like a quote for a clinic booking app" })).toHaveCount(0);
@@ -108,7 +109,7 @@ test("widget text is editable and shows on the site", async ({ page, browser }) 
   expect(await visitor.content()).not.toContain("Be warm and brief.");
   await ctx.close();
 
-  page.once("dialog", (d) => d.accept());
+  await autoConfirm(page);
   await form.getByRole("button", { name: "Reset to defaults" }).click();
   await expect(form.getByText("Assistant text reset to the defaults.")).toBeVisible();
   await expect(form.getByLabel("Greeting")).toHaveValue(/I can help you find the right service/);

@@ -5,6 +5,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createPgliteDb, type Db } from "@/lib/db/client";
 import { migratePglite } from "@/lib/db/migrate";
 import { auditLog, projects, roles, services, users } from "@/lib/db/schema";
+import { markdownToDoc, serializeDoc } from "@/lib/rich-text";
 import type { PGlite } from "@electric-sql/pglite";
 
 // drizzle/0019_content_models.sql (its data step) and the admin editors, against real Postgres
@@ -229,8 +230,9 @@ describe("admin editors save the new fields", () => {
     const p = await getProject("clinic-booking");
     expect(p).toMatchObject({
       role: "Design and build",
-      challenges: ["Bookings came in by phone.", "No-shows were high."],
-      solutions: ["An online booking flow with reminders."],
+      // Saved as the sanitized rich-text document (the form may send markdown or a document).
+      challenges: serializeDoc(markdownToDoc("Bookings came in by phone.\n\nNo-shows were high.")),
+      solutions: serializeDoc(markdownToDoc("An online booking flow with reminders.")),
       gallery: [img],
       repoUrl: "https://github.com/example/clinic",
       projectState: "live",

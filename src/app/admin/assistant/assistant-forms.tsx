@@ -1,7 +1,7 @@
 "use client";
 
 import { EditorForm, SubmitButton } from "@/components/admin/form/editor-form";
-import { CheckboxField, LinesField, TextArea, TextField } from "@/components/admin/form/fields";
+import { CheckboxField, ColorField, LinesField, TextArea, TextField } from "@/components/admin/form/fields";
 import { removeAllConversations, removeConversation, saveAssistant, saveAssistantText } from "@/modules/assistant/admin-actions";
 import type { AssistantCopy } from "@/modules/assistant/copy";
 import type { AssistantSettings } from "@/modules/assistant/store";
@@ -20,6 +20,8 @@ export function AssistantSettingsForm({ v, freeNote }: { v: AssistantSettings; f
           name="dailyCap"
           label="Daily cap (model answers)"
           type="number"
+          min={0}
+          step={10}
           hint={`All visitors together, per day (Asia/Dhaka). Past it, answers come from site search. 0 = never call the model. ${freeNote}`}
           defaultValue={v.dailyCap}
         />
@@ -27,6 +29,9 @@ export function AssistantSettingsForm({ v, freeNote }: { v: AssistantSettings; f
           name="maxOutputTokens"
           label="Max answer length (tokens)"
           type="number"
+          min={100}
+          max={800}
+          step={50}
           hint="100 to 800. About 400 is four short sentences with links."
           defaultValue={v.maxOutputTokens}
         />
@@ -40,6 +45,9 @@ export function AssistantSettingsForm({ v, freeNote }: { v: AssistantSettings; f
           name="retentionDays"
           label="Keep logs for (days)"
           type="number"
+          min={1}
+          max={90}
+          suffix="days"
           hint="1 to 90. Older logs are deleted automatically."
           defaultValue={v.retentionDays}
         />
@@ -102,12 +110,11 @@ export function AssistantTextForm({ c, version }: { c: AssistantCopy; version: s
           maxLength={300}
           defaultValue={c.privacyNotice}
         />
-        <TextField
+        <ColorField
           name="accent"
           label="Accent colour"
-          hint="#rrggbb for the send button, links and focus rings. Leave empty to use the site accent. Text on it switches to dark or light for contrast."
-          maxLength={7}
-          placeholder="#5b4bd5"
+          hint="For the send button, links and focus rings. Leave empty to use the site accent. Text on it switches to dark or light for contrast."
+          placeholder="Site accent"
           defaultValue={c.accent}
         />
 

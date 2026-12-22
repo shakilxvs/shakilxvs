@@ -2,6 +2,12 @@
 
 import { useId, useState } from "react";
 import { slugify } from "@/lib/markdown";
+import { ColorInput } from "../controls/color-input";
+import { DateInput } from "../controls/date-input";
+import { NumberInput } from "../controls/number-input";
+import { Select } from "../controls/select";
+import { TagInput } from "../controls/tag-input";
+import { Toggle } from "../controls/toggle";
 import { useFieldError } from "./editor-form";
 
 type Base = { name: string; label: string; hint?: string; required?: boolean };
@@ -9,7 +15,7 @@ type Base = { name: string; label: string; hint?: string; required?: boolean };
 function Shell({ id, label, hint, error, children, required }: { id: string; label: string; hint?: string; error?: string; children: React.ReactNode; required?: boolean }) {
   return (
     <div className="field">
-      <label htmlFor={id}>
+      <label id={`${id}-label`} htmlFor={id}>
         {label}
         {required ? <span aria-hidden="true"> *</span> : null}
       </label>
@@ -41,23 +47,66 @@ export function TextField({
   type = "text",
   maxLength = 200,
   placeholder,
-}: Base & { defaultValue?: string | number | null; type?: "text" | "email" | "url" | "date" | "number"; maxLength?: number; placeholder?: string }) {
+  min,
+  max,
+  step,
+  prefix,
+  suffix,
+}: Base & {
+  defaultValue?: string | number | null;
+  type?: "text" | "email" | "url" | "date" | "number";
+  maxLength?: number;
+  placeholder?: string;
+  /** Number and date limits. */
+  min?: number | string;
+  max?: number | string;
+  step?: number;
+  /** Units shown inside a number field (e.g. "৳", "min"). */
+  prefix?: string;
+  suffix?: string;
+}) {
   const id = useId();
   const error = useFieldError(name);
+  const aria = { "aria-invalid": error ? true : undefined, "aria-describedby": describedBy(id, hint, error) };
   return (
     <Shell id={id} label={label} hint={hint} error={error} required={required}>
-      <input
-        id={id}
-        className="input"
-        name={name}
-        type={type}
-        defaultValue={defaultValue ?? ""}
-        maxLength={type === "number" || type === "date" ? undefined : maxLength}
-        placeholder={placeholder}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy(id, hint, error)}
-        aria-required={required || undefined}
-      />
+      {type === "number" ? (
+        <NumberInput
+          id={id}
+          name={name}
+          defaultValue={defaultValue}
+          min={typeof min === "number" ? min : undefined}
+          max={typeof max === "number" ? max : undefined}
+          step={step}
+          prefix={prefix}
+          suffix={suffix}
+          placeholder={placeholder}
+          required={required}
+          {...aria}
+        />
+      ) : type === "date" ? (
+        <DateInput
+          id={id}
+          name={name}
+          defaultValue={defaultValue == null ? "" : String(defaultValue)}
+          min={typeof min === "string" ? min : undefined}
+          max={typeof max === "string" ? max : undefined}
+          required={required}
+          {...aria}
+        />
+      ) : (
+        <input
+          id={id}
+          className="input"
+          name={name}
+          type={type}
+          defaultValue={defaultValue ?? ""}
+          maxLength={maxLength}
+          placeholder={placeholder}
+          aria-required={required || undefined}
+          {...aria}
+        />
+      )}
     </Shell>
   );
 }
@@ -95,9 +144,47 @@ export function LinesField({ defaultValue, ...rest }: Base & { defaultValue?: re
   return <TextArea {...rest} defaultValue={(defaultValue ?? []).join("\n")} hint={rest.hint ?? "One per line."} maxLength={12000} />;
 }
 
-/** Comma-separated tags. */
-export function TagsField({ defaultValue, ...rest }: Base & { defaultValue?: readonly string[] | null }) {
-  return <TextField {...rest} defaultValue={(defaultValue ?? []).join(", ")} hint={rest.hint ?? "Separate with commas."} maxLength={1200} />;
+/** The site's own colours, offered as one-click swatches beside any colour field. */
+export const PALETTE = [
+  { value: "#4f3fd8", label: "Brand violet" },
+  { value: "#9d90f2", label: "Lilac" },
+  { value: "#17133d", label: "Ink" },
+  { value: "#55507a", label: "Slate" },
+  { value: "#1f7a4d", label: "Green" },
+  { value: "#8a5200", label: "Amber" },
+  { value: "#b3261e", label: "Red" },
+] as const;
+
+/** Hex colour with a swatch, the system picker and the palette. Empty allowed unless required. */
+export function ColorField({ name, label, hint, required, defaultValue, placeholder }: Base & { defaultValue?: string | null; placeholder?: string }) {
+  const id = useId();
+  const error = useFieldError(name);
+  return (
+    <Shell id={id} label={label} hint={hint} error={error} required={required}>
+      <ColorInput
+        id={id}
+        name={name}
+        defaultValue={defaultValue ?? ""}
+        allowEmpty={!required}
+        placeholder={placeholder}
+        presets={PALETTE}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy(id, hint, error)}
+      />
+    </Shell>
+  );
+}
+
+/** Tags as chips; submits them comma-separated, as before. */
+export function TagsField({ name, label, hint, required, defaultValue, suggestions }: Base & { defaultValue?: readonly string[] | null; suggestions?: readonly string[] }) {
+  const id = useId();
+  const error = useFieldError(name);
+  const h = hint ?? "Press Enter or a comma after each one.";
+  return (
+    <Shell id={id} label={label} hint={h} error={error} required={required}>
+      <TagInput id={id} name={name} defaultValue={defaultValue} suggestions={suggestions} aria-invalid={error ? true : undefined} aria-describedby={describedBy(id, h, error)} />
+    </Shell>
+  );
 }
 
 export function SelectField({
@@ -107,45 +194,34 @@ export function SelectField({
   required,
   defaultValue,
   options,
-}: Base & { defaultValue?: string | null; options: readonly { value: string; label: string }[] }) {
+  searchable,
+}: Base & { defaultValue?: string | null; options: readonly { value: string; label: string; hint?: string }[]; searchable?: boolean }) {
   const id = useId();
   const error = useFieldError(name);
   return (
     <Shell id={id} label={label} hint={hint} error={error} required={required}>
-      <select
+      <Select
         id={id}
-        className="input"
         name={name}
+        options={options}
         defaultValue={defaultValue ?? options[0]?.value}
+        searchable={searchable}
+        required={required}
+        aria-labelledby={searchable || options.length > 10 ? `${id}-label ${id}` : undefined}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, hint, error)}
-      >
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
+      />
     </Shell>
   );
 }
 
+/** On/off setting, drawn as a switch (still a checkbox to the form: submits "on"). */
 export function CheckboxField({ name, label, hint, defaultChecked }: Base & { defaultChecked?: boolean }) {
   const id = useId();
   const error = useFieldError(name);
   return (
-    <div>
-      <label className="a-check" htmlFor={id}>
-        <input id={id} type="checkbox" name={name} defaultChecked={defaultChecked} aria-describedby={describedBy(id, hint, error)} />
-        <span>
-          {label}
-          {hint ? (
-            <span id={`${id}-hint`} className="a-hint" style={{ display: "block" }}>
-              {hint}
-            </span>
-          ) : null}
-        </span>
-      </label>
+    <div className="a-toggle-field">
+      <Toggle id={id} name={name} label={label} hint={hint} defaultChecked={defaultChecked} aria-describedby={error ? `${id}-err` : undefined} />
       {error ? (
         <p id={`${id}-err`} className="a-err">
           {error}
