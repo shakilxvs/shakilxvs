@@ -3,6 +3,8 @@ import Link from "next/link";
 import { EmptyState, PageHead, StatusPill, fmtDate } from "@/components/admin/ui";
 import { requireAdmin } from "@/modules/admin/context";
 import { describeAction, entityHref, loadDashboard } from "@/modules/admin/dashboard";
+import { variantLabel } from "@/modules/shop/cart";
+import { lowStock, openOrderCount } from "@/modules/shop/admin";
 
 export const metadata: Metadata = { title: "Overview" };
 
@@ -14,7 +16,7 @@ function greeting(now: Date) {
 export default async function Page() {
   // Pages check again: layouts don't re-run on every client navigation.
   const { db } = await requireAdmin("/admin");
-  const d = await loadDashboard(db);
+  const [d, low, openOrders] = await Promise.all([loadDashboard(db), lowStock(db, 6), openOrderCount(db)]);
   const now = new Date();
   const today = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Dhaka" }).format(now);
   const rows = [
@@ -30,6 +32,40 @@ export default async function Page() {
           Open inbox
         </Link>
       </PageHead>
+
+      {low.length || openOrders ? (
+        <section className="a-card" aria-labelledby="shop-alert" style={{ marginBottom: 20 }}>
+          <div className="a-card-h">
+            <h2 id="shop-alert">Shop</h2>
+            <Link href="/admin/shop" className="a-hint">
+              Open shop
+            </Link>
+          </div>
+          {openOrders ? (
+            <p style={{ margin: "0 0 8px" }}>
+              <Link href="/admin/shop/orders">
+                {openOrders} {openOrders === 1 ? "order needs" : "orders need"} you
+              </Link>{" "}
+              (placed, confirmed or packed).
+            </p>
+          ) : null}
+          {low.length ? (
+            <p className="a-banner" data-tone="error" style={{ margin: 0 }}>
+              Low stock:{" "}
+              {low.map((r, i) => (
+                <span key={i}>
+                  {i ? ", " : ""}
+                  <Link href={`/admin/shop/products/${r.productId}`}>
+                    {r.name}
+                    {variantLabel(r) ? ` (${variantLabel(r)})` : ""}
+                  </Link>{" "}
+                  {r.stock === 0 ? "sold out" : `${r.stock} left`}
+                </span>
+              ))}
+            </p>
+          ) : null}
+        </section>
+      ) : null}
 
       <section className="a-card a-kp" aria-label="At a glance">
         <div>

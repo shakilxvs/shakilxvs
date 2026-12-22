@@ -16,6 +16,7 @@ import { jobToRow } from "@/modules/recruitment/repo";
 import { PRACTICES } from "@/modules/services/content";
 import { practiceToRow } from "@/modules/services/repo";
 import { seedSettings } from "@/modules/settings/defaults";
+import { seedShop } from "@/modules/shop/seed";
 
 export type SeedReport = Record<string, { inserted: number; total: number }>;
 
@@ -57,5 +58,6 @@ export async function seedContent(db: Db, opts: { force?: boolean } = {}): Promi
   report.people = await upsert(db, people, "handle", PEOPLE.map(personToRow), force);
   report.jobs = await upsert(db, jobs, "slug", JOBS.map((j, i) => jobToRow(j, i)), force);
   report.site_settings = await upsert(db, siteSettings, "id", [{ id: 1, ...seedSettings() }], force);
+  report.shop_products = await seedShop(db, { force });
   return report;
 }

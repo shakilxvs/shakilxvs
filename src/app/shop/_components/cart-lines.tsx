@@ -1,0 +1,57 @@
+"use client";
+
+import { useEffect, useState, useTransition } from "react";
+import { CldImage } from "@/components/ui/cld-image";
+import { priceCartAction, type PricedCartView } from "@/modules/shop/actions";
+import type { CartLine } from "@/modules/shop/cart";
+import { useCart, useHydrated, writeCart } from "./cart-store";
+
+export type CartPricing = { view: PricedCartView | null; closed: boolean; pending: boolean; notices: string[] };
+
+/**
+ * Prices the browser cart on the server whenever it changes, and writes back the corrected
+ * cart (sold-out lines dropped, quantities cut to stock) so the two never drift apart.
+ */
+export function usePricedCart(): CartPricing & { lines: CartLine[]; hydrated: boolean } {
+  const lines = useCart();
+  const hydrated = useHydrated();
+  const [view, setView] = useState<PricedCartView | null>(null);
+  const [closed, setClosed] = useState(false);
+  // What the server changed; kept after the corrected cart is priced again (which has no issues).
+  const [notices, setNotices] = useState<string[]>([]);
+  const [pending, start] = useTransition();
+  const key = JSON.stringify(lines);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    let live = true;
+    start(async () => {
+      const res = await priceCartAction(JSON.parse(key) as CartLine[]);
+      if (!live) return;
+      if ("closed" in res) {
+        setClosed(true);
+        return;
+      }
+      setView(res);
+      if (res.issues.length) setNotices(res.issues.map((i) => i.message));
+      const fixed = res.lines.map((l) => ({ variantId: l.variantId, qty: l.qty }));
+      if (JSON.stringify(fixed) !== key) writeCart(fixed);
+    });
+    return () => {
+      live = false;
+    };
+  }, [key, hydrated]);
+
+  return { lines, hydrated, view, closed, pending, notices };
+}
+
+export function LineThumb({ image, name }: { image: { path: string; alt: string; width: number; height: number } | null; name: string }) {
+  if (!image) {
+    return (
+      <span className="pastel" aria-hidden="true" style={{ display: "grid", placeItems: "center", width: 72, height: 90, borderRadius: 12, font: "700 22px/1 var(--font-display)" }}>
+        {name.slice(0, 1)}
+      </span>
+    );
+  }
+  return <CldImage path={image.path} alt="" width={72} height={90} crop="c_fill,ar_4:5,g_auto" style={{ borderRadius: 12, width: 72, height: 90, objectFit: "cover" }} />;
+}

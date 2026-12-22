@@ -82,6 +82,14 @@ export const ADMIN_NAV: AdminNavItem[] = [
     newHref: "/admin/jobs/new",
   },
   {
+    label: "Shop",
+    href: "/admin/shop",
+    icon: "M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2",
+    group: "Studio",
+    keywords: "store orders products drops stock cash on delivery",
+    newHref: "/admin/shop/products/new",
+  },
+  {
     label: "Media",
     href: "/admin/media",
     icon: "M3 5h18v14H3zM3 15l5-5 4 4 3-3 6 6M15.5 9.5h.01",

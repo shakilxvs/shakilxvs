@@ -76,6 +76,12 @@ export async function loadDashboard(db: Db) {
 export function describeAction(action: string): string {
   if (action === "role.grant") return "Granted the admin role";
   if (action === "role.revoke") return "Removed a role";
+  if (action === "shop.open") return "Opened the shop";
+  if (action === "shop.close") return "Closed the shop";
+  if (action === "shop.settings") return "Edited the shop settings";
+  if (action === "shop.sign") return "Signed a private upload";
+  if (action === "order.paid") return "Marked an order paid";
+  if (action === "order.export") return "Exported orders";
   const [entity = "", verb = ""] = action.split(".");
   const noun: Record<string, string> = {
     service: "service",
@@ -88,6 +94,9 @@ export function describeAction(action: string): string {
     media: "media item",
     settings: "site settings",
     auth: "sign-in",
+    product: "product",
+    drop: "Drop",
+    order: "order",
   };
   const verbs: Record<string, string> = {
     create: "Created",
@@ -121,6 +130,11 @@ export function entityHref(entity: string | null, id: string | null): string | n
     person: "/admin/people",
     job: "/admin/jobs",
     inquiry: "/admin/inquiries",
+    product: "/admin/shop/products",
+    drop: "/admin/shop/drops",
+    order: "/admin/shop/orders",
   };
+  if (entity === "shop") return "/admin/shop";
+  if (id === "-") return null;
   return base[entity] ? `${base[entity]}/${id}` : entity === "settings" ? "/admin/settings" : null;
 }

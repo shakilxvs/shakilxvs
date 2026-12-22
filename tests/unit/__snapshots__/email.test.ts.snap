@@ -537,6 +537,154 @@ shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.
 }
 `;
 
+exports[`email templates > shop-download-ready renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "Your download for SX-7K2P9QXA | shakilxvs shop",
+  "text": "shakilxvs
+
+
+Your download is ready
+
+Hi Ayesha, thanks for your order SX-7K2P9QXA. The links below work for 7 days. Need a fresh one later? Open your order and we'll send it again.
+
+Download Field Notes.pdf https://shakilxvs.com/api/shop/download/preview-token
+
+Field Notes.pdf: https://shakilxvs.com/api/shop/download/preview-token
+
+Your order: https://shop.shakilxvs.com/orders/SX-7K2P9QXA?t=preview
+
+You're getting this because you ordered a digital product in the shakilxvs shop.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
+exports[`email templates > shop-order-alert renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "New order SX-7K2P9QXA: ৳1,570",
+  "text": "shakilxvs
+
+
+New order SX-7K2P9QXA
+
+Studio Tee (M / Ink), Field Notes PDF
+
+From
+
+Ayesha Rahman
+
+Phone
+
+01700-000000
+
+Total
+
+৳1,570
+
+Payment
+
+Cash on Delivery
+
+Area
+
+Inside Dhaka
+
+Please call before delivery.
+
+Open the order https://shakilxvs.com/admin/shop/orders/00000000-0000-0000-0000-000000000000
+
+If the button doesn't work, paste this link into your browser: https://shakilxvs.com/admin/shop/orders/00000000-0000-0000-0000-000000000000
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
+exports[`email templates > shop-order-placed renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "Order SX-7K2P9QXA received | shakilxvs shop",
+  "text": "shakilxvs
+
+
+Thanks, Ayesha. Your order is in.
+
+We'll confirm it shortly. You pay in cash when it arrives: no card needed.
+
+Studio Tee (M / Ink)
+
+৳1,200
+
+Field Notes PDF
+
+৳300
+
+Order
+
+SX-7K2P9QXA
+
+Subtotal
+
+৳1,500
+
+Delivery
+
+৳70
+
+Total
+
+৳1,570
+
+Payment
+
+Cash on Delivery
+
+Ships to
+
+Inside Dhaka, 1–2 days
+
+Track your order https://shop.shakilxvs.com/orders/SX-7K2P9QXA?t=preview
+
+If the button doesn't work, paste this link into your browser: https://shop.shakilxvs.com/orders/SX-7K2P9QXA?t=preview
+
+----------------------------------------
+
+Questions about your order? Reply to this email and mention SX-7K2P9QXA.
+
+You're getting this because you placed an order in the shakilxvs shop.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
+exports[`email templates > shop-order-status renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "Shipped: order SX-7K2P9QXA | shakilxvs shop",
+  "text": "shakilxvs
+
+
+Shipped: order SX-7K2P9QXA
+
+Hi Ayesha, your order is on its way.
+
+Order
+
+SX-7K2P9QXA
+
+Status
+
+Shipped
+
+Track your order https://shop.shakilxvs.com/orders/SX-7K2P9QXA?t=preview
+
+If the button doesn't work, paste this link into your browser: https://shop.shakilxvs.com/orders/SX-7K2P9QXA?t=preview
+
+Questions? Reply to this email and mention SX-7K2P9QXA.
+
+You're getting this because you placed an order in the shakilxvs shop.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
 exports[`email templates > team-invite renders on-brand HTML and a plain-text version 1`] = `
 {
   "subject": "Shakil Ahmed invited you to join shakilxvs",

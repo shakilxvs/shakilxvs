@@ -6,6 +6,8 @@ import { listPersonHandles } from "@/modules/people";
 import { listProjects } from "@/modules/projects";
 import { listJobs } from "@/modules/recruitment";
 import { listPractices } from "@/modules/services";
+import { getShopEnabled, listShopDrops, listShopProducts } from "@/modules/shop/queries";
+import { shopUrl } from "@/modules/shop/urls";
 
 const STATIC: { path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] }[] = [
   { path: "/", priority: 1, changeFrequency: "weekly" },
@@ -24,14 +26,25 @@ const STATIC: { path: string; priority: number; changeFrequency: MetadataRoute.S
 /** Every indexable public URL. Samples and placeholders are left out. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
-  const [practices, projects, posts, log, handles, jobs] = await Promise.all([
+  const [practices, projects, posts, log, handles, jobs, shopOn, products, drops] = await Promise.all([
     listPractices(),
     listProjects(),
     listPosts(),
     listLogPosts({ includeSamples: false }),
     listPersonHandles(),
     listJobs(),
+    getShopEnabled(),
+    listShopProducts(),
+    listShopDrops(),
   ]);
+  // The shop is listed only while it is open; samples never are.
+  const shop = shopOn
+    ? [
+        { url: shopUrl("/"), priority: 0.6 },
+        ...drops.filter((d) => !d.sample).map((d) => ({ url: shopUrl(`/drops/${d.slug}`), priority: 0.5 })),
+        ...products.filter((p) => !p.sample).map((p) => ({ url: shopUrl(`/${p.slug}`), priority: 0.5 })),
+      ]
+    : [];
   return [
     ...STATIC.map((s) => ({ url: `${base}${s.path}`, priority: s.priority, changeFrequency: s.changeFrequency })),
     ...practices.map((p) => ({ url: `${base}/services/${p.slug}`, priority: 0.8 })),
@@ -40,5 +53,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...log.map((p) => ({ url: `${base}/log/${p.id}`, lastModified: p.postedAt, priority: 0.3 })),
     ...handles.map((h) => ({ url: `${base}/team/${h}`, priority: 0.5 })),
     ...jobs.filter((j) => !j.sample).map((j) => ({ url: `${base}/careers/${j.slug}`, lastModified: j.postedAt, priority: 0.6 })),
+    ...shop,
   ];
 }
