@@ -22,7 +22,13 @@ export function clean(template: string, copy: unknown): Record<string, string> {
   if (!defs || !copy || typeof copy !== "object") return {};
   const out: Record<string, string> = {};
   for (const [k, v] of Object.entries(copy as Record<string, unknown>)) {
-    if (Object.hasOwn(defs.copy, k) && typeof v === "string" && v.trim()) out[k] = v.slice(0, TEXT_MAX);
+    if (!Object.hasOwn(defs.copy, k) || typeof v !== "string") continue;
+    // A switch is stored only when off; anything else reads as on.
+    if (defs.copy[k]!.kind === "switch") {
+      if (v === "off") out[k] = "off";
+      continue;
+    }
+    if (v.trim()) out[k] = v.slice(0, TEXT_MAX);
   }
   return out;
 }
@@ -39,6 +45,10 @@ export async function saveEmailCopy(db: Db, template: TextTarget, values: Record
   const copy: Record<string, string> = {};
   for (const [k, entry] of Object.entries(defs.copy)) {
     const v = (values[k] ?? "").replace(/\r\n/g, "\n");
+    if (entry.kind === "switch") {
+      if (v.trim() === "off") copy[k] = "off";
+      continue;
+    }
     if (v.trim() && v.trim() !== entry.default.trim()) copy[k] = v.slice(0, TEXT_MAX);
   }
   if (!Object.keys(copy).length) {
