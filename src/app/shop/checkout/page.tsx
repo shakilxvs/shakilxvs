@@ -1,24 +1,29 @@
 import type { Metadata } from "next";
 import { siteUrl } from "@/lib/site-url";
-import { CLOSED_METADATA, shopMetadata } from "@/modules/shop/display";
+import { closedMetadata, shopMetadata } from "@/modules/shop/display";
 import { getShopEnabled } from "@/modules/shop/queries";
+import { getStrings } from "@/modules/site/site-queries";
+import { pick } from "@/modules/site/strings";
+import { CHECKOUT_KEYS } from "../_components/labels";
 import { OpeningSoon } from "../_components/opening-soon";
 import s from "../shop.module.css";
 import { CheckoutForm } from "./checkout-form";
 
 export async function generateMetadata(): Promise<Metadata> {
-  if (!(await getShopEnabled())) return CLOSED_METADATA;
-  return shopMetadata({ title: "Checkout", description: "Checkout at the shakilxvs shop.", path: "/checkout", noindex: true });
+  const t = await getStrings();
+  if (!(await getShopEnabled())) return closedMetadata(t);
+  return shopMetadata({ title: t["shop.checkout.title"], description: t["shop.checkout.meta_description"], path: "/checkout", noindex: true });
 }
 
 export default async function CheckoutPage() {
   if (!(await getShopEnabled())) return <OpeningSoon />;
+  const t = await getStrings();
   return (
     <section className={`w ${s.page}`} aria-labelledby="co-h">
       <h1 id="co-h" className={s.title}>
-        Checkout
+        {t["shop.checkout.title"]}
       </h1>
-      <CheckoutForm termsHref={`${siteUrl()}/terms`} />
+      <CheckoutForm termsHref={`${siteUrl()}/terms`} labels={pick(t, [...CHECKOUT_KEYS])} />
     </section>
   );
 }

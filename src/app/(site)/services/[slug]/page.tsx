@@ -30,7 +30,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const practice = await getPractice((await params).slug);
   if (!practice) return {};
-  return pageMetadata(withEntitySeo(practice.seo, { title: practice.name, description: practice.lead, path: `/services/${practice.slug}` }));
+  return pageMetadata(withEntitySeo(practice.seo, { title: practice.name, description: practice.lead, path: `/services/${practice.slug}`, fileImage: true }));
 }
 
 /** "Product Engineering" -> ["Product", "Engineering"]; "AI & Automation" -> ["AI", "& Automation"]. */

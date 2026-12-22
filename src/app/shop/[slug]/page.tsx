@@ -5,10 +5,13 @@ import { CldImage } from "@/components/ui/cld-image";
 import { markdownToBlocks } from "@/lib/markdown";
 import { cld } from "@/lib/cloudinary-loader";
 import { PostBody } from "@/app/(site)/insights/_components/post-body";
-import { CLOSED_METADATA, dropNumber, priceLabel, shopMetadata } from "@/modules/shop/display";
+import { closedMetadata, dropNumber, priceLabel, shopMetadata } from "@/modules/shop/display";
 import { formatMoney } from "@/modules/shop/money";
 import { getShopConfig, getShopEnabled, getShopProduct } from "@/modules/shop/queries";
+import { getStrings } from "@/modules/site/site-queries";
+import { fmt, pick } from "@/modules/site/strings";
 import { BuyBox } from "../_components/buy-box";
+import { BUY_BOX_KEYS } from "../_components/labels";
 import { OpeningSoon } from "../_components/opening-soon";
 import { ProductMedia } from "../_components/product-media";
 import { ShopLink } from "../_components/shop-link";
@@ -20,15 +23,16 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: PageProps<"/shop/[slug]">): Promise<Metadata> {
-  if (!(await getShopEnabled())) return CLOSED_METADATA;
+  const t = await getStrings();
+  if (!(await getShopEnabled())) return closedMetadata(t);
   const { slug } = await params;
   const p = await getShopProduct(slug);
-  if (!p) return { title: "Not found", robots: { index: false } };
+  if (!p) return { title: t["shop.meta.not_found"], robots: { index: false } };
   const img = p.media[0];
   return shopMetadata(
     withEntitySeo(p.seo, {
       title: p.name,
-      description: p.summary || `${p.name} by shakilxvs.`,
+      description: p.summary || fmt(t["shop.product.meta_description"], { name: p.name }),
       path: `/${p.slug}`,
       noindex: p.sample,
       image: img ? cld(img.path, "c_fill,w_1200,h_630,g_auto") : undefined,
@@ -39,19 +43,19 @@ export async function generateMetadata({ params }: PageProps<"/shop/[slug]">): P
 export default async function ProductPage({ params }: PageProps<"/shop/[slug]">) {
   if (!(await getShopEnabled())) return <OpeningSoon />;
   const { slug } = await params;
-  const [p, config] = await Promise.all([getShopProduct(slug), getShopConfig()]);
+  const [p, config, t] = await Promise.all([getShopProduct(slug), getShopConfig(), getStrings()]);
   if (!p) notFound();
   const sale = p.compareAt && p.compareAt > p.price;
   const blocks = markdownToBlocks(p.description);
 
   return (
     <article className={`w ${s.product}`}>
-      <nav aria-label="Breadcrumb" className={s.crumbs}>
-        <ShopLink href="/shop">Shop</ShopLink>
+      <nav aria-label={t["shop.crumbs_aria"]} className={s.crumbs}>
+        <ShopLink href="/shop">{t["shop.crumbs.shop"]}</ShopLink>
         {p.drop ? (
           <>
             <span aria-hidden="true">/</span>
-            <ShopLink href={`/shop/drops/${p.drop.slug}`}>{dropNumber(p.drop.number)}</ShopLink>
+            <ShopLink href={`/shop/drops/${p.drop.slug}`}>{dropNumber(p.drop.number, t)}</ShopLink>
           </>
         ) : null}
       </nav>
@@ -62,7 +66,7 @@ export default async function ProductPage({ params }: PageProps<"/shop/[slug]">)
             <div key={m.path} className={s.media}>
               <CldImage
                 path={m.path}
-                alt={m.alt || `${p.name}, photo ${i + 2}`}
+                alt={m.alt || fmt(t["shop.media.photo_n"], { name: p.name, n: i + 2 })}
                 width={m.width}
                 height={m.height}
                 crop="c_fill,ar_4:5,g_auto"
@@ -73,30 +77,28 @@ export default async function ProductPage({ params }: PageProps<"/shop/[slug]">)
         </div>
         <div className={s.info}>
           <div className={s.infoHead}>
-            {p.sample ? <span className="tag">Sample</span> : null}
+            {p.sample ? <span className="tag">{t["shop.sample"]}</span> : null}
             <h1 className={s.productName}>{p.name}</h1>
             <p className={s.productPrice}>
               {sale ? (
                 <del className={s.was}>
-                  <span className="sr-only">Was </span>
+                  <span className="sr-only">{t["shop.product.was"]} </span>
                   {formatMoney(p.compareAt!, config.currency)}
                 </del>
               ) : null}
-              {sale ? <span className="sr-only">Now </span> : null}
-              {priceLabel(p, config.currency)}
+              {sale ? <span className="sr-only">{t["shop.product.now"]} </span> : null}
+              {priceLabel(p, config.currency, t)}
             </p>
             {p.summary ? <p className="lead">{p.summary}</p> : null}
           </div>
-          <BuyBox variants={p.variants} digital={p.type === "digital"} productName={p.name} />
+          <BuyBox variants={p.variants} digital={p.type === "digital"} productName={p.name} labels={pick(t, [...BUY_BOX_KEYS])} />
           {blocks.length ? (
             <div className={s.prose}>
               <PostBody blocks={blocks} />
             </div>
           ) : null}
           <p className={s.terms}>
-            {p.type === "digital"
-              ? "Free files arrive by email right away. Paid files arrive once payment is confirmed."
-              : "Cash on delivery. We call or message to confirm before we ship."}
+            {p.type === "digital" ? t["shop.product.terms_digital"] : t["shop.product.terms_physical"]}
           </p>
         </div>
       </div>

@@ -60,8 +60,8 @@ export function NewsletterForm({ labels = DEFAULT_LABELS }: { labels?: Newslette
           {pending ? labels.sending : labels.submit}
         </button>
       </div>
-      <label className="flex items-start gap-2.5 text-sm text-on-deep2">
-        <input type="checkbox" name="consent" value="on" required className="mt-0.5 size-[18px] flex-none accent-[var(--lilac)]" />
+      <label className="flex min-h-[44px] cursor-pointer items-start gap-3 py-1 text-sm text-on-deep2">
+        <input type="checkbox" name="consent" value="on" required className="mt-px size-5 flex-none cursor-pointer accent-[var(--lilac)]" />
         <span>
           {labels.consent}{" "}
           <Link href="/privacy" className="text-on-deep2! underline">

@@ -244,3 +244,12 @@
     display: none !important;
   }
 }
+
+/* "How it works" on /pay: Tailwind's reset drops list markers, so the steps lost their numbers. */
+.grid > .card > ol {
+  list-style: decimal;
+}
+.grid > .card > ol li::marker {
+  color: var(--accent);
+  font-weight: 700;
+}

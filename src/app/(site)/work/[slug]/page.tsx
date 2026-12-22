@@ -31,7 +31,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const project = await getProject((await params).slug);
   if (!project) return {};
-  return pageMetadata(withEntitySeo(project.seo, { title: project.title, description: project.summary, path: `/work/${project.slug}`, type: "article" as const }));
+  return pageMetadata(withEntitySeo(project.seo, { title: project.title, description: project.summary, path: `/work/${project.slug}`, type: "article" as const, fileImage: true }));
 }
 
 function hostOf(url: string | null, fallback: string) {
@@ -94,7 +94,7 @@ export default async function CaseStudyPage({ params }: Props) {
             <span className="tag">{project.industry}</span>
             {project.draft ? <DraftTag>Draft, awaiting owner copy</DraftTag> : null}
           </div>
-          <h1 id="cs-h" className="h1" style={{ fontSize: "clamp(44px, 7.4vw, 108px)", maxWidth: "13ch" }}>
+          <h1 id="cs-h" className="h1" style={{ fontSize: "clamp(38px, 7.4vw, 108px)", maxWidth: "13ch" }}>
             <span className="lnw">
               <span className="ln">{project.title}</span>
             </span>

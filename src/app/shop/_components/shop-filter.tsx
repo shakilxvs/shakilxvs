@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { STRING_DEFS } from "@/modules/site/strings";
 
 const EVENT = "shopfilter";
 
@@ -20,7 +21,18 @@ export type ShopFilterGroup = { param: string; label: string; options: { value: 
  * a card shows when it matches every chosen value. The choice lives in the URL so it can be
  * shared. Without JS every product stays visible.
  */
-export function ShopFilter({ groups, target, empty }: { groups: ShopFilterGroup[]; target: string; empty: string }) {
+export function ShopFilter({
+  groups,
+  target,
+  empty,
+  allLabel = STRING_DEFS["shop.filter.all"].default,
+}: {
+  groups: ShopFilterGroup[];
+  target: string;
+  empty: string;
+  /** The "All" choice (Admin → Texts). */
+  allLabel?: string;
+}) {
   const read = useCallback(() => {
     const q = new URLSearchParams(window.location.search);
     return groups
@@ -64,7 +76,7 @@ export function ShopFilter({ groups, target, empty }: { groups: ShopFilterGroup[
         g.options.length > 1 ? (
           <div key={g.param} className="seg" role="group" aria-label={g.label}>
             <button type="button" className="sg" aria-pressed={chosen.get(g.param) === "all"} onClick={() => pick(g.param, "all")}>
-              All
+              {allLabel}
             </button>
             {g.options.map((o) => (
               <button key={o.value} type="button" className="sg" aria-pressed={chosen.get(g.param) === o.value} onClick={() => pick(g.param, o.value)}>

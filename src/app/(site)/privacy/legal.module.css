@@ -32,6 +32,15 @@
 }
 .prose ul {
   padding-left: 22px;
+  list-style: disc;
+}
+.prose ol {
+  margin: 0 0 16px;
+  padding-left: 22px;
+  list-style: decimal;
+}
+.prose li::marker {
+  color: var(--accent);
 }
 .prose li + li {
   margin-top: 8px;

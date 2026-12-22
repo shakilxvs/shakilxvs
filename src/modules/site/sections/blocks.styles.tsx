@@ -5,7 +5,7 @@
  */
 const CSS = {
   title: ".cms-title{margin:0 0 28px}",
-  prose: ".cms-prose{max-width:68ch;font-size:18px}.cms-wide{max-width:none}.cms-prose h2{font:700 clamp(28px, 3vw, 40px) / 1.1 var(--font-display);letter-spacing:-0.03em;margin:1.6em 0 0.5em}.cms-prose h3{font:700 22px/1.25 var(--font-display);margin:1.4em 0 0.4em}.cms-prose :first-child{margin-top:0}.cms-prose blockquote{margin:1.4em 0;padding-left:20px;border-left:3px solid var(--accent);color:var(--ink2)}",
+  prose: ".cms-prose{max-width:68ch;font-size:18px}.cms-wide{max-width:none}.cms-prose h2{font:700 clamp(28px, 3vw, 40px) / 1.1 var(--font-display);letter-spacing:-0.03em;margin:1.6em 0 0.5em}.cms-prose h3{font:700 22px/1.25 var(--font-display);margin:1.4em 0 0.4em}.cms-prose :first-child{margin-top:0}.cms-prose blockquote{margin:1.4em 0;padding-left:20px;border-left:3px solid var(--accent);color:var(--ink2)}.cms-prose ul,.cms-prose ol{margin:0 0 1em;padding-left:22px}.cms-prose ul{list-style:disc}.cms-prose ol{list-style:decimal}.cms-prose li+li{margin-top:8px}.cms-prose li::marker{color:var(--accent)}",
   img: ".cms-img{width:100%;height:auto;display:block;border-radius:var(--r3)}",
   split: ".cms-split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px, 5vw, 72px);align-items:center}.cms-split[data-side=\"right\"] > :first-child{order:2}@media (max-width:760px){.cms-split{grid-template-columns:1fr}.cms-split[data-side=\"right\"] > :first-child{order:0}}",
   grid: ".cms-grid{display:grid;grid-template-columns:repeat(var(--cols, 3), 1fr);gap:16px;list-style:none;margin:0;padding:0}.cms-grid figure{margin:0}.cms-grid figcaption{margin-top:8px;font-size:15px;color:var(--ink2)}@media (max-width:760px){.cms-grid{grid-template-columns:repeat(2, 1fr)}}",
