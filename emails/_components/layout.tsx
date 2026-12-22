@@ -26,6 +26,12 @@ export const LAYOUT_COPY = defineCopy({
   privacy: { label: "Privacy link", default: "Privacy" },
   raw_link: { label: "Under a button", default: "If the button doesn't work, paste this link into your browser:" },
   footer_extra: { label: "Extra footer line", default: "", hint: "Shown in every email, above the company name. Empty = none.", multiline: true },
+  // Footer lines from Settings and Site → Contact. Off hides the line in emails only, never on the website.
+  show_tagline: { label: "Tagline", default: "on", kind: "switch", hint: "The line after the company name." },
+  show_address: { label: "Address", default: "on", kind: "switch", hint: "City, country and address lines." },
+  show_email: { label: "Contact email", default: "on", kind: "switch" },
+  show_phone: { label: "Phone", default: "on", kind: "switch" },
+  show_socials: { label: "Social links", default: "on", kind: "switch" },
 });
 
 const layoutText = () => copyFor("_layout", LAYOUT_COPY);

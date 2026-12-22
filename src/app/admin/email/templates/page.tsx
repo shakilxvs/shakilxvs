@@ -46,7 +46,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/email/tem
   const text = templateText(target);
   const own: Record<string, string> = text ? ((await loadEmailCopy().catch((): Record<string, Record<string, string>> => ({})))[target] ?? {}) : {};
   const fields: TextFieldDef[] = text
-    ? Object.entries(text.copy).map(([key, e]) => ({ key, label: e.label, hint: e.hint, multiline: e.multiline, def: e.default, value: own[key] ?? e.default }))
+    ? Object.entries(text.copy).map(([key, e]) => ({ key, label: e.label, hint: e.hint, multiline: e.multiline, kind: e.kind, def: e.default, value: own[key] ?? e.default }))
     : [];
   const scheme = one(sp.scheme) === "dark" ? "dark" : "light";
   const device = one(sp.device) === "mobile" ? "mobile" : "desktop";

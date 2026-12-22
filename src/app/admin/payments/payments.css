@@ -149,7 +149,9 @@
     color: var(--ink3);
     font-size: 13px;
   }
+  /* Tailwind's reset zeroes the UA margin that centres a modal dialog: put it back. */
   .p-dialog {
+    margin: auto;
     max-width: 460px;
     width: calc(100% - 32px);
     padding: 28px;
