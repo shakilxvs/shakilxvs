@@ -1,12 +1,10 @@
-import { expect as base, test, type Page } from "@playwright/test";
+import { expect as base, test } from "@playwright/test";
 import { openEditor, publish } from "./support/editor";
 
 // The Studio build tag is edited per project, and the /payment drawing is a choice under Texts.
 // Runs in the "cms" project (after the public specs): it publishes a site-wide text, then puts it back.
 const expect = base.configure({ timeout: 20_000 });
 test.describe.configure({ timeout: 120_000 });
-
-const banner = (page: Page) => page.locator(".a-banner");
 
 test("a project without a client: the tag is reworded, hidden, and never shown once a client is set", async ({ page, browser }) => {
   page.on("dialog", (d) => d.accept());
@@ -16,8 +14,12 @@ test("a project without a client: the tag is reworded, hidden, and never shown o
   await page.getByRole("textbox", { name: "Title", exact: true }).fill(`Tag check ${stamp}`);
   await page.getByRole("textbox", { name: "Slug", exact: true }).fill(slug);
   await page.getByRole("button", { name: "Publish" }).click();
-  await expect(banner(page).filter({ hasText: /Published/ })).toBeVisible();
+  // A new item moves to its own edit page; start from a fresh load of it so no edit races the remount.
+  await expect(page).toHaveURL(/\/admin\/projects\/[0-9a-f-]{36}$/);
   const editor = new URL(page.url()).pathname;
+  await page.waitForLoadState("networkidle");
+  await page.goto(editor);
+  await expect(page.getByRole("textbox", { name: "Title", exact: true })).toHaveValue(`Tag check ${stamp}`);
 
   const visitor = await (await browser.newContext()).newPage();
   const tagOnPage = async (want: string | null) => {
@@ -29,33 +31,51 @@ test("a project without a client: the tag is reworded, hidden, and never shown o
   };
   await tagOnPage("Studio build");
 
+  // Waits for the save itself, then reloads: the form remounts after a save (and can wipe an edit
+  // typed during that), so each step starts from a fresh load of what was saved.
+  const save = async ({ reload = true } = {}) => {
+    const done = page.waitForResponse((r) => r.request().method() === "POST" && new URL(r.url()).pathname === editor);
+    await page.getByRole("button", { name: "Save and update site" }).click();
+    expect((await done).ok()).toBe(true);
+    if (reload) {
+      await page.waitForLoadState("networkidle");
+      await page.goto(editor);
+    }
+  };
+
   // Reworded.
   await page.getByRole("textbox", { name: "Tag when there is no client" }).fill("Own product");
-  await page.getByRole("button", { name: "Save and update site" }).click();
-  await expect(banner(page).filter({ hasText: /Saved|updated/ })).toBeVisible();
+  await save();
   await tagOnPage("Own product");
 
   // Sample or concept wording is refused.
   await page.getByRole("textbox", { name: "Tag when there is no client" }).fill("Concept");
-  await page.getByRole("button", { name: "Save and update site" }).click();
+  await save({ reload: false });
   await expect(page.getByText(/never shows sample or concept marks/)).toBeVisible();
   await page.goto(editor);
 
+  await expect(page.getByRole("textbox", { name: "Tag when there is no client" })).toHaveValue("Own product");
+
   // Hidden.
   await page.getByRole("checkbox", { name: "Show the tag" }).uncheck();
-  await page.getByRole("button", { name: "Save and update site" }).click();
-  await expect(banner(page).filter({ hasText: /Saved|updated/ })).toBeVisible();
+  await save();
   await tagOnPage(null);
 
   // Shown again, but a client is set: client work never carries it.
+  await page.goto(editor);
+  await expect(page.getByRole("checkbox", { name: "Show the tag" })).not.toBeChecked();
   await page.getByRole("checkbox", { name: "Show the tag" }).check();
   await page.getByRole("textbox", { name: "Client", exact: true }).fill("Acme Dental");
-  await page.getByRole("button", { name: "Save and update site" }).click();
-  await expect(banner(page).filter({ hasText: /Saved|updated/ })).toBeVisible();
+  await save();
+  await page.goto(editor);
+  await expect(page.getByRole("textbox", { name: "Client", exact: true })).toHaveValue("Acme Dental");
+  await expect(page.getByRole("checkbox", { name: "Show the tag" })).toBeChecked();
   await tagOnPage(null);
 
   await visitor.context().close();
+  // A published item is archived before it can be deleted.
   await page.goto(editor);
+  await page.getByRole("button", { name: "Archive" }).click();
   await page.getByRole("button", { name: "Delete permanently" }).click();
   await expect(page).toHaveURL(/\/admin\/projects\?deleted=1$/);
 });
