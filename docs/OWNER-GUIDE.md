@@ -268,4 +268,4 @@ Accounts and services (your developer can help):
 - [ ] **Resend webhook secret**: add the webhook in Resend and put its secret in Vercel. Until then, email status stays at "sent".
 - [ ] **Google Search Console**: add shakilxvs.com and submit the sitemap.
 - [ ] **Turnstile** (optional): the forms are already protected by Vercel BotID.
-- [ ] **XVSTask on Render (`taskxvs`)**: you now manage tasks in another app. Its data is kept safely in this site's database (no screen shows it). You may **suspend** XVSTask when you're done with it. **Never delete it.**
+- [ ] **XVSTask on Render (`taskxvs`)**: you now manage tasks in another app. Your spreadsheet export has all its data, and XVSTask's own database still holds it; this site no longer does. You may **suspend** XVSTask when you're done with it. **Never delete it.**
