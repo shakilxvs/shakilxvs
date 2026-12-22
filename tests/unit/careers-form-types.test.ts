@@ -187,7 +187,7 @@ describe("saving the new kinds from the builder", () => {
   });
 });
 
-describe("migration 0028", () => {
+describe("migration 0029", () => {
   const made = createPgliteDb();
   beforeAll(async () => {
     await migratePglite(made.client);

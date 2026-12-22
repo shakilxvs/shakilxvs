@@ -261,7 +261,6 @@ export const STRING_DEFS = {
   "case.code": { group: "Case study", default: "View the code" },
   "case.new_tab": { group: "Case study", default: "(opens in a new tab)", hint: "Read by screen readers after outside links." },
   "case.client": { group: "Case study", default: "Client" },
-  "case.concept_client": { group: "Case study", default: "Studio concept", hint: "Shown as the client of a studio concept." },
   "case.industry": { group: "Case study", default: "Industry" },
   "case.practice": { group: "Case study", default: "Practice" },
   "case.role": { group: "Case study", default: "Role" },
