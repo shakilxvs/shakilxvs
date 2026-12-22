@@ -7,7 +7,8 @@ import { getDb } from "@/lib/db";
 import { SITE } from "@/lib/site";
 import { accessCookieName, hasAccess } from "@/modules/payments/access";
 import { dhakaDay, fmtDay } from "@/lib/format";
-import { fillMethodText, methodsFor } from "@/modules/payments/methods";
+import { methodsFor } from "@/modules/payments/methods";
+import { toPublicMethod } from "@/modules/payments/payment-page";
 import { amountDue, formatMinor, formatMoney, formatPercent, formatQuantity } from "@/modules/payments/money";
 import { getPaymentMethods, getPublicInvoice } from "@/modules/payments/queries";
 import { isInvoiceRef } from "@/modules/payments/ref";
@@ -104,15 +105,13 @@ export default async function PayPage({ params }: { params: Promise<{ ref: strin
   const money = (n: number) => formatMoney(n, inv.currency);
   const vars = { ref: inv.number, amount: money(due), currency: inv.currency };
   const configured = methodsFor(await getPaymentMethods(db), inv.currency);
-  const methods: ShownMethod[] = configured.map((m) => ({
-    key: m.key,
-    label: m.label,
-    steps: m.steps.map((t) => fillMethodText(t, vars)),
-    fields: [...m.fields, { label: t["pay.how.reference_field"], value: inv.number }],
-    note: fillMethodText(m.note, vars),
-    warning: m.warning,
-    txLabel: m.txLabel,
-  }));
+  const methods: ShownMethod[] = configured.map((m) => {
+    const shown = toPublicMethod(m, vars);
+    // The reference goes last; under its own heading when the details are grouped.
+    const grouped = shown.fields.some((f) => f.group);
+    const ref = { label: t["pay.how.reference_field"], value: inv.number, ...(grouped ? { group: t["pay.how.reference_field"] } : {}) };
+    return { ...shown, fields: [...shown.fields, ref] };
+  });
   const pending = pub.submissions.filter((x) => x.status === "pending");
   const latest = pub.submissions[0];
   const rejected = latest?.status === "rejected" ? latest : null;

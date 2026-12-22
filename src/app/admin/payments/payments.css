@@ -216,6 +216,61 @@
   .p-method + .p-method {
     margin-top: 14px;
   }
+  .p-method-sum {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    cursor: pointer;
+    list-style: none;
+  }
+  .p-method-sum::-webkit-details-marker {
+    display: none;
+  }
+  .p-method-sum::after {
+    content: "";
+    margin-left: auto;
+    width: 9px;
+    height: 9px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    opacity: 0.6;
+  }
+  .p-method[open] > .p-method-sum::after {
+    transform: rotate(-135deg);
+  }
+  .p-thumb {
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-width: 36px;
+    max-width: 72px;
+    padding: 0 5px;
+    height: 36px;
+    flex: none;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px var(--line);
+    overflow: hidden;
+  }
+  .p-thumb img {
+    max-width: 60px;
+    max-height: 24px;
+    object-fit: contain;
+  }
+  .p-archived {
+    list-style: none;
+    margin: 0;
+    display: grid;
+    gap: 12px;
+  }
+  .p-archived li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
   /* The invoice as a document: used by the print view. */
   .p-doc {
     max-width: 860px;

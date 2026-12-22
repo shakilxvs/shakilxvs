@@ -422,14 +422,22 @@ export type PaymentMethodConfig = {
   enabled: boolean;
   /** Steps shown to the client, in order. `{ref}` and `{amount}` are filled in. */
   steps: string[];
-  /** Copyable details (account name, number, SWIFT...). */
-  fields: { label: string; value: string }[];
+  /** Copyable details (account name, number, SWIFT...). `group` starts a sub-heading ("Bank info"). */
+  fields: { label: string; value: string; group?: string }[];
   /** Short note under the steps (fees, timing). */
   note: string;
   /** What to call the transaction ID on the proof form, e.g. "Wise transfer ID". */
   txLabel: string;
   /** A warning shown in its own box (e.g. "check the network"). */
   warning: string;
+  /** Logo beside the name: a res.cloudinary.com URL or a built-in /pay-icons/<slug>.svg. */
+  logoUrl?: string;
+  /** QR code image (wallet address, bKash QR): a res.cloudinary.com URL. */
+  qrUrl?: string;
+  /** "Pay now" link for hosted checkouts (PayPal.me, a Wise or Payoneer request). https only. */
+  link?: string;
+  /** Archived: kept (old proofs still name it) but shown nowhere until restored. */
+  archived?: boolean;
 };
 
 export const siteSettings = pgTable(
