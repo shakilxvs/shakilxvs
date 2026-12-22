@@ -14,6 +14,7 @@ export const ROUTE_SLUGS = [
   "contact",
   "forgot-password",
   "hub",
+  "identity",
   "insights",
   "join",
   "log",

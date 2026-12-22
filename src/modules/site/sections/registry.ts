@@ -4,6 +4,7 @@ import * as about from "./about.defs";
 import * as careers from "./careers.defs";
 import * as contact from "./contact.defs";
 import * as home from "./home.defs";
+import * as identity from "./identity.defs";
 import * as insights from "./insights.defs";
 import * as legal from "./legal.defs";
 import * as log from "./log.defs";
@@ -17,7 +18,7 @@ import * as work from "./work.defs";
  * Every section type and every built-in page. Pure data (no React), so the admin editor can
  * import it. Renderers are in ./render (server-only).
  */
-const GROUPS = [home, services, work, about, team, careers, insights, log, contact, legal, shop];
+const GROUPS = [home, services, work, about, team, careers, insights, log, contact, legal, shop, identity];
 
 export const SECTION_DEFS: readonly SectionDef[] = [...blockDefs, ...socialDefs, ...GROUPS.flatMap((g) => g.defs as SectionDef[])] as SectionDef[];
 

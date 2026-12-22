@@ -1,0 +1,53 @@
+/* /identity: the studio's facts as a plain two-column list. */
+
+.facts {
+  max-width: 880px;
+  margin: 0;
+  padding-bottom: clamp(88px, 10vw, 150px);
+  border-top: 1px solid var(--line);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(140px, 220px) 1fr;
+  gap: 8px 32px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.row dt {
+  color: var(--ink3);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.row dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.row a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 640px) {
+  .row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}

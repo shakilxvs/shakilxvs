@@ -45,6 +45,7 @@ export async function GET() {
     "",
     "## Studio",
     `- [About](${base}/about): who we are and how we work`,
+    `- [Identity](${base}/identity): the studio's facts in one list: name, founder, location, services, contact and official profiles`,
     `- [Team](${base}/team): the people behind ${SITE.name}`,
     `- [Careers](${base}/careers): open roles and general applications`,
     `- [LogBook](${base}/log): ${SITE.founder.name}'s photos, clips, notes and voice memos`,

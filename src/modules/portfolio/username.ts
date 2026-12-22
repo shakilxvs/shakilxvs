@@ -10,7 +10,7 @@ export const RESERVED_USERNAMES: ReadonlySet<string> = new Set([
   "admin", "api", "app", "apps", "hub", "portal", "dais", "status", "blog", "help", "support", "docs",
   "dev", "staging", "stage", "preview", "next", "test", "demo", "beta", "alpha", "sandbox", "local", "localhost",
   // studio areas and routes
-  "team", "careers", "jobs", "work", "projects", "insights", "log", "about", "contact", "pay", "invoice",
+  "team", "careers", "jobs", "work", "projects", "insights", "log", "about", "identity", "contact", "pay", "invoice",
   "invoices", "services", "account", "accounts", "join", "login", "signin", "sign-in", "signup", "sign-up",
   "auth", "oauth", "sso", "id", "me", "you", "my", "dashboard", "console", "panel", "settings",
   "static", "assets", "cdn", "media", "img", "images", "files", "file", "download", "downloads", "upload",

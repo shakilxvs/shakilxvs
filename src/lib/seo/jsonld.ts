@@ -11,26 +11,42 @@ export const FOUNDER_ID = () => `${siteUrl()}/#founder`;
 export type OfferedService = { slug: string; name: string; description: string };
 
 /**
+ * Studio facts as edited in admin (/identity, Settings, Site → Contact). Empty = the value in
+ * src/lib/site.ts.
+ */
+export type OrgFacts = { name?: string; handle?: string; description?: string; email?: string; telephone?: string; city?: string; country?: string };
+
+/**
  * The studio: an Organization that is also a ProfessionalService (one node, one @id), serving
  * clients worldwide. `sameAs`: the profile links, from getSocialProfiles() (Settings); default:
  * SITE.socials. `services` (the published practices) become its offer catalogue. No prices,
- * ratings, reviews or phone numbers: only what the site itself states.
+ * ratings or reviews, and a phone number only when Site → Contact shows one: only what the site itself states.
  */
 export function organizationLd(
   sameAs: readonly string[] = SITE.socials.map((s) => s.href),
   services: readonly OfferedService[] = [],
+  facts: OrgFacts = {},
 ): Json {
+  const city = facts.city || SITE.location.city;
+  const country = facts.country || SITE.location.country;
   return {
     "@context": "https://schema.org",
     "@type": ["Organization", "ProfessionalService"],
     "@id": ORG_ID(),
-    name: SITE.name,
+    name: facts.name || SITE.name,
+    ...(facts.handle ? { alternateName: facts.handle } : {}),
     url: siteUrl(),
     logo: abs("/icons/icon-512.png"),
     image: abs("/icons/icon-512.png"),
-    email: SITE.email,
-    description: SITE.description,
-    address: { "@type": "PostalAddress", addressLocality: SITE.location.city, addressCountry: SITE.location.countryCode },
+    email: facts.email || SITE.email,
+    ...(facts.telephone ? { telephone: facts.telephone } : {}),
+    description: facts.description || SITE.description,
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: city,
+      // The ISO code for the studio's own country; any other country is given by name.
+      addressCountry: country === SITE.location.country ? SITE.location.countryCode : country,
+    },
     areaServed: { "@type": "Place", name: "Worldwide" },
     founder: { "@id": FOUNDER_ID() },
     sameAs: [...sameAs],
