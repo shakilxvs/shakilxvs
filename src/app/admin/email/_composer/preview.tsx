@@ -64,7 +64,7 @@ export function PreviewPane({
   }, [watch, scheme, device]);
 
   return (
-    <section className="ec-prev" aria-label="Preview">
+    <section className="ec-prev" aria-label="Live preview">
       <div className="ec-prev-h">
         <h2>Preview</h2>
         <div className="ec-prev-ctl">

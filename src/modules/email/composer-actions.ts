@@ -200,7 +200,8 @@ export async function cancelScheduledAction(_prev: ActionState, fd: FormData): P
   await markCancelled(ctx.db, id);
   await auditAdmin(ctx, "email.schedule.cancel", "email_composition", id);
   refresh();
-  return ok("Cancelled. It won't be sent.");
+  // The row leaves the Scheduled list, taking its form's message with it: say it on the page.
+  redirect("/admin/email/compose?cancelled=1");
 }
 
 // ---------------------------------------------------------------- saved templates

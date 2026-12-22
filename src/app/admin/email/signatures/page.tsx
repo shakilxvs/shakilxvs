@@ -3,7 +3,8 @@ import Link from "next/link";
 import { requireAdmin } from "@/modules/admin/context";
 import { listSignatures } from "@/modules/email/composer";
 import { DefaultSignatureForm, DeleteSignatureForm } from "../_composer/row-forms";
-import { EMPTY_SIGNATURE, SignatureEditor, type SignatureValues } from "../_composer/signature-editor";
+import { SignatureEditor } from "../_composer/signature-editor";
+import { EMPTY_SIGNATURE, type SignatureValues } from "../_composer/signature-values";
 
 export const metadata: Metadata = { title: "Signatures" };
 

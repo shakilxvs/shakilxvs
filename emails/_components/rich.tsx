@@ -1,4 +1,4 @@
-import { Button, Column, Hr, Img, Link, Row, Section, Text } from "@react-email/components";
+import { Button, Column, Heading, Hr, Img, Link, Row, Section, Text } from "@react-email/components";
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import type { Align, Block, Run } from "../../src/modules/email/rich";
 import { brand } from "./brand";
@@ -65,15 +65,15 @@ export function RichBody({ blocks }: { blocks: Block[] }) {
             );
           case "h2":
             return (
-              <Text key={n} className="sx-ink" style={{ ...textStyle, ...alignOf(b.align), margin: "8px 0 12px", fontSize: "21px", lineHeight: "28px", fontWeight: 700, letterSpacing: "-0.01em" }}>
+              <Heading key={n} as="h2" className="sx-ink" style={{ ...textStyle, ...alignOf(b.align), margin: "8px 0 12px", fontSize: "21px", lineHeight: "28px", fontWeight: 700, letterSpacing: "-0.01em" }}>
                 {runs(b.runs)}
-              </Text>
+              </Heading>
             );
           case "h3":
             return (
-              <Text key={n} className="sx-ink" style={{ ...textStyle, ...alignOf(b.align), margin: "4px 0 10px", fontSize: "17px", lineHeight: "24px", fontWeight: 700 }}>
+              <Heading key={n} as="h3" className="sx-ink" style={{ ...textStyle, ...alignOf(b.align), margin: "4px 0 10px", fontSize: "17px", lineHeight: "24px", fontWeight: 700 }}>
                 {runs(b.runs)}
-              </Text>
+              </Heading>
             );
           case "quote":
             return (

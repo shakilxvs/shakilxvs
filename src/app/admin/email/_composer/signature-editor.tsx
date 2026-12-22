@@ -6,39 +6,9 @@ import { MediaPicker } from "@/components/admin/media-picker";
 import { previewSignature, saveSignatureAction } from "@/modules/email/composer-actions";
 import { isLibraryImage } from "@/modules/email/rich";
 import { PreviewPane } from "./preview";
+import type { SignatureValues } from "./signature-values";
 
-type LinkRow = { label: string; href: string };
-export type SignatureValues = {
-  id: string;
-  label: string;
-  fullName: string;
-  title: string;
-  company: string;
-  imageUrl: string;
-  imageShape: "round" | "square";
-  phone: string;
-  email: string;
-  website: string;
-  links: LinkRow[];
-  socials: LinkRow[];
-  isDefault: boolean;
-};
-
-export const EMPTY_SIGNATURE: SignatureValues = {
-  id: "",
-  label: "",
-  fullName: "",
-  title: "",
-  company: "shakilxvs",
-  imageUrl: "",
-  imageShape: "round",
-  phone: "",
-  email: "",
-  website: "",
-  links: [],
-  socials: [],
-  isDefault: false,
-};
+type LinkRow = SignatureValues["links"][number];
 
 /** Signature form with a live preview of a short letter signed with it. */
 export function SignatureEditor({ initial }: { initial: SignatureValues }) {

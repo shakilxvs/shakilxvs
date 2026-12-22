@@ -82,9 +82,11 @@ export default async function Page({ searchParams }: PageProps<"/admin/email/com
       ? `Scheduled for ${fmtDate(scheduledAt, true)}. You can cancel it below until then.`
       : one(sp.deleted)
         ? "Draft deleted."
-        : draftId && !draft
-          ? "That draft was sent, scheduled or deleted."
-          : "";
+        : one(sp.cancelled)
+          ? "Cancelled. It won't be sent."
+          : draftId && !draft
+            ? "That draft was sent, scheduled or deleted."
+            : "";
 
   return (
     <>
@@ -111,7 +113,14 @@ export default async function Page({ searchParams }: PageProps<"/admin/email/com
         key={`${draftId}|${templateId}|${sent}|${scheduledAt}`}
         contacts={contacts}
         signatures={signatures.map((s) => ({ id: s.id, label: s.label, isDefault: s.isDefault }))}
-        templates={templates.map((t) => ({ id: t.id, name: t.name, subject: t.subject, preheader: t.preheader, body: blocks(t.body), signatureId: t.signatureId }))}
+        templates={templates.map((t) => ({
+          id: t.id,
+          name: t.name,
+          subject: t.subject,
+          preheader: t.preheader,
+          body: blocks(t.body),
+          signatureId: t.signatureId,
+        }))}
         draft={draft}
         defaultSignatureId={defaultSignature}
         testTo={testRecipient(ctx.email, env().ADMIN_EMAILS)}
@@ -131,7 +140,8 @@ export default async function Page({ searchParams }: PageProps<"/admin/email/com
                   <Link href={`/admin/email/compose?draft=${d.id}`}>
                     <strong>{d.subject || "No subject"}</strong>
                     <span>
-                      {d.toList.length ? d.toList.slice(0, 2).join(", ") + (d.toList.length > 2 ? ` +${d.toList.length - 2}` : "") : "No recipients yet"} · saved {fmtDate(d.updatedAt, true)}
+                      {d.toList.length ? d.toList.slice(0, 2).join(", ") + (d.toList.length > 2 ? ` +${d.toList.length - 2}` : "") : "No recipients yet"} ·
+                      saved {fmtDate(d.updatedAt, true)}
                     </span>
                     <span className="ec-items-x">{firstLine(blocks(d.body), 90)}</span>
                   </Link>
@@ -154,7 +164,8 @@ export default async function Page({ searchParams }: PageProps<"/admin/email/com
                     <div>
                       <strong>{d.subject}</strong>
                       <span>
-                        {fmtDate(d.scheduledFor, true)} · {d.toList.length + d.ccList.length + d.bccList.length} recipient{d.toList.length + d.ccList.length + d.bccList.length === 1 ? "" : "s"}
+                        {fmtDate(d.scheduledFor, true)} · {d.toList.length + d.ccList.length + d.bccList.length} recipient
+                        {d.toList.length + d.ccList.length + d.bccList.length === 1 ? "" : "s"}
                       </span>
                     </div>
                     <CancelScheduledForm id={d.id} />

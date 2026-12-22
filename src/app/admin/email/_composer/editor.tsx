@@ -128,8 +128,12 @@ export function RichEditor({
 
   const restore = () => {
     const el = page.current!;
-    el.focus();
     const sel = document.getSelection();
+    // A live selection inside the page wins (the toolbar's select keeps it there): the saved range
+    // can lag one selectionchange behind. Text fields in the panels take the selection away, so
+    // after those the saved range is used.
+    if (sel && sel.rangeCount && el.contains(sel.getRangeAt(0).startContainer)) range.current = sel.getRangeAt(0).cloneRange();
+    el.focus();
     if (sel && range.current && el.contains(range.current.startContainer)) {
       sel.removeAllRanges();
       sel.addRange(range.current);

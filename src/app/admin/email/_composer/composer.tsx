@@ -330,7 +330,7 @@ function ScheduleRow({
   const error = useFieldError("scheduledFor");
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   return (
-    <div className="ec-sched" role="group" aria-labelledby="ec-sched-l">
+    <div className="ec-sched" role="group" aria-label="Schedule">
       <label id="ec-sched-l" htmlFor="ec-when">
         Send on
       </label>

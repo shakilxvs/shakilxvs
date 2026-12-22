@@ -88,6 +88,42 @@ test("compose: typed address, contact suggestion, Cc, live preview, send", async
   await expect(sent.first()).toContainText("Sent");
 });
 
+test("editor: heading, text, list and button stay separate blocks", async ({ page }) => {
+  await page.goto("/admin/email/compose");
+  const body = page.getByRole("textbox", { name: "Message" });
+  await body.click();
+  await page.getByLabel("Text style").selectOption("h2");
+  await body.pressSequentially("Welcome aboard");
+  await body.press("Enter");
+  // Straight back to plain text: the toolbar must act on the new line, not the heading.
+  await page.getByLabel("Text style").selectOption("h2");
+  await page.getByLabel("Text style").selectOption("p");
+  await body.pressSequentially("Thanks for the call.");
+  await body.press("Enter");
+  await page.getByRole("button", { name: "Bulleted list" }).click();
+  await body.pressSequentially("Four pages");
+  await body.press("Enter");
+  await body.press("Enter");
+  await body.pressSequentially("Reply soon.");
+  await page.getByRole("button", { name: "Button", exact: true }).click();
+  await page.getByLabel("Button text").fill("View the proposal");
+  await page.getByLabel("Button link").fill("shakilxvs.com/proposal");
+  await page.getByRole("button", { name: "Insert" }).click();
+  await expect
+    .poll(async () => JSON.parse(await page.locator("input[name=body]").inputValue()))
+    .toEqual([
+      { t: "h2", runs: [{ v: "Welcome aboard" }] },
+      { t: "p", runs: [{ v: "Thanks for the call." }] },
+      { t: "ul", items: [[{ v: "Four pages" }]] },
+      { t: "p", runs: [{ v: "Reply soon." }] },
+      { t: "button", label: "View the proposal", href: "https://shakilxvs.com/proposal", align: "left" },
+    ]);
+  const frame = page.frameLocator("iframe[title='Email preview, desktop, light']");
+  await expect(frame.locator("h2", { hasText: "Welcome aboard" })).toBeVisible();
+  // Previews point our own links at the admin's origin, so the stored link above is the one to check.
+  await expect(frame.getByRole("link", { name: "View the proposal" })).toBeVisible();
+});
+
 test("compose: save a draft, schedule it, then cancel", async ({ page }) => {
   const stamp = Date.now().toString(36);
   page.on("dialog", (d) => void d.accept());
@@ -177,9 +213,9 @@ test("invoice: email the pay link to any address with a Cc", async ({ page }) =>
   const panel = page.getByRole("region", { name: /^SX-\d{4}$/ });
   await panel.getByText("Email invoice…").click();
   const form = panel.getByRole("form", { name: "Email invoice" });
-  await expect(form.getByLabel("To")).toHaveValue(`noor-${stamp}@example.com`);
+  await expect(form.getByLabel("To", { exact: true })).toHaveValue(`noor-${stamp}@example.com`);
   const finance = `finance-${stamp}@accounts.example.net`;
-  await form.getByLabel("To").fill(finance);
+  await form.getByLabel("To", { exact: true }).fill(finance);
   await form.getByLabel("Cc (optional)").fill(`noor-${stamp}@example.com`);
   await form.getByLabel(/Just the pay link/).check();
   await form.getByLabel("Note (optional)").fill("For the April retainer.");
