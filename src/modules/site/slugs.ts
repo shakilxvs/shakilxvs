@@ -18,6 +18,7 @@ export const ROUTE_SLUGS = [
   "join",
   "log",
   "pay",
+  "payment",
   "portal",
   "privacy",
   "projects",

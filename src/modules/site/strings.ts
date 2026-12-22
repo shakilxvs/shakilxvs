@@ -497,6 +497,27 @@ export const STRING_DEFS = {
   "pay.proof.err.not_open": { group: "Pay proof", default: "This invoice is not open for payment." },
   "pay.proof.err.queue_full": { group: "Pay proof", default: "We already have proof waiting for review. We'll be in touch soon." },
   "pay.proof.err.store_failed": { group: "Pay proof", default: "We couldn't store your file just now. Please try again in a minute." },
+
+  // Private payment-methods page (/payment): shared by the owner, never linked or indexed.
+  "payment.meta_title": { group: "Payment page", default: "Payment details", hint: "Tab title of the private /payment page." },
+  "payment.hero": { group: "Payment page", default: "Payment details" },
+  "payment.lead": {
+    group: "Payment page",
+    default: "Pay without an invoice. Pick a method, copy the details, then email us the confirmation.",
+  },
+  "payment.reveal": { group: "Payment page", default: "Show payment details", hint: "Button that loads the details after a bot check." },
+  "payment.loading": { group: "Payment page", default: "Checking…" },
+  "payment.title": { group: "Payment page", default: "How to pay" },
+  "payment.ref_fill": {
+    group: "Payment page",
+    default: "your name",
+    hint: "Fills {ref} in a method's steps here, since there is no invoice number.",
+  },
+  "payment.amount_fill": { group: "Payment page", default: "the agreed amount", hint: "Fills {amount} in a method's steps here." },
+  "payment.after": { group: "Payment page", default: "After paying, email the confirmation to {email}." },
+  "payment.none": { group: "Payment page", default: "No payment methods are set up yet. Email {email} and we'll send the details." },
+  "payment.err.human": { group: "Payment page", default: "We could not confirm you are human. Please reload the page and try again." },
+  "payment.err.limit": { group: "Payment page", default: "Too many attempts. Please try again in a few minutes." },
 } as const satisfies Record<string, StringDef>;
 
 export type StringKey = keyof typeof STRING_DEFS;
