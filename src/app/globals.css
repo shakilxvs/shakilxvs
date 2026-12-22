@@ -1112,6 +1112,7 @@
   .hs[data-mode="scroll"] .hs-pin {
     position: sticky;
     top: var(--hs-top, 12svh);
+    max-height: var(--hs-max, none);
   }
   .hs-run {
     height: calc((var(--n) - 1) * 72svh);
