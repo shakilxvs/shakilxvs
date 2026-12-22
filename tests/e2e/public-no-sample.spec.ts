@@ -8,7 +8,7 @@ import { expect, test, type Page } from "@playwright/test";
 // Asset URLs (image src, Cloudinary paths) are not text and are not checked.
 
 // Also made-up example.com / example-*.com addresses (mock browser bars used to show them).
-const MARK = /sample|placeholder|\bexample(-[a-z]+)?\.(com|org|net)\b/i;
+const MARK = /sample|placeholder|concept|\bexample(-[a-z]+)?\.(com|org|net)\b/i;
 const PRIVATE = /^\/(admin|api|hub|portal|account|projects|pay|sign-in|join|forgot-password|reset-password|two-factor)(\/|$)|^\/_next\//;
 const MAX_PAGES = 400;
 
@@ -56,7 +56,7 @@ async function readPage(page: Page): Promise<{ found: Found[]; links: string[] }
   }, MARK.source);
 }
 
-test("no public page, link, sitemap or llms.txt says sample, placeholder or example.com", async ({ request, browser, baseURL }, info) => {
+test("no public page, link, sitemap or llms.txt says sample, placeholder, concept or example.com", async ({ request, browser, baseURL }, info) => {
   test.skip(info.project.name !== "desktop", "one crawl is enough");
   test.setTimeout(600_000);
 

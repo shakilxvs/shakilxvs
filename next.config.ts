@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { LEGACY_REDIRECTS, REMOVED_FEATURE_REDIRECTS } from "./src/lib/legacy-redirects";
+import { LEGACY_REDIRECTS, REMOVED_FEATURE_REDIRECTS, RENAMED_SLUG_REDIRECTS } from "./src/lib/legacy-redirects";
 import { EDITOR_PREVIEW_PREFIX, FRAME_DENY, FRAME_SAMEORIGIN, NONCE_PREFIXES, SECURITY_HEADERS, buildCsp } from "./src/lib/security/csp";
 
 const dev = process.env.NODE_ENV === "development";
@@ -33,12 +33,13 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  // 301s from the legacy site's URLs and from removed features (src/lib/legacy-redirects.ts),
+  // 301s from the legacy site's URLs, removed features and renamed slugs (src/lib/legacy-redirects.ts),
   // and from the admin CMS screens the site editor replaced.
   async redirects() {
     return [
       ...LEGACY_REDIRECTS,
       ...REMOVED_FEATURE_REDIRECTS,
+      ...RENAMED_SLUG_REDIRECTS,
       { source: "/admin/site", destination: "/admin/editor?panel=site", statusCode: 301 },
       { source: "/admin/strings", destination: "/admin/editor?panel=texts", statusCode: 301 },
       { source: "/admin/theme", destination: "/admin/editor?panel=theme", statusCode: 301 },

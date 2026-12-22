@@ -46,7 +46,7 @@ export async function collectDocs(): Promise<AssistantDoc[]> {
       url: `/work/${p.slug}`,
       summary: p.summary,
       text: [
-        `${isConcept(p) ? "Studio concept, not a client project." : `Client: ${p.client}.`} Industry: ${p.industry}. Practice: ${practiceName(p.practice)}.`,
+        `${isConcept(p) ? "A studio exploration, not a client project." : `Client: ${p.client}.`} Industry: ${p.industry}. Practice: ${practiceName(p.practice)}.`,
         ...p.body,
       ].join("\n"),
       keywords: [...p.stack, ...p.tags, p.industry],

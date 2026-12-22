@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { LEGACY_REDIRECTS, legacyProjectTarget, REMOVED_FEATURE_REDIRECTS } from "@/lib/legacy-redirects";
+import { LEGACY_REDIRECTS, legacyProjectTarget, REMOVED_FEATURE_REDIRECTS, RENAMED_CONCEPT_SLUGS, RENAMED_SLUG_REDIRECTS } from "@/lib/legacy-redirects";
+import { PROJECTS } from "@/modules/projects/content";
 import { PRODUCTION_ORIGIN, siteUrl } from "@/lib/site-url";
 import { SYSTEM_COPY } from "@/lib/copy/system";
 import { settingsSchema } from "@/modules/settings/admin-schema";
@@ -47,6 +48,20 @@ describe("removed feature redirects", () => {
     for (const source of ["/hub/work", "/hub/work/:path*"]) expect(to(source)?.destination).toBe("/hub");
     const legacy = new Set(LEGACY_REDIRECTS.map((r) => r.source));
     expect(REMOVED_FEATURE_REDIRECTS.some((r) => legacy.has(r.source))).toBe(false);
+  });
+});
+
+describe("renamed slug redirects", () => {
+  it("send each old concept- case study (and its share image) to its plain slug with a 301", () => {
+    const seeded = new Set(PROJECTS.map((p) => p.slug));
+    expect(RENAMED_SLUG_REDIRECTS.every((r) => r.statusCode === 301)).toBe(true);
+    for (const [from, to] of Object.entries(RENAMED_CONCEPT_SLUGS)) {
+      expect(seeded.has(to)).toBe(true);
+      expect(seeded.has(from)).toBe(false);
+      expect(RENAMED_SLUG_REDIRECTS).toContainEqual({ source: `/work/${from}`, destination: `/work/${to}`, statusCode: 301 });
+      expect(RENAMED_SLUG_REDIRECTS).toContainEqual({ source: `/work/${from}/:path*`, destination: `/work/${to}/:path*`, statusCode: 301 });
+    }
+    expect([...seeded].some((slug) => /concept/i.test(slug))).toBe(false);
   });
 });
 
