@@ -1,6 +1,5 @@
 export * from "./auth";
 export * from "./public";
-export * from "./work";
 export * from "./content";
 export * from "./site";
 // Domain-owned tables (kept next to their module). Relative path: drizzle-kit doesn't read tsconfig aliases.

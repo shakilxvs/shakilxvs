@@ -42,12 +42,13 @@
   --grid: #d6d1ee;
   --sh1: 0 1px 0 rgba(23, 19, 61, 0.04), 0 10px 28px -14px rgba(23, 19, 61, 0.22);
   --sh2: 0 36px 80px -32px rgba(23, 19, 61, 0.42);
-  --p1: #d9d3ff;
-  --p2: #cfdcff;
-  --p3: #cde4dc;
-  --p4: #d3efd9;
-  --p5: #f8eec4;
-  --p6: #f6d5dc;
+  /* Six tints for practices and cards, kept in the indigo family with one amber (the signal). */
+  --p1: #dcd6ff;
+  --p2: #d4defe;
+  --p3: #d5e9f3;
+  --p4: #e4e0f6;
+  --p5: #fbe8c4;
+  --p6: #eedaf5;
   --mix: 72%;
   /* Radius by rank: fields and buttons, cards, panels, hero frames. Tiles use 6px. */
   --r1: 10px;
@@ -930,6 +931,28 @@
     border-radius: var(--r4);
     overflow: hidden;
   }
+  /* A page's copy beside a small drawing (404, closed shop); the drawing hides on phones. */
+  .art {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: 40px;
+  }
+  .artd {
+    display: none;
+    width: 100%;
+    max-width: 340px;
+    height: auto;
+    justify-self: center;
+  }
+  @media (min-width: 900px) {
+    .art {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+    }
+    .artd {
+      display: block;
+    }
+  }
   /* Closing panel with the hand-off drawing (CtaPanel). */
   .ctag {
     display: grid;
@@ -1388,6 +1411,25 @@
   .pcn {
     font-size: 23px;
     margin-bottom: 6px;
+  }
+  /* The large card keeps its plate band on top, just shorter. */
+  .pcl {
+    display: flex;
+    padding: 0;
+    gap: 0;
+  }
+  .pcp {
+    height: 132px;
+  }
+  .pcp svg {
+    width: 92px;
+    height: 92px;
+  }
+  .pcl .pcb {
+    padding: 20px 22px 14px;
+  }
+  .pcl .pcs {
+    padding: 0 22px 22px;
   }
   .sq {
     gap: 32px 16px;

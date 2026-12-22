@@ -15,5 +15,5 @@ export async function generateStaticParams() {
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const job = await getJob(slug);
-  return renderOg({ title: job?.title ?? "Careers", kicker: job?.sample ? "Sample role" : "Careers", pastel: 3 });
+  return renderOg({ title: job?.title ?? "Careers", kicker: "Careers", pastel: 3 });
 }

@@ -20,13 +20,12 @@ export async function getShowSamples(): Promise<boolean> {
 }
 
 /**
- * Labelled empty slots ("[Pay band]", "[Client logo]", draft tags, photo slots in the story).
- * They follow the same switch on previews but never render on the production deployment, so no
- * bracketed placeholder text can show on shakilxvs.com. Never use this for sample items.
+ * Labelled empty slots ("[Pay band]", "[Client logo]", draft tags, the story's year slots).
+ * Retired: public pages never show a sample or placeholder mark, on any deployment (owner,
+ * 2026-12-22), so every slot gated on this renders nothing. Sample items use getShowSamples().
  */
 export async function getShowPlaceholders(): Promise<boolean> {
-  if (placeholdersForcedOff()) return false;
-  return (await getSiteSettings()).showPlaceholders;
+  return false;
 }
 
 /** True on Vercel production (or when PLACEHOLDERS=off), where placeholders never render. */

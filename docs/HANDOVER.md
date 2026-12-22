@@ -53,7 +53,7 @@ src/
                        showcase, site (page builder, globals, strings, theme)
   lib/
     auth/              Better Auth config, guards (requireRole/requireAdmin), roles rule
-    db/                client, migrator, preview/prod setup, schema/ (auth, content, public, site, work = archived XVSTask tables, no UI)
+    db/                client, migrator, preview/prod setup, schema/ (auth, content, public, site)
     email/             send, queue, caps
     security/          CSP builder, allowed embed hosts
     theme/, seo/, copy/, legacy-redirects.ts, site-url.ts
@@ -62,7 +62,7 @@ src/
   proxy.ts             route guard, nonce CSP, shop host rewrite
   instrumentation-client.ts   BotID client (production only)
 emails/                React Email templates
-drizzle/               SQL migrations 0000–0026 + meta/
+drizzle/               SQL migrations 0000–0028 + meta/
 scripts/               vercel-build, db-migrate, db-seed, db-local, grant-admin, legacy-import, e2e-db
 tests/                 unit/ (Vitest, incl. PGlite integration), e2e/ (Playwright), fixtures/
 ```
@@ -82,7 +82,7 @@ Main admin areas (sidebar in `src/components/admin/nav.ts`): Inquiries, Payments
 | Resend | domain `shakilxvs.com` | All email (free tier: 100/day, 3,000/month) |
 | Cloudflare | `shakilxvs.com` zone | DNS. **Also hosts Dais: don't touch its records.** Optional: Workers AI for the assistant, Turnstile, a Worker cron for Work |
 | Firebase | legacy project | The old site's backend. Read only by the one-time `legacy:import`. Remove its config after a stable week (D-006) |
-| Render | `taskxvs` | XVSTask (old task tool), still running. Its data was copied into this app's `work` schema on 2026-12-22 and is archived there (D-024). Suspend only, never delete |
+| Render | `taskxvs` | XVSTask (old task tool), still running. Its data was copied into this app on 2026-12-22 and removed again by migration `0026_drop_task_data` (D-024, D-025); the source stays in the XVSTask Neon project. Suspend only, never delete |
 
 Domains: `shakilxvs.com` → Vercel Production. `shop.shakilxvs.com` is **not set up yet** (see §9). `task.shakilxvs.com` still points at XVSTask.
 
@@ -141,13 +141,13 @@ New admins get no password: they set one at `/forgot-password` (D-017), then set
 
 ## 5. Database: migrations and seeding
 
-- Schema: `src/lib/db/schema/*`. Work tables live in their own `work` schema.
-- Migrations: `drizzle/0000_init` … `0015_job_offer_social_media` (adds `jobs.offer`, then inserts the Social Media & Marketing role and its form: a forward, idempotent data migration), `0016_home_content` (home content refresh: concept projects featured, picked testimonial, sample logo marks; data only), `0017_email_composer` (email signatures, drafts and saved templates, `scheduled`/`cancelled` log statuses, `email_log.recipient_count`; idempotent), `0018_sample_parity` (adds `people.sample`, hides the retired `[Team member]` slots, turns Show sample content on, adds the About team and Work testimonials sections, fixes the careers hub greeting; forward, idempotent), `0019_content_models` (project fields `role`, `challenges`, `solutions`, `gallery`, `repo_url`, `project_state`, `related_services`; service fields `category`, `image`, `faqs`, `related_projects`; then archives the published legacy "… Shopify Store" case studies, rule shared with `src/modules/projects/retired.ts`; idempotent, nothing deleted), `0020_contact_social` (inquiry types `client_support` and `project_support`, plus the Social presence block appended to the contact page; idempotent data step), `0022_directive_small` (data only: "ShakilXVS" → "shakilxvs" in LogBook and media alt texts; idempotent), `0023_portfolios` (member portfolios), `0024_careers_builder` (form field types dropdown, yes/no, rating and heading; `jobs.description`; CV help no longer repeats the file types; idempotent), `0025_site_drafts` (site editor drafts), `0026_form_kinds` (form field types address, money and text block; `forms.template` for reusable form templates; idempotent). Make a new one with `npm run db:generate` and review the SQL in the PR.
+- Schema: `src/lib/db/schema/*`. The old `work` schema (XVSTask copy) was dropped by `0026_drop_task_data` (D-025).
+- Migrations: `drizzle/0000_init` … `0015_job_offer_social_media` (adds `jobs.offer`, then inserts the Social Media & Marketing role and its form: a forward, idempotent data migration), `0016_home_content` (home content refresh: concept projects featured, picked testimonial, sample logo marks; data only), `0017_email_composer` (email signatures, drafts and saved templates, `scheduled`/`cancelled` log statuses, `email_log.recipient_count`; idempotent), `0018_sample_parity` (adds `people.sample`, hides the retired `[Team member]` slots, turns Show sample content on, adds the About team and Work testimonials sections, fixes the careers hub greeting; forward, idempotent), `0019_content_models` (project fields `role`, `challenges`, `solutions`, `gallery`, `repo_url`, `project_state`, `related_services`; service fields `category`, `image`, `faqs`, `related_projects`; then archives the published legacy "… Shopify Store" case studies, rule shared with `src/modules/projects/retired.ts`; idempotent, nothing deleted), `0020_contact_social` (inquiry types `client_support` and `project_support`, plus the Social presence block appended to the contact page; idempotent data step), `0022_directive_small` (data only: "ShakilXVS" → "shakilxvs" in LogBook and media alt texts; idempotent), `0023_portfolios` (member portfolios), `0024_careers_builder` (form field types dropdown, yes/no, rating and heading; `jobs.description`; CV help no longer repeats the file types; idempotent), `0027_public_no_sample_marks` (renames the seeded sample LogBook and shop slugs, drops their "this is a sample" copy, and rewrites the old careers hub-card tag and home-tab example.com captions in stored pages; data only, forward, idempotent), `0028_form_kinds` (form field types address, money and text block; `forms.template` for reusable form templates; idempotent). Make a new one with `npm run db:generate` and review the SQL in the PR.
 - **Migration numbering trap:** Drizzle orders by the journal timestamp. If a PR preview applied a migration to a shared or per-branch DB and the migration is later renumbered on rebase, that preview DB breaks. Fix by resetting that Neon preview branch from its parent. Don't let a PR deploy a preview until its migration number is final.
 - Seed: `npm run db:seed` inserts missing rows only. `--force` resets seeded rows to the seed values. A remote DB needs `--confirm`.
 - By hand against a remote DB: `npm run db:migrate -- --confirm`, `npm run db:seed -- --confirm`, `npm run admin:grant -- <email>`. Not normally needed: the build does it.
 - No hard deletes for content: archive instead (D-016).
-- **Sample content (one rule).** "Published" in the admin always means on the live site. Sample items (team members, roles, LogBook posts, shop products and Drops) are ordinary published rows with `sample = true`. `site_settings.show_placeholders` (Settings → Show sample content, default on) shows or hides them on every deployment, production included: read it with `getShowSamples()`. `getShowPlaceholders()` is only for labelled bracket slots (`[Pay band]`, draft tags) and stays off on production. Counts: `src/modules/samples/live.ts` (dashboard) must equal the public read API (`tests/unit/sample-parity.integration.test.ts`). Admin markers: `src/components/admin/samples.tsx`. "Remove all samples" archives sample posts, roles and shop items and hides sample people; nothing is deleted.
+- **Sample content (one rule).** "Published" in the admin always means on the live site. Sample items (team members, roles, LogBook posts, shop products and Drops) are ordinary published rows with `sample = true`. `site_settings.show_placeholders` (Settings → Show sample content, default on) shows or hides them on every deployment, production included: read it with `getShowSamples()`. `getShowPlaceholders()` (labelled bracket slots, draft tags) is retired and always false. **No public mark:** the sample flag and the Concept tag show only in the admin; public pages, slugs, alt text, JSON-LD, `llms.txt` and the assistant index never say sample or placeholder (`tests/e2e/public-no-sample.spec.ts` crawls every public page). Counts: `src/modules/samples/live.ts` (dashboard) must equal the public read API (`tests/unit/sample-parity.integration.test.ts`). Admin markers: `src/components/admin/samples.tsx`. "Remove all samples" archives sample posts, roles and shop items and hides sample people; nothing is deleted.
 
 ---
 
@@ -238,7 +238,7 @@ Subdomains come from a Cloudflare Worker, not Vercel (moving nameservers is not 
 - **Before anything risky** (a big data change, a manual migration, an import), create a branch of `production` from "now" in the Neon console. Restoring from it is the rollback.
 - Content edits are also kept as revisions (20 per page) and the audit log records every admin write.
 - Cloudinary holds the media files. The database stores only their paths and URLs.
-- XVSTask: its old database is kept read-only for at least 90 days after the move (D-015). The copy in this app's `work` schema is archived in place: no UI reads it, nothing drops it (D-024).
+- XVSTask: its old database is kept read-only for at least 90 days after the move (D-015). The copy this app held was dropped by `0026_drop_task_data` after the owner took a spreadsheet export (D-025).
 
 ---
 
@@ -270,7 +270,7 @@ Vercel Hobby allows only daily crons. That is why finer schedules go through a C
 
 ## 13. Open items at handover
 
-- **Tasks removed (D-024):** the owner manages tasks in another app. The XVSTask data copied in on 2026-12-22 stays in the `work` schema, archived with no UI. `/admin/work` and `/hub/work` 301 to `/admin` and `/hub`. Render `taskxvs` and its Neon project are untouched: suspend only, never delete.
+- **Tasks removed (D-024):** the owner manages tasks in another app. The XVSTask data copied in on 2026-12-22 was then dropped from this database by `0026_drop_task_data` (D-025), after the owner took a spreadsheet export; the source stays in XVSTask's own Neon project. `/admin/work` and `/hub/work` 301 to `/admin` and `/hub`. Render `taskxvs` and its Neon project are untouched: suspend only, never delete.
 - **Resend webhook secret** not set. Statuses stay at "sent" until it is.
 - **Google Search Console** not set up.
 - **Turnstile** optional (BotID covers production).
@@ -281,7 +281,7 @@ Vercel Hobby allows only daily crons. That is why finer schedules go through a C
 
 ---
 
-## 14. Decisions index (D-001 to D-024)
+## 14. Decisions index (D-001 to D-025)
 
 The full log is `docs/DECISIONS.md` in the owner's project folder (outside the repo).
 
@@ -310,4 +310,5 @@ The full log is `docs/DECISIONS.md` in the owner's project folder (outside the r
 | D-021 | Cloudinary cloud renamed `dot2ulzin` → `shakilxvs` on launch day; cloud name from env only |
 | D-022 | Everything on the public site is editable from admin; no hard-coded public copy |
 | D-023 | Production DB setup on deploy; one-time legacy import gated by a variable; BotID by default |
-| D-024 | Tasks removed from the app (owner's choice); XVSTask data archived in place in the `work` schema, never dropped |
+| D-024 | Tasks removed from the app (owner's choice) |
+| D-025 | The copied XVSTask data is dropped from this database too (`0026_drop_task_data`); the owner has a spreadsheet export and the XVSTask Neon project keeps the source |

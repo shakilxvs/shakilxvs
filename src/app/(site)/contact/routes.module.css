@@ -27,7 +27,7 @@
   align-items: center;
   min-height: 44px;
   padding: 0 16px;
-  border-radius: 999px;
+  border-radius: var(--r1);
   background: var(--surface);
   box-shadow: inset 0 0 0 1.5px var(--line);
   color: var(--ink) !important;

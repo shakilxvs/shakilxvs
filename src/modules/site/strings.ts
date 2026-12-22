@@ -195,8 +195,6 @@ export const STRING_DEFS = {
 
   // Cards and small UI labels
   "ui.min_read": { group: "Cards", default: "min read" },
-  "ui.sample": { group: "Cards", default: "Sample" },
-  "ui.sample_data": { group: "Cards", default: "Sample data" },
   "home.hero_tabs_aria": { group: "Cards", default: "What we build" },
 
   // Practice pages (/services/[slug]); the practice's own words are under Services
@@ -275,7 +273,6 @@ export const STRING_DEFS = {
   "shop.crumbs_aria": { group: "Shop", default: "Breadcrumb" },
   "shop.crumbs.shop": { group: "Shop", default: "Shop", hint: "First breadcrumb on product and Drop pages." },
   "shop.free": { group: "Shop", default: "Free", hint: "Price of a free product or line." },
-  "shop.sample": { group: "Shop", default: "Sample", hint: "Tag on sample products and Drops." },
   "shop.drop_number": { group: "Shop", default: "Drop {n}", hint: "{n} is the two-digit Drop number, e.g. 01." },
   "shop.type.physical": { group: "Shop", default: "Goods", hint: "Type filter choice." },
   "shop.type.digital": { group: "Shop", default: "Digital", hint: "Type filter choice." },
@@ -502,7 +499,6 @@ export const STRING_DEFS = {
   "pay.status.overdue_text": { group: "Pay", default: "If you've already paid, upload the proof below so we can match it." },
   "pay.status.partial": { group: "Pay", default: "Partly paid. {amount} is still due." },
   "pay.how.title": { group: "Pay", default: "How to pay" },
-  "pay.how.sample": { group: "Pay", default: "Sample details", hint: "Tag while the payment details are still placeholders." },
   "pay.how.reference": { group: "Pay", default: "Use {number} as the reference, whichever you choose.", hint: "{number} shows in bold." },
   "pay.how.reference_field": { group: "Pay", default: "Reference", hint: "Label of the copyable invoice number in each method." },
   "pay.how.no_methods": {

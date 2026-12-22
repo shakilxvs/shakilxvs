@@ -1,9 +1,7 @@
 import Link from "next/link";
 import { CldImage } from "@/components/ui/cld-image";
-import { ConceptTag } from "@/components/ui/concept-tag";
 import { StackStrip } from "@/components/tech/stack-strip";
 import type { Project } from "@/modules/projects";
-import { isConcept } from "@/modules/projects/concepts";
 import { practiceName } from "@/modules/services";
 
 type Props = {
@@ -58,7 +56,6 @@ export function WorkCard({ project, as: H = "h3", priority = false, stack = true
       </div>
       <div className="wm">
         <span className="tags">
-          {isConcept(project) ? <ConceptTag /> : null}
           <span className="tag">{practiceName(project.practice)}</span>
           {project.industry ? <span className="tag">{project.industry}</span> : null}
         </span>

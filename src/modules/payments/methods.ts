@@ -7,7 +7,7 @@ export type { PaymentMethodConfig } from "@/lib/db/schema/content";
 /**
  * Default payment methods, used until the owner saves their own in /admin/payments/methods.
  * Every value in [brackets] is a placeholder for the owner to fill in (no real account details
- * live in code). The pay page labels the whole block as sample details while any remain.
+ * live in code). Admin → Payments flags methods that still hold them; the public pages never do.
  */
 export const DEFAULT_PAYMENT_METHODS: PaymentMethodConfig[] = [
   {

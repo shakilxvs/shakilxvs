@@ -7,7 +7,7 @@ import { getStrings } from "@/modules/site/site-queries";
 import { paymentPageMethods, type PublicMethod } from "./payment-page";
 import { getPaymentMethods } from "./queries";
 
-export type RevealResult = { status: "ok"; methods: PublicMethod[]; sample: boolean } | { status: "error"; message: string };
+export type RevealResult = { status: "ok"; methods: PublicMethod[] } | { status: "error"; message: string };
 
 /** Per-IP budget for showing the details: 10 per 10 minutes. */
 const MAX = 10;

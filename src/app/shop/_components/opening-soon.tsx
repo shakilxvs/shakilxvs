@@ -1,3 +1,4 @@
+import { ParcelsDrawing } from "@/components/tech/glyphs";
 import { siteUrl } from "@/lib/site-url";
 import { getStrings } from "@/modules/site/site-queries";
 import s from "../shop.module.css";
@@ -6,14 +7,17 @@ import s from "../shop.module.css";
 export async function OpeningSoon() {
   const t = await getStrings();
   return (
-    <section className={`w ${s.soon}`} aria-labelledby="soon-h">
-      <h1 id="soon-h" className="h2">
-        {t["shop.soon.title"]}
-      </h1>
-      <p className="lead">{t["shop.soon.lead"]}</p>
-      <a href={siteUrl()} className="btn bs">
-        {t["shop.soon.cta"]}
-      </a>
+    <section className={`w art ${s.soon}`} aria-labelledby="soon-h">
+      <div className={s.soonCopy}>
+        <h1 id="soon-h" className="h2">
+          {t["shop.soon.title"]}
+        </h1>
+        <p className="lead">{t["shop.soon.lead"]}</p>
+        <a href={siteUrl()} className="btn bs">
+          {t["shop.soon.cta"]}
+        </a>
+      </div>
+      <ParcelsDrawing className="artd" />
     </section>
   );
 }

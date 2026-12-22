@@ -5,16 +5,17 @@ import { drops, productVariants, products, shippingZones, shopSettings } from ".
 
 /**
  * Shop seed: the settings row, the two default delivery areas (fees for the owner to confirm),
- * and one clearly labelled SAMPLE drop with three SAMPLE products. Samples show only while
+ * and one sample drop with three sample products. The sample flag shows only in the admin (Sample
+ * badge, Replace, "Remove all samples"); public copy never says sample. Samples show while
  * "Show sample content" is on, and the shop itself starts switched off.
  */
 export const SAMPLE_DROP = {
-  slug: "sample-drop",
-  name: "Sample drop",
+  slug: "studio-basics",
+  name: "Studio basics",
   number: 0,
   releasedOn: "2026-12-22",
   story:
-    "A sample drop so the shop has something to show while it is being set up. Replace it with the first real drop, then archive this one.\n\nEvery product here is a labelled sample.",
+    "The everyday pieces we wear and use in the studio: a heavy tee, a light runner and a free field-notes PDF.",
   status: "published" as const,
   sample: true,
   sortOrder: 1,
@@ -33,18 +34,16 @@ type SampleProduct = {
   variants: { size: string; colour: string; sku: string | null; stock: number | null }[];
 };
 
-const NOTE = "\n\nThis is a sample product. Replace it or archive it before the shop opens.";
-
 export const SAMPLE_PRODUCTS: SampleProduct[] = [
   {
-    slug: "sample-studio-tee",
+    slug: "studio-tee",
     name: "Studio Tee",
     type: "physical",
     pricing: "paid",
     price: 120000,
     compareAt: null,
     summary: "Heavy cotton tee with the mark on the chest.",
-    description: "Heavyweight cotton, boxy fit, printed in Dhaka.\n\n- 240 gsm cotton\n- Screen-printed mark\n- Wash cold, dry flat" + NOTE,
+    description: "Heavyweight cotton, boxy fit, printed in Dhaka.\n\n- 240 gsm cotton\n- Screen-printed mark\n- Wash cold, dry flat",
     weightGrams: 260,
     variants: [
       { size: "S", colour: "Ink", sku: "SAMPLE-TEE-S", stock: 12 },
@@ -54,14 +53,14 @@ export const SAMPLE_PRODUCTS: SampleProduct[] = [
     ],
   },
   {
-    slug: "sample-everyday-runner",
+    slug: "everyday-runner",
     name: "Everyday Runner",
     type: "physical",
     pricing: "paid",
     price: 480000,
     compareAt: 550000,
     summary: "A light everyday shoe in paper white.",
-    description: "Knit upper, soft sole, made for long city days." + NOTE,
+    description: "Knit upper, soft sole, made for long city days.",
     weightGrams: 700,
     variants: [
       { size: "41", colour: "Paper", sku: "SAMPLE-RUN-41", stock: 4 },
@@ -70,14 +69,14 @@ export const SAMPLE_PRODUCTS: SampleProduct[] = [
     ],
   },
   {
-    slug: "sample-field-notes-pdf",
+    slug: "field-notes-pdf",
     name: "Field Notes PDF",
     type: "digital",
     pricing: "free",
     price: 0,
     compareAt: null,
     summary: "A short PDF guide, free to download.",
-    description: "A free PDF delivered by email with a download link that works for 7 days." + NOTE,
+    description: "A free PDF delivered by email with a download link that works for 7 days.",
     weightGrams: null,
     variants: [{ size: "", colour: "", sku: null, stock: null }],
   },

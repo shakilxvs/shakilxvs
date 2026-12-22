@@ -75,7 +75,7 @@
   min-height: 72px;
   padding: 14px 18px;
   border: 0;
-  border-radius: 16px;
+  border-radius: var(--r1);
   background: var(--surface);
   box-shadow: inset 0 0 0 1.5px var(--line);
   color: var(--ink);
@@ -97,7 +97,7 @@
   width: 24px;
   height: 24px;
   flex: none;
-  border-radius: 50%;
+  border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -135,7 +135,7 @@
   min-height: 48px;
   padding: 0 18px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--r1);
   background: var(--surface);
   box-shadow: inset 0 0 0 1.5px var(--line);
   color: var(--ink);
@@ -161,7 +161,7 @@
   min-height: 52px;
   padding: 0 16px;
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--r1);
   background: var(--bg);
   color: var(--ink);
   box-shadow: inset 0 0 0 1.5px var(--line);
@@ -253,7 +253,7 @@ textarea.input {
   padding: 0 14px;
   margin-top: -10px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 8px;
   background: var(--bg2);
   color: var(--ink);
   font: 600 14px/1 var(--font-sans);
@@ -295,7 +295,7 @@ textarea.input {
 .doneIcon {
   width: 72px;
   height: 72px;
-  border-radius: 50%;
+  border-radius: var(--r2);
   display: flex;
   align-items: center;
   justify-content: center;

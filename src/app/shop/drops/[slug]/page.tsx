@@ -46,7 +46,6 @@ export default async function DropPage({ params }: PageProps<"/shop/drops/[slug]
           <span>{dropNumber(drop.number, t)}</span>
           {drop.releasedOn ? <span>{dropDate(drop.releasedOn)}</span> : null}
           <span>{fmt(t[items.length === 1 ? "shop.drop.pieces_one" : "shop.drop.pieces_many"], { count: items.length })}</span>
-          {drop.sample ? <span className="tag">{t["shop.sample"]}</span> : null}
         </p>
         <h1 id="drop-h" className={s.title}>
           {drop.name}

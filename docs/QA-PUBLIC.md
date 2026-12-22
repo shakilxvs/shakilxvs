@@ -42,7 +42,7 @@ Master QA of every public route on `next`, run locally on PGlite with seed data 
 
 ## Accepted or for the owner
 
-- **Payment details:** `/pay/[ref]` shows sample bank, Wise and Payoneer details ("[Account name]", "[fee policy]"), labelled "Sample details". Real details must be entered in Admin → Payments before invoices go out.
+- **Payment details:** `/pay/[ref]` shows sample bank, Wise and Payoneer details ("[Account name]", "[fee policy]"), with no label on the page. Real details must be entered in Admin → Payments before invoices go out.
 - **Content gaps (runbook "Owner content gaps"):** testimonials, results, the contact reply window and real shop products. With placeholders off, the sections hide cleanly; sample jobs and products return 404 by design.
 - **Assistant launcher:** the floating "Ask shakilxvs" launcher sits over page content near the bottom edge at 375. This is intended for a floating launcher, and it closes with Escape and returns focus.
 - **Local cache artefact:** after a local `next build` without `CONTENT_SOURCE=db`, the shop switch reads the seed value (closed) until it is toggled. Production builds read the database, so this does not affect them.

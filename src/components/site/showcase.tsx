@@ -5,16 +5,14 @@ import { LogoStrip, TestimonialSlot } from "@/components/ui/placeholders";
 import { pastel } from "@/components/ui/pastel";
 import { SYSTEM_COPY } from "@/lib/copy/system";
 import { getSiteSettings } from "@/modules/settings";
-import { isSamplePath } from "@/modules/media/samples";
 import { listClientMarks, listTestimonials } from "@/modules/showcase";
 import { markScale } from "@/modules/showcase/mark-scale";
 import s from "./showcase.module.css";
 
 /**
  * "Worked with": a ruled wall of monochrome client marks (a logo from our Cloudinary, else the
- * name as a wordmark). While any mark is a sample (src/modules/media/samples.ts) the wall says so.
- * With no marks it falls back to the labelled placeholder strip, which itself renders nothing
- * when placeholders are off, so the section never shows empty.
+ * name as a wordmark). Sample marks carry no public label (the sample flag is admin-only).
+ * With no marks the section renders nothing, so it never shows empty.
  * Items come from /admin/logos; the heading from the page's "Logo strip" section, else /admin/settings.
  * Rendered by that section (src/modules/site/sections/blocks.render.tsx) when it has no logos of its own.
  */
@@ -22,7 +20,6 @@ export async function ClientStrip({ title: heading = "", count }: { title?: stri
   const [marks, settings] = await Promise.all([listClientMarks(), getSiteSettings()]);
   const title = heading || settings.clientLogosTitle || SYSTEM_COPY.clientStripTitle;
   if (!marks.length) return <LogoStrip title={title} count={count} />;
-  const samples = marks.some((m) => isSamplePath(m.logo?.path));
   return (
     <section className="bgp" aria-labelledby="cl-h" style={{ padding: "8px 0 clamp(72px, 8vw, 112px)" }}>
       <div className="w">
@@ -30,7 +27,6 @@ export async function ClientStrip({ title: heading = "", count }: { title?: stri
           <h2 id="cl-h" className={s.title}>
             {title}
           </h2>
-          {samples ? <span className={s.note}>{SYSTEM_COPY.clientStripSampleNote}</span> : null}
         </div>
         <ul className={s.wall}>
           {marks.map((m) => {

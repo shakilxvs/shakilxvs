@@ -2,8 +2,7 @@ import type { CSSProperties } from "react";
 import { StarIcon } from "@/components/ui/icons";
 
 /*
- * Product UI previews drawn in HTML/CSS with sample data. They stand in for screenshots and are
- * always labelled "Sample data" by their frame. Shared by home, services and work pages.
+ * Product UI previews drawn in HTML/CSS with made-up data (no real clients, no web addresses). They stand in for screenshots. Shared by home, services and work pages.
  */
 
 const display: CSSProperties = { fontFamily: "var(--font-display)", fontWeight: 700, lineHeight: 1.2 };

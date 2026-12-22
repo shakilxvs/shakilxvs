@@ -7,7 +7,7 @@ import { getDb } from "@/lib/db";
 import { SITE } from "@/lib/site";
 import { accessCookieName, hasAccess } from "@/modules/payments/access";
 import { dhakaDay, fmtDay } from "@/lib/format";
-import { fillMethodText, hasPlaceholders, methodsFor } from "@/modules/payments/methods";
+import { fillMethodText, methodsFor } from "@/modules/payments/methods";
 import { amountDue, formatMinor, formatMoney, formatPercent, formatQuantity } from "@/modules/payments/money";
 import { getPaymentMethods, getPublicInvoice } from "@/modules/payments/queries";
 import { isInvoiceRef } from "@/modules/payments/ref";
@@ -104,7 +104,6 @@ export default async function PayPage({ params }: { params: Promise<{ ref: strin
   const money = (n: number) => formatMoney(n, inv.currency);
   const vars = { ref: inv.number, amount: money(due), currency: inv.currency };
   const configured = methodsFor(await getPaymentMethods(db), inv.currency);
-  const sample = configured.some(hasPlaceholders);
   const methods: ShownMethod[] = configured.map((m) => ({
     key: m.key,
     label: m.label,
@@ -267,7 +266,6 @@ export default async function PayPage({ params }: { params: Promise<{ ref: strin
               <section className={`${s.card} ${s.noprint}`} aria-labelledby="how-h">
                 <h2 id="how-h" className={s.cardTitle}>
                   {t["pay.how.title"]}
-                  {sample ? <span className={s.sample}>{t["pay.how.sample"]}</span> : null}
                 </h2>
                 <p style={{ margin: "0 0 20px" }}>{around(t["pay.how.reference"], "number", <strong>{inv.number}</strong>)}</p>
                 <MethodTabs methods={methods} labels={labels} />

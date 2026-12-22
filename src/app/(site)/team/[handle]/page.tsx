@@ -83,7 +83,6 @@ export default async function ProfilePage({ params }: Props) {
             </Link>
             <span style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
               <span className="tag">{p.alumni ? "Alumni" : p.isFounder ? "Founder" : disciplineName(p.discipline)}</span>
-              {p.sample ? <span className="tag">Sample</span> : null}
             </span>
             <h1 id="hero-h" className="h1" aria-label={p.name}>
               <span className="lnw" aria-hidden="true">

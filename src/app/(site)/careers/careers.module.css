@@ -862,3 +862,19 @@ textarea.input {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* How we work: the tools a new hire will use. */
+.tools {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: clamp(40px, 5vw, 56px);
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+.toolsTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink2);
+}

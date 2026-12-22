@@ -187,14 +187,14 @@ describe("saving the new kinds from the builder", () => {
   });
 });
 
-describe("migration 0026", () => {
+describe("migration 0028", () => {
   const made = createPgliteDb();
   beforeAll(async () => {
     await migratePglite(made.client);
   });
 
   it("adds address, money and text block, and the template flag, and can run twice", async () => {
-    const sql = readFileSync(path.join(process.cwd(), "drizzle", "0026_form_kinds.sql"), "utf8");
+    const sql = readFileSync(path.join(process.cwd(), "drizzle", "0028_form_kinds.sql"), "utf8");
     for (const stmt of sql.split("--> statement-breakpoint")) if (stmt.trim()) await made.client.exec(stmt);
     const types = await made.client.query<{ v: string }>("select unnest(enum_range(null::form_field_type))::text as v");
     expect(types.rows.map((r) => r.v)).toEqual(expect.arrayContaining(["address", "money", "note"]));

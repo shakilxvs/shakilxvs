@@ -99,12 +99,15 @@
 
 /* Opening soon */
 .soon {
+  padding-top: clamp(96px, 14vw, 200px);
+  padding-bottom: clamp(48px, 8vw, 96px);
+}
+
+.soonCopy {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 20px;
-  padding-top: clamp(96px, 14vw, 200px);
-  padding-bottom: clamp(48px, 8vw, 96px);
 }
 
 /* Intro and the current Drop, set like a magazine's contents line. */
