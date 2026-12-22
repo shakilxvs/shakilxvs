@@ -261,6 +261,8 @@ export const jobs = pgTable(
     responsibilities: text("responsibilities").array().notNull().default(sql`'{}'::text[]`),
     requirements: text("requirements").array().notNull().default(sql`'{}'::text[]`),
     niceToHave: text("nice_to_have").array().notNull().default(sql`'{}'::text[]`),
+    /** What the studio provides (tools, equipment, support). Shown as "What we provide". */
+    offer: text("offer").array().notNull().default(sql`'{}'::text[]`),
     process: jsonb("process").$type<{ title: string; text: string }[]>().notNull().default([]),
     /** Verified pay band only. Never invented. */
     pay: text("pay"),

@@ -24,7 +24,8 @@ describe("seedContent", () => {
     expect(report.people.inserted).toBe(PEOPLE.length);
     expect(report.jobs.inserted).toBe(JOBS.length);
     expect(report.site_settings.inserted).toBe(1);
-    expect(await db.select().from(jobs)).toHaveLength(JOBS.length);
+    // The seed's sample roles, plus the real role added by migration 0015.
+    expect(await db.select().from(jobs)).toHaveLength(JOBS.length + 1);
     expect(await db.select().from(people)).toHaveLength(PEOPLE.length);
   });
 

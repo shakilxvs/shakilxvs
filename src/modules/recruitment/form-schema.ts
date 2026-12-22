@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { AnswerSnapshot, FieldConfig, FieldType } from "@/lib/db/schema";
+import { t } from "@/modules/site/strings";
 
 /**
  * Dynamic application forms: the question definitions an admin builds, and the Zod schema
@@ -118,10 +119,20 @@ export function keyFromLabel(label: string): string {
 
 // ---------------------------------------------------------------- applicant answers
 
-const msg = (label: string) => ({
-  required: `Answer “${label}”.`,
-  long: (n: number) => `Keep “${label}” under ${n.toLocaleString("en")} characters.`,
-});
+/**
+ * Wording for the applicant's error messages: the site's Texts (keys `apply.*`). Missing keys use
+ * the built-in defaults, so callers without the CMS (tests, previews) get today's text.
+ */
+export type ApplyCopy = Partial<Record<string, string>>;
+
+const msg = (copy: ApplyCopy, label: string) => {
+  const m = (key: string, vars: Record<string, string | number> = {}) => t(copy, `apply.q.${key}`, { label, ...vars });
+  return {
+    m,
+    required: m("required"),
+    long: (n: number) => m("too_long", { n: n.toLocaleString("en") }),
+  };
+};
 
 const uploadRef = z.object({
   ticket: z.string().min(10).max(400),
@@ -137,85 +148,92 @@ const uploadRef = z.object({
 /** A blank optional answer becomes null. */
 const blankToNull = (s: unknown) => (typeof s === "string" && s.trim() === "" ? null : s);
 
-function textLike(f: FormFieldDef, max: number, inner: z.ZodType<string, string>) {
-  const m = msg(f.label);
+function textLike(f: FormFieldDef, max: number, inner: z.ZodType<string, string>, copy: ApplyCopy) {
+  const m = msg(copy, f.label);
   const base = z.string().trim().max(max, { error: m.long(max) });
   if (f.required) return base.min(1, { error: m.required }).pipe(inner);
   return z.preprocess(blankToNull, inner.nullable().default(null));
 }
 
 /** Zod schema for one answer. */
-export function answerSchema(f: FormFieldDef, opts: { uploads: boolean } = { uploads: true }): z.ZodType {
-  const m = msg(f.label);
+export function answerSchema(f: FormFieldDef, opts: { uploads: boolean; copy?: ApplyCopy } = { uploads: true }): z.ZodType {
+  const copy = opts.copy ?? {};
+  const m = msg(copy, f.label);
   const c = f.config ?? {};
   switch (f.type) {
     case "text":
-      return textLike(f, Math.min(c.maxLength ?? 300, 1000), z.string().max(Math.min(c.maxLength ?? 300, 1000)));
+      return textLike(f, Math.min(c.maxLength ?? 300, 1000), z.string().max(Math.min(c.maxLength ?? 300, 1000)), copy);
     case "textarea":
-      return textLike(f, Math.min(c.maxLength ?? 4000, 10000), z.string().max(Math.min(c.maxLength ?? 4000, 10000)));
+      return textLike(f, Math.min(c.maxLength ?? 4000, 10000), z.string().max(Math.min(c.maxLength ?? 4000, 10000)), copy);
     case "email":
-      return textLike(f, 200, z.email({ error: `Use a valid email for “${f.label}”.` }));
+      return textLike(f, 200, z.email({ error: m.m("email") }), copy);
     case "phone":
-      return textLike(f, 30, z.string().regex(/^\+?[0-9][0-9 ()\-.]{5,24}$/, { error: `Use a phone number like +880 1712 345678 for “${f.label}”.` }));
+      return textLike(f, 30, z.string().regex(/^\+?[0-9][0-9 ()\-.]{5,24}$/, { error: m.m("phone") }), copy);
     case "url":
       return textLike(
         f,
         500,
-        z.url({ protocol: /^https?$/, hostname: z.regexes.domain, error: `Use a full link starting with https:// for “${f.label}”.` }),
+        z.url({ protocol: /^https?$/, hostname: z.regexes.domain, error: m.m("url") }),
+        copy,
       );
     case "date":
       return textLike(
         f,
         10,
         z.string().refine((s) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`)), {
-          error: `Use a date like 2027-01-15 for “${f.label}”.`,
+          error: m.m("date"),
         }),
+        copy,
       );
     case "number": {
-      let n = z.coerce.number<string>({ error: `Use a number for “${f.label}”.` }).refine(Number.isFinite, { error: `Use a number for “${f.label}”.` });
-      if (c.min !== undefined) n = n.refine((v) => v >= c.min!, { error: `“${f.label}” is ${c.min} or more.` });
-      if (c.max !== undefined) n = n.refine((v) => v <= c.max!, { error: `“${f.label}” is ${c.max} or less.` });
+      let n = z.coerce.number<string>({ error: m.m("number") }).refine(Number.isFinite, { error: m.m("number") });
+      if (c.min !== undefined) n = n.refine((v) => v >= c.min!, { error: m.m("min", { n: c.min }) });
+      if (c.max !== undefined) n = n.refine((v) => v <= c.max!, { error: m.m("max", { n: c.max }) });
       const s = z.string().trim().max(30);
       return f.required ? s.min(1, { error: m.required }).pipe(n) : z.preprocess(blankToNull, n.nullable().default(null));
     }
     case "select": {
-      const choice = z.enum(f.options as [string, ...string[]], { error: `Pick an option for “${f.label}”.` });
+      const choice = z.enum(f.options as [string, ...string[]], { error: m.m("select") });
       return f.required ? choice : z.preprocess(blankToNull, choice.nullable().default(null));
     }
     case "multiselect": {
-      const choice = z.enum(f.options as [string, ...string[]], { error: `Pick from the list for “${f.label}”.` });
+      const choice = z.enum(f.options as [string, ...string[]], { error: m.m("multiselect") });
       let arr = z.array(choice).max(f.options.length);
-      if (c.maxChoices) arr = arr.max(c.maxChoices, { error: `Pick up to ${c.maxChoices} for “${f.label}”.` });
+      if (c.maxChoices) arr = arr.max(c.maxChoices, { error: m.m("max_choices", { n: c.maxChoices }) });
       if (f.required) arr = arr.min(1, { error: m.required });
       return arr.transform((a) => [...new Set(a)]);
     }
     case "consent":
       return f.required
-        ? z.literal("on", { error: `Tick “${f.label}” to continue.` }).transform(() => true)
+        ? z.literal("on", { error: m.m("consent") }).transform(() => true)
         : z.union([z.literal("on"), z.literal(""), z.undefined()]).transform((v) => v === "on");
     case "file": {
       const maxBytes = fileMaxMb(c) * 1024 * 1024;
       const formats = FILE_KINDS[fileKind(c)].formats as readonly string[];
       const one = uploadRef
-        .refine((u) => u.bytes <= maxBytes, { error: `“${f.label}” is over ${fileMaxMb(c)} MB.` })
-        .refine((u) => formats.includes(u.format), { error: `“${f.label}” must be ${FILE_KINDS[fileKind(c)].label}.` });
-      let arr = z.array(one).max(1, { error: `Add one file for “${f.label}”.` });
+        .refine((u) => u.bytes <= maxBytes, { error: m.m("file_big", { n: fileMaxMb(c) }) })
+        .refine((u) => formats.includes(u.format), { error: m.m("file_type", { kinds: FILE_KINDS[fileKind(c)].label }) });
+      let arr = z.array(one).max(1, { error: m.m("file_one") });
       // Without upload keys (a preview with no Cloudinary secret) a required file can't be sent, so it is optional there.
-      if (f.required && opts.uploads) arr = arr.min(1, { error: `Add a file for “${f.label}”.` });
+      if (f.required && opts.uploads) arr = arr.min(1, { error: m.m("file_missing") });
       return arr;
     }
   }
 }
 
-const NAME = z.string().trim().min(1, { error: "Add your name." }).max(120, { error: "Keep your name under 120 characters." });
-const EMAIL = z.email({ error: "Add a valid email so we can reply." }).max(200);
-const PRIVACY = z.literal("on", { error: "Please agree so we can keep your application." });
-
 /** Server-side schema for a whole application: fixed name, email and consent, plus the form's questions. */
-export function buildApplicationSchema(fields: FormFieldDef[], opts: { uploads: boolean } = { uploads: true }) {
+export function buildApplicationSchema(fields: FormFieldDef[], opts: { uploads: boolean; copy?: ApplyCopy } = { uploads: true }) {
+  const copy = opts.copy ?? {};
+  const name = z
+    .string()
+    .trim()
+    .min(1, { error: t(copy, "apply.err.name") })
+    .max(120, { error: t(copy, "apply.err.name_long") });
+  const email = z.email({ error: t(copy, "apply.err.email") }).max(200);
+  const consent = z.literal("on", { error: t(copy, "apply.err.consent") });
   const shape: Record<string, z.ZodType> = {};
-  for (const f of fields) shape[fieldName(f.key)] = answerSchema(f, opts);
-  return z.object({ name: NAME, email: EMAIL, consent: PRIVACY, answers: z.object(shape) });
+  for (const f of fields) shape[fieldName(f.key)] = answerSchema(f, { uploads: opts.uploads, copy });
+  return z.object({ name, email, consent, answers: z.object(shape) });
 }
 
 /** Reads the raw values for a form from FormData (repeated keys for multiselect, JSON for files). */

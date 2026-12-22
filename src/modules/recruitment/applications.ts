@@ -3,7 +3,8 @@ import { createHash } from "node:crypto";
 import type { Db } from "@/lib/db";
 import { applicationEvents, applicationFiles, applications, type AnswerSnapshot } from "@/lib/db/schema";
 import { fetchAsset } from "@/modules/work/attachments";
-import { FILE_KINDS, fieldName, fileKind, fileMaxMb, type FormFieldDef, type UploadRef } from "./form-schema";
+import { t } from "@/modules/site/strings";
+import { FILE_KINDS, fieldName, fileKind, fileMaxMb, type ApplyCopy, type FormFieldDef, type UploadRef } from "./form-schema";
 import { verifyApplicantUpload, type CloudinaryKeys } from "./uploads";
 
 /** Applicant-facing reference, e.g. AP-1A2B3C4D. */
@@ -44,6 +45,7 @@ export async function confirmStoredUploads(
   answers: Record<string, unknown>,
   keys: CloudinaryKeys,
   fetchImpl: typeof fetch = fetch,
+  copy: ApplyCopy = {},
 ): Promise<{ ok: true } | { ok: false; field: string; message: string }> {
   for (const { field, upload } of uploadsIn(fields, answers)) {
     const name = fieldName(field.key);
@@ -51,13 +53,13 @@ export async function confirmStoredUploads(
     try {
       real = await fetchAsset({ cloud: keys.cloud, apiKey: keys.apiKey, apiSecret: keys.apiSecret, folder: keys.folder }, upload.resourceType, upload.publicId, fetchImpl);
     } catch {
-      return { ok: false, field: name, message: "We couldn't check this file just now. Try again in a minute." };
+      return { ok: false, field: name, message: t(copy, "apply.err.file_unchecked") };
     }
-    if (!real || real.type !== "authenticated") return { ok: false, field: name, message: "Upload the file again." };
-    if (real.bytes > fileMaxMb(field.config) * 1024 * 1024) return { ok: false, field: name, message: `“${field.label}” is over ${fileMaxMb(field.config)} MB.` };
+    if (!real || real.type !== "authenticated") return { ok: false, field: name, message: t(copy, "apply.err.upload_again") };
+    if (real.bytes > fileMaxMb(field.config) * 1024 * 1024) return { ok: false, field: name, message: t(copy, "apply.q.file_big", { label: field.label, n: fileMaxMb(field.config) }) };
     const format = (real.format ?? upload.format).toLowerCase();
     if (!(FILE_KINDS[fileKind(field.config)].formats as readonly string[]).includes(format)) {
-      return { ok: false, field: name, message: `“${field.label}” must be ${FILE_KINDS[fileKind(field.config)].label}.` };
+      return { ok: false, field: name, message: t(copy, "apply.q.file_type", { label: field.label, kinds: FILE_KINDS[fileKind(field.config)].label }) };
     }
     upload.bytes = real.bytes;
     upload.format = format;
