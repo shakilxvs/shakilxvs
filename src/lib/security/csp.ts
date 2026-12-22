@@ -42,7 +42,8 @@ export function buildCsp({ nonce, dev = false, preview = false, upgrade = false 
     "script-src": [...script, ...live.script],
     "style-src": nonce && !dev ? [`'self'`, `'nonce-${nonce}'`] : [`'self'`, `'unsafe-inline'`],
     "style-src-attr": [`'unsafe-inline'`],
-    "img-src": [`'self'`, "data:", "blob:", "https://res.cloudinary.com", ...live.img],
+    // Nonce pages also show private Work attachments through a signed api.cloudinary.com redirect.
+    "img-src": [`'self'`, "data:", "blob:", "https://res.cloudinary.com", ...(nonce ? [CLOUDINARY_API] : []), ...live.img],
     "font-src": [`'self'`],
     "connect-src": [`'self'`, CLOUDINARY_API, ...(nonce ? [] : [TURNSTILE]), ...live.connect, ...(dev ? ["ws:"] : [])],
     "frame-src": nonce ? (live.frame.length ? live.frame : [`'none'`]) : [TURNSTILE, ...live.frame],

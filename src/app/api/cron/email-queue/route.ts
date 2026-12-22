@@ -2,9 +2,11 @@ import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { env } from "@/env";
 import { getDb } from "@/lib/db";
-import { drainEmailQueue } from "@/modules/email";
+import { siteUrl } from "@/lib/site-url";
+import { drainEmailQueue, sendEmail } from "@/modules/email";
 import { notifyReminder } from "@/modules/payments/notify";
 import { runOverdueCheck } from "@/modules/payments/service";
+import { runWorkSweep } from "@/modules/work/reminders";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +19,8 @@ function authorized(header: string | null, secret: string): boolean {
 /**
  * Daily Vercel Cron (vercel.json). First the invoice check: open invoices past their due date
  * become overdue and get a reminder (at most 3, a week apart). Then it sends mail that was
- * queued when the daily Resend cap was hit.
+ * queued when the daily Resend cap was hit. Work reminders (delayed tasks, the owner's deadline
+ * digest) run in between; /api/work/cron can run them more often.
  * Only Vercel Cron knows CRON_SECRET; without it set, the route refuses everything.
  */
 export async function GET(request: Request) {
@@ -27,9 +30,10 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const invoices = await overdueCheck();
+  const work = await workSweep();
   const result = await drainEmailQueue();
-  console.info(JSON.stringify({ event: "cron.email_queue", result, invoices }));
-  return NextResponse.json({ ok: true, result, invoices }, { headers: { "Cache-Control": "no-store" } });
+  console.info(JSON.stringify({ event: "cron.email_queue", result, invoices, work }));
+  return NextResponse.json({ ok: true, result, invoices, work }, { headers: { "Cache-Control": "no-store" } });
 }
 
 /** Never lets an invoice problem stop the email queue. Logs counts only. */
@@ -41,6 +45,18 @@ async function overdueCheck() {
   } catch (err) {
     const code = (err as { code?: string; cause?: { code?: string } })?.cause?.code ?? (err as { code?: string })?.code;
     console.error(JSON.stringify({ event: "cron.invoices_failed", code: code ?? null }));
+    return { error: true };
+  }
+}
+
+/** Never lets a Work reminder problem stop the email queue. Logs counts only. */
+async function workSweep() {
+  try {
+    const r = await runWorkSweep(getDb(), { send: sendEmail, base: siteUrl() });
+    return { delayed: r.delayed.claimed, digests: r.digest.runs.filter((x) => x.status === "sent").length };
+  } catch (err) {
+    const code = (err as { code?: string; cause?: { code?: string } })?.cause?.code ?? (err as { code?: string })?.code;
+    console.error(JSON.stringify({ event: "cron.work_failed", code: code ?? null }));
     return { error: true };
   }
 }

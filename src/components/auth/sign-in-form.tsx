@@ -7,11 +7,18 @@ import { FormMessage } from "./auth-card";
 
 type Method = "password" | "link";
 
-export function SignInForm({ next, expired }: { next: string; expired: boolean }) {
+/** Better Auth's OAuth error codes, in plain words. Anything else gets the generic line. */
+const GOOGLE_ERRORS: Record<string, string> = {
+  signup_disabled: "That Google account isn't linked to a team member. Sign in with your password, or ask the owner to add this email.",
+  account_not_linked: "That Google account isn't linked to a team member. Sign in with your password, or ask the owner to add this email.",
+  email_not_verified: "Google hasn't verified that email address.",
+};
+
+export function SignInForm({ next, expired, google = false, googleError }: { next: string; expired: boolean; google?: boolean; googleError?: string }) {
   const router = useRouter();
   const [method, setMethod] = useState<Method>("password");
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(googleError ? (GOOGLE_ERRORS[googleError] ?? "Google sign-in didn't work. Use your password, or try again.") : null);
   const [sent, setSent] = useState(false);
 
   // A session past its 7-day cap is still in the cookie: clear it before signing in again.
@@ -48,9 +55,27 @@ export function SignInForm({ next, expired }: { next: string; expired: boolean }
     }
   }
 
+  async function withGoogle() {
+    setPending(true);
+    setError(null);
+    const { error } = await authClient.signIn.social({ provider: "google", callbackURL: next, errorCallbackURL: `/sign-in?next=${encodeURIComponent(next)}` });
+    if (error) {
+      setError("Google sign-in didn't start. Try again.");
+      setPending(false);
+    }
+  }
+
   return (
     <div className="flex flex-col gap-6">
       {expired && <FormMessage tone="info">Your session expired. Sign in again.</FormMessage>}
+      {google && !sent ? (
+        <>
+          <button type="button" className="btn bs" onClick={withGoogle} disabled={pending}>
+            Continue with Google
+          </button>
+          <p className="m-0 text-sm text-ink3">For team members whose email the owner added. Owner accounts use a password and authenticator.</p>
+        </>
+      ) : null}
       <div role="group" aria-label="Sign-in method" className="seg self-start">
         <button type="button" className="sg" aria-pressed={method === "password"} onClick={() => setMethod("password")}>
           Password
