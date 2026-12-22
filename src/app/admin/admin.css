@@ -953,6 +953,7 @@
   }
   @media (max-width: 900px) {
     .a-shell {
+      --a-bar-h: 56px;
       grid-template-columns: 1fr;
       background: var(--bg);
     }
@@ -970,9 +971,6 @@
     .a-crumb-mid,
     .a-crumb-sep {
       display: none !important;
-    }
-    .a-shell {
-      --a-bar-h: 56px;
     }
     .a-top {
       gap: 4px;
