@@ -4,7 +4,7 @@ import { canRemoveComment, canWriteBusiness, type Viewer } from "@/modules/work/
 import { addCommentAction, deleteTaskAction, removeAttachmentAction, removeCommentAction, setAssigneesAction } from "@/modules/work/actions";
 import { ACCEPT, attachmentKind, fmtBytes } from "@/modules/work/attachments";
 import { LIMITS } from "@/modules/work/constants";
-import { fmtDay } from "@/modules/work/dates";
+import { fmtDay } from "@/lib/format";
 import type { TaskDetail } from "@/modules/work/queries";
 import { sanitizeDescription } from "@/modules/work/text";
 import { Avatar, fmtWhen, PriorityPill, TaskStatusPill } from "./bits";

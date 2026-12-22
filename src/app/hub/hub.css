@@ -32,19 +32,6 @@
     font-weight: 650;
     letter-spacing: -0.01em;
   }
-  .hb-later {
-    display: flex;
-    gap: 16px;
-    align-items: center;
-    padding: 20px 24px;
-    border: 2px dashed var(--line);
-    border-radius: var(--r2);
-  }
-  .hb-later p {
-    margin: 0;
-    font-size: 15px;
-    color: var(--ink2);
-  }
   .hb-list {
     margin: 12px 0 0;
     padding: 0;

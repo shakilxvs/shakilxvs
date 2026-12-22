@@ -6,5 +6,3 @@
 export const FLAGS: { readonly showPlaceholders: boolean } = {
   showPlaceholders: true,
 };
-
-export const showPlaceholders: boolean = FLAGS.showPlaceholders;

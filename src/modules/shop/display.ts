@@ -19,12 +19,6 @@ export function priceLabel(p: { pricing: "free" | "paid"; price: number }, curre
   return p.pricing === "free" || p.price === 0 ? "Free" : formatMoney(p.price, currency);
 }
 
-/** Variant stock line: "3 left" when low, otherwise the plain state. */
-export function variantStockLabel(v: { stock: number | null; state: StockState }) {
-  if (v.state === "low" && v.stock !== null) return `${v.stock} left`;
-  return STOCK_LABEL[v.state];
-}
-
 /** Metadata for an open shop page: canonical on the shop's own address. */
 export function shopMetadata(m: { title: string; description: string; path: string; noindex?: boolean; image?: string }): Metadata {
   return pageMetadata({ ...m, path: shopUrl(m.path) });

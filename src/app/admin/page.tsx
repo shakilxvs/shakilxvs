@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { dhakaGreeting } from "@/lib/format";
 import { EmptyState, PageHead, StatusPill, fmtDate } from "@/components/admin/ui";
 import { requireAdmin } from "@/modules/admin/context";
 import { describeAction, entityHref, loadDashboard } from "@/modules/admin/dashboard";
@@ -7,11 +8,6 @@ import { variantLabel } from "@/modules/shop/cart";
 import { lowStock, openOrderCount } from "@/modules/shop/admin";
 
 export const metadata: Metadata = { title: "Overview" };
-
-function greeting(now: Date) {
-  const h = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hour12: false, timeZone: "Asia/Dhaka" }).format(now));
-  return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
-}
 
 export default async function Page() {
   // Pages check again: layouts don't re-run on every client navigation.
@@ -27,7 +23,7 @@ export default async function Page() {
   ];
   return (
     <>
-      <PageHead title={`${greeting(now)}.`} lead={`${today}. ${d.newInquiries ? `${d.newInquiries} new ${d.newInquiries === 1 ? "inquiry is" : "inquiries are"} waiting.` : "The inbox is clear."}`}>
+      <PageHead title={`${dhakaGreeting(now)}.`} lead={`${today}. ${d.newInquiries ? `${d.newInquiries} new ${d.newInquiries === 1 ? "inquiry is" : "inquiries are"} waiting.` : "The inbox is clear."}`}>
         <Link className="btn bs a-btn" href="/admin/inquiries">
           Open inbox
         </Link>

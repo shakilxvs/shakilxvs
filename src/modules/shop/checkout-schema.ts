@@ -33,7 +33,6 @@ export const checkoutSchema = z.object({
   expectedTotal: z.coerce.number().int().min(0).optional(),
 });
 
-export type CheckoutInput = z.infer<typeof checkoutSchema>;
 
 export const trackSchema = z.object({
   ref: z.string().trim().toUpperCase().regex(/^SX-[0-9A-Z]{8}$/, { error: "Use the order number from your email, like SX-7K2P9QXA." }),

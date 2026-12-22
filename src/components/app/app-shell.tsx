@@ -26,12 +26,3 @@ export function AppShell({ area, email, children }: { area: string; email: strin
     </div>
   );
 }
-
-export function Placeholder({ title, lead }: { title: string; lead: string }) {
-  return (
-    <section className="flex flex-col gap-4 rounded-r3 border border-line bg-surface p-10 max-[560px]:p-6">
-      <h1 className="h2">{title}</h1>
-      <p className="lead">{lead}</p>
-    </section>
-  );
-}

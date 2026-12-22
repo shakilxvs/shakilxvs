@@ -218,8 +218,6 @@ export function buildApplicationSchema(fields: FormFieldDef[], opts: { uploads: 
   return z.object({ name: NAME, email: EMAIL, consent: PRIVACY, answers: z.object(shape) });
 }
 
-export type ParsedApplication = { name: string; email: string; consent: "on"; answers: Record<string, unknown> };
-
 /** Reads the raw values for a form from FormData (repeated keys for multiselect, JSON for files). */
 export function applicationInput(fields: FormFieldDef[], fd: FormData) {
   const s = (k: string) => String(fd.get(k) ?? "");
@@ -322,5 +320,3 @@ export const formDefSchema = z
     return { ...v, fields };
   });
 
-export type FormDefInput = z.input<typeof formDefSchema>;
-export type FormDef = z.output<typeof formDefSchema>;

@@ -3,7 +3,8 @@ import Link from "next/link";
 import { EmptyState, PageHead, StatusPill, fmtDate } from "@/components/admin/ui";
 import { requireAdmin } from "@/modules/admin/context";
 import { providerInfo } from "@/modules/assistant/provider";
-import { dhakaDay, getAssistantSettings, listConversations, listUsage } from "@/modules/assistant/store";
+import { dhakaDay } from "@/lib/format";
+import { getAssistantSettings, listConversations, listUsage } from "@/modules/assistant/store";
 import { contentFromDb } from "@/modules/content/source";
 import { AssistantSettingsForm, AssistantTextForm, DeleteAllConversations } from "./assistant-forms";
 

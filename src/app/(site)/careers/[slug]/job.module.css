@@ -143,25 +143,6 @@
   color: var(--ink);
 }
 
-/* Apply step. */
-.pn {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 20px;
-  padding: clamp(24px, 3.5vw, 48px);
-  border-radius: var(--r4);
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-
-.pn p {
-  margin: 0;
-  color: var(--ink2);
-  font-size: 18px;
-  line-height: 1.6;
-}
-
 .pl {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -184,7 +165,6 @@
   font-size: 16px;
 }
 
-.pn :global(.sn),
 .pl :global(.sn) {
   font-size: 72px;
 }

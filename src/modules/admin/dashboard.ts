@@ -3,8 +3,6 @@ import { and, count, desc, eq, isNull, ne, sql } from "drizzle-orm";
 import type { Db } from "@/lib/db";
 import { auditLog, inquiries, jobs, logPosts, people, posts, projects, services, users } from "@/lib/db/schema";
 
-export type DashboardData = Awaited<ReturnType<typeof loadDashboard>>;
-
 /** Everything the overview page shows, in one round of parallel queries. */
 export async function loadDashboard(db: Db) {
   const published = (t: typeof services | typeof projects | typeof posts | typeof logPosts) =>

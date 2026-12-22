@@ -735,24 +735,9 @@
     border-radius: 4px;
     background: var(--accent);
   }
-  .sr-live:empty {
-    display: none;
-  }
   .d {
     font-family: var(--font-display);
     letter-spacing: -0.025em;
-  }
-  .markslot {
-    width: 32px;
-    height: 32px;
-    flex: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 9px;
-    border: 1.5px dashed currentColor;
-    font: 600 9.5px/1 var(--font-sans);
-    opacity: 0.8;
   }
   /* Hero: headline, action row and the pastel product tile. */
   .hero {
@@ -1081,14 +1066,10 @@
   .lnw:nth-child(3) .ln {
     animation-delay: 180ms;
   }
-  /* Rise in from below (prototype .rise); .tilt is the perspective tilt-in. */
+  /* Rise in from below. */
   .rise,
   .up {
     animation: up-in 1000ms var(--ease) 240ms both;
-  }
-  .tilt {
-    animation: tilt-in 1100ms var(--ease) 260ms both;
-    transform-origin: 50% 0;
   }
   .swap {
     animation: swap-in var(--d2) var(--ease) both;
@@ -1119,12 +1100,6 @@
 @keyframes ln-up {
   from {
     transform: translateY(108%);
-  }
-}
-@keyframes tilt-in {
-  from {
-    opacity: 0;
-    transform: perspective(1600px) rotateX(16deg) translateY(60px);
   }
 }
 @keyframes swap-in {

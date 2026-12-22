@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireRole } from "@/lib/auth/guard";
 import { getDb } from "@/lib/db";
-import { fmtDay } from "@/modules/payments/format";
+import { fmtDay } from "@/lib/format";
 import { formatMoney } from "@/modules/payments/money";
 import { isOpen, STATUS_LABELS } from "@/modules/payments/status";
 import { portalView } from "@/modules/portal/invites";

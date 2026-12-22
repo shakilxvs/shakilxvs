@@ -17,7 +17,6 @@ export const generalApplicationSchema = z.object({
   consent: z.literal("on", { error: "Please agree so we can keep your application." }),
 });
 
-export type GeneralApplication = z.infer<typeof generalApplicationSchema>;
 
 /** Reads the general-application fields from FormData. */
 export function applicationFromFormData(fd: FormData) {

@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gt } from "drizzle-orm";
+import { and, count, eq, gt } from "drizzle-orm";
 import type { Db } from "@/lib/db/client";
 import { hashRecipient, normalizeAddress } from "./privacy";
 import { emailSuppressions, subscribers, type SubscriberSource, type SubscriberStatus } from "./schema";
@@ -102,23 +102,6 @@ export async function unsubscribeHash(db: Db, addressHash: string, domain: strin
   const hint = `•••@${domain}`;
   const s = await suppressHash(db, { addressHash, domain, hint, reason: "unsubscribed", note: "unsubscribe link" });
   return { suppressionId: s.id, subscriberId: sub?.id ?? null };
-}
-
-export async function listSubscribers(db: Db, opts: { status?: SubscriberStatus; limit?: number } = {}) {
-  return db
-    .select({
-      id: subscribers.id,
-      email: subscribers.email,
-      name: subscribers.name,
-      source: subscribers.source,
-      status: subscribers.status,
-      consentAt: subscribers.consentAt,
-      confirmedAt: subscribers.confirmedAt,
-    })
-    .from(subscribers)
-    .where(opts.status ? eq(subscribers.status, opts.status) : undefined)
-    .orderBy(desc(subscribers.createdAt))
-    .limit(opts.limit ?? 100);
 }
 
 export async function countSubscribers(db: Db) {

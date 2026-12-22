@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import type { Db } from "@/lib/db";
 import { isUniqueViolation } from "@/modules/admin/state";
 import { priceCart, type CartIssue, type CartLine, type PricedCart } from "./cart";
@@ -248,9 +248,4 @@ export async function findOrderForCustomer(db: Db, ref: string, contact: string)
   const digits = phoneDigits(c);
   const byPhone = !c.includes("@") && digits.length >= 7 && digits === details.order.phoneDigits;
   return byEmail || byPhone ? details : null;
-}
-
-export async function itemsByIds(db: Db, ids: string[]) {
-  if (!ids.length) return [];
-  return db.select().from(orderItems).where(inArray(orderItems.id, ids));
 }

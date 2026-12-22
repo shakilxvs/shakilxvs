@@ -1,5 +1,6 @@
 import { and, desc, eq, gte, lt, sql } from "drizzle-orm";
 import type { Db } from "@/lib/db";
+import { dhakaDay } from "@/lib/format";
 import { DEFAULT_COPY, resolveCopy, type AssistantCopy } from "./copy";
 import { assistantConversations, assistantSettings, assistantUsage, type AssistantTurn } from "./schema";
 
@@ -36,10 +37,6 @@ export const LIMITS = {
   retentionDays: { min: 1, max: 90 },
 } as const;
 
-/** Calendar day (yyyy-mm-dd) in Asia/Dhaka (UTC+6, no DST). */
-export function dhakaDay(now = new Date()): string {
-  return new Date(now.getTime() + 6 * 3600_000).toISOString().slice(0, 10);
-}
 
 export async function getAssistantSettings(db: Db): Promise<AssistantSettings> {
   const [row] = await db.select().from(assistantSettings).where(eq(assistantSettings.id, 1)).limit(1);

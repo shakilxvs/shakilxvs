@@ -85,8 +85,6 @@ export const COPY_FIELDS = {
     .regex(/^(#[0-9a-fA-F]{6})?$/, { error: "Use a #rrggbb colour, or leave empty for the site accent." }),
 } satisfies Record<keyof AssistantCopy, z.ZodType>;
 
-export const copySchema = z.object(COPY_FIELDS);
-
 /** Stored value → complete copy. Unknown keys are ignored; a missing or invalid field gets its default. */
 export function resolveCopy(stored: unknown): AssistantCopy {
   const src = stored && typeof stored === "object" ? (stored as Record<string, unknown>) : {};

@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { StatusPill, fmtDate } from "@/components/admin/ui";
 import type { Db } from "@/lib/db";
-import { fmtDay } from "@/modules/payments/format";
+import { dhakaDay, fmtDay } from "@/lib/format";
 import { methodsFor } from "@/modules/payments/methods";
 import { amountDue, formatMinor, formatMoney } from "@/modules/payments/money";
 import { payUrl } from "@/modules/payments/notify";
 import { getInvoiceDetail, getPaymentMethods, invoiceHistory } from "@/modules/payments/queries";
 import { REMINDER_GAP_DAYS, REMINDER_LIMIT } from "@/modules/payments/service";
-import { STATUS_LABELS, blockedReason, dhakaToday, isOpen } from "@/modules/payments/status";
+import { STATUS_LABELS, blockedReason, isOpen } from "@/modules/payments/status";
 import { CopyLink, IssueForm, RecordPaymentForm, RejectForm, ReminderForm, VerifyForm, VoidForm } from "./payment-forms";
 
 /** What each audit action reads as in an invoice's history. */
@@ -58,12 +58,12 @@ export async function InvoicePanel({ db, id, closeHref }: { db: Db; id: string; 
   const due = amountDue(inv.totalMinor, inv.paidMinor);
   const pending = submissions.filter((s) => s.status === "pending");
   const proof = pending[0];
-  const today = dhakaToday();
+  const today = dhakaDay();
   const lastRejected = submissions.find((s) => s.status === "rejected");
   const nameOf = (h: (typeof history)[number]) => h.actorName || h.actorEmail || null;
   const reminderBlocked =
     blockedReason("remind", { status: inv.status, paidMinor: inv.paidMinor }) ??
-    (inv.lastReminderAt && dhakaToday(inv.lastReminderAt) === today ? "A reminder already went out today." : null);
+    (inv.lastReminderAt && dhakaDay(inv.lastReminderAt) === today ? "A reminder already went out today." : null);
   const methodOptions = methodsFor(methods, inv.currency).map((m) => ({ value: m.key, label: m.label }));
 
   return (
