@@ -21,6 +21,17 @@ export const LEGACY_REDIRECTS: LegacyRedirect[] = [
   r("/files/:path*", "/"),
 ];
 
+/**
+ * 301s for app features that were removed. Tasks (the XVSTask copy) left the app on 2026-12-22:
+ * its data stays archived in the `work` schema, its old screens point at the dashboards.
+ */
+export const REMOVED_FEATURE_REDIRECTS: LegacyRedirect[] = [
+  r("/admin/work", "/admin"),
+  r("/admin/work/:path*", "/admin"),
+  r("/hub/work", "/hub"),
+  r("/hub/work/:path*", "/hub"),
+];
+
 /** Where a legacy /projects/<slug> URL should go, given whether that case study is live. */
 export function legacyProjectTarget(slug: string, published: boolean): string {
   return published ? `/work/${encodeURIComponent(slug)}` : "/work";

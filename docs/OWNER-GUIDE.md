@@ -29,7 +29,6 @@ Good to know:
 The left sidebar has everything (on a phone, tap the menu button at the top left). Press the search box at the top, or Ctrl K (⌘K on a Mac), to jump anywhere by name. The sun/moon button beside it switches light and dark. Your account and **Sign out** stay at the bottom of the sidebar.
 
 - **Case studies** (under Content) = the projects on the public /work page.
-- **Tasks** = the task tool that replaces XVSTask.
 
 ---
 
@@ -230,23 +229,14 @@ Newsletter: people sign up in the site footer and must click a confirm link. Onl
 
 ---
 
-## 16. Tasks (the XVSTask replacement)
-
-- **Tasks** (sidebar) is your view. Team members use **/hub/work**.
-- Tabs: Tasks, Calendar, Businesses, **Team access** (add or remove members, send a password link), Activity, Notifications.
-- Overdue alerts and your deadline digest are emailed daily.
-- **XVSTask is still running on its old server.** Its data is being moved in. Keep using XVSTask until you're told the move is checked.
-
----
-
-## 17. Audit log
+## 16. Audit log
 
 - **Audit log** (sidebar) = every admin change, sign-in and export: who, what and when.
 - Filter it, or download it as CSV. Entries can't be edited or removed.
 
 ---
 
-## 18. Undo a bad update to the site
+## 17. Undo a bad update to the site
 
 If the site breaks right after an update:
 1. Go to **vercel.com** → project **shakilxvs** → **Deployments**.
@@ -259,7 +249,7 @@ This undoes code only. Your content in the admin is not changed. The old site (b
 
 ---
 
-## 19. Your to-do list
+## 18. Your to-do list
 
 Content:
 - [ ] Review and publish the **22 draft case studies** (Case studies).
@@ -274,4 +264,4 @@ Accounts and services (your developer can help):
 - [ ] **Resend webhook secret**: add the webhook in Resend and put its secret in Vercel. Until then, email status stays at "sent".
 - [ ] **Google Search Console**: add shakilxvs.com and submit the sitemap.
 - [ ] **Turnstile** (optional): the forms are already protected by Vercel BotID.
-- [ ] **XVSTask on Render (`taskxvs`)**: **suspend** it only after the Tasks data is checked and has worked well for a week. **Never delete it.**
+- [ ] **XVSTask on Render (`taskxvs`)**: you now manage tasks in another app. Its data is kept safely in this site's database (no screen shows it). You may **suspend** XVSTask when you're done with it. **Never delete it.**

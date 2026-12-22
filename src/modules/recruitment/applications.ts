@@ -2,7 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import type { Db } from "@/lib/db";
 import { applicationEvents, applicationFiles, applications, type AnswerSnapshot } from "@/lib/db/schema";
-import { fetchAsset } from "@/modules/work/attachments";
+import { fetchAsset } from "@/modules/media/admin-api";
 import { t } from "@/modules/site/strings";
 import { FILE_KINDS, fieldName, fileKind, fileMaxMb, type ApplyCopy, type FormFieldDef, type UploadRef } from "./form-schema";
 import { verifyApplicantUpload, type CloudinaryKeys } from "./uploads";
