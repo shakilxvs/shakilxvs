@@ -10,6 +10,7 @@ const INK = "#14112B";
 const PAPER = "#FFFFFF";
 const NIGHT = "#0F0D20";
 const MOON = "#F4F1FF";
+const MUTED = "#57506F";
 
 export const PRESET_INFO: Record<PortfolioTheme["preset"], { label: string; panel: string; dark?: boolean }> = {
   lilac: { label: "Lilac", panel: "#E0B0FF" },
@@ -68,6 +69,18 @@ export function inkOn(bg: string): string {
   return contrast(bg, INK) >= contrast(bg, PAPER) ? INK : PAPER;
 }
 
+/**
+ * A custom light background, lightened just enough that body and muted text stay readable
+ * (4.5:1 for the muted grey). Light colours come back unchanged.
+ */
+export function readableLightBg(bg: string): string {
+  for (let t = 0; t <= 1; t += 0.05) {
+    const c = mix(bg, PAPER, t);
+    if (contrast(MUTED, c) >= 4.5) return c;
+  }
+  return PAPER;
+}
+
 export type Palette = { bg: string; surface: string; text: string; muted: string; line: string; panel: string; panelInk: string; accent: string; accentInk: string };
 
 export type ResolvedTheme = { light: Palette; dark: Palette; scheme: "auto" | "light" | "dark"; font: string; shape: PortfolioTheme["shape"]; fill: PortfolioTheme["fill"] };
@@ -80,10 +93,10 @@ export function resolveTheme(t: PortfolioTheme): ResolvedTheme {
   const lightAccent = t.accent ?? (info.dark ? "#E0B0FF" : INK);
   const darkAccent = t.accent ?? (info.dark ? "#E0B0FF" : panel);
   const light: Palette = {
-    bg: mix(PAPER, panel, 0.16),
+    bg: t.background ? readableLightBg(t.background) : mix(PAPER, panel, 0.16),
     surface: PAPER,
     text: INK,
-    muted: "#57506F",
+    muted: MUTED,
     line: mix(PAPER, INK, 0.1),
     panel,
     panelInk,
@@ -91,7 +104,7 @@ export function resolveTheme(t: PortfolioTheme): ResolvedTheme {
     accentInk: inkOn(lightAccent),
   };
   const dark: Palette = {
-    bg: mix(NIGHT, panel, 0.05),
+    bg: mix(NIGHT, t.background ?? panel, t.background ? 0.08 : 0.05),
     surface: mix(NIGHT, panel, 0.11),
     text: MOON,
     muted: "#ABA4CB",
@@ -123,6 +136,9 @@ export function themeVars(r: ResolvedTheme): Record<string, string> {
 export function themeWarnings(t: PortfolioTheme): string[] {
   const r = resolveTheme(t);
   const out: string[] = [];
+  if (t.background && r.scheme !== "dark" && readableLightBg(t.background) !== t.background) {
+    out.push("Your page background was lightened so text stays readable.");
+  }
   if (t.accent && contrast(r.light.accent, r.light.bg) < 3 && r.scheme !== "dark") out.push("Your accent is hard to see on the light background.");
   if (t.accent && contrast(r.dark.accent, r.dark.bg) < 3 && r.scheme !== "light") out.push("Your accent is hard to see on the dark background.");
   return out;

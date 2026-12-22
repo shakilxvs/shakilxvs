@@ -1,6 +1,7 @@
 import { getSessionCookie } from "better-auth/cookies";
 import { NextResponse, type NextRequest } from "next/server";
 import { EDITOR_PREVIEW_PREFIX, PROTECTED_PREFIXES, buildCsp, matchesPrefix } from "@/lib/security/csp";
+import { checkUsername } from "@/modules/portfolio/username";
 import { SHOP_PREFIX, isShopHost, stripShopPrefix } from "@/modules/shop/urls";
 
 const PORTFOLIO_PAGE = /^\/u\/([a-z][a-z0-9-]{2,29})\/?$/;
@@ -26,7 +27,13 @@ export function proxy(request: NextRequest) {
   const portfolio = pathname.match(PORTFOLIO_PAGE);
   if (portfolio) {
     // Same switch as subdomainsLive() in src/modules/portfolio/urls.ts.
-    if (process.env.VERCEL_ENV === "production" && process.env.PORTFOLIO_SUBDOMAINS === "on" && !request.headers.get(PORTFOLIO_PROXY_HEADER)) {
+    // Reserved names (www, shop, api…) are never sent to a subdomain: /u/www is just a 404 here.
+    if (
+      process.env.VERCEL_ENV === "production" &&
+      process.env.PORTFOLIO_SUBDOMAINS === "on" &&
+      !request.headers.get(PORTFOLIO_PROXY_HEADER) &&
+      checkUsername(portfolio[1]).ok
+    ) {
       return NextResponse.redirect(`https://${portfolio[1]}.shakilxvs.com/`, 308);
     }
     return NextResponse.next();

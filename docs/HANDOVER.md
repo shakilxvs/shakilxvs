@@ -228,7 +228,11 @@ Subdomains come from a Cloudflare Worker, not Vercel (moving nameservers is not 
 | Route | `*.shakilxvs.com/*` → `portfolio-proxy` |
 | DNS | `AAAA * 100::`, proxied. Names with their own records (www, shop, task, mail) are untouched |
 
-**Not live yet.** Two owner steps, in `workers/portfolio-proxy/README.md`: exempt `*.shakilxvs.com` from the account's "All Workers" Access login (a bypass app, like Dais), then set `PORTFOLIO_SUBDOMAINS=on` on Production and redeploy. Rollback: unset the variable; delete the route, the `*` record and the script.
+**Live** since 2026-12-22: a Bypass Access app covers `*.shakilxvs.com` and `PORTFOLIO_SUBDOMAINS=on` is set on Production. Rollback: unset the variable; delete the route, the `*` record and the script.
+
+The owner's page is live by default: the founder (or a member whose account is an admin) with no saved page gets one at `/u/<handle>` made from their team profile (name, role, bio, photo, socials, the studio links and featured case studies). In the hub it shows as Live; their first save keeps it live and becomes their own page (then publish and unpublish work as for everyone). An admin whose account isn't linked to a team profile edits from the founder's.
+
+Members choose links (order, thumbnails, schedules), social icons, featured work, a contact button, avatar, cover, theme (preset, light/dark, name-card, button and page-background colours, font, button shape and style) and the order and visibility of the sections under the bio. Unknown, unpublished and turned-off names show a branded 404 that links to shakilxvs.com, on `/u/<name>` and on the subdomain. Reserved names (`www`, `shop`, `mail`, `api`, `admin`…) are never a portfolio and are never redirected to a subdomain.
 
 ---
 
@@ -275,7 +279,7 @@ Vercel Hobby allows only daily crons. That is why finer schedules go through a C
 - **Google Search Console** not set up.
 - **Turnstile** optional (BotID covers production).
 - **Shop subdomain:** only when the owner opens the shop (§9).
-- **Portfolio subdomains:** Worker deployed; waiting on the Access bypass and `PORTFOLIO_SUBDOMAINS=on` (§9a).
+- **Portfolio subdomains:** live (§9a).
 - **Not yet editable in admin** (against D-022): shop and pay page microcopy, the role page headings, form-guard errors and a few JSON-LD defaults are still in code. Emails and OG images are not themed.
 - Owner content gaps: see "Your to-do list" in [OWNER-GUIDE.md](OWNER-GUIDE.md).
 

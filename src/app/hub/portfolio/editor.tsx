@@ -8,6 +8,7 @@ import {
   newItemId,
   portfolioDataSchema,
   PRESETS,
+  SECTION_LABELS,
   type FeaturedItem,
   type PortfolioData,
   type PortfolioLink,
@@ -24,6 +25,8 @@ export type EditorProps = {
   initial: PortfolioData;
   username: string;
   saved: boolean;
+  /** The owner with no saved page yet: it is live already, made from their team profile. */
+  defaultLive: boolean;
   published: boolean;
   disabled: string | null;
   uploads: boolean;
@@ -64,8 +67,9 @@ export function PortfolioEditor(props: EditorProps) {
   const [data, setData] = useState<PortfolioData>(props.initial);
   const [username, setUsername] = useState(props.username);
   const [published, setPublished] = useState(props.published);
-  const [savedName, setSavedName] = useState(props.saved ? props.username : null);
-  const [dirty, setDirty] = useState(!props.saved);
+  const [savedName, setSavedName] = useState(props.saved || props.defaultLive ? props.username : null);
+  const [dirty, setDirty] = useState(!(props.saved || props.defaultLive));
+  const [fromProfile, setFromProfile] = useState(props.defaultLive);
   const [remoteCheck, setRemoteCheck] = useState<UsernameStatus | null>(null);
   const [banner, setBanner] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
   const [scheme, setScheme] = useState<"light" | "dark">("light");
@@ -129,6 +133,7 @@ export function PortfolioEditor(props: EditorProps) {
         setSavedName(r.username);
         setUsername(r.username);
         setDirty(false);
+        setFromProfile(false);
         setBanner({ tone: "ok", text: r.message });
       } else {
         setBanner({ tone: "error", text: r.message });
@@ -206,6 +211,11 @@ export function PortfolioEditor(props: EditorProps) {
         {props.disabled ? (
           <p className={s.banner} data-tone="error">
             The studio turned this page off{props.disabled !== "-" ? `: ${props.disabled}` : "."} Ask the owner to turn it back on.
+          </p>
+        ) : null}
+        {fromProfile && !banner ? (
+          <p className={s.banner} data-tone="ok">
+            Your page is live, made from your studio profile. Change anything and save to make it yours.
           </p>
         ) : null}
         {banner ? (
@@ -433,6 +443,27 @@ export function PortfolioEditor(props: EditorProps) {
             </button>
           </Section>
 
+          <Section id="sections" title="Sections" intro="Drag to change the order of everything below your bio. Untick a section to hide it.">
+            <Sortable
+              items={data.sections.map((x) => ({ ...x, id: x.key }))}
+              onChange={(next) => set("sections", next.map(({ key, hidden }) => ({ key, hidden })))}
+              label={(x) => SECTION_LABELS[x.key]}
+              render={(x) => (
+                <div className={s.itemFoot}>
+                  <span className={s.sectionName}>{SECTION_LABELS[x.key]}</span>
+                  <label className={s.check}>
+                    <input
+                      type="checkbox"
+                      checked={!x.hidden}
+                      onChange={(e) => set("sections", data.sections.map((y) => (y.key === x.key ? { ...y, hidden: !e.target.checked } : y)))}
+                    />
+                    Show {SECTION_LABELS[x.key].toLowerCase()}
+                  </label>
+                </div>
+              )}
+            />
+          </Section>
+
           <Section id="look" title="Look" intro="Colours follow the visitor's light or dark setting unless you pick one.">
             <fieldset className={s.swatches}>
               <legend>Theme</legend>
@@ -483,6 +514,19 @@ export function PortfolioEditor(props: EditorProps) {
                 </label>
                 {data.theme.accent ? (
                   <button type="button" className={s.remove} onClick={() => setTheme({ accent: null })}>
+                    Use theme colour
+                  </button>
+                ) : null}
+              </div>
+            </div>
+            <div className={s.two}>
+              <div className={s.color}>
+                <label>
+                  <input type="color" value={data.theme.background ?? theme.light.bg} onChange={(e) => setTheme({ background: e.target.value.toUpperCase() })} />
+                  <span>Page background</span>
+                </label>
+                {data.theme.background ? (
+                  <button type="button" className={s.remove} onClick={() => setTheme({ background: null })}>
                     Use theme colour
                   </button>
                 ) : null}
