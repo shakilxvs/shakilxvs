@@ -30,7 +30,7 @@ export type LogPost = {
   duration?: string;
   tags: string[];
   featured?: boolean;
-  /** Labelled sample shown only while `showPlaceholders` is on. */
+  /** Sample post: flagged in the admin only, shown while sample content is on. */
   sample?: boolean;
 };
 

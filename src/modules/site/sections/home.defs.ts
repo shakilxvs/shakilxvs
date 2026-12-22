@@ -52,7 +52,7 @@ export const homeHero = defineSection<HomeHeroProps>({
       itemLabel: "Tab",
       fields: [
         { key: "label", label: "Tab label", kind: "text", max: 40 },
-        { key: "url", label: "Address bar text", kind: "text", max: 80 },
+        { key: "url", label: "Bar caption", kind: "text", max: 80, hint: "What the screen shows, e.g. \"Ops console, today\". Not a web address: never an example.com or a made-up domain." },
         { key: "pastel", label: "Colour (1–6)", kind: "number", min: 1, max: 6 },
         { key: "mock", label: "Illustration", kind: "select", options: HERO_MOCKS },
       ],
@@ -81,9 +81,9 @@ export const homeHero = defineSection<HomeHeroProps>({
     primary: { label: "Start a project", href: "/contact" },
     secondary: { label: "See our work", href: "/work" },
     tabs: [
-      { label: "Platforms", url: "ops.example.com/today", pastel: 1, mock: "ops" },
-      { label: "Commerce", url: "store.example.com/bag", pastel: 2, mock: "store" },
-      { label: "AI & automation", url: "support.example.com/inbox", pastel: 4, mock: "support" },
+      { label: "Platforms", url: "Ops console, today", pastel: 1, mock: "ops" },
+      { label: "Commerce", url: "Storefront, your bag", pastel: 2, mock: "store" },
+      { label: "AI & automation", url: "Support inbox", pastel: 4, mock: "support" },
       { label: "Apps", url: "Parcel, iOS and Android", pastel: 6, mock: "parcel" },
     ],
     layers: [

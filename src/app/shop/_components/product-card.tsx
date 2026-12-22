@@ -26,7 +26,6 @@ export async function ProductCard({ product: p, currency, index }: { product: Sh
           <span className={p.state === "out" ? s.out : p.state === "low" ? s.low : undefined}>
             {p.type === "digital" ? t["shop.card.digital"] : stockLabel(p.state, t)}
           </span>
-          {p.sample ? <span className="tag">{t["shop.sample"]}</span> : null}
         </span>
       </span>
     </ShopLink>

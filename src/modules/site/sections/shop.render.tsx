@@ -26,7 +26,6 @@ const Latest: SectionComponent<ShopLatestProps> = async ({ props: p, ctx }) => {
       <p className={s.issueMeta}>
         <span>{dropNumber(latest.number, t)}</span>
         {latest.releasedOn ? <span>{dropDate(latest.releasedOn)}</span> : null}
-        {latest.sample ? <span className="tag">{p.sampleLabel}</span> : null}
       </p>
       <div className={s.issueBody}>
         <h2 id={ctx.id("drop-h")} className="h3">

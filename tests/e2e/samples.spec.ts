@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-// Sample team members are ordinary published people with a "Sample" marker: listed and linked on
-// Team and About, with a profile page that search engines are told to skip.
+// Sample team members are ordinary published people: listed and linked on Team and About like
+// anyone else, with no public Sample mark (the flag shows in the admin only), and a profile page
+// that search engines are told to skip.
 
 const SAMPLES = ["Hannah Brooks", "Daniel Okafor", "Samuel Mensah", "Mei Lin Tan", "Marco Ferri"];
 
@@ -12,7 +13,7 @@ test("the team page lists and links the five sample members", async ({ page }) =
   await list.getByRole("link", { name: /Hannah Brooks/ }).click();
   await expect(page).toHaveURL(/\/team\/hannah-brooks$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Hannah Brooks");
-  await expect(page.getByText("Sample", { exact: true })).toBeVisible();
+  await expect(page.getByText(/sample/i)).toHaveCount(0);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 });
 

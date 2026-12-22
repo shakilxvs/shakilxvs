@@ -5,7 +5,7 @@ import { PhotoSlot } from "@/components/ui/placeholders";
 import { disciplineName } from "@/modules/people";
 import type { Person } from "@/modules/people/types";
 
-/** A team member's card (Team directory, About team): photo, name, role, discipline, Sample tag. */
+/** A team member's card (Team directory, About team): photo, name, role, discipline. */
 export function MemberCard({ person: m, photoLabel }: { person: Person; photoLabel: string }) {
   return (
     <Link href={`/team/${m.handle}`} className={`${s.member} lift`}>
@@ -29,7 +29,6 @@ export function MemberCard({ person: m, photoLabel }: { person: Person; photoLab
         <span style={{ color: "var(--ink2)" }}>{m.role}</span>
         <span style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
           <span className="tag">{disciplineName(m.discipline)}</span>
-          {m.sample ? <span className="tag">Sample</span> : null}
         </span>
       </div>
     </Link>

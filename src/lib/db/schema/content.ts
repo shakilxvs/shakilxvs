@@ -198,7 +198,7 @@ export const logPosts = pgTable(
     duration: text("duration"),
     tags: text("tags").array().notNull().default(sql`'{}'::text[]`),
     featured: boolean("featured").notNull().default(false),
-    /** Sample post: published like any other, marked Sample, shown while sample content is on. */
+    /** Sample post: published like any other, Sample badge in the admin only, shown while sample content is on. */
     sample: boolean("sample").notNull().default(false),
     status: contentStatusEnum("status").notNull().default("draft"),
     publishedAt: timestamp("published_at", { withTimezone: true }),
@@ -258,7 +258,7 @@ export const people = pgTable(
      * 0018 hides them). Use `sample` for stand-in people.
      */
     placeholder: boolean("placeholder").notNull().default(false),
-    /** Sample person: a normal listed member, marked Sample, shown while sample content is on. */
+    /** Sample person: a normal listed member, Sample badge in the admin only, shown while sample content is on. */
     sample: boolean("sample").notNull().default(false),
     /** public: listed with a profile page; unlisted: profile page only; team: team hub only; hidden: nowhere. */
     visibility: peopleVisibilityEnum("visibility").notNull().default("public"),
@@ -314,7 +314,7 @@ export const jobs = pgTable(
     pay: text("pay"),
     postedOn: date("posted_on", { mode: "string" }),
     validThrough: date("valid_through", { mode: "string" }),
-    /** Sample listing: published like any other, marked Sample, shown while sample content is on, never indexed. */
+    /** Sample listing: published like any other, Sample badge in the admin only, shown while sample content is on, never indexed. */
     sample: boolean("sample").notNull().default(false),
     /** Application form (forms.id; no FK, see src/modules/recruitment/db-schema.ts). Null = default questions. */
     formId: uuid("form_id"),

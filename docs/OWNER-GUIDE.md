@@ -113,7 +113,7 @@ How someone joins the team:
 
 ## 8b. Selected work and sample photos
 
-- The home page shows six **concept** projects: studio ideas, one per service, each tagged **Concept**. They are not client work. Your client projects are all still in **Work**, just not featured.
+- The home page shows six **concept** projects: studio ideas, one per service. They carry the **Concept** tag in the admin only; on the site they read as studio work, with no client name, live link or results. Your client projects are all still in **Work**, just not featured.
 - To change what the home page shows, tick or untick **Featured** on a project in **Work**.
 - Concept covers and the two About photos are **sample photos** (free stock photos). Replace them with your own when you have them.
 
@@ -122,7 +122,7 @@ How someone joins the team:
 ## 8c. Sample content
 
 - **Published always means on the live site.** The dashboard numbers match what visitors see.
-- Some items are **samples** so the pages are full until your own are in: five team members (stock photos, not real people), some careers roles, LogBook posts and shop items. Each shows a **Sample** badge in the admin, and on the site.
+- Some items are **samples** so the pages are full until your own are in: five team members (stock photos, not real people), some careers roles, LogBook posts and shop items. Each shows a **Sample** badge in the admin only. The public site never says sample or placeholder: visitors see them as normal items.
 - **Replace** (beside the badge) opens the item: put in your own content and untick **Sample**.
 - **Remove all samples** is on the dashboard. It hides them all at once; nothing is deleted.
 - **Settings → Show sample content** turns all samples on or off. It starts on.
@@ -133,7 +133,7 @@ How someone joins the team:
 
 The strip on the home, about and work pages.
 
-**Right now these are 12 sample marks**: made-up brands, drawn for the site. The wall says "Sample marks" until none is left. Replace them with real logos.
+**Right now these are 12 sample marks**: made-up brands, drawn for the site. The site shows them with no label, so replace them with real logos (or hide them) before you rely on this strip.
 
 1. **Logos** → open a mark (or **New mark**).
 2. Pick the logo from Media. Use only the client's real logo, and only if they're happy to be named.

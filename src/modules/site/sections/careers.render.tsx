@@ -93,7 +93,7 @@ const Hero: SectionComponent<CareersHeroProps> = ({ props: p, ctx }) => (
         <div className="fr" role="img" aria-label={p.hubLabel}>
           <div className={s.hubHead} aria-hidden="true">
             <strong style={{ font: "700 16px/1 var(--font-display)" }}>{p.hubTitle}</strong>
-            <span className="tag">{p.hubTag}</span>
+            {p.hubTag ? <span className="tag">{p.hubTag}</span> : null}
           </div>
           <div className={s.hubBody} aria-hidden="true">
             <div style={{ font: "700 22px/1.2 var(--font-display)", letterSpacing: "-0.02em", marginBottom: 4 }}>{p.hubWelcome}</div>
@@ -165,7 +165,6 @@ const Work: SectionComponent<CareersWorkProps> = async ({ props: p, ctx }) => {
 
 const Roles: SectionComponent<CareersRolesProps> = async ({ props: p, ctx }) => {
   const [jobs, departments] = await Promise.all([listJobs(), listDepartments()]);
-  const samples = jobs.some((j) => j.sample);
   const options = [
     { value: "all", label: p.allLabel, count: jobs.length },
     ...departments.map((d) => ({ value: d.slug, label: d.name, count: d.count })),
@@ -177,7 +176,7 @@ const Roles: SectionComponent<CareersRolesProps> = async ({ props: p, ctx }) => 
           <h2 id={ctx.id("ro-h")} className="h2">
             {p.title}
           </h2>
-          <p className="lead">{samples ? p.leadSample : jobs.length ? p.leadOpen : p.leadNone}</p>
+          <p className="lead">{jobs.length ? p.leadOpen : p.leadNone}</p>
         </div>
 
         {jobs.length ? (
@@ -197,7 +196,6 @@ const Roles: SectionComponent<CareersRolesProps> = async ({ props: p, ctx }) => 
                         <span className="tag">{departmentName(j.department)}</span>
                         <span className="tag">{remoteLabel(j.remote)}</span>
                         <span className="tag">{employmentLabel(j.employmentType)}</span>
-                        {j.sample ? <span className="tag">{p.sampleTag}</span> : null}
                       </span>
                     </div>
                     <ArrowCircle />

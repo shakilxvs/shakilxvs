@@ -34,7 +34,6 @@ export function LogCard({ post }: { post: LogPost }) {
       <span>
         {LOG_KIND_LABELS[post.type]}, <time dateTime={post.postedAt}>{formatDate(post.postedAt)}</time>
       </span>
-      {post.sample ? <span className="tag">Sample</span> : null}
     </span>
   );
 

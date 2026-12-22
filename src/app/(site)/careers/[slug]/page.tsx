@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!job) return {};
   return pageMetadata(
     withEntitySeo(job.seo, {
-      title: job.sample ? `${job.title} (sample)` : job.title,
+      title: job.title,
       description: `${job.title}, ${remoteLabel(job.remote).toLowerCase()}, ${employmentLabel(job.employmentType).toLowerCase()}. ${job.summary}`,
       path: `/careers/${job.slug}`,
       // Sample roles stay out of search until real hiring opens.
@@ -97,7 +97,6 @@ export default async function JobPage({ params }: Props) {
           </Link>
           <div className="tags">
             <span className="tag">{departmentName(job.department)}</span>
-            {job.sample ? <span className="tag">Sample</span> : null}
           </div>
           <h1 id="hero-h" className="h1" style={{ maxWidth: "14ch" }}>
             <span className="lnw">

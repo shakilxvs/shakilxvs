@@ -38,9 +38,9 @@ let client: PGlite;
 async function settings(s: { shopEnabled?: boolean; showPlaceholders?: boolean }) {
   await db.update(siteSettings).set(s).where(eq(siteSettings.id, 1));
 }
-/** Labelled samples become real products (and back) for the "has products" cases. */
+/** Sample products become real products (and back) for the "has products" cases. */
 async function realProducts(on: boolean) {
-  await db.update(products).set({ sample: !on }).where(eq(products.slug, "sample-studio-tee"));
+  await db.update(products).set({ sample: !on }).where(eq(products.slug, "studio-tee"));
 }
 function hrefs(node: ReactNode): string[] {
   if (Array.isArray(node)) return node.flatMap(hrefs);
@@ -119,10 +119,10 @@ describe("an empty shop never surfaces", () => {
   it("everything links it once a product is published, on the shop host", async () => {
     await realProducts(true);
     expect(hrefs(await SiteFooter()).filter(isShop)).toEqual([SHOP_HOST]);
-    expect((await sitemap()).map((e) => e.url)).toEqual(expect.arrayContaining([SHOP_HOST, `${SHOP_HOST}/sample-studio-tee`]));
+    expect((await sitemap()).map((e) => e.url)).toEqual(expect.arrayContaining([SHOP_HOST, `${SHOP_HOST}/studio-tee`]));
     expect(await (await llms()).text()).toContain("## Shop");
     const urls = (await collectDocs()).map((d) => d.url);
-    expect(urls).toEqual(expect.arrayContaining([SHOP_HOST, `${SHOP_HOST}/sample-studio-tee`]));
+    expect(urls).toEqual(expect.arrayContaining([SHOP_HOST, `${SHOP_HOST}/studio-tee`]));
   });
 });
 

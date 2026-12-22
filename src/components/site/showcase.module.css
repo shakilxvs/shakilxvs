@@ -16,23 +16,6 @@
   color: var(--ink);
 }
 
-.note {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font: 600 13px/1.3 var(--font-sans);
-  color: var(--ink3);
-}
-
-.note::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  opacity: 0.6;
-}
-
 .wall {
   display: grid;
   grid-template-columns: repeat(6, 1fr);

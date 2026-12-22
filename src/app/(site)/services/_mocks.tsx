@@ -4,8 +4,8 @@ import { PlayIcon } from "@/components/ui/icons";
 import s from "./services.module.css";
 
 /*
- * Product UI previews for the services pages, drawn in HTML/CSS with sample data. The hero
- * previews sit in a BrowserFrame labelled "Sample data".
+ * Product UI previews for the services pages, drawn in HTML/CSS with made-up data. The hero
+ * previews sit in a BrowserFrame with a plain caption (never a web address or a sample label).
  */
 
 const display: CSSProperties = { fontFamily: "var(--font-display)", fontWeight: 700, lineHeight: 1.2 };
@@ -18,12 +18,12 @@ type Hero = { url: string; label: string; panel: ReactNode };
 
 /** Hero preview per practice: shared mocks where they fit, page-local ones for the rest. */
 export const HERO_MOCKS: Record<string, Hero> = {
-  "product-engineering": { url: "ops.example.com/today", label: "Sample operations console", panel: <OpsConsoleMock /> },
-  "commerce-engineering": { url: "store.example.com/bag", label: "Sample storefront with a shopping bag", panel: <StoreBagMock /> },
-  "websites-platforms": { url: "example-freight.com", label: "Sample company website with a page editor", panel: <SiteMock /> },
-  "ai-automation": { url: "support.example.com/inbox", label: "Sample support inbox with a drafted reply", panel: <SupportInboxMock /> },
-  "growth-marketing": { url: "reports.example.com/growth", label: "Sample growth report with visits and leads", panel: <GrowthMock /> },
-  "creative-studio": { url: "studio.example.com/launch-film", label: "Sample video edit with export sets", panel: <CreativeMock /> },
+  "product-engineering": { url: "Ops console, today", label: "Illustration of an operations console", panel: <OpsConsoleMock /> },
+  "commerce-engineering": { url: "Storefront, your bag", label: "Illustration of a storefront with a shopping bag", panel: <StoreBagMock /> },
+  "websites-platforms": { url: "Company site and page editor", label: "Illustration of a company website with a page editor", panel: <SiteMock /> },
+  "ai-automation": { url: "Support inbox", label: "Illustration of a support inbox with a drafted reply", panel: <SupportInboxMock /> },
+  "growth-marketing": { url: "Growth report", label: "Illustration of a growth report with visits and leads", panel: <GrowthMock /> },
+  "creative-studio": { url: "Launch film edit", label: "Illustration of a video edit with export sets", panel: <CreativeMock /> },
 };
 
 /** Websites & Platforms: a company home page next to the CMS editor that runs it. */

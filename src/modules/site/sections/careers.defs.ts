@@ -22,23 +22,23 @@ export type CareersHeroProps = {
 export const careersHero = defineSection<CareersHeroProps>({
   type: "careers.hero",
   label: "Hero",
-  description: "Headline, intro, two buttons and the team hub sample card.",
+  description: "Headline, intro, two buttons and the team hub preview card.",
   pages: PAGES,
   fields: [
     { key: "lines", label: "Headline lines", kind: "lines", max: 5, hint: "One line per row. Each line slides in on load." },
     { key: "lead", label: "Intro", kind: "textarea", max: 300, rows: 2 },
     { key: "primary", label: "Main button", kind: "link" },
     { key: "secondary", label: "Second button", kind: "link" },
-    { key: "hubLabel", label: "Sample card description (screen readers)", kind: "text", max: 160 },
-    { key: "hubTitle", label: "Sample card title", kind: "text", max: 40 },
-    { key: "hubTag", label: "Sample card tag", kind: "text", max: 30 },
-    { key: "hubWelcome", label: "Sample card greeting", kind: "text", max: 60 },
-    { key: "hubSubtitle", label: "Sample card subtitle", kind: "text", max: 60 },
+    { key: "hubLabel", label: "Hub card description (screen readers)", kind: "text", max: 160 },
+    { key: "hubTitle", label: "Hub card title", kind: "text", max: 40 },
+    { key: "hubTag", label: "Hub card tag (optional)", kind: "text", max: 30 },
+    { key: "hubWelcome", label: "Hub card greeting", kind: "text", max: 60 },
+    { key: "hubSubtitle", label: "Hub card subtitle", kind: "text", max: 60 },
     { key: "doneLabel", label: "“Done” pill", kind: "text", max: 20 },
     { key: "todayLabel", label: "“Today” pill", kind: "text", max: 20 },
     {
       key: "checklist",
-      label: "Sample checklist",
+      label: "Hub card checklist",
       kind: "list",
       max: 6,
       itemLabel: "Item",
@@ -62,9 +62,9 @@ export const careersHero = defineSection<CareersHeroProps>({
     lead: "Remote roles, led from Dhaka.",
     primary: { label: "See open roles", href: "#roles" },
     secondary: { label: "General application", href: "#apply" },
-    hubLabel: "Sample preview of the team hub: a first-week checklist",
+    hubLabel: "Preview of the team hub: a first-week checklist",
     hubTitle: "Team hub",
-    hubTag: "Sample",
+    hubTag: "",
     hubWelcome: "Welcome back",
     hubSubtitle: "Your first week",
     doneLabel: "Done",
@@ -137,12 +137,10 @@ export const careersWork = defineSection<CareersWorkProps>({
 
 export type CareersRolesProps = {
   title: string;
-  leadSample: string;
   leadOpen: string;
   leadNone: string;
   filterLabel: string;
   allLabel: string;
-  sampleTag: string;
   emptyFiltered: string;
   emptyNone: string;
   emptyAction: LinkValue;
@@ -155,24 +153,20 @@ export const careersRoles = defineSection<CareersRolesProps>({
   pages: PAGES,
   fields: [
     { key: "title", label: "Heading", kind: "text", max: 120 },
-    { key: "leadSample", label: "Intro while only sample roles show", kind: "text", max: 200 },
     { key: "leadOpen", label: "Intro when roles are open", kind: "text", max: 200 },
     { key: "leadNone", label: "Intro when no role is open", kind: "text", max: 200 },
     { key: "filterLabel", label: "Filter label (screen readers)", kind: "text", max: 80 },
     { key: "allLabel", label: "“All” filter label", kind: "text", max: 40 },
-    { key: "sampleTag", label: "Sample role tag", kind: "text", max: 30 },
     { key: "emptyFiltered", label: "Empty message (filtered team)", kind: "text", max: 120 },
     { key: "emptyNone", label: "Empty message (no roles)", kind: "text", max: 120 },
     { key: "emptyAction", label: "Empty-state button", kind: "link" },
   ],
   defaults: {
     title: "Open roles",
-    leadSample: "Sample listings until hiring opens.",
     leadOpen: "Roles we are hiring for now.",
     leadNone: "None open right now. A general application still reaches us.",
     filterLabel: "Filter by department",
     allLabel: "All",
-    sampleTag: "Sample",
     emptyFiltered: "No roles in this team right now.",
     emptyNone: "No open roles right now.",
     emptyAction: { label: "Send a general application", href: "#apply" },

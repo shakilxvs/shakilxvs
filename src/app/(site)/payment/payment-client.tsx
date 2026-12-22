@@ -6,7 +6,7 @@ import { MethodTabs } from "../pay/[ref]/pay-client";
 import type { PayLabels } from "../pay/[ref]/pay-labels";
 import s from "../pay/pay.module.css";
 
-type Labels = { reveal: string; loading: string; sample: string; none: string; error: string };
+type Labels = { reveal: string; loading: string; none: string; error: string };
 
 /**
  * The details load only when a person asks: the button calls a server action guarded by BotID
@@ -20,11 +20,6 @@ export function PaymentDetails({ labels, payLabels }: { labels: Labels; payLabel
     if (!result.methods.length) return <p style={{ margin: 0 }}>{labels.none}</p>;
     return (
       <div>
-        {result.sample ? (
-          <p style={{ margin: "0 0 16px" }}>
-            <span className={s.sample}>{labels.sample}</span>
-          </p>
-        ) : null}
         <MethodTabs methods={result.methods} labels={payLabels} />
       </div>
     );
