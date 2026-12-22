@@ -6,6 +6,9 @@
   /* ---- Chrome: sidebar, top bar, drawer ---- */
   .a-shell {
     --a-side-w: 256px;
+    /* One height for the top bar and the sidebar's brand row, so their bottom lines meet. */
+    --a-bar-h: 64px;
+    --a-rule: color-mix(in srgb, var(--line) 70%, transparent);
     display: grid;
     grid-template-columns: var(--a-side-w) minmax(0, 1fr);
     min-height: 100dvh;
@@ -16,6 +19,8 @@
   }
   .a-col {
     min-width: 0;
+    /* Nothing pushes the page sideways, so the top bar always spans the full width. */
+    overflow-x: clip;
   }
   /* Full-height column: brand, then the nav list (the only part that scrolls), then the account. */
   .a-side {
@@ -28,14 +33,19 @@
     position: sticky;
     top: 0;
     height: 100dvh;
-    border-right: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+    border-right: 1px solid var(--a-rule);
   }
   .a-brand {
     flex: none;
     display: flex;
     align-items: center;
-    min-height: 64px;
+    box-sizing: border-box;
+    height: var(--a-bar-h);
     padding: 0 22px;
+    border-bottom: 1px solid var(--a-rule);
+  }
+  .a-side-desk .a-nav-scroll {
+    padding-top: 12px;
   }
   .a-brand a {
     color: var(--ink);
@@ -182,6 +192,7 @@
     color: var(--accent);
   }
 
+  /* Flush with the viewport top and the sidebar edge, full width, one height, one line under it. */
   .a-top {
     position: sticky;
     top: 0;
@@ -189,11 +200,20 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 64px;
-    padding: 10px 32px;
-    border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
-    background: color-mix(in srgb, var(--bg) 86%, transparent);
-    backdrop-filter: saturate(1.4) blur(12px);
+    box-sizing: border-box;
+    width: 100%;
+    height: var(--a-bar-h);
+    margin: 0;
+    /* Lines up with the page below: 40px in, and past 1280px the tools end where the content does. */
+    padding: 0 max(40px, calc(100% - 1240px)) 0 40px;
+    border: 0;
+    border-bottom: 1px solid var(--a-rule);
+    border-radius: 0;
+    /*
+     * Solid, not a translucent blur: at fractional browser zoom Chrome fades a backdrop blur out over
+     * its radius at the edges, which drew a pale band above the bar and rounded its corners.
+     */
+    background: var(--bg);
   }
   .a-top-tools {
     display: flex;
@@ -369,7 +389,7 @@
   .a-main {
     width: 100%;
     max-width: 1280px;
-    padding: 36px 40px 88px;
+    padding: 32px 40px 88px;
   }
   .a-head {
     display: flex;
@@ -951,10 +971,12 @@
     .a-crumb-sep {
       display: none !important;
     }
+    .a-shell {
+      --a-bar-h: 56px;
+    }
     .a-top {
       gap: 4px;
-      min-height: 56px;
-      padding: 8px 12px;
+      padding: 0 12px;
     }
     .a-top-tools {
       gap: 2px;
