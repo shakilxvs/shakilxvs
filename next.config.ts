@@ -56,6 +56,8 @@ const nextConfig: NextConfig = {
       { source: "/payment", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }] },
       // Theme font files are content-hashed, like next/font's own.
       { source: "/fonts/theme/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+      // Technology logos (public/tech): the file name carries a hash of the drawing.
+      { source: "/tech/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       {
         source: publicPaths,
         headers: [

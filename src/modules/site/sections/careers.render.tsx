@@ -1,3 +1,5 @@
+import { StackStrip } from "@/components/tech/stack-strip";
+import { stackKeys } from "@/modules/tech/fields";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import s from "@/app/(site)/careers/careers.module.css";
@@ -119,6 +121,7 @@ const Hero: SectionComponent<CareersHeroProps> = ({ props: p, ctx }) => (
 
 const Work: SectionComponent<CareersWorkProps> = async ({ props: p, ctx }) => {
   const showPlaceholders = await getShowPlaceholders();
+  const tools = stackKeys(p.tools);
   return (
     <section className="sec" aria-labelledby={ctx.id("hw-h")} style={{ background: "var(--bg2)" }}>
       <div className="w">
@@ -149,6 +152,12 @@ const Work: SectionComponent<CareersWorkProps> = async ({ props: p, ctx }) => {
               </li>
             ))}
         </ul>
+        {tools.length ? (
+          <div className={s.tools}>
+            <h3 className={s.toolsTitle}>{p.toolsTitle}</h3>
+            <StackStrip items={tools} label={p.toolsTitle} />
+          </div>
+        ) : null}
       </div>
     </section>
   );

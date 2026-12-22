@@ -1,4 +1,5 @@
 import type { LinkValue } from "../fields";
+import { stackField, stackOf, type StackValue } from "@/modules/tech/fields";
 import { defineSection, type SectionDef, type SystemPageSeed } from "./types";
 
 const PAGES = ["careers"] as const;
@@ -89,6 +90,8 @@ export type CareersWorkProps = {
   lead: string;
   showDraftTag: boolean;
   cards: { icon: string; title: string; text: string; sampleNote: string; sampleOnly: boolean }[];
+  toolsTitle: string;
+  tools: StackValue;
 };
 
 export const careersWork = defineSection<CareersWorkProps>({
@@ -114,6 +117,8 @@ export const careersWork = defineSection<CareersWorkProps>({
         { key: "sampleOnly", label: "Show only while sample content is on", kind: "bool" },
       ],
     },
+    { key: "toolsTitle", label: "Tools heading", kind: "text", max: 80, hint: "Shown above the tools. Leave the tools empty to hide both." },
+    stackField("tools", "Tools you'll use", { max: 16 }),
   ],
   defaults: {
     title: "How we work",
@@ -125,6 +130,8 @@ export const careersWork = defineSection<CareersWorkProps>({
       { icon: "globe", title: "Remote", text: "Work from where you are.", sampleNote: " [Overlap hours] with Dhaka.", sampleOnly: false },
       { icon: "money", title: "Pay and benefits", text: "[Pay band] and [Benefits], set per role.", sampleNote: "", sampleOnly: true },
     ],
+    toolsTitle: "Tools you'll use",
+    tools: stackOf("github", "slack", "notion", "figma", "linear", "typescript", "nextdotjs", "postgresql", "vercel", "claude"),
   },
 });
 

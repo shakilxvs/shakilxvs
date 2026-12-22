@@ -1,4 +1,4 @@
-import { isoClass as s, box, cyl, f, flat, plate, proj, tile } from "./iso";
+import { isoClass as s, box, C, cyl, f, flat, plate, proj, S, tile } from "./iso";
 import type { StationKind } from "./station-kinds";
 
 export { STATION_KINDS, type StationKind } from "./station-kinds";
@@ -120,4 +120,45 @@ export function HandoffDrawing({ className }: { className?: string }) {
       dangerouslySetInnerHTML={{ __html: pipe + lower + upper }}
     />
   );
+}
+
+/**
+ * The 404 drawing: the exploded stack with its middle plate missing (a dashed outline where it
+ * should be) and a packet stopped at the gap. Decorative.
+ */
+export function MissingPlateDrawing({ className }: { className?: string }) {
+  const H = 60;
+  const gap = `<rect x="${-H}" y="${-H}" width="${2 * H}" height="${2 * H}" rx="14" class="${s.none} ${s.stDash}"/>`;
+  const top =
+    plate(160, 62, H, 8) +
+    flat(160, 62, tile(-44, -40, 26, "whatsapp") + tile(-10, -40, 26, "instagram") + tile(-44, -6, 26, "facebook") + tile(-10, -6, 26, "youtube"));
+  const bottom = plate(160, 238, H, 8) + cyl(160, 238, -12, -8, 14, 22, { logo: "postgresql" }) + cyl(160, 238, 26, 18, 11, 16);
+  // Pipes from the top plate's corners down to the bottom one, broken at the missing plate.
+  const x1 = 160 - C * 2 * H + 10, x2 = 160 + C * 2 * H - 10;
+  const pipe = (x: number) =>
+    `<line x1="${f(x)}" y1="70" x2="${f(x)}" y2="126" class="${s.pipe}"/><line x1="${f(x)}" y1="174" x2="${f(x)}" y2="232" class="${s.pipe}"/>`;
+  const stop = `<circle cx="${f(x2)}" cy="124" r="5" class="${s.signal} ${s.stHair}"/>`;
+  return (
+    <svg
+      viewBox="40 0 240 300"
+      className={className}
+      aria-hidden="true"
+      focusable="false"
+      dangerouslySetInnerHTML={{ __html: pipe(x1) + pipe(x2) + bottom + flat(160, 150, gap) + top + stop }}
+    />
+  );
+}
+
+/** The closed shop: parcels on a plate, one dashed slot still empty. Decorative. */
+export function ParcelsDrawing({ className }: { className?: string }) {
+  const slot = `<rect x="14" y="14" width="40" height="40" rx="8" class="${s.none} ${s.stDash}"/>`;
+  const svg =
+    plate(160, 200, 72, 9) +
+    flat(160, 200, slot) +
+    box(160, 200, -54, -46, 42, 42, 36) +
+    box(160, 164, -48, -40, 30, 30, 24) +
+    box(160, 200, -50, 8, 30, 30, 22) +
+    box(160, 200, 4, -50, 36, 36, 28) +
+    `<circle cx="${f(160 + C * (34 - 34))}" cy="${f(200 + S * (34 + 34) - 30)}" r="6" class="${s.signal} ${s.stHair}"/>`;
+  return <svg viewBox="40 60 240 220" className={className} aria-hidden="true" focusable="false" dangerouslySetInnerHTML={{ __html: svg }} />;
 }

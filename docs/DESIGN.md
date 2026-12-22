@@ -68,3 +68,39 @@ Sentence case everywhere; no all-caps eyebrows, no monospace labels.
 Real logos come from Simple Icons (CC0; used nominatively to name the technology). Brands Simple
 Icons no longer carries (AWS, LinkedIn, OpenAI, Slack, Adobe, Canva, bKash, Salesforce, Klaviyo,
 Twilio, Playwright, CapCut) render as name-only chips, never as a redrawn logo.
+
+- **Registry**: `src/modules/tech/registry.ts` (key, name, kind, aliases, Simple Icons slug). After
+  changing it run `npx tsx scripts/gen-tech-icons.ts`: it writes one hashed sprite per logo to
+  `public/tech/<icon>.<hash>.svg` (cached for a year) and the map in `icon-files.ts`. Pages draw a
+  logo with `<use href="/tech/….svg#i">`, so each logo is fetched once and never repeated in the
+  HTML; it fills with the surrounding colour, so it follows light and dark.
+- **Stack field**: `stackField(key, label, { max })` (`src/modules/tech/fields.ts`) is a CMS list
+  that picks from the registry, stored as `[{ tech }]`; `stackKeys()` reads it. Used by the hero
+  layers, the process step drawings, careers "Tools you'll use" and the 0019 stack on projects and
+  services (free text still works: unknown names show as a name-only chip).
+- **Iso kit**: `src/components/tech/iso.ts` builds the drawings from strings (`plate`, `box`,
+  `cyl`, `tile`, `logo`, `flat`). Every fill is a class bound to a theme token
+  (`iso.module.css`), so a drawing restyles by overriding the tokens on a wrapper (the dark CTA
+  panel does this with `.ctad`). Repeated backdrops are SVG patterns, never one element per dot.
+
+## Components
+
+| Piece | Where | What it shows |
+| --- | --- | --- |
+| `ExplodedStack` | Home hero | Channels → Apps → API → Services → Data, each plate with its chosen logos |
+| `StackStrip` | Practice cards, case studies, practice pages, careers | Logo and name chips |
+| `ProcessSteps` + `ProcessStation` | Home, Services, practice pages | Four numbered plates joined by a pipe; each step's drawing and logos are CMS fields ("Step drawings") |
+| `PracticeCard` | Home (small), Services (large) | Practice glyph, name, line, tools |
+| `WorkCard` | Home, Work | Screenshot on a dotted plate, tags, "Built with" strip |
+| `CtaPanel` + `HandoffDrawing` | Closing panel on most pages, Team | Dark dotted panel, the hand-off drawing from 1001 px up |
+| `MissingPlateDrawing`, `ParcelsDrawing` | 404, closed shop | Small drawings beside the copy (`.art` / `.artd`) |
+
+All copy comes from the CMS sections or Admin → Texts (`src/modules/site/strings.ts`); the
+components never hold words of their own.
+
+## Checks
+
+`tests/e2e/layout.spec.ts` loads the key pages at 360, 390, 768, 1024, 1440 and 1920 px, light and
+dark, with reduced motion, and fails on sideways scroll, anything sticking out of the page, a
+clipped heading or a squashed drawing. It attaches screenshots at 390 and 1440 px. Axe (serious and
+critical) runs in light and dark in `tests/e2e/pages.spec.ts`.

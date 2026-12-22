@@ -4,7 +4,7 @@
  * follows light and dark without JS. Text passed in is escaped. Server-only: the logo paths it
  * reads stay out of client bundles.
  */
-import { TECH_ICON_PATHS } from "@/modules/tech/icons";
+import { TECH_ICON_FILES } from "@/modules/tech/icon-files";
 import { findTech } from "@/modules/tech/registry";
 import s from "./iso.module.css";
 
@@ -28,8 +28,8 @@ export const flat = (cx: number, cy: number, inner: string, z = 0) =>
 /** A technology's logo as a path (24-unit icon scaled to `size`), or its initials when it has none. */
 export function logo(key: string, x: number, y: number, size: number, cls: string = s.ink): string {
   const tech = findTech(key);
-  const d = tech?.icon ? TECH_ICON_PATHS[tech.icon] : undefined;
-  if (d) return `<path transform="translate(${f(x)},${f(y)}) scale(${f((size / 24) * 1000) / 1000})" d="${d}" class="${cls}"/>`;
+  const file = tech?.icon ? TECH_ICON_FILES[tech.icon] : undefined;
+  if (file) return `<use href="${file}#i" x="${f(x)}" y="${f(y)}" width="${f(size)}" height="${f(size)}" class="${cls}"/>`;
   const label = esc((tech?.name ?? key).replace(/[^A-Za-z0-9]/g, "").slice(0, 2));
   return `<text x="${f(x + size / 2)}" y="${f(y + size * 0.68)}" text-anchor="middle" font-size="${f(size * 0.62)}" class="${s.label}">${label}</text>`;
 }

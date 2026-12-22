@@ -1,4 +1,7 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { TECH_ICON_FILES } from "@/modules/tech/icon-files";
 import { TECH_ICON_PATHS } from "@/modules/tech/icons";
 import { TECH, TECH_OPTIONS, findTech, resolveStack } from "@/modules/tech/registry";
 import { stackKeys, stackOf } from "@/modules/tech/fields";
@@ -9,6 +12,15 @@ describe("tech registry", () => {
     expect(new Set(keys).size).toBe(keys.length);
     for (const t of TECH) if (t.icon) expect(TECH_ICON_PATHS[t.icon], t.key).toMatch(/^[Mm]/);
     expect(TECH_OPTIONS).toHaveLength(TECH.length);
+  });
+
+  it("serves every logo as a hashed sprite file in public/tech", () => {
+    for (const t of TECH) {
+      if (!t.icon) continue;
+      const file = TECH_ICON_FILES[t.icon];
+      expect(file, t.key).toMatch(new RegExp(`^/tech/${t.icon}\\.[0-9a-f]{8}\\.svg$`));
+      expect(existsSync(join(process.cwd(), "public", file)), file).toBe(true);
+    }
   });
 
   it("finds technologies by key, name or alias, ignoring case and punctuation", () => {

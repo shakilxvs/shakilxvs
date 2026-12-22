@@ -1,3 +1,5 @@
+import { TechLogo } from "@/components/tech/stack-strip";
+import { findTech } from "@/modules/tech/registry";
 import { ArrowIcon } from "@/components/ui/icons";
 import { getSocialProfiles } from "@/modules/settings";
 import type { SocialPresenceProps } from "./social.defs";
@@ -28,6 +30,7 @@ const SocialPresence: SectionComponent<SocialPresenceProps> = async ({ props: p,
           {profiles.map((x) => (
             <li key={x.href}>
               <a href={x.href} rel="me noopener" target="_blank" className={s.item} data-platform={x.platform}>
+                <TechLogo tech={findTech(x.platform)} size={22} className={s.logo} />
                 <span className={s.text}>
                   <span className={s.label}>{x.label}</span>
                   <span className={s.url}>{shortUrl(x.href)}</span>

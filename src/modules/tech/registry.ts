@@ -134,6 +134,11 @@ export const TECH: readonly Tech[] = [
   t("pinterest", "Pinterest", "social"),
   t("telegram", "Telegram", "social"),
   t("discord", "Discord", "social"),
+  t("behance", "Behance", "social"),
+  t("dribbble", "Dribbble", "social"),
+  t("medium", "Medium", "social"),
+  t("upwork", "Upwork", "social"),
+  t("fiverr", "Fiverr", "social"),
   // Marketing and analytics
   t("meta", "Meta Ads", "marketing", { aliases: ["meta", "facebook ads"] }),
   t("googleads", "Google Ads", "marketing"),

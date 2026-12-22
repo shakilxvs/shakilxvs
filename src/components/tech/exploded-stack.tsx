@@ -74,9 +74,9 @@ export function ExplodedStack({ layers, alt, pauseLabel, playLabel }: { layers: 
   const mid = (ys[0] + ys[L.length - 1]) / 2;
   const height = ys[L.length - 1] + 120;
 
-  let svg = `<g class="${x.grid}">`;
-  for (let gx = 12; gx < 600; gx += 24) for (let gy = 12; gy < height; gy += 24) svg += `<circle cx="${gx}" cy="${gy}" r="1.1" class="${s.dot}"/>`;
-  svg += "</g>";
+  // The dotted backdrop is one pattern, not hundreds of circles: a smaller page and a cheaper paint.
+  let svg = `<defs><pattern id="es-dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1.1" class="${s.dot}"/></pattern></defs>`;
+  svg += `<rect width="600" height="${height}" fill="url(#es-dots)" class="${x.grid}"/>`;
   for (let i = L.length - 1; i >= 0; i--) {
     const cy = ys[i];
     const layer = L[i];
