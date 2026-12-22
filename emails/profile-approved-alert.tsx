@@ -31,7 +31,7 @@ export default function ProfileApprovedAlert({ name, what, approver, where, url 
   const t = copyFor("profile-approved-alert", TEXT);
   const v = { name, what, approver, where };
   return (
-    <EmailLayout signoff={false} preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
+    <EmailLayout preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
       {paragraphs(t("body", v)).map((p, i) => (
         <P key={i}>{p}</P>
       ))}

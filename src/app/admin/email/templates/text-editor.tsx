@@ -170,8 +170,8 @@ export function EmailTextEditor({
               <fieldset style={{ border: 0, padding: 0, margin: "0 0 8px", display: "grid", gap: 10, minWidth: 0 }}>
                 <legend style={{ fontWeight: 600, fontSize: 14, marginBottom: 4 }}>Show in the footer</legend>
                 <p className="a-hint" style={{ margin: "0 0 8px" }}>
-                  Turn a line off to leave it out of every email. The website keeps it. The company name, site link, Privacy and the
-                  line saying why someone gets the email always stay.
+                  Turn a line on to add it to every email&apos;s footer; the website is not affected. The line saying why someone gets
+                  the email and Privacy always stay.
                 </p>
                 {switches.map((f) => (
                   <FooterSwitch

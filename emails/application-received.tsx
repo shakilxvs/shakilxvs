@@ -1,5 +1,5 @@
 import { copyFor, defineCopy, paragraphs } from "./_components/copy";
-import { EmailLayout, Facts, P, Small } from "./_components/layout";
+import { EmailLayout, Facts, Highlight, P, Small } from "./_components/layout";
 
 export type ApplicationReceivedProps = {
   name: string;
@@ -33,17 +33,13 @@ export default function ApplicationReceived({ name, role, reference }: Applicati
   const t = copyFor("application-received", TEXT);
   const v = { name, role, reference: reference ?? "" };
   return (
-    <EmailLayout preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
+    <EmailLayout illustration={"applied"} preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
       <P>
         {t("intro_before", v)} <strong>{role}</strong>
         {t("intro_after", v)}
       </P>
-      <Facts
-        items={[
-          [t("label_role"), role],
-          [t("label_reference"), reference],
-        ]}
-      />
+      <Facts items={[[t("label_role"), role]]} />
+      {reference ? <Highlight label={t("label_reference")} value={reference} /> : null}
       {paragraphs(t("small", v)).map((p, i) => (
         <Small key={i}>{p}</Small>
       ))}

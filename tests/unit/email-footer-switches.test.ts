@@ -34,7 +34,12 @@ afterEach(() => {
 const ALL_OFF = { show_tagline: "off", show_address: "off", show_email: "off", show_phone: "off", show_socials: "off" };
 
 describe("email footer switches", () => {
-  it("shows every line while the switches are untouched", async () => {
+  it("shows only the contact email while the switches are untouched", async () => {
+    expect(await loadEmailBrand()).toEqual({ ...DEFAULT_EMAIL_BRAND, tagline: "", addressLines: [], phone: "", email: "studio@example.com", socials: [] });
+  });
+
+  it("shows every line once all switches are on", async () => {
+    state.layout = { show_tagline: "on", show_address: "on", show_email: "on", show_phone: "on", show_socials: "on" };
     expect(await loadEmailBrand()).toEqual({
       ...DEFAULT_EMAIL_BRAND,
       tagline: "Design and code from Dhaka.",
@@ -53,7 +58,7 @@ describe("email footer switches", () => {
   });
 
   it("hides only the lines that are off", async () => {
-    state.layout = { show_phone: "off", show_socials: "off", show_tagline: "on" };
+    state.layout = { show_phone: "off", show_socials: "off", show_tagline: "on", show_address: "on" };
     const brand = await loadEmailBrand();
     expect(brand.phone).toBe("");
     expect(brand.socials).toEqual([]);
@@ -90,15 +95,15 @@ describe("email footer switches", () => {
     expect(html).toContain("Design and code from Dhaka.");
   });
 
-  it("stores a switch only when it is off", async () => {
-    expect(clean("_layout", { show_email: "off", show_phone: "on", show_tagline: "maybe", footer_extra: "Hi" })).toEqual({ show_email: "off", footer_extra: "Hi" });
+  it("stores a switch only when it differs from its default", async () => {
+    expect(clean("_layout", { show_email: "off", show_phone: "on", show_tagline: "maybe", footer_extra: "Hi" })).toEqual({ show_email: "off", show_phone: "on", footer_extra: "Hi" });
     const saved: unknown[] = [];
     const db = {
       insert: () => ({ values: (v: unknown) => ({ onConflictDoUpdate: async () => void saved.push(v) }) }),
       delete: () => ({ where: async () => void saved.push("deleted") }),
     };
-    expect(await saveEmailCopy(db as never, "_layout", { show_email: "off", show_phone: "on" }, null)).toEqual({ show_email: "off" });
-    expect(await saveEmailCopy(db as never, "_layout", { show_email: "on", show_phone: "on" }, null)).toEqual({});
+    expect(await saveEmailCopy(db as never, "_layout", { show_email: "off", show_phone: "on" }, null)).toEqual({ show_email: "off", show_phone: "on" });
+    expect(await saveEmailCopy(db as never, "_layout", { show_email: "on", show_phone: "off" }, null)).toEqual({});
     expect(saved.at(-1)).toBe("deleted");
   });
 });

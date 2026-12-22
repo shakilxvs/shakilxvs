@@ -41,7 +41,7 @@ export default function PaymentProofReceived({ clientName, invoiceNumber, amount
   const t = copyFor("payment-proof-received", TEXT);
   const v = { name: clientName, invoice: invoiceNumber, amount, method };
   return (
-    <EmailLayout preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
+    <EmailLayout illustration={"payment"} preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
       {paragraphs(t("intro", v)).map((p, i) => (
         <P key={i}>{p}</P>
       ))}

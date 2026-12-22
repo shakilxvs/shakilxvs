@@ -1,5 +1,5 @@
 import { copyFor, defineCopy, paragraphs } from "./_components/copy";
-import { Divider, EmailLayout, Facts, P, Small, TextLink } from "./_components/layout";
+import { Divider, EmailLayout, Facts, Highlight, P, Small, TextLink } from "./_components/layout";
 
 export type ShopOrderPlacedProps = {
   name: string;
@@ -58,14 +58,14 @@ export default function ShopOrderPlaced(props: ShopOrderPlacedProps) {
   const v = { name, order: orderRef };
   const cod = payment === COD;
   return (
-    <EmailLayout preview={t(cod ? "preview_cod" : "preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
+    <EmailLayout illustration={"order"} preview={t(cod ? "preview_cod" : "preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
       {paragraphs(t(downloadsFollow ? "intro_downloads" : cod ? "intro_cod" : "intro", v)).map((p, i) => (
         <P key={i}>{p}</P>
       ))}
       <Facts items={items.map((i) => [`${i.name}${i.qty > 1 ? ` × ${i.qty}` : ""}`, i.total] as const)} />
+      <Highlight label={t("label_order")} value={orderRef} />
       <Facts
         items={[
-          [t("label_order"), orderRef],
           [t("label_subtotal"), subtotal],
           [t("label_delivery"), shipping],
           [t("label_total"), total],
