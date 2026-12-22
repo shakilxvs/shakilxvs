@@ -41,6 +41,6 @@ export const pages: SystemPageSeed[] = [
     path: "/work",
     title: "Work",
     seo: { title: "Work", description: "Selected work: websites, Shopify stores and custom software, live for real clients." },
-    sections: [{ type: "work.grid" }, { type: "logos", props: { title: "Trusted by" } }, { type: "cta", props: { title: "Your project could be next." } }],
+    sections: [{ type: "work.grid" }, { type: "logos" }, { type: "cta", props: { title: "Your project could be next." } }],
   },
 ];

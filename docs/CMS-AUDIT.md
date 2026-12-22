@@ -36,6 +36,8 @@ Main gaps: there is no `error.tsx`/`global-error.tsx`, and the contact email is 
 | 404 and 500 copy | Admin → Site → Error pages | Adds `(site)/error.tsx` and `(site)/not-found.tsx`. A 404 under a public route no longer shows the header twice. |
 | Microcopy (about 60 keys) | Admin → Texts (searchable) | Covers the header, theme switch, skip link, newsletter, the project brief form, subscribe and unsubscribe messages, and card labels. |
 | Theme | Admin → Theme | Light and dark palettes (14 tokens each), accent, a curated font list (8 next/font families, not preloaded), heading scale and radius. Shows a live preview and a WCAG AA contrast check, and can reset to default. The CSS variables are written only where a value differs, so an untouched theme adds no bytes. |
+| Logos and testimonials (Phase 11) | Admin → Logos, Admin → Testimonials, plus a page's sections | The “Logo strip” section shows its own logos when it has some. Otherwise it shows the shared “Worked with” marks from Admin → Logos, under the page's heading or else the Settings heading. The “Testimonial” section with no quote shows the featured published testimonial. Where each appears is set per page. |
+| Assistant widget text | Admin → Assistant | Launcher label, greeting, tone and accent (Phase 10). |
 
 Gaps still open (all from the rows below):
 - **Detail-page templates** (service, project, post, job, person, log entry) are still driven by entity data plus code copy. Only their SEO is editable.

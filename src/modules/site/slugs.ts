@@ -1,4 +1,5 @@
 import { SYSTEM_PAGES } from "./sections/registry";
+import { LEGACY_REDIRECTS } from "@/lib/legacy-redirects";
 
 /**
  * Top-level paths a custom page may not take: every route the app already serves, plus the
@@ -19,6 +20,7 @@ export const ROUTE_SLUGS = [
   "pay",
   "portal",
   "privacy",
+  "projects",
   "reset-password",
   "services",
   "shop",
@@ -41,7 +43,10 @@ export const ROUTE_SLUGS = [
   "_next",
 ] as const;
 
-export const RESERVED_SLUGS: ReadonlySet<string> = new Set([...ROUTE_SLUGS, ...SYSTEM_PAGES.map((p) => p.slug)]);
+/** First path segments the legacy-site 301s answer (/blog, /reviews, /apps, ...): a custom page there would never show. */
+const LEGACY_SLUGS = LEGACY_REDIRECTS.map((r) => r.source.split("/")[1]).filter(Boolean);
+
+export const RESERVED_SLUGS: ReadonlySet<string> = new Set([...ROUTE_SLUGS, ...SYSTEM_PAGES.map((p) => p.slug), ...LEGACY_SLUGS]);
 
 export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 

@@ -10,12 +10,13 @@ import { listClientMarks, listTestimonials } from "@/modules/showcase";
  * "Worked with": real case-study clients, as monochrome wordmarks (or their real logo when it is
  * in our Cloudinary). With no marks it falls back to the labelled placeholder strip, which itself
  * renders nothing when placeholders are off, so the section never shows empty.
- * Items come from /admin/logos and the heading from /admin/settings.
+ * Items come from /admin/logos; the heading from the page's "Logo strip" section, else /admin/settings.
+ * Rendered by that section (src/modules/site/sections/blocks.render.tsx) when it has no logos of its own.
  */
-export async function ClientStrip() {
+export async function ClientStrip({ title: heading = "", count }: { title?: string; count?: number } = {}) {
   const [marks, settings] = await Promise.all([listClientMarks(), getSiteSettings()]);
-  const title = settings.clientLogosTitle || SYSTEM_COPY.clientStripTitle;
-  if (!marks.length) return <LogoStrip title={title} />;
+  const title = heading || settings.clientLogosTitle || SYSTEM_COPY.clientStripTitle;
+  if (!marks.length) return <LogoStrip title={title} count={count} />;
   return (
     <section className="bgp" aria-labelledby="cl-h" style={{ padding: "8px 0 clamp(72px, 8vw, 112px)" }}>
       <div className="w">

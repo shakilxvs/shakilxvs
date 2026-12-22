@@ -1,7 +1,9 @@
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { SYSTEM_COPY } from "@/lib/copy/system";
 import { draftSchema, sectionProblems } from "@/modules/site/admin-schema";
+import { DEFAULT_ERRORS } from "@/modules/site/globals";
 import { isSafeHref, parseProps } from "@/modules/site/fields";
 import {
   DEFAULT_FOOTER,
@@ -208,6 +210,27 @@ describe("custom page slugs", () => {
     expect(slugProblem("Bad Slug")).not.toBeNull();
     expect(slugProblem("a--b")).not.toBeNull();
     expect(RESERVED_SLUGS.has("about")).toBe(true);
+  });
+
+  it("refuses paths the legacy-site redirects answer", () => {
+    for (const slug of ["projects", "blog", "reviews", "apps", "files"]) expect(slugProblem(slug), slug).not.toBeNull();
+  });
+});
+
+describe("Phase 11 fold", () => {
+  it("logo strips take the Settings heading unless a page sets its own", () => {
+    expect(sectionDef("logos")!.defaults.title).toBe("");
+    for (const slug of ["home", "about", "work"]) {
+      const strip = seedPage(slug)!.sections.find((x) => x.type === "logos");
+      expect(strip, slug).toBeDefined();
+      expect((strip!.props as { title: string }).title, slug).toBe("");
+    }
+  });
+
+  it("error-page defaults are the shared system copy", () => {
+    expect(DEFAULT_ERRORS.notFound.lines).toEqual([...SYSTEM_COPY.notFound.titleLines]);
+    expect(DEFAULT_ERRORS.notFound.links.map((l) => l.href)).toEqual(SYSTEM_COPY.notFound.links.map(([, h]) => h));
+    expect(DEFAULT_ERRORS.serverError.lead).toBe(SYSTEM_COPY.error.lead);
   });
 });
 

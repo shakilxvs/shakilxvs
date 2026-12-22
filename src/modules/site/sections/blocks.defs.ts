@@ -13,9 +13,9 @@ export type LogosProps = { title: string; logos: { name: string; image: ImageVal
 export const logos = defineSection<LogosProps>({
   type: "logos",
   label: "Logo strip",
-  description: "Client logos (“worked with”). Empty = sample slots while sample content is on.",
+  description: "Client logos (“worked with”). With none added here it shows the logos from Admin → Logos.",
   fields: [
-    { key: "title", label: "Heading", kind: "text", max: 80 },
+    { key: "title", label: "Heading", kind: "text", max: 80, hint: "Empty: the heading set in Settings." },
     {
       key: "logos",
       label: "Logos",
@@ -30,7 +30,7 @@ export const logos = defineSection<LogosProps>({
     },
     { key: "placeholderCount", label: "Sample slots while empty", kind: "number", min: 0, max: 12 },
   ],
-  defaults: { title: "Trusted by", logos: [], placeholderCount: 8 },
+  defaults: { title: "", logos: [], placeholderCount: 8 },
 });
 
 export type TestimonialProps = {
@@ -44,7 +44,7 @@ export type TestimonialProps = {
 export const testimonial = defineSection<TestimonialProps>({
   type: "testimonial",
   label: "Testimonial",
-  description: "One large client quote. Empty = a sample slot while sample content is on. Use only with written permission.",
+  description: "One large client quote. Left empty, it shows the featured testimonial from Admin → Testimonials. Use only with written permission.",
   fields: [
     { key: "quote", label: "Quote", kind: "textarea", max: 400, rows: 3 },
     { key: "name", label: "Client name", kind: "text", max: 80 },

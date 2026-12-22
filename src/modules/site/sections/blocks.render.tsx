@@ -2,9 +2,9 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { CldImage } from "@/components/ui/cld-image";
 import { CtaPanel } from "@/components/ui/cta-panel";
+import { ClientStrip, TestimonialSection } from "@/components/site/showcase";
 import { Markdown } from "@/components/ui/markdown";
 import { PageHero } from "@/components/ui/page-hero";
-import { LogoStrip, TestimonialSlot } from "@/components/ui/placeholders";
 import { pastel } from "@/components/ui/pastel";
 import {
   toEmbedUrl,
@@ -45,7 +45,8 @@ import type { SectionComponent } from "./types";
 const linked = (l: { label: string; href: string }) => Boolean(l.label && l.href);
 
 const Logos: SectionComponent<LogosProps> = ({ props: p, ctx }) => {
-  if (!p.logos.length) return <LogoStrip count={p.placeholderCount} title={p.title} />;
+  // No logos of its own: the shared "Worked with" marks from Admin → Logos (else sample slots).
+  if (!p.logos.length) return <ClientStrip title={p.title} count={p.placeholderCount} />;
   return (
     <section className="bgp" aria-labelledby={ctx.id("logos-h")} style={{ padding: "8px 0 clamp(72px, 8vw, 112px)" }}>
       <div className="w">
@@ -80,7 +81,8 @@ const Logos: SectionComponent<LogosProps> = ({ props: p, ctx }) => {
 };
 
 const Testimonial: SectionComponent<TestimonialProps> = ({ props: p }) => {
-  if (!p.quote) return <TestimonialSlot />;
+  // No quote of its own: the featured published testimonial from Admin → Testimonials.
+  if (!p.quote) return <TestimonialSection />;
   return (
     <section className="bgp sec" aria-label="Client testimonial">
       <div className="w">

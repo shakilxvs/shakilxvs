@@ -1,4 +1,5 @@
 import type { Field, LinkValue } from "./fields";
+import { SYSTEM_COPY } from "@/lib/copy/system";
 import { parseProps } from "./fields";
 
 /**
@@ -188,25 +189,21 @@ export const DEFAULT_CONTACT: ContactGlobal = { city: "Dhaka", country: "Banglad
 
 export const DEFAULT_ANNOUNCEMENT: AnnouncementGlobal = { enabled: false, text: "", link: { label: "", href: "" }, tone: "accent" };
 
+/** Seeded from SYSTEM_COPY, which app/error.tsx and global-error.tsx (outside the site) also use. */
 export const DEFAULT_ERRORS: ErrorPagesGlobal = {
   notFound: {
-    kicker: "404",
-    lines: ["This page", "is not here."],
-    lead: "It may have moved, or the link has a typo. These are a good place to start.",
-    home: "Back home",
-    links: [
-      { label: "Services", href: "/services" },
-      { label: "Work", href: "/work" },
-      { label: "Insights", href: "/insights" },
-      { label: "Contact", href: "/contact" },
-    ],
+    kicker: SYSTEM_COPY.notFound.kicker,
+    lines: [...SYSTEM_COPY.notFound.titleLines],
+    lead: SYSTEM_COPY.notFound.lead,
+    home: SYSTEM_COPY.notFound.home,
+    links: SYSTEM_COPY.notFound.links.map(([label, href]) => ({ label, href })),
   },
   serverError: {
-    kicker: "Error",
-    lines: ["Something", "went wrong."],
-    lead: "We could not load this page. Try again in a moment, or head back home.",
-    retry: "Try again",
-    home: "Back home",
+    kicker: SYSTEM_COPY.error.kicker,
+    lines: [SYSTEM_COPY.error.title],
+    lead: SYSTEM_COPY.error.lead,
+    retry: SYSTEM_COPY.error.retry,
+    home: SYSTEM_COPY.error.home,
   },
 };
 
