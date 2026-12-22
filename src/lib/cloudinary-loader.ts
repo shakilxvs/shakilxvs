@@ -5,7 +5,10 @@
  * A source URL may already carry a crop step, e.g. `/upload/c_fill,g_north,ar_5:4/v123/x.png`.
  * The loader appends a sizing step after it. Non-Cloudinary sources pass through unchanged.
  */
-export default function cloudinaryLoader({ src, width, quality }: { src: string; width: number; quality?: number }) {
+import { CLOUD_BASE, normalizeCloudUrl } from "./cloudinary-cloud";
+
+export default function cloudinaryLoader({ src: raw, width, quality }: { src: string; width: number; quality?: number }) {
+  const src = normalizeCloudUrl(raw);
   const marker = "/image/upload/";
   const at = src.indexOf(marker);
   if (!src.startsWith("https://res.cloudinary.com/") || at < 0) {
@@ -21,7 +24,7 @@ export default function cloudinaryLoader({ src, width, quality }: { src: string;
   return `${head}${before}${step}/${after}`;
 }
 
-const CLOUD = "https://res.cloudinary.com/dot2ulzin/image/upload";
+const CLOUD = CLOUD_BASE;
 
 /** Builds a Cloudinary URL from a stored path (`v123/folder/id.ext`) and an optional crop step. */
 export function cld(path: string, crop?: string) {

@@ -1,6 +1,7 @@
 "use client";
 
 import { addMediaByUrl, registerUpload, type MediaItem } from "@/modules/media/actions";
+import { CLOUD_BASE, normalizeCloudUrl } from "@/lib/cloudinary-cloud";
 
 const MAX_BYTES = 15 * 1024 * 1024;
 const ACCEPT = /^(image\/(jpeg|png|webp|gif|avif|svg\+xml)|video\/(mp4|webm|quicktime)|audio\/(mpeg|mp4|wav|ogg|x-m4a))$/;
@@ -65,11 +66,11 @@ export async function addPasted(url: string, alt: string): Promise<MediaItem> {
 }
 
 function toUrl(s: string) {
-  return /^v\d+\//.test(s) ? `https://res.cloudinary.com/dot2ulzin/image/upload/${s}` : s;
+  return /^v\d+\//.test(s) ? `${CLOUD_BASE}/${s}` : s;
 }
 
 /** A small thumbnail URL for an item (images only). */
 export function thumbUrl(item: { url: string; kind: string }) {
   if (item.kind !== "image") return "";
-  return item.url.replace("/image/upload/", "/image/upload/c_fill,w_240,h_168,f_auto,q_auto/");
+  return normalizeCloudUrl(item.url).replace("/image/upload/", "/image/upload/c_fill,w_240,h_168,f_auto,q_auto/");
 }

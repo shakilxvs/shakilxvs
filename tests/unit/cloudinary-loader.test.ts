@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import loader, { cld, cldStatic } from "@/lib/cloudinary-loader";
 
-const BASE = "https://res.cloudinary.com/dot2ulzin/image/upload";
+const BASE = "https://res.cloudinary.com/shakilxvs/image/upload";
 
 describe("cloudinary loader", () => {
   it("adds format, quality and width before the version", () => {
