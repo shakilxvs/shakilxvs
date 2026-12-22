@@ -1,0 +1,98 @@
+import { expect, test, type Page } from "@playwright/test";
+
+function collectCspErrors(page: Page) {
+  const errors: string[] = [];
+  page.on("console", (m) => {
+    if (m.type() === "error" && /Content.Security.Policy|Refused to/i.test(m.text())) errors.push(m.text());
+  });
+  return errors;
+}
+
+test("home renders the brand, nav and footer", async ({ page }) => {
+  const cspErrors = collectCspErrors(page);
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("software your");
+  await expect(page.getByRole("link", { name: "shakilxvs home" }).first()).toBeVisible();
+  await expect(page.getByText("Six practices")).toBeVisible();
+  await expect(page.locator("footer")).toContainText("hey@shakilxvs.com");
+  expect(cspErrors).toEqual([]);
+});
+
+test("desktop nav lists every section and the start button", async ({ page, isMobile }) => {
+  test.skip(isMobile, "desktop only");
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Main" });
+  for (const label of ["Services", "Work", "About", "Team", "Insights", "Log"]) {
+    await expect(nav.getByRole("link", { name: label })).toBeVisible();
+  }
+  await expect(page.getByRole("banner").getByRole("link", { name: "Start a project" })).toBeVisible();
+  // Careers moved from the header to the footer.
+  await expect(nav.getByRole("link", { name: "Careers" })).toHaveCount(0);
+  await expect(page.locator("footer").getByRole("link", { name: "Careers" })).toHaveAttribute("href", "/careers");
+});
+
+test("phone menu opens and closes", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "phone only");
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open menu" }).click();
+  const menu = page.locator("#site-menu");
+  await expect(menu.getByRole("link", { name: "Insights" })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Careers" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Close menu" }).click();
+  await expect(menu).toHaveCount(0);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  expect(overflow).toBe(false);
+});
+
+test("theme toggle switches, persists and applies before paint", async ({ page }) => {
+  await page.goto("/");
+  const html = page.locator("html");
+  await expect(html).toHaveAttribute("data-mode", "system");
+
+  await page.getByRole("button", { name: "Dark appearance" }).click();
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await expect(page.getByRole("button", { name: "Dark appearance" })).toHaveAttribute("aria-pressed", "true");
+  const darkBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+
+  // Reload: the inline script must set the theme before hydration (no flash).
+  await page.reload();
+  const before = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
+  expect(before).toBe("dark");
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(darkBg);
+
+  await page.getByRole("button", { name: "Light appearance" }).click();
+  await expect(html).toHaveAttribute("data-theme", "light");
+  await page.getByRole("button", { name: "Match system appearance" }).click();
+  await expect(html).toHaveAttribute("data-mode", "system");
+});
+
+test("system mode follows the OS dark preference", async ({ browser }) => {
+  const ctx = await browser.newContext({ colorScheme: "dark", baseURL: test.info().project.use.baseURL });
+  const page = await ctx.newPage();
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await ctx.close();
+});
+
+for (const area of ["/admin", "/hub", "/portal"]) {
+  test(`${area} redirects a visitor to sign-in`, async ({ page }) => {
+    const cspErrors = collectCspErrors(page);
+    await page.goto(area);
+    await expect(page).toHaveURL(new RegExp(`/sign-in\\?next=${encodeURIComponent(area)}`));
+    await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+    await expect(page.getByLabel("Email")).toBeVisible();
+    expect(cspErrors).toEqual([]);
+  });
+}
+
+test("protected pages get a nonce CSP, public pages the static one", async ({ request }) => {
+  const signIn = await request.get("/sign-in");
+  const strict = signIn.headers()["content-security-policy"];
+  expect(strict).toMatch(/script-src 'self' 'nonce-[^']+' 'strict-dynamic'/);
+  expect(strict).not.toMatch(/script-src[^;]*unsafe-inline/);
+
+  const home = await request.get("/");
+  expect(home.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(home.headers()["x-frame-options"]).toBe("DENY");
+  expect(home.headers()["strict-transport-security"]).toContain("max-age=");
+});

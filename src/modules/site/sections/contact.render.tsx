@@ -1,0 +1,71 @@
+import Link from "next/link";
+import { BriefForm } from "@/app/(site)/contact/brief-form";
+import { BRIEF_LABEL_KEYS } from "@/app/(site)/contact/brief-labels";
+import s from "@/app/(site)/contact/contact.module.css";
+import { ArrowIcon } from "@/components/ui/icons";
+import { pastel } from "@/components/ui/pastel";
+import { SITE } from "@/lib/site";
+import { getClientPortalOpen } from "@/modules/people/client-portal";
+import { getSiteSettings } from "@/modules/settings";
+import { withoutClosedPortal } from "@/modules/site/globals";
+import { getStrings } from "@/modules/site/site-queries";
+import { pick } from "@/modules/site/strings";
+import type { ContactMainProps } from "./contact.defs";
+import type { SectionComponent } from "./types";
+
+const Main: SectionComponent<ContactMainProps> = async ({ props: p, ctx }) => {
+  const [settings, strings, portalOpen] = await Promise.all([getSiteSettings(), getStrings(), getClientPortalOpen().catch(() => false)]);
+  const routes = withoutClosedPortal(p.routes, portalOpen);
+  return (
+    <section className="bgp hero" aria-labelledby={ctx.id("ct-h")}>
+      <div className="w">
+        <h1 id={ctx.id("ct-h")} className="h1" style={{ maxWidth: "12ch", fontSize: "clamp(44px, 7vw, 104px)" }}>
+          {p.lines.map((line, i) => (
+            <span key={i} className="lnw">
+              <span className="ln">{line}</span>
+            </span>
+          ))}
+        </h1>
+        <p className="lead" style={{ marginTop: 32, fontSize: "clamp(18px, 1.5vw, 21px)" }}>
+          {p.lead}
+        </p>
+
+        <div className={s.grid}>
+          <BriefForm
+            replyWindow={settings.replyWindow}
+            showPlaceholders={settings.showPlaceholders}
+            labels={pick(strings, [...BRIEF_LABEL_KEYS])}
+          />
+
+          <aside aria-label={p.asideLabel} style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+            <div
+              className="pastel"
+              style={{ ...pastel(1), padding: 32, borderRadius: "var(--r3)", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 14 }}
+            >
+              <h2 className="h3">{p.emailTitle}</h2>
+              <p style={{ margin: 0, color: "var(--ink2)" }}>{p.emailText}</p>
+              <a href={`mailto:${SITE.email}`} className="btn bp" style={{ marginTop: 6 }}>
+                {SITE.email}
+              </a>
+            </div>
+            {routes.length ? (
+              <nav aria-label={p.routesLabel} className={s.routes} style={{ padding: "0 8px" }}>
+                {routes.map((r) => (
+                  <Link key={r.href} href={r.href}>
+                    {r.label}
+                    <ArrowIcon size={20} />
+                  </Link>
+                ))}
+              </nav>
+            ) : null}
+            {p.location ? <p style={{ margin: 0, padding: "0 8px", color: "var(--ink3)", fontSize: 15 }}>{p.location}</p> : null}
+          </aside>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export const renderers: Record<string, SectionComponent<never>> = {
+  "contact.main": Main,
+};

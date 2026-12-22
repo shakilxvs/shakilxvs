@@ -1,0 +1,957 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`email templates > announcement renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "Studio hours over the holidays",
+  "text": "shakilxvs
+
+
+Studio hours over the holidays
+
+We're taking a short break from 30 December to 2 January.
+
+Urgent issues on live projects are still covered. Reply to this email and the on-call engineer will pick it up.
+
+ * Support replies: within 4 hours
+ * New briefs: answered from 3 January
+
+See project status https://shakilxvs.com/portal
+
+You're getting this because you're a shakilxvs client.
+
+Don't want these? Unsubscribe https://shakilxvs.com/unsubscribe?t=preview. It takes one click.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
+exports[`email templates > application-received renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "Application received: Product designer [APP-2026-0142]",
+  "text": "shakilxvs
+
+
+Thanks for applying, Nusrat
+
+We received your application for Product designer. Someone on the team reviews every application, and we'll write to you either way, usually within 10 working days.
+
+Role
+
+Product designer
+
+Reference
+
+APP-2026-0142
+
+To add or correct anything, reply to this email and keep the reference in the subject.
+
+You're getting this because you applied on shakilxvs.com/careers.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
+exports[`email templates > application-status renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "Your application for Product designer | shakilxvs",
+  "text": "shakilxvs
+
+
+You're on the shortlist
+
+Hi Nusrat,
+
+Good news: you're on the shortlist. We'll contact you soon to arrange a conversation.
+
+Role
+
+Product designer
+
+Your case study on the logistics dashboard stood out.
+
+Questions? Reply to this email.
+
+You're getting this because you applied on shakilxvs.com/careers.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
+exports[`email templates > inquiry-alert renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "New brief: Ayesha Rahman (Northwind)",
+  "text": "shakilxvs
+
+
+New project brief
+
+From
+
+Ayesha Rahman
+
+Email
+
+ayesha@example.com
+
+Company
+
+Northwind
+
+Project
+
+Web app
+
+Scope
+
+Design, Build
+
+Budget
+
+$5k–$10k
+
+Timeline
+
+Next month
+
+Deadline
+
+Before March
+
+We need a customer portal for our wholesale clients.
+Happy to share the current spreadsheet flow.
+
+Open in admin https://shakilxvs.com/admin/inquiries/preview
+
+Admin alert. Reply to this email to answer the client directly.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
+exports[`email templates > inquiry-received renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "We have your brief | shakilxvs",
+  "text": "shakilxvs
+
+
+Thanks, Ayesha. We have your brief.
+
+A real person reads every brief. We'll reply within two working days with questions or a short plan for next steps.
+
+Project
+
+Web app
+
+Budget
+
+$5k–$10k
+
+Timeline
+
+Next month
+
+If you want to add files or context, just reply to this email.
+
+shakilxvs works from Dhaka (UTC+6), Sunday to Thursday.
+
+You're getting this because you sent a project brief on shakilxvs.com.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
+exports[`email templates > interview-invite renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "Interview invite: Product designer | shakilxvs",
+  "text": "shakilxvs
+
+
+Let's talk, Nusrat
+
+We'd like to invite you to an interview for Product designer. Please confirm the time, or pick another that suits you.
+
+When
+
+Tue 5 Jan 2027, 16:00 (UTC+6)
+
+Length
+
+45 minutes
+
+Format
+
+Video call
+
+Where
+
+Google Meet (link after you confirm)
+
+With
+
+Shakil Ahmed
+
+Confirm or reschedule https://shakilxvs.com/careers/interview?token=preview-token
+
+No preparation needed beyond your portfolio or past work. Bring your questions too.
+
+You're getting this because you applied on shakilxvs.com/careers.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
+exports[`email templates > invoice-issued renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "Invoice INV-2026-031: USD 2,400.00, due 5 Jan 2027",
+  "text": "shakilxvs
+
+
+Invoice INV-2026-031
+
+Hi Ayesha, here is your invoice. Payment methods and the upload for your payment proof are on the invoice page.
+
+Invoice
+
+INV-2026-031
+
+Project
+
+Northwind customer portal
+
+Total
+
+USD 2,400.00
+
+Due
+
+5 Jan 2027
+
+Design sprint (milestone 1)
+
+USD 1,600.00
+
+Prototype build
+
+USD 800.00
+
+View and pay invoice https://shakilxvs.com/portal/invoices/INV-2026-031
+
+Already paid? Upload your proof on the invoice page and we'll confirm within one working day.
+
+You're getting this because you're a shakilxvs client.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
+exports[`email templates > invoice-reminder renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "Reminder: invoice SX-0031, USD 2,400.00 overdue",
+  "text": "shakilxvs
+
+
+Invoice SX-0031 is overdue
+
+Hi Ayesha, a quick reminder that invoice SX-0031 was due on 5 Jan 2027. Payment details and the upload for your payment proof are on the invoice page.
+
+Invoice
+
+SX-0031
+
+Amount due
+
+USD 2,400.00
+
+Due
+
+5 Jan 2027
+
+View and pay https://shakilxvs.com/pay/abcdefghijklmnopqrstuvwx
+
+Already paid? Upload your proof on the invoice page, or reply to this email, and ignore this reminder.
+
+You're getting this because you're a shakilxvs client.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
+exports[`email templates > magic-link renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "Your shakilxvs sign-in link",
+  "text": "shakilxvs
+
+
+Sign in to shakilxvs
+
+Use the button below to sign in. The link works once and expires in 10 minutes.
+
+Sign in https://shakilxvs.com/api/auth/magic-link/verify?token=preview-token
+
+If the button doesn't work, paste this link into your browser: https://shakilxvs.com/api/auth/magic-link/verify?token=preview-token
+
+If you didn't ask for this, you can ignore this email. Nobody can sign in without the link.
+
+You're getting this because someone asked for a sign-in link for this address.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
+exports[`email templates > offer renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "Your offer: Product designer at shakilxvs",
+  "text": "shakilxvs
+
+
+Nusrat, we'd love you to join us
+
+We're happy to offer you the Product designer role at shakilxvs. The full offer letter is ready for you to read and accept online.
+
+Role
+
+Product designer
+
+Engagement
+
+Full-time, remote
+
+Start date
+
+1 Feb 2027
+
+Compensation
+
+BDT 80,000 / month
+
+Reply by
+
+15 Jan 2027
+
+Read your offer https://shakilxvs.com/hub/offer?token=preview-token
+
+Questions about the terms? Reply to this email and we'll set up a call.
+
+You're getting this because you interviewed with shakilxvs.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
+exports[`email templates > password-reset renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "Reset your shakilxvs password",
+  "text": "shakilxvs
+
+
+Reset your password
+
+Use the button below to set a new password. It expires in 60 minutes.
+
+Set a new password https://shakilxvs.com/reset-password?token=preview-token
+
+If the button doesn't work, paste this link into your browser: https://shakilxvs.com/reset-password?token=preview-token
+
+If you didn't ask for this, ignore this email and your password stays the same. Setting a new one signs you out on every other device.
+
+You're getting this because someone asked to reset the password for this address.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
+exports[`email templates > payment-proof-alert renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "Payment proof to check: SX-0031 (USD 2,400.00)",
+  "text": "shakilxvs
+
+
+Payment proof to check
+
+A proof is a claim, not a payment. Check that the money is in the account before you confirm it.
+
+Invoice
+
+SX-0031
+
+Client
+
+Ayesha Rahman
+
+Reported
+
+USD 2,400.00
+
+Method
+
+Wise
+
+Transaction ID
+
+TW-88213
+
+Sent on
+
+22 Dec 2026
+
+Sent from our business account.
+
+Review the proof https://shakilxvs.com/admin/payments?inv=00000000-0000-0000-0000-000000000000
+
+Admin alert. The invoice stays unpaid until you confirm the money has arrived.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
+exports[`email templates > payment-proof-received renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "Payment proof received for INV-2026-031",
+  "text": "shakilxvs
+
+
+We received your payment proof
+
+Thanks, Ayesha. We'll check the payment against our account and send a receipt once it's verified, usually within one working day.
+
+Invoice
+
+INV-2026-031
+
+Amount
+
+USD 2,400.00
+
+Method
+
+Wise transfer
+
+Status
+
+Waiting for verification
+
+View invoice https://shakilxvs.com/portal/invoices/INV-2026-031
+
+Bank and crypto transfers can take a little longer to arrive. Nothing more is needed from you.
+
+You're getting this because you're a shakilxvs client.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
+exports[`email templates > payment-proof-rejected renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "We couldn't confirm your payment for SX-0031 yet",
+  "text": "shakilxvs
+
+
+We couldn't confirm your payment yet
+
+Hi Ayesha, we checked the proof you sent for invoice SX-0031 and couldn't match it yet.
+
+This payment has not arrived yet. Please send new proof once it shows as completed.
+
+Invoice
+
+SX-0031
+
+Still due
+
+USD 2,400.00
+
+Send new proof https://shakilxvs.com/pay/abcdefghijklmnopqrstuvwx
+
+If you think this is a mistake, reply to this email and we'll look again.
+
+You're getting this because you're a shakilxvs client.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
+exports[`email templates > payment-receipt renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "Receipt RCT-2026-019: payment verified",
+  "text": "shakilxvs
+
+
+Payment received. Thank you.
+
+Hi Ayesha, we've verified your payment. Invoice INV-2026-031 is now paid in full.
+
+Receipt
+
+RCT-2026-019
+
+Invoice
+
+INV-2026-031
+
+Amount
+
+USD 2,400.00
+
+Method
+
+Wise transfer
+
+Paid on
+
+28 Dec 2026
+
+View invoice https://shakilxvs.com/portal/invoices/INV-2026-031/receipt
+
+Need a different billing name or address on the receipt? Reply to this email.
+
+Keep this email for your records.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
+exports[`email templates > portal-invite renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "Shakil Ahmed invited you to your shakilxvs client portal",
+  "text": "shakilxvs
+
+
+Nadia, your client portal is ready
+
+See your invoices, pay links and projects with shakilxvs in one place. Accept to open it. There is no password: next time you sign in with a link sent to this address.
+
+Company
+
+Waypoint Dentistry
+
+Invited by
+
+Shakil Ahmed
+
+Link expires
+
+in 3 days
+
+Open your portal https://shakilxvs.com/join/client?token=preview-token
+
+If the button doesn't work, paste this link into your browser: https://shakilxvs.com/join/client?token=preview-token
+
+If you weren't expecting this, you can ignore it. The invite expires on its own.
+
+You're getting this because shakilxvs invited this billing address to the client portal.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
+exports[`email templates > security-alert renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "Security alert: new sign-in | shakilxvs",
+  "text": "shakilxvs
+
+
+New sign-in to your account
+
+Your account was just signed in to. If this was you, there's nothing to do.
+
+When
+
+22 Dec 2026, 14:05 (UTC+6)
+
+Device
+
+Chrome on Windows
+
+Location
+
+Dhaka, Bangladesh
+
+Review security settings https://shakilxvs.com/account/security
+
+If this wasn't you, reset your password and sign out other sessions from your security settings, then reply to this email so we can help.
+
+Security notice. We send these for every change to how you sign in.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
+exports[`email templates > shop-download-ready renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "Your download for SX-7K2P9QXA | shakilxvs shop",
+  "text": "shakilxvs
+
+
+Your download is ready
+
+Hi Ayesha, thanks for your order SX-7K2P9QXA. The links below work for 7 days. Need a fresh one later? Open your order and we'll send it again.
+
+Download Field Notes.pdf https://shakilxvs.com/api/shop/download/preview-token
+
+Field Notes.pdf: https://shakilxvs.com/api/shop/download/preview-token
+
+Your order: https://shop.shakilxvs.com/orders/SX-7K2P9QXA?t=preview
+
+You're getting this because you ordered a digital product in the shakilxvs shop.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
+exports[`email templates > shop-order-alert renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "New order SX-7K2P9QXA: ৳1,570",
+  "text": "shakilxvs
+
+
+New order SX-7K2P9QXA
+
+Studio Tee (M / Ink), Field Notes PDF
+
+From
+
+Ayesha Rahman
+
+Phone
+
+01700-000000
+
+Total
+
+৳1,570
+
+Payment
+
+Cash on Delivery
+
+Area
+
+Inside Dhaka
+
+Please call before delivery.
+
+Open the order https://shakilxvs.com/admin/shop/orders/00000000-0000-0000-0000-000000000000
+
+If the button doesn't work, paste this link into your browser: https://shakilxvs.com/admin/shop/orders/00000000-0000-0000-0000-000000000000
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
+exports[`email templates > shop-order-placed renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "Order SX-7K2P9QXA received | shakilxvs shop",
+  "text": "shakilxvs
+
+
+Thanks, Ayesha. Your order is in.
+
+We'll confirm it shortly. You pay in cash when it arrives: no card needed.
+
+Studio Tee (M / Ink)
+
+৳1,200
+
+Field Notes PDF
+
+৳300
+
+Order
+
+SX-7K2P9QXA
+
+Subtotal
+
+৳1,500
+
+Delivery
+
+৳70
+
+Total
+
+৳1,570
+
+Payment
+
+Cash on Delivery
+
+Ships to
+
+Inside Dhaka, 1–2 days
+
+Track your order https://shop.shakilxvs.com/orders/SX-7K2P9QXA?t=preview
+
+If the button doesn't work, paste this link into your browser: https://shop.shakilxvs.com/orders/SX-7K2P9QXA?t=preview
+
+----------------------------------------
+
+Questions about your order? Reply to this email and mention SX-7K2P9QXA.
+
+You're getting this because you placed an order in the shakilxvs shop.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
+exports[`email templates > shop-order-status renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "Shipped: order SX-7K2P9QXA | shakilxvs shop",
+  "text": "shakilxvs
+
+
+Shipped: order SX-7K2P9QXA
+
+Hi Ayesha, your order is on its way.
+
+Order
+
+SX-7K2P9QXA
+
+Status
+
+Shipped
+
+Track your order https://shop.shakilxvs.com/orders/SX-7K2P9QXA?t=preview
+
+If the button doesn't work, paste this link into your browser: https://shop.shakilxvs.com/orders/SX-7K2P9QXA?t=preview
+
+Questions? Reply to this email and mention SX-7K2P9QXA.
+
+You're getting this because you placed an order in the shakilxvs shop.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
+exports[`email templates > subscribe-confirm renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "Confirm your shakilxvs subscription",
+  "text": "shakilxvs
+
+
+Confirm your subscription, Ayesha
+
+Press the button to start getting occasional updates from shakilxvs: new work, notes from the studio and the odd announcement. A few emails a month at most.
+
+Yes, subscribe me https://shakilxvs.com/subscribe/confirm?t=preview-token
+
+If the button doesn't work, paste this link into your browser: https://shakilxvs.com/subscribe/confirm?t=preview-token
+
+The link works for 7 days. If you didn't ask for this, ignore this email and you won't hear from us again.
+
+You're getting this because this address was entered to receive shakilxvs updates.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
+exports[`email templates > team-invite renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "Shakil Ahmed invited you to join shakilxvs",
+  "text": "shakilxvs
+
+
+Rafi, you're invited to the team
+
+Shakil Ahmed invited you to join shakilxvs. Accept to set up your account and team profile.
+
+Role
+
+Frontend engineer
+
+Invited by
+
+Shakil Ahmed
+
+Link expires
+
+in 7 days
+
+Accept invite https://shakilxvs.com/join?token=preview-token
+
+If the button doesn't work, paste this link into your browser: https://shakilxvs.com/join?token=preview-token
+
+If you weren't expecting this, you can ignore it. The invite expires on its own.
+
+You're getting this because a shakilxvs admin invited this address.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
+exports[`email templates > totp-enabled renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "Two-step verification is on | shakilxvs",
+  "text": "shakilxvs
+
+
+Two-step verification is on
+
+Hi Shakil, two-step verification is now on. You'll enter a code from your authenticator app each time you sign in.
+
+When
+
+22 Dec 2026, 14:05 (UTC+6)
+
+Device
+
+Safari on macOS
+
+Keep your backup codes somewhere safe. Each one works once if you lose your phone.
+
+Review security settings https://shakilxvs.com/account/two-factor
+
+If this wasn't you, reset your password now and reply to this email.
+
+Security notice. We send these for every change to how you sign in.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
+exports[`email templates > work-activity renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "Work: Rafi, Updated task Refresh the winter banners",
+  "text": "shakilxvs
+
+
+Updated task Refresh the winter banners
+
+Rafi made a change in Pellishoes.
+
+Deadline
+
+26 Dec 2026 → 28 Dec 2026
+
+Priority
+
+Normal → High
+
+Open Work https://shakilxvs.com/admin/work
+
+Owner activity alert. Turn these off in Work settings.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
+exports[`email templates > work-comment renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "Rafi commented on Winter banners",
+  "text": "shakilxvs
+
+
+New comment on Winter banners
+
+Rafi commented on a task in Pellishoes.
+
+The 1200px version is uploaded. Can you check the colours?
+
+Reply in Work https://shakilxvs.com/hub/work?task=00000000-0000-4000-8000-000000000000
+
+You're getting this because you're on this task.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
+exports[`email templates > work-deadline-digest renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "2 days left: 2 deadline tasks",
+  "text": "shakilxvs
+
+
+2 days left
+
+2 open tasks are due in 2 days, on 24 Dec 2026.
+
+Pellishoes (1)
+
+• Winter banners · In progress · High
+
+----------------------------------------
+
+Casabella (1)
+
+• Product photos · To do · Normal
+
+----------------------------------------
+
+Open Work https://shakilxvs.com/admin/work
+
+You can turn deadline reminders off in Work settings.
+
+Private owner reminder. Time zone: America/New_York.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
+exports[`email templates > work-task-assigned renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "You're on: Winter banners (Pellishoes)",
+  "text": "shakilxvs
+
+
+You're on: Winter banners
+
+Shakil added you to a task in Pellishoes.
+
+Business
+
+Pellishoes
+
+Priority
+
+High
+
+Deadline
+
+28 Dec 2026
+
+Open the task https://shakilxvs.com/hub/work?task=00000000-0000-4000-8000-000000000000
+
+You're getting this because you use shakilxvs Work.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
+exports[`email templates > work-task-update renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "[Pellishoes] Task done: Refresh the winter collection banners",
+  "text": "shakilxvs
+
+
+Task completed: Refresh the winter collection banners
+
+An update on a task in Pellishoes.
+
+Business
+
+Pellishoes
+
+Status
+
+Done
+
+Priority
+
+High
+
+Deadline
+
+28 Dec 2026
+
+Three banner sizes for the home page and the collection page.
+
+Completion note: Uploaded to Shopify and scheduled.
+
+Open the task https://shakilxvs.com/hub/work?task=00000000-0000-4000-8000-000000000000
+
+You're getting this because your address is on the Pellishoes notification list.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;

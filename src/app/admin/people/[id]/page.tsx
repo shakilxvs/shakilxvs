@@ -1,0 +1,115 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { PageHead, fmtDate } from "@/components/admin/ui";
+import { requireAdmin } from "@/modules/admin/context";
+import { adminGetPerson } from "@/modules/people/admin";
+import { DISCIPLINES } from "@/modules/people/content";
+import { PersonForm } from "../person-form";
+import { ApproveForm, RequestChangesForm } from "../review-forms";
+import "../../inquiries/inquiries.css";
+
+const VIS_LABEL: Record<string, string> = { public: "Public on /team", team: "Team hub only", hidden: "Hidden" };
+
+function show(v: unknown): string {
+  if (Array.isArray(v)) return v.map((x) => (typeof x === "object" && x ? `${(x as { label: string }).label}: ${(x as { href: string }).href}` : String(x))).join("\n");
+  if (v && typeof v === "object") return "New photo";
+  return String(v ?? "");
+}
+
+export const metadata: Metadata = { title: "Edit team member" };
+
+export default async function Page({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ approved?: string }> }) {
+  const [{ id }, { approved }] = await Promise.all([params, searchParams]);
+  const { db } = await requireAdmin(`/admin/people/${id}`);
+  const r = await adminGetPerson(db, id);
+  if (!r) notFound();
+  const disciplines = DISCIPLINES.map((d) => ({ value: d.slug, label: d.name }));
+  // Keep a discipline that is no longer in the list selectable, so a save does not silently change it.
+  if (!disciplines.some((d) => d.value === r.discipline)) disciplines.push({ value: r.discipline, label: r.discipline });
+  return (
+    <>
+      <PageHead title={r.name} lead={r.placeholder ? "Placeholder slot" : `/team/${r.handle}`} />
+      {approved === "1" && r.approvedAt && !r.pendingProfile ? (
+        <div role="status" style={{ marginBottom: 20 }}>
+          <p className="a-banner" data-tone="ok" style={{ margin: 0 }}>
+            {r.status === "active" && r.visibility === "public" ? (
+              <>
+                Approved. Live at <a href={`/team/${r.handle}`}>/team/{r.handle}</a>.
+              </>
+            ) : (
+              "Approved."
+            )}
+          </p>
+        </div>
+      ) : null}
+      {r.pendingProfile ? (
+        <section className="a-card" aria-labelledby="pp-h" style={{ marginBottom: 20 }}>
+          <div className="a-card-h">
+            <h2 id="pp-h">{r.pendingAt ? "Profile waiting for approval" : "Sent back for changes"}</h2>
+            <span className="a-pill" data-tone="warn">
+              {r.pendingAt ? `Submitted ${fmtDate(r.pendingAt, true)}` : "Changes requested"}
+            </span>
+          </div>
+          <dl className="a-dl">
+            {(
+              [
+                ["Name", r.name, r.pendingProfile.name],
+                ["Handle", r.handle, r.pendingProfile.handle],
+                ["Role", r.role, r.pendingProfile.role],
+                ["Location", r.location, r.pendingProfile.location],
+                ["Bio", r.bio, r.pendingProfile.bio],
+                ["Skills", r.focus, r.pendingProfile.focus],
+                ["Links", r.socials, r.pendingProfile.socials],
+                ["Photo", r.photo?.path ?? "", r.pendingProfile.photo?.path ?? ""],
+                ["Visibility", r.visibility, VIS_LABEL[r.pendingProfile.visibility]],
+              ] as [string, unknown, unknown][]
+            )
+              .filter(([, before, after]) => show(before) !== show(after))
+              .map(([label, , after]) => (
+                <div key={label} style={{ display: "contents" }}>
+                  <dt>{label}</dt>
+                  <dd style={{ whiteSpace: "pre-wrap" }}>{show(after) || <span className="a-hint">Empty</span>}</dd>
+                </div>
+              ))}
+          </dl>
+          {r.pendingAt ? (
+            <div className="a-card-b a-row2" style={{ borderTop: "1px solid var(--line)" }}>
+              <ApproveForm id={r.id} pendingAt={new Date(r.pendingAt).toISOString()} />
+              <RequestChangesForm id={r.id} />
+            </div>
+          ) : r.reviewNote ? (
+            <p className="a-msg a-hint">Your note: {r.reviewNote}</p>
+          ) : null}
+        </section>
+      ) : null}
+      <PersonForm
+        key={r.updatedAt.toISOString()}
+        disciplines={disciplines}
+        v={{
+          id: r.id,
+          savedStatus: r.status,
+          savedVisibility: r.visibility,
+          updatedAt: fmtDate(r.updatedAt, true),
+          name: r.name,
+          handle: r.handle,
+          role: r.role,
+          discipline: r.discipline,
+          location: r.location,
+          bio: r.bio,
+          bioIsDraft: r.bioIsDraft,
+          focus: r.focus,
+          focusIsDraft: r.focusIsDraft,
+          photo: r.photo,
+          socials: r.socials,
+          isFounder: r.isFounder,
+          placeholder: r.placeholder,
+          visibility: r.visibility,
+          status: r.status,
+          alumni: r.alumni,
+          joinedOn: r.joinedOn ?? "",
+          leftOn: r.leftOn ?? "",
+        }}
+      />
+    </>
+  );
+}

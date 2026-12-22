@@ -1,0 +1,59 @@
+import { desc, eq } from "drizzle-orm";
+import type { Db } from "@/lib/db";
+import { jobs } from "@/lib/db/schema";
+import type { Job } from "./types";
+
+export type JobRow = typeof jobs.$inferSelect;
+export type JobInsert = typeof jobs.$inferInsert;
+
+const today = () => new Date().toISOString().slice(0, 10);
+
+export function rowToJob(r: JobRow): Job {
+  return {
+    slug: r.slug,
+    title: r.title,
+    department: r.department,
+    location: r.location,
+    remote: r.remote,
+    employmentType: r.employmentType,
+    summary: r.summary,
+    responsibilities: r.responsibilities ?? [],
+    requirements: r.requirements ?? [],
+    niceToHave: r.niceToHave ?? [],
+    process: r.process ?? [],
+    ...(r.pay ? { pay: r.pay } : {}),
+    postedAt: r.postedOn ?? (r.publishedAt ? r.publishedAt.toISOString().slice(0, 10) : today()),
+    ...(r.validThrough ? { validThrough: r.validThrough } : {}),
+    ...(r.sample ? { sample: true } : {}),
+    ...(r.seo ? { seo: r.seo } : {}),
+  };
+}
+
+export function jobToRow(j: Job, order = 0): JobInsert {
+  return {
+    slug: j.slug,
+    title: j.title,
+    department: j.department,
+    location: j.location,
+    remote: j.remote,
+    employmentType: j.employmentType,
+    summary: j.summary,
+    responsibilities: j.responsibilities,
+    requirements: j.requirements,
+    niceToHave: j.niceToHave,
+    process: j.process,
+    pay: j.pay ?? null,
+    postedOn: j.postedAt,
+    validThrough: j.validThrough ?? null,
+    sample: Boolean(j.sample),
+    sortOrder: order,
+    status: "published",
+    publishedAt: new Date(`${j.postedAt}T00:00:00Z`),
+  };
+}
+
+/** Open roles (published only), newest first. */
+export async function dbListJobs(db: Db): Promise<Job[]> {
+  const rows = await db.select().from(jobs).where(eq(jobs.status, "published")).orderBy(desc(jobs.postedOn));
+  return rows.map(rowToJob);
+}

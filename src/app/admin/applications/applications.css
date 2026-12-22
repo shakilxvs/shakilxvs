@@ -1,0 +1,131 @@
+/* Applications: board columns, cards, answers, timeline. */
+@layer components {
+  /* Segmented links (view and stage filters): centre the label like the button version. */
+  a.sg {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+  }
+  .a-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .a-board {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(230px, 1fr);
+    gap: 12px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+  .a-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--bg2);
+  }
+  .a-col h2 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 0 4px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--ink2);
+  }
+  .a-col ol {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .a-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--bg);
+    font-size: 14px;
+  }
+  .a-tile a {
+    font-weight: 600;
+  }
+  .a-tile-move {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .a-tile-move .a-btn {
+    flex: 1 1 0;
+    min-height: 32px;
+    padding: 0 8px;
+    font-size: 13px;
+  }
+  .a-stars {
+    color: var(--accent);
+    letter-spacing: 1px;
+  }
+  .a-timeline {
+    list-style: none;
+    margin: 0;
+    padding: 8px 24px 16px;
+  }
+  .a-timeline li {
+    position: relative;
+    padding: 10px 0 10px 20px;
+    border-left: 2px solid var(--line);
+    font-size: 14.5px;
+  }
+  .a-timeline li::before {
+    content: "";
+    position: absolute;
+    left: -6px;
+    top: 16px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .a-timeline .a-hint {
+    display: block;
+  }
+  .a-files {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .a-search {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: end;
+  }
+  .a-search .field {
+    min-width: 200px;
+  }
+  .a-rate {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .a-rate .a-btn {
+    min-width: 40px;
+  }
+}

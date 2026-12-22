@@ -1,0 +1,100 @@
+import Link from "next/link";
+import { requireRole } from "@/lib/auth/guard";
+import { getDb } from "@/lib/db";
+import { fmtDay } from "@/modules/payments/format";
+import { formatMoney } from "@/modules/payments/money";
+import { isOpen, STATUS_LABELS } from "@/modules/payments/status";
+import { portalView } from "@/modules/portal/invites";
+
+const card = "flex flex-col gap-4 rounded-r3 border border-line bg-surface p-8 max-[560px]:p-5";
+
+export default async function Page() {
+  // Pages check again: layouts don't re-run on every client navigation.
+  const session = await requireRole("client", "/portal");
+  const view = await portalView(getDb(), session.user.id);
+  const names = view.clients.map((c) => c.company || c.name);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <section className="flex flex-col gap-2">
+        <h1 className="h2">Client portal</h1>
+        <p className="lead">{names.length ? `Invoices and projects for ${names.join(", ")}.` : "Your account isn't linked to a client yet. Reply to your invite email and we'll sort it out."}</p>
+      </section>
+
+      <section className={card} aria-labelledby="portal-invoices">
+        <h2 id="portal-invoices" className="h3">
+          Invoices
+        </h2>
+        {view.invoices.length ? (
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left text-[15px]">
+              <thead>
+                <tr className="border-b border-line text-[13px] text-ink3">
+                  <th className="py-2 pr-4 font-semibold">Invoice</th>
+                  <th className="py-2 pr-4 font-semibold">Amount</th>
+                  <th className="py-2 pr-4 font-semibold">Due</th>
+                  <th className="py-2 pr-4 font-semibold">Status</th>
+                  <th className="py-2 font-semibold">
+                    <span className="sr-only">Pay link</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {view.invoices.map((i) => {
+                  const due = i.totalMinor - i.paidMinor;
+                  return (
+                    <tr key={i.id} className="border-b border-line last:border-0">
+                      <td className="py-3 pr-4">
+                        <span className="font-semibold">{i.number}</span>
+                        {i.title ? <span className="block text-[13px] text-ink3">{i.title}</span> : null}
+                      </td>
+                      <td className="py-3 pr-4 whitespace-nowrap">
+                        {formatMoney(i.totalMinor, i.currency)}
+                        {i.paidMinor > 0 && due > 0 ? <span className="block text-[13px] text-ink3">{formatMoney(due, i.currency)} left</span> : null}
+                      </td>
+                      <td className="py-3 pr-4 whitespace-nowrap">{fmtDay(i.dueDate)}</td>
+                      <td className="py-3 pr-4 whitespace-nowrap">{STATUS_LABELS[i.status]}</td>
+                      <td className="py-3 text-right whitespace-nowrap">
+                        {i.status === "void" ? null : (
+                          <Link href={`/pay/${i.ref}`} className={`btn ${isOpen(i.status) ? "bp" : "bs"}`}>
+                            {isOpen(i.status) ? `Pay ${i.number}` : `View ${i.number}`}
+                          </Link>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="text-ink2">No invoices yet.</p>
+        )}
+      </section>
+
+      <section className={card} aria-labelledby="portal-projects">
+        <h2 id="portal-projects" className="h3">
+          Projects
+        </h2>
+        {view.projects.length ? (
+          <ul className="flex flex-col gap-3">
+            {view.projects.map((p) => (
+              <li key={p.id} className="flex flex-col gap-1">
+                {p.status === "published" ? (
+                  <Link href={`/work/${p.slug}`} className="font-semibold underline underline-offset-2">
+                    {p.title}
+                  </Link>
+                ) : (
+                  <span className="font-semibold">{p.title}</span>
+                )}
+                {p.summary ? <span className="text-[14px] text-ink2">{p.summary}</span> : null}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-ink2">No projects to show yet.</p>
+        )}
+      </section>
+    </div>
+  );
+}

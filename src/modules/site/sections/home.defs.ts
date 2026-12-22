@@ -1,0 +1,175 @@
+import type { Field, LinkValue } from "../fields";
+import { defineSection, type SystemPageSeed } from "./types";
+
+const PAGES = ["home"] as const;
+
+/** Heading + lead + optional button, shared by most home sections. */
+export const headFields: Field[] = [
+  { key: "title", label: "Heading", kind: "text", max: 120 },
+  { key: "lead", label: "Intro line", kind: "textarea", max: 300, rows: 2 },
+  { key: "action", label: "Button", kind: "link", hint: "Leave the label empty to hide the button." },
+];
+
+export type HeadProps = { title: string; lead: string; action: LinkValue };
+
+export const HERO_MOCKS = [
+  { value: "ops", label: "Ops console (platforms)" },
+  { value: "store", label: "Store bag (commerce)" },
+  { value: "support", label: "Support inbox (AI)" },
+  { value: "parcel", label: "Parcel app (apps)" },
+] as const;
+
+export type HomeHeroProps = {
+  lines: string[];
+  lead: string;
+  primary: LinkValue;
+  secondary: LinkValue;
+  tabs: { label: string; url: string; pastel: number; mock: string }[];
+};
+
+export const homeHero = defineSection<HomeHeroProps>({
+  type: "home.hero",
+  label: "Hero",
+  description: "Big headline, intro, two buttons and the product tabs.",
+  pages: PAGES,
+  fields: [
+    { key: "lines", label: "Headline lines", kind: "lines", max: 5, hint: "One line per row. Each line slides in on load." },
+    { key: "lead", label: "Intro", kind: "textarea", max: 300, rows: 2 },
+    { key: "primary", label: "Main button", kind: "link" },
+    { key: "secondary", label: "Second button", kind: "link" },
+    {
+      key: "tabs",
+      label: "Product tabs",
+      kind: "list",
+      max: 6,
+      itemLabel: "Tab",
+      fields: [
+        { key: "label", label: "Tab label", kind: "text", max: 40 },
+        { key: "url", label: "Address bar text", kind: "text", max: 80 },
+        { key: "pastel", label: "Colour (1–6)", kind: "number", min: 1, max: 6 },
+        { key: "mock", label: "Illustration", kind: "select", options: HERO_MOCKS },
+      ],
+    },
+  ],
+  defaults: {
+    lines: ["We build the", "software your", "business runs on."],
+    lead: "A product and technology studio. Strategy, design and code in one team.",
+    primary: { label: "Start a project", href: "/contact" },
+    secondary: { label: "See our work", href: "/work" },
+    tabs: [
+      { label: "Platforms", url: "ops.example.com/today", pastel: 1, mock: "ops" },
+      { label: "Commerce", url: "store.example.com/bag", pastel: 2, mock: "store" },
+      { label: "AI & automation", url: "support.example.com/inbox", pastel: 4, mock: "support" },
+      { label: "Apps", url: "Parcel, iOS and Android", pastel: 6, mock: "parcel" },
+    ],
+  },
+});
+
+export const homePractices = defineSection<HeadProps>({
+  type: "home.practices",
+  label: "Practices",
+  description: "The service cards (edit the services themselves under Services).",
+  pages: PAGES,
+  fields: headFields,
+  defaults: { title: "Six practices. One team.", lead: "Pick one or combine a few.", action: { label: "All services", href: "/services" } },
+});
+
+export type CountedHeadProps = HeadProps & { count: number };
+
+export const homeWork = defineSection<CountedHeadProps>({
+  type: "home.work",
+  label: "Selected work",
+  description: "Featured projects (mark projects as featured under Work).",
+  pages: PAGES,
+  fields: [...headFields, { key: "count", label: "How many projects", kind: "number", min: 1, max: 9 }],
+  defaults: {
+    title: "Selected work",
+    lead: "Recent sites and stores, live for real clients.",
+    action: { label: "See all work", href: "/work" },
+    count: 3,
+  },
+});
+
+export const homeProcess = defineSection<HeadProps>({
+  type: "home.process",
+  label: "How we work",
+  description: "The numbered process steps (edit the steps under Services).",
+  pages: PAGES,
+  fields: headFields,
+  defaults: { title: "How we work", lead: "Four steps, for a two-week fix or a year-long build.", action: { label: "", href: "" } },
+});
+
+export type HomeFounderProps = { quote: string; action: LinkValue; showDraftTag: boolean };
+
+export const homeFounder = defineSection<HomeFounderProps>({
+  type: "home.founder",
+  label: "Founder note",
+  description: "Founder photo, a short quote and a link (name and photo come from Team).",
+  pages: PAGES,
+  fields: [
+    { key: "quote", label: "Quote", kind: "textarea", max: 300, rows: 3 },
+    { key: "action", label: "Button", kind: "link" },
+    { key: "showDraftTag", label: "Show the “draft” tag (only while sample content is on)", kind: "bool" },
+  ],
+  defaults: {
+    quote: "We build what small teams use every day, and we stay after launch.",
+    action: { label: "About the studio", href: "/about" },
+    showDraftTag: true,
+  },
+});
+
+export const homeLog = defineSection<CountedHeadProps>({
+  type: "home.log",
+  label: "LogBook strip",
+  description: "The latest LogBook posts.",
+  pages: PAGES,
+  fields: [...headFields, { key: "count", label: "How many posts", kind: "number", min: 1, max: 8 }],
+  defaults: {
+    title: "Off the clock",
+    lead: "Shakil's LogBook: photos, clips, notes and voice memos.",
+    action: { label: "Open the LogBook", href: "/log" },
+    count: 4,
+  },
+});
+
+export const homeInsights = defineSection<CountedHeadProps>({
+  type: "home.insights",
+  label: "Latest insights",
+  description: "The latest articles. Hidden while there are none.",
+  pages: PAGES,
+  fields: [...headFields, { key: "count", label: "How many articles", kind: "number", min: 1, max: 6 }],
+  defaults: {
+    title: "Insights",
+    lead: "Plain notes on building software.",
+    action: { label: "Read all insights", href: "/insights" },
+    count: 3,
+  },
+});
+
+export const homeDefs = [homeHero, homePractices, homeWork, homeProcess, homeFounder, homeLog, homeInsights];
+
+export const homePage: SystemPageSeed = {
+  slug: "home",
+  path: "/",
+  title: "Home",
+  seo: {
+    title: "shakilxvs · Software, stores and brands for growing teams",
+    description:
+      "shakilxvs is a product and technology studio. We design, build and grow software, commerce and digital brands. Founded by Shakil Ahmed.",
+  },
+  sections: [
+    { type: "home.hero" },
+    { type: "logos" },
+    { type: "home.practices" },
+    { type: "home.work" },
+    { type: "testimonial" },
+    { type: "home.process" },
+    { type: "home.founder" },
+    { type: "home.log" },
+    { type: "home.insights" },
+    { type: "cta" },
+  ],
+};
+
+export const defs = homeDefs;
+export const pages = [homePage];

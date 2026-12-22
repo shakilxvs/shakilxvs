@@ -1,0 +1,92 @@
+"use server";
+
+import { eq } from "drizzle-orm";
+import { z } from "zod";
+import { forms, jobs } from "@/lib/db/schema";
+import { slugify } from "@/lib/markdown";
+import { CONTENT_TAGS } from "@/modules/content/source";
+import { requireAdmin } from "@/modules/admin/context";
+import { formObject } from "@/modules/admin/form-data";
+import { INTENT_MESSAGES } from "@/modules/admin/publish";
+import { revalidateContent } from "@/modules/admin/revalidate";
+import { fail, isUniqueViolation, ok, zodFail, type ActionState } from "@/modules/admin/state";
+import { auditAdmin, changes, isTaken, moveRow, nextSortOrder } from "@/modules/admin/write";
+import type { JobStatus } from "./admin";
+import { jobSchema, type JobIntent } from "./admin-schema";
+
+/** Status after a submit: publish and archive set it; save keeps the select (new rows start as drafts). */
+function nextJobStatus(intent: JobIntent, selected: JobStatus | undefined, current: JobStatus | undefined): JobStatus {
+  if (intent === "publish") return "published";
+  if (intent === "archive") return "archived";
+  return selected ?? current ?? "draft";
+}
+
+/** Create or update a role. Audited; revalidated when it is or was published. */
+export async function saveJob(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const ctx = await requireAdmin("/admin/jobs");
+  const parsed = jobSchema.safeParse(formObject(fd));
+  if (!parsed.success) return zodFail(parsed.error);
+  const { id, intent, status: selected, ...v } = parsed.data;
+
+  if (v.postedOn && v.validThrough && v.validThrough < v.postedOn) {
+    return fail("Some fields need a look.", { validThrough: "The closing date is before the posting date." });
+  }
+
+  const before = id ? (await ctx.db.select().from(jobs).where(eq(jobs.id, id)).limit(1))[0] : undefined;
+  if (id && !before) return fail("This role no longer exists.");
+
+  if (v.formId) {
+    const [form] = await ctx.db.select({ id: forms.id }).from(forms).where(eq(forms.id, v.formId)).limit(1);
+    if (!form) return fail("Some fields need a look.", { formId: "That form no longer exists." });
+  }
+
+  const finalSlug = v.slug || slugify(v.title);
+  if (!finalSlug) return fail("Some fields need a look.", { slug: "Add a slug." });
+  if (await isTaken(ctx.db, jobs, jobs.slug, jobs.id, finalSlug, id)) {
+    return fail("Some fields need a look.", { slug: `“${finalSlug}” is already used by another role.` });
+  }
+
+  const status = nextJobStatus(intent, selected, before?.status);
+  const published = status === "published";
+  const values = {
+    ...v,
+    slug: finalSlug,
+    location: v.location || "Remote",
+    // A published role always has a posting date (the careers list sorts by it).
+    postedOn: v.postedOn ?? (published ? new Date().toISOString().slice(0, 10) : null),
+    status,
+    updatedBy: ctx.actorId,
+  };
+  const publishedAt = published ? (before?.publishedAt ?? new Date()) : (before?.publishedAt ?? null);
+
+  try {
+    let rowId = id;
+    if (before && id) {
+      await ctx.db.update(jobs).set({ ...values, publishedAt }).where(eq(jobs.id, id));
+    } else {
+      const sortOrder = await nextSortOrder(ctx.db, jobs, jobs.sortOrder);
+      const [row] = await ctx.db.insert(jobs).values({ ...values, sortOrder, publishedAt }).returning({ id: jobs.id });
+      rowId = row.id;
+    }
+    const action = before ? (intent === "save" ? "job.update" : `job.${intent}`) : "job.create";
+    await auditAdmin(ctx, action, "job", rowId!, changes(before ?? null, values));
+    const live = published || before?.status === "published";
+    if (live) revalidateContent(CONTENT_TAGS.jobs);
+    const message = intent !== "save" ? INTENT_MESSAGES[intent] : live ? "Saved. The public pages refresh on their next visit." : "Saved.";
+    return ok(message, before ? { id: rowId } : { id: rowId, redirectTo: `/admin/jobs/${rowId}` });
+  } catch (err) {
+    if (isUniqueViolation(err)) return fail("Some fields need a look.", { slug: `“${finalSlug}” is already used.` });
+    throw err;
+  }
+}
+
+/** Move a role up or down in the console order. */
+export async function moveJob(id: string, dir: "up" | "down"): Promise<void> {
+  const ctx = await requireAdmin("/admin/jobs");
+  const parsed = z.object({ id: z.uuid(), dir: z.enum(["up", "down"]) }).safeParse({ id, dir });
+  if (!parsed.success) return;
+  if (await moveRow(ctx.db, jobs, { id: jobs.id, order: jobs.sortOrder }, parsed.data.id, parsed.data.dir)) {
+    await auditAdmin(ctx, "job.reorder", "job", parsed.data.id, { dir: parsed.data.dir });
+    revalidateContent(CONTENT_TAGS.jobs);
+  }
+}

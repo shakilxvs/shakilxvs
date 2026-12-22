@@ -1,0 +1,93 @@
+import Link from "next/link";
+import { Logo } from "@/components/brand/logo";
+import { getSiteSettings } from "@/modules/settings/queries";
+import { getClientPortalOpen } from "@/modules/people/client-portal";
+import { getShopEnabled } from "@/modules/shop/queries";
+import { shopHomeHref } from "@/modules/shop/urls";
+import { copyrightLine, visibleFooterColumns } from "@/modules/site/globals";
+import { getSiteGlobals, getStrings } from "@/modules/site/site-queries";
+import { NewsletterForm } from "./newsletter-form";
+
+/**
+ * Footer from Admin → Site. The shop link shows only while the admin switch is on, and points
+ * at the shop's home. "Client login" shows once a client account exists. The email is
+ * Settings → Contact email.
+ */
+export async function SiteFooter() {
+  const [{ footer }, s, settings, shopOn, portalOpen] = await Promise.all([
+    getSiteGlobals(),
+    getStrings(),
+    getSiteSettings(),
+    getShopEnabled().catch(() => false),
+    getClientPortalOpen().catch(() => false),
+  ]);
+  const columns = visibleFooterColumns(footer, shopOn, shopHomeHref(), portalOpen);
+  const email = settings.contactEmail;
+  return (
+    <footer className="dk overflow-hidden border-t border-deep-line">
+      <div className="mx-auto flex max-w-[1280px] flex-col gap-16 px-10 pt-[88px] pb-9 max-[900px]:gap-14 max-[900px]:px-5 max-[900px]:pt-[72px] max-[900px]:pb-8">
+        <div className="grid grid-cols-[1.1fr_1.25fr] gap-14 max-[900px]:grid-cols-1">
+          <div className="flex flex-col items-start gap-6">
+            <Link href="/" aria-label={s["nav.home_aria"]} className="text-on-deep! no-underline">
+              <Logo />
+            </Link>
+            <a
+              href={`mailto:${email}`}
+              className="font-display text-[clamp(28px,3.3vw,48px)] leading-[1.05] font-bold tracking-[-0.04em] text-on-deep! no-underline hover:underline hover:decoration-lilac hover:decoration-4 hover:underline-offset-8"
+            >
+              {email}
+            </a>
+            {footer.tagline ? <p className="m-0 max-w-[44ch] text-[17px] text-on-deep2">{footer.tagline}</p> : null}
+            {footer.showNewsletter ? (
+              <NewsletterForm
+                labels={{
+                  aria: s["form.newsletter.aria"],
+                  label: s["form.newsletter.label"],
+                  placeholder: s["form.newsletter.placeholder"],
+                  submit: s["form.newsletter.submit"],
+                  sending: s["form.common.sending"],
+                  consent: s["form.newsletter.consent"],
+                  privacy: s["form.newsletter.privacy_link"],
+                }}
+              />
+            ) : null}
+          </div>
+          <div className="grid grid-cols-[.8fr_1.25fr_.9fr] gap-8 max-[640px]:grid-cols-2">
+            {columns.map((col, i) => (
+              <div key={`${col.title}-${i}`}>
+                <p className="m-0 mb-3 text-[15px] leading-[1.3] font-bold text-on-deep">{col.title}</p>
+                <ul className="m-0 list-none p-0">
+                  {col.links.map((l) => (
+                    <li key={l.href}>
+                      <Link
+                        href={l.href}
+                        className="flex min-h-[38px] items-center py-1.5 text-base leading-[1.35] text-on-deep2! no-underline hover:text-on-deep! hover:underline hover:underline-offset-4"
+                      >
+                        {l.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="flex flex-wrap justify-between gap-3 border-t border-deep-line pt-6 text-sm text-on-deep2">
+          <span>{copyrightLine(footer.copyright)}</span>
+          <span className="flex flex-wrap gap-x-5 gap-y-2">
+            {footer.legal.map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                className="text-on-deep2! no-underline hover:text-on-deep! hover:underline"
+              >
+                {l.label}
+              </Link>
+            ))}
+            {footer.handleLine ? <span>{footer.handleLine}</span> : null}
+          </span>
+        </div>
+      </div>
+    </footer>
+  );
+}

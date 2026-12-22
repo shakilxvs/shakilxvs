@@ -1,0 +1,211 @@
+/** Owner console navigation. Every built admin area is listed here (sidebar + command search). */
+export type AdminNavItem = {
+  label: string;
+  href: string;
+  /** 24x24 stroke icon path(s), from the prototype. */
+  icon: string;
+  group?: "Content" | "Studio";
+  /** Search keywords for the command palette. */
+  keywords?: string;
+  /** "New" shortcut for the command palette. */
+  newHref?: string;
+  /** Breadcrumb labels for sub-pages that aren't "new" or an edit (e.g. tabs). */
+  sections?: Record<string, string>;
+};
+
+export const ADMIN_NAV: AdminNavItem[] = [
+  { label: "Overview", href: "/admin", icon: "M4 4h6v8H4zM14 4h6v4h-6zM14 12h6v8h-6zM4 16h6v4H4z", keywords: "dashboard home" },
+  {
+    label: "Inquiries",
+    href: "/admin/inquiries",
+    icon: "M3 13h5l2 3h4l2-3h5M5 5h14l2 8v6H3v-6z",
+    keywords: "inbox contact briefs leads",
+  },
+  {
+    label: "Payments",
+    href: "/admin/payments",
+    icon: "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3",
+    keywords: "invoices billing proofs receipts bkash nagad wise payoneer bank",
+    newHref: "/admin/invoices/new",
+  },
+  {
+    label: "Clients",
+    href: "/admin/clients",
+    icon: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1M16 4a3.5 3.5 0 0 1 0 7M19 14a4 4 0 0 1 3 4v2",
+    keywords: "customers billing accounts",
+    newHref: "/admin/clients/new",
+  },
+  {
+    label: "Email",
+    href: "/admin/email",
+    icon: "M3 6h18v12H3zM3 7l9 6 9-6",
+    keywords: "email center resend templates broadcasts newsletter subscribers suppressions unsubscribe compose quota",
+    newHref: "/admin/email/broadcasts/new",
+    sections: { templates: "Templates", compose: "Compose", broadcasts: "Broadcasts", suppressions: "Suppressions" },
+  },
+  {
+    label: "Tasks",
+    href: "/admin/work",
+    icon: "M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2",
+    keywords: "work xvstask taskxvs businesses deadlines calendar members assignees",
+    newHref: "/admin/work?new=1",
+  },
+  {
+    label: "Pages",
+    href: "/admin/pages",
+    icon: "M5 3h10l4 4v14H5zM9 9h6M9 13h6M9 17h4",
+    group: "Content",
+    keywords: "page builder sections home about custom landing seo draft preview publish",
+  },
+  {
+    label: "Site",
+    href: "/admin/site",
+    icon: "M3 5h18v4H3zM3 13h8v6H3zM15 13h6v6h-6z",
+    group: "Content",
+    keywords: "header menu navigation footer links contact announcement bar 404 500 error pages",
+  },
+  {
+    label: "Texts",
+    href: "/admin/strings",
+    icon: "M4 6h16M4 12h10M4 18h7M17 15l3 3-3 3",
+    group: "Content",
+    keywords: "strings microcopy labels buttons messages translations",
+  },
+  {
+    label: "Theme",
+    href: "/admin/theme",
+    icon: "M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.6 0-1.3-1-1.4-1-2.6 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8zM7.5 11h.01M10 7h.01M15 7h.01",
+    group: "Content",
+    keywords: "colours colors palette fonts typography radius dark mode contrast",
+  },
+  {
+    label: "Services",
+    href: "/admin/services",
+    icon: "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5",
+    group: "Content",
+    keywords: "practices",
+    newHref: "/admin/services/new",
+  },
+  {
+    label: "Work",
+    href: "/admin/projects",
+    icon: "M4 6h16v12H4zM4 10h16M8 6V4h8v2",
+    group: "Content",
+    keywords: "projects case studies portfolio",
+    newHref: "/admin/projects/new",
+  },
+  {
+    label: "Insights",
+    href: "/admin/posts",
+    icon: "M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7M9 8h3",
+    group: "Content",
+    keywords: "posts articles blog",
+    newHref: "/admin/posts/new",
+  },
+  {
+    label: "LogBook",
+    href: "/admin/log",
+    icon: "M4 5h16v14H4zM4 15l4-4 4 4 3-3 5 5M15 9h.01",
+    group: "Content",
+    keywords: "log photos notes",
+    newHref: "/admin/log/new",
+  },
+  {
+    label: "Testimonials",
+    href: "/admin/testimonials",
+    icon: "M5 5h14v10H9l-4 4zM9 9h6M9 12h4",
+    group: "Content",
+    keywords: "reviews quotes clients feedback",
+  },
+  {
+    label: "Logos",
+    href: "/admin/logos",
+    icon: "M4 7h4v4H4zM10 7h4v4h-4zM16 7h4v4h-4zM4 14h4v4H4zM10 14h4v4h-4z",
+    group: "Content",
+    keywords: "worked with clients brands strip trusted by",
+    newHref: "/admin/logos/new",
+  },
+  {
+    label: "Team",
+    href: "/admin/people",
+    icon: "M4 5h16v14H4zM11 10a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM6 16a3 3 0 0 1 6 0M15 9h3M15 13h3",
+    group: "Studio",
+    keywords: "people profiles members",
+    newHref: "/admin/people/new",
+  },
+  {
+    label: "Careers",
+    href: "/admin/jobs",
+    icon: "M15 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM19 8v6M16 11h6",
+    group: "Studio",
+    keywords: "jobs roles recruitment hiring",
+    newHref: "/admin/jobs/new",
+  },
+  {
+    label: "Shop",
+    href: "/admin/shop",
+    icon: "M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2",
+    group: "Studio",
+    keywords: "store orders products drops stock cash on delivery",
+    newHref: "/admin/shop/products/new",
+  },
+  {
+    label: "Applications",
+    href: "/admin/applications",
+    icon: "M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h4",
+    group: "Studio",
+    keywords: "applicants candidates pipeline hiring recruitment cv",
+  },
+  {
+    label: "Forms",
+    href: "/admin/forms",
+    icon: "M5 4h14v16H5zM8 8h8M8 12h8M8 16h5",
+    group: "Studio",
+    keywords: "application forms questions builder",
+    newHref: "/admin/forms/new",
+  },
+  {
+    label: "Announcements",
+    href: "/admin/announcements",
+    icon: "M4 10v4h3l6 4V6L7 10zM17 9a3 3 0 0 1 0 6",
+    group: "Studio",
+    keywords: "team hub news notes",
+  },
+  {
+    label: "Assistant",
+    href: "/admin/assistant",
+    icon: "M4 5h16v11H9l-5 4zM8 9h8M8 12h5",
+    group: "Studio",
+    keywords: "ai chat bot assistant conversations llm quota",
+  },
+  {
+    label: "Media",
+    href: "/admin/media",
+    icon: "M3 5h18v14H3zM3 15l5-5 4 4 3-3 6 6M15.5 9.5h.01",
+    group: "Studio",
+    keywords: "images uploads cloudinary files",
+  },
+  {
+    label: "Audit log",
+    href: "/admin/audit",
+    icon: "M9 4h6l1 2h3v15H5V6h3zM9 11h6M9 15h4",
+    group: "Studio",
+    keywords: "history activity log who changed security export csv",
+  },
+  {
+    label: "Settings",
+    href: "/admin/settings",
+    icon: "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4",
+    group: "Studio",
+    keywords: "site placeholders socials reply window seo",
+  },
+];
+
+/** The nav item a path belongs to (longest matching prefix). */
+export function navItemFor(pathname: string): AdminNavItem | undefined {
+  // Invoice pages live under Payments in the sidebar.
+  if (pathname === "/admin/invoices" || pathname.startsWith("/admin/invoices/")) pathname = "/admin/payments/invoices";
+  return [...ADMIN_NAV]
+    .sort((a, b) => b.href.length - a.href.length)
+    .find((n) => pathname === n.href || (n.href !== "/admin" && pathname.startsWith(`${n.href}/`)));
+}

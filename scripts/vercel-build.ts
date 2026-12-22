@@ -1,0 +1,81 @@
+import { spawnSync } from "node:child_process";
+import { Pool } from "@neondatabase/serverless";
+import { drizzle } from "drizzle-orm/neon-serverless";
+import { migrate } from "drizzle-orm/neon-serverless/migrator";
+import { env } from "@/env";
+import { createAuth } from "@/lib/auth/config";
+import { createNeonDb } from "@/lib/db/client";
+import { MIGRATIONS_DIR } from "@/lib/db/migrate";
+import { setUpDatabase, shouldSetUpDatabase } from "@/lib/db/preview-setup";
+import { describeDbUrl, isPostgresUrl, normalizeDbUrl } from "@/lib/db/url";
+
+// Vercel runs `npm run vercel-build` instead of `build` (D-014, D-023).
+// Preview with DATABASE_URL: migrate (Neon serverless driver, works on the -pooler URL), seed
+// (insert-missing only), ensure allow-listed admins exist, then `next build`. Any failure fails
+// the build. Production (D-023): the same idempotent setup, so the database URL never leaves
+// Vercel. Forward-only migrations, insert-missing seed. Set PROD_DB_SETUP=0 to skip it.
+const production =
+  process.env.VERCEL_ENV === "production" && process.env.PROD_DB_SETUP !== "0" && isPostgresUrl(process.env.DATABASE_URL);
+const tag = production ? "[prod-db]" : "[preview-db]";
+if (shouldSetUpDatabase(process.env) || production) {
+  const url = normalizeDbUrl(process.env.DATABASE_URL)!;
+  const started = Date.now();
+  try {
+    const pool = new Pool({ connectionString: url });
+    const db = createNeonDb(url);
+    const e = env();
+    const auth = createAuth({
+      db,
+      secret: e.authSecret,
+      baseURL: "http://localhost",
+      adminEmails: e.ADMIN_EMAILS,
+      sendEmail: async () => {},
+      production: false,
+    });
+    const report = await setUpDatabase({
+      db,
+      auth,
+      adminEmails: e.ADMIN_EMAILS,
+      migrate: () => migrate(drizzle({ client: pool }), { migrationsFolder: MIGRATIONS_DIR }),
+    });
+    await pool.end();
+    const inserted = Object.entries(report.seed).map(([t, r]) => `${t}+${r.inserted}`).join(" ");
+    const created = report.admins.filter((a) => a.created).length;
+    console.info(`${tag} migrated, seeded (${inserted}), admins ok (${report.admins.length}, ${created} new) in ${Date.now() - started} ms`);
+  } catch (err) {
+    console.error(`${tag} FAILED, stopping the build:`, err instanceof Error ? err.message : err);
+    process.exit(1);
+  }
+} else if (process.env.VERCEL_ENV === "preview" && process.env.DATABASE_URL) {
+  // Set but unusable (e.g. a placeholder): say why, never the value, and build on seed content.
+  // A real migration or seed error above still fails the build.
+  console.warn(
+    `[preview-db] WARNING: skipped, DATABASE_URL is ${describeDbUrl(process.env.DATABASE_URL)}. ` +
+      "Set it to postgresql://user:password@host/db?sslmode=require. Public pages use seed content until then.",
+  );
+} else {
+  console.info(`[preview-db] skipped (VERCEL_ENV=${process.env.VERCEL_ENV ?? "unset"}, DATABASE_URL ${process.env.DATABASE_URL ? "set" : "unset"})`);
+}
+
+// One-time legacy Firestore import on a production build (D-023). Idempotent: re-runs insert and
+// update nothing. Runs only with LEGACY_IMPORT_ON_BUILD=LEGACY-IMPORT; remove that variable afterwards.
+if (production && process.env.LEGACY_IMPORT_ON_BUILD === "LEGACY-IMPORT") {
+  const args = ["tsx", "scripts/legacy-import.ts", "--confirm", "--target", "env", "--rewrite-stored", "--no-probe"];
+  const owner = process.env.ADMIN_EMAILS?.split(",")[0]?.trim();
+  if (owner) args.push("--owner-email", owner);
+  const run = spawnSync("npx", args, {
+    stdio: "inherit",
+    env: {
+      ...process.env,
+      FIREBASE_SERVICE_ACCOUNT: process.env.FIREBASE_SERVICE_ACCOUNT ?? process.env.FIREBASE_ADMIN_KEY,
+      LEGACY_IMPORT_CONFIRM: "LEGACY-IMPORT",
+    },
+  });
+  if (run.status !== 0) {
+    console.error("[legacy-import] FAILED, stopping the build");
+    process.exit(1);
+  }
+}
+
+const build = spawnSync("npx", ["next", "build"], { stdio: "inherit", env: process.env });
+process.exit(build.status ?? 1);
