@@ -49,6 +49,12 @@ test("build the role's application form in its editor", async ({ page }) => {
 
   await page.getByRole("button", { name: "Save form" }).click();
   await expect(page.getByText("Form saved. The apply page shows these questions now.")).toBeVisible();
+  // The first save gives the role its own form and the page refreshes with it. The editor keeps
+  // its tab and the builder still says it saved once that lands.
+  await expect(page.getByText("This role asks the default questions.")).toBeHidden();
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByText("Form saved. The apply page shows these questions now.")).toBeVisible();
+  await expect(page.getByRole("tab", { name: /^Application form/ })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByText("All changes saved")).toBeVisible();
   await page.reload();
   await expect(page.getByRole("tab", { name: /^Application form/ })).toHaveAttribute("aria-selected", "true");

@@ -15,7 +15,7 @@ export default async function Page() {
       <RoleEditor
         initialTab="details"
         departments={DEPARTMENTS.map((d) => ({ value: d.slug, label: d.name }))}
-        form={{ fields: [], isDefault: true, sharedWith: [] }}
+        form={{ id: null, fields: [], isDefault: true, sharedWith: [] }}
         sources={[]}
         applicants={{ total: 0, stages: {}, recent: [] }}
         checklist={[]}

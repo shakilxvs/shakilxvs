@@ -44,6 +44,8 @@ export type JobFormValues = {
 type Option = { value: string; label: string };
 
 export type RoleForm = {
+  /** The role's own form, or null while it asks the default questions. */
+  id: string | null;
   fields: BuilderField[];
   /** Other roles sharing this form (edits apply to them too). */
   sharedWith: string[];
@@ -119,6 +121,9 @@ export function RoleEditor({
   labels: Partial<Record<string, string>>;
 }) {
   const isNew = !v.id;
+  // Fresh inputs after a save changes the role's values. Saving the form only bumps the
+  // role's updatedAt, so leaving it out keeps unsaved edits here.
+  const detailsKey = JSON.stringify(v, (k, val) => (k === "updatedAt" ? undefined : val));
   const [tab, setTab] = useState<Tab>(initialTab);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const id = useId();
@@ -192,7 +197,7 @@ export function RoleEditor({
         <span className="re-status">{statusPill}</span>
       </div>
 
-      <EditorForm action={saveJob} aria-label={isNew ? "New role" : `Edit ${v.title}`} onState={onState}>
+      <EditorForm key={detailsKey} action={saveJob} aria-label={isNew ? "New role" : `Edit ${v.title}`} onState={onState}>
         <input type="hidden" name="id" value={v.id} />
         <div role="tabpanel" id={`${id}-panel-details`} aria-labelledby={`${id}-tab-details`} hidden={tab !== "details"} className="a-stack">
           <DetailsPanel v={v} departments={departments} />
@@ -419,6 +424,9 @@ function RoleFormPanel({ jobId, title, form, sources, labels }: { jobId: string;
   const router = useRouter();
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<ActionState>({ status: "idle" });
+  // The first save (or a copy) gives the role a new form, and the builder remounts for it.
+  // Keep the save result so the new builder still says it was saved.
+  const [saved, setSaved] = useState<ActionState>();
   return (
     <div className="a-stack">
       {form.sharedWith.length ? (
@@ -434,6 +442,7 @@ function RoleFormPanel({ jobId, title, form, sources, labels }: { jobId: string;
               start(async () => {
                 const res = await detachRoleForm(jobId);
                 setMsg(res);
+                setSaved(undefined);
                 if (res.status === "ok") router.refresh();
               })
             }
@@ -452,7 +461,16 @@ function RoleFormPanel({ jobId, title, form, sources, labels }: { jobId: string;
           {msg.message}
         </p>
       ) : null}
-      <FormBuilder fields={form.fields} sources={sources} role={title} labels={labels} onSave={(fields) => saveRoleForm(jobId, { fields })} />
+      <FormBuilder
+        key={form.id ?? "default"}
+        fields={form.fields}
+        sources={sources}
+        role={title}
+        labels={labels}
+        notice={saved}
+        onSaved={setSaved}
+        onSave={(fields) => saveRoleForm(jobId, { fields })}
+      />
     </div>
   );
 }

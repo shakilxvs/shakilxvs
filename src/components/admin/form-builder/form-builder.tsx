@@ -142,6 +142,7 @@ export function FormBuilder({
   labels,
   extraDirty = false,
   onSaved,
+  notice,
 }: {
   fields: BuilderField[];
   onSave: (fields: BuilderField[]) => Promise<ActionState>;
@@ -150,7 +151,9 @@ export function FormBuilder({
   labels?: Partial<Record<string, string>>;
   /** Unsaved changes outside the questions (a library form's name). */
   extraDirty?: boolean;
-  onSaved?: () => void;
+  onSaved?: (result: ActionState) => void;
+  /** A save result to show on mount: the builder remounts when a save gives the role its own form. */
+  notice?: ActionState;
 }) {
   const router = useRouter();
   const id = useId();
@@ -159,7 +162,7 @@ export function FormBuilder({
   const [adding, setAdding] = useState(false);
   const [view, setView] = useState<"build" | "preview">("build");
   const [phone, setPhone] = useState(false);
-  const [state, setState] = useState<ActionState>({ status: "idle" });
+  const [state, setState] = useState<ActionState>(() => notice ?? { status: "idle" });
   const [said, setSaid] = useState("");
   const [pending, start] = useTransition();
   const [saved, setSaved] = useState(() => JSON.stringify(serialize(rows)));
@@ -170,6 +173,12 @@ export function FormBuilder({
   const current = useMemo(() => serialize(rows), [rows]);
   const dirty = extraDirty || JSON.stringify(current) !== saved;
   const issues = useMemo(() => problems(rows), [rows]);
+
+  // A builder remounted after a save takes focus back to its banner, where the old one left it.
+  const carried = useRef(Boolean(notice));
+  useEffect(() => {
+    if (carried.current) banner.current?.focus();
+  }, []);
 
   useEffect(() => {
     if (!dirty) return;
@@ -266,7 +275,7 @@ export function FormBuilder({
       if (res.status === "ok") {
         setSaved(JSON.stringify(current));
         setRows((list) => list.map((r) => ({ ...r, autoKey: false })));
-        onSaved?.();
+        onSaved?.(res);
         router.refresh();
       }
       requestAnimationFrame(() => banner.current?.focus());

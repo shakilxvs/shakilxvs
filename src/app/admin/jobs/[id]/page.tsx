@@ -47,12 +47,12 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     <>
       <PageHead title={r.title} lead={`/careers/${r.slug}`} />
       <RoleEditor
-        key={r.updatedAt.toISOString()}
         initialTab={tab}
         created={sp.created === "1"}
         view={view}
         departments={departments}
         form={{
+          id: own?.id ?? null,
           fields: own ? own.fields : DEFAULT_FIELDS.map((f) => ({ ...f })),
           isDefault: !own,
           sharedWith: own ? own.roles.filter((t) => t !== r.title) : [],
