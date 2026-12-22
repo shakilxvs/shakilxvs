@@ -12,6 +12,13 @@ test("loads only on interaction, answers with links, hands off to a brief", asyn
   const launcher = page.getByRole("button", { name: "Ask shakilxvs" });
   await expect(launcher).toBeVisible();
   await expect(launcher).toHaveAttribute("aria-expanded", "false");
+  // Icon only: the label is its name, and shows as a tooltip on hover.
+  const tip = launcher.getByText("Ask shakilxvs");
+  await expect(tip).toHaveCSS("opacity", "0");
+  if (!test.info().project.use.isMobile) {
+    await launcher.hover();
+    await expect(tip).toHaveCSS("opacity", "1");
+  }
   await expect(page.getByRole("dialog", { name: "Ask shakilxvs" })).toHaveCount(0);
   expect(chatRequests).toEqual([]);
 

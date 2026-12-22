@@ -99,6 +99,13 @@
       "when": 1797913570543,
       "tag": "0013_client_portal",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797925051255,
+      "tag": "0014_nav_drop_team",
+      "breakpoints": true
     }
   ]
 }

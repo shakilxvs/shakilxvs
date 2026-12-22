@@ -9,8 +9,8 @@ const loadPanel = () => import("./panel");
 const Panel = lazy(loadPanel);
 
 /**
- * Floating assistant button on public pages (label and text from admin, D-022). This is the only assistant code in the
- * initial JS; the mark comes from the server as markup.
+ * Floating assistant button on public pages: the mark alone, named by the admin label (D-022), which also shows as a
+ * tooltip on hover or keyboard focus. This is the only assistant code in the initial JS; the mark comes from the server.
  */
 export function AssistantLauncher({ mark, keepDays, copy }: { mark: React.ReactNode; keepDays: number; copy: PublicCopy }) {
   const [open, setOpen] = useState(false);
@@ -38,6 +38,7 @@ export function AssistantLauncher({ mark, keepDays, copy }: { mark: React.ReactN
         ref={button}
         type="button"
         className={s.launcher}
+        aria-label={copy.launcherLabel}
         aria-expanded={open}
         aria-controls="assistant-panel"
         data-open={open || undefined}
@@ -49,7 +50,12 @@ export function AssistantLauncher({ mark, keepDays, copy }: { mark: React.ReactN
         }}
       >
         <span className={s.mark}>{mark}</span>
-        <span>{open ? "Close" : copy.launcherLabel}</span>
+        <svg className={s.x} viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+        <span className={s.tip} aria-hidden="true">
+          {copy.launcherLabel}
+        </span>
       </button>
     </div>
   );

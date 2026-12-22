@@ -12,38 +12,95 @@
 .dock > * {
   pointer-events: auto;
 }
+/* Icon-only: the mark on an ink disc. The admin label is its name and its tooltip. */
 .launcher {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 52px;
-  padding: 0 20px 0 14px;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  padding: 0;
   border: 0;
-  border-radius: 999px;
+  border-radius: 50%;
   background: var(--ink);
   color: var(--bg);
-  font: inherit;
-  font-weight: 600;
-  font-size: 15px;
   cursor: pointer;
-  box-shadow: 0 10px 30px rgba(20, 17, 43, 0.25);
-  transition: transform var(--d1) var(--ease);
+  box-shadow:
+    0 10px 30px rgba(20, 17, 43, 0.25),
+    0 0 0 1px color-mix(in srgb, var(--bg) 10%, transparent) inset;
+  transition:
+    transform var(--d2) var(--ease),
+    box-shadow var(--d2) var(--ease);
 }
 .launcher:hover {
-  transform: translateY(-1px);
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 14px 34px rgba(20, 17, 43, 0.3);
+}
+.launcher:active {
+  transform: scale(0.96);
 }
 .launcher:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
+.mark,
+.x {
+  grid-area: 1 / 1;
+  transition:
+    opacity var(--d2) var(--ease),
+    transform var(--d2) var(--ease);
+}
 .mark {
   display: inline-flex;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
 }
 .mark svg {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
+}
+.x {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.6);
+}
+.launcher[data-open] .mark {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.6);
+}
+.launcher[data-open] .x {
+  opacity: 1;
+  transform: none;
+}
+.tip {
+  position: absolute;
+  right: calc(100% + 12px);
+  top: 50%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--bg);
+  font: 600 14px/1 var(--font-sans);
+  white-space: nowrap;
+  box-shadow: var(--sh1);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(6px, -50%, 0);
+  transition:
+    opacity var(--d1) var(--ease),
+    transform var(--d1) var(--ease);
+}
+@media (hover: hover) {
+  .launcher:hover .tip {
+    opacity: 1;
+    transform: translate3d(0, -50%, 0);
+  }
+}
+.launcher:focus-visible .tip {
+  opacity: 1;
+  transform: translate3d(0, -50%, 0);
+}
+.launcher[data-open] .tip {
+  display: none;
 }
 @media (max-width: 640px) {
   .dock {
@@ -51,18 +108,20 @@
     bottom: 16px;
   }
   .launcher {
-    min-height: 48px;
-    padding: 0 16px 0 10px;
-    font-size: 14px;
+    width: 52px;
+    height: 52px;
   }
   .mark,
   .mark svg {
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .launcher {
+  .launcher,
+  .mark,
+  .x,
+  .tip {
     transition: none;
   }
 }
