@@ -69,7 +69,7 @@ test("the owner builds a new role and its form from scratch, then opens it", asy
   await builder.getByLabel(/^Required/).check();
 
   await addField(builder, /^File upload/);
-  await builder.getByLabel("Question", { exact: true }).fill("Work samples");
+  await builder.getByLabel("Question", { exact: true }).fill("Your best work");
 
   // The live preview shows the applicant's view as it is built.
   const preview = page.getByRole("complementary", { name: "Preview" });
