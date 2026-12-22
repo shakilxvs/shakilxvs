@@ -5,7 +5,17 @@ import { EMBED_HOSTS } from "./embed-hosts";
 /** sha256 of the inline theme script, so it runs under the strict nonce policy too. */
 export const THEME_SCRIPT_HASH = `'sha256-${createHash("sha256").update(THEME_SCRIPT).digest("base64")}'`;
 
-type CspOptions = { nonce?: string; dev?: boolean; preview?: boolean; upgrade?: boolean };
+type CspOptions = {
+  nonce?: string;
+  dev?: boolean;
+  preview?: boolean;
+  upgrade?: boolean;
+  /**
+   * The visual editor's page preview (/preview/*): framed by the admin on the same origin, and
+   * the public layout's inline <style> tags (theme, block styles) carry no nonce.
+   */
+  editorFrame?: boolean;
+};
 
 /** Vercel's preview toolbar (preview deployments only). */
 const VERCEL_LIVE = {
@@ -31,7 +41,7 @@ const TURNSTILE = "https://challenges.cloudflare.com";
  *   can't carry a per-request nonce, so 'unsafe-inline' is allowed for scripts there.
  *   Those pages render only published content and have no user input sinks.
  */
-export function buildCsp({ nonce, dev = false, preview = false, upgrade = false }: CspOptions = {}): string {
+export function buildCsp({ nonce, dev = false, preview = false, upgrade = false, editorFrame = false }: CspOptions = {}): string {
   const live = preview ? VERCEL_LIVE : { script: [], connect: [], img: [], frame: [] };
   const script = nonce
     ? [`'self'`, `'nonce-${nonce}'`, `'strict-dynamic'`, THEME_SCRIPT_HASH]
@@ -41,21 +51,22 @@ export function buildCsp({ nonce, dev = false, preview = false, upgrade = false 
   const directives: Record<string, string[]> = {
     "default-src": [`'self'`],
     "script-src": [...script, ...live.script],
-    "style-src": nonce && !dev ? [`'self'`, `'nonce-${nonce}'`] : [`'self'`, `'unsafe-inline'`],
+    "style-src": nonce && !dev && !editorFrame ? [`'self'`, `'nonce-${nonce}'`] : [`'self'`, `'unsafe-inline'`],
     "style-src-attr": [`'unsafe-inline'`],
     // Nonce pages also show private uploads (payment proofs, application files) through a signed api.cloudinary.com link.
     "img-src": [`'self'`, "data:", "blob:", "https://res.cloudinary.com", ...(nonce ? [CLOUDINARY_API] : []), ...live.img],
     "font-src": [`'self'`],
     "connect-src": [`'self'`, CLOUDINARY_API, ...(nonce ? [] : [TURNSTILE]), ...live.connect, ...(dev ? ["ws:"] : [])],
     // Public pages may frame the page builder's Embed block hosts (src/lib/security/embed-hosts.ts).
-    "frame-src": nonce ? (live.frame.length ? live.frame : [`'none'`]) : [TURNSTILE, ...EMBED_HOSTS, ...live.frame],
+    // Nonce pages may frame only this origin: the admin's site editor shows /preview/* in a frame.
+    "frame-src": nonce ? [`'self'`, ...live.frame] : [TURNSTILE, ...EMBED_HOSTS, ...live.frame],
     "media-src": [`'self'`, "https://res.cloudinary.com"],
     "worker-src": [`'self'`, "blob:"],
     "manifest-src": [`'self'`],
     "object-src": [`'none'`],
     "base-uri": [`'self'`],
     "form-action": [`'self'`],
-    "frame-ancestors": [`'none'`],
+    "frame-ancestors": [editorFrame ? `'self'` : `'none'`],
   };
 
   const policy = Object.entries(directives).map(([k, v]) => `${k} ${v.join(" ")}`);
@@ -67,7 +78,6 @@ export function buildCsp({ nonce, dev = false, preview = false, upgrade = false 
 export const SECURITY_HEADERS = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
   { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   {
     key: "Permissions-Policy",
@@ -76,8 +86,15 @@ export const SECURITY_HEADERS = [
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
 ];
 
+/** No framing anywhere except the editor's preview, which only this origin may frame. */
+export const FRAME_DENY = { key: "X-Frame-Options", value: "DENY" };
+export const FRAME_SAMEORIGIN = { key: "X-Frame-Options", value: "SAMEORIGIN" };
+
+/** The visual site editor's draft preview of a public page (admin only, framed by /admin/editor). */
+export const EDITOR_PREVIEW_PREFIX = "/preview";
+
 /** Paths rendered dynamically with a per-request nonce (also guarded by the proxy). */
-export const PROTECTED_PREFIXES = ["/admin", "/hub", "/portal", "/account"] as const;
+export const PROTECTED_PREFIXES = ["/admin", "/hub", "/portal", "/account", EDITOR_PREVIEW_PREFIX] as const;
 export const NONCE_PREFIXES = [...PROTECTED_PREFIXES, "/sign-in", "/two-factor", "/join"] as const;
 
 export function matchesPrefix(pathname: string, prefixes: readonly string[]) {

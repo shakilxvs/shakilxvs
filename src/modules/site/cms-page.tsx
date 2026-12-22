@@ -30,9 +30,46 @@ function renderSection(s: SectionDoc, index: number, ctx: Omit<SectionCtx, "inde
   return <C key={s.id} props={parsed.value} ctx={{ ...ctx, index, id: (base) => (first ? base : `${base}-${index}`) }} />;
 }
 
-export function Sections({ page, slug, draft, renderers }: { page: PageSnapshot; slug: string; draft: boolean; renderers: Renderers }) {
+export function Sections({
+  page,
+  slug,
+  draft,
+  renderers,
+  editor = false,
+}: {
+  page: PageSnapshot;
+  slug: string;
+  draft: boolean;
+  renderers: Renderers;
+  /**
+   * The visual editor's preview: each section is wrapped in a box-less marker the editor uses to
+   * select it, and a section that can't render yet shows a note instead of vanishing.
+   * Public pages never set this, so their markup is unchanged.
+   */
+  editor?: boolean;
+}) {
   const firsts = new Map<string, number>();
-  return page.sections.map((s, i) => (s.visible ? renderSection(s, i, { pageSlug: slug, draft }, renderers, firsts) : null));
+  return page.sections.map((s, i) => {
+    if (!s.visible) return null;
+    const out = renderSection(s, i, { pageSlug: slug, draft }, renderers, firsts);
+    if (!editor) return out;
+    return (
+      <div key={s.id} data-sx-section={s.id} style={{ display: "contents" }}>
+        {out ?? <EditorNote label={sectionDef(s.type)?.label ?? s.type} />}
+      </div>
+    );
+  });
+}
+
+/** Stand-in for a section whose fields don't pass yet (editor preview only). */
+function EditorNote({ label }: { label: string }) {
+  return (
+    <section className="w" style={{ padding: "40px 40px" }}>
+      <p style={{ margin: 0, padding: "18px 20px", border: "2px dashed var(--line)", borderRadius: "var(--r2)", color: "var(--ink2)", font: "500 15px/1.5 var(--font-sans)" }}>
+        {label}: some fields need a look before this section can show.
+      </p>
+    </section>
+  );
 }
 
 /** Small bar shown only in an admin's draft preview. Plain links, no client JS. */

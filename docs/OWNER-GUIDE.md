@@ -36,20 +36,21 @@ The left sidebar has everything (on a phone, tap the menu button at the top left
 
 | I want to… | Go to |
 |---|---|
-| Change words or sections on a page (home, about, services…) | **Pages** |
-| Make a new page (like a landing page) | **Pages** → new page |
-| Change the header menu, footer, contact details, announcement bar, or the 404 and error pages | **Site** |
-| Change button labels and form messages | **Texts** (leave a field empty to keep the built-in text) |
-| Change colours, fonts, heading sizes, corner roundness | **Theme** |
+| Change words or sections on a page (home, about, services…) | **Pages** → open the page (the site editor) |
+| Make a new page (like a landing page) | Site editor → page menu at the top → **New page** |
+| Change the header menu, footer, contact details, announcement bar, or the 404 and error pages | Site editor → **Site** (or click the header or footer in the preview) |
+| Change button labels and form messages | Site editor → **Texts** (leave a field empty to keep the built-in text) |
+| Change colours, fonts, heading sizes, corner roundness | Site editor → **Theme** (the preview changes as you pick) |
 | Change the default search title and description, socials, reply window, contact email | **Settings** |
 
-How Pages works:
-1. Open a page. It is made of sections.
-2. Edit, reorder, hide or add sections.
-3. **Preview draft**. Visitors don't see it yet.
-4. **Publish** when happy.
+How the site editor works (`/admin/editor`; the old Pages, Site, Texts and Theme screens open it):
+1. Pick a page at the top. The big preview is the real page.
+2. Click any part of the preview, or a section in the list on the left, and edit its fields on the right. Drag sections to reorder; the eye hides one; **Add section** opens the library.
+3. Every change saves as a draft by itself. Visitors don't see it yet. Undo and redo cover everything (⌘Z, ⇧⌘Z).
+4. Check it on desktop, tablet and phone with the buttons at the top, and in dark mode with the moon.
+5. **Publish** when happy: it puts this page and any header, footer, theme or text changes live together.
 
-The last 20 saved versions are kept.
+The last 20 published versions of each page and area are kept. **History** puts any of them back into the draft.
 
 Light and dark: visitors choose **System, Light or Dark** with the switch on the site. The admin has its own switch in the sidebar.
 

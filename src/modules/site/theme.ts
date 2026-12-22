@@ -257,3 +257,26 @@ export function contrastIssues(t: Theme): ContrastIssue[] {
   }
   return issues;
 }
+
+/**
+ * Every theme variable (not just the changes), for the editor's instant preview: it is laid over
+ * whatever the page was rendered with, so changing a colour back to its default must win too.
+ */
+export function themeCssFull(t: Theme): string {
+  const vars = (p: Palette) => PALETTE_KEYS.map(([k, v]) => `${v}:${p[k]}`);
+  const root = [
+    ...vars(t.light),
+    ...(["r1", "r2", "r3", "r4"] as const).map((k) => `--${k}:${t.radius[k]}px`),
+    `--f-display:${fontFamily(t.fonts.display)}`,
+    `--f-body:${fontFamily(t.fonts.body)}`,
+    `--type-scale:${t.typeScale}`,
+  ];
+  const dark = vars(t.dark).join(";");
+  const faces = [...new Set([t.fonts.display, t.fonts.body])].map((k) => THEME_FONT_FACES[k] ?? "").filter(Boolean);
+  return [
+    ...faces,
+    `html:root:root{${root.join(";")}}`,
+    `html:root:root[data-theme="dark"]{${dark}}`,
+    `@media (prefers-color-scheme:dark){html:root:root:not([data-theme]){${dark}}}`,
+  ].join("");
+}

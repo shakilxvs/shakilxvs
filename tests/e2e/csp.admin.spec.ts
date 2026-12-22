@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 // Signed-in pages run under the nonce CSP (src/proxy.ts). Any violation there is either a
 // blocked feature or console noise, so these pages must report none. The editors parse forms
 // with zod, whose eval probe used to trip script-src (fixed in src/instrumentation-client.ts).
-for (const path of ["/admin", "/admin/site", "/admin/theme", "/admin/forms/new", "/admin/services/new", "/admin/strings", "/hub"]) {
+for (const path of ["/admin", "/admin/editor?panel=site", "/admin/editor?panel=theme", "/admin/forms/new", "/admin/services/new", "/admin/editor?panel=texts", "/hub"]) {
   test(`${path} has no CSP violations`, async ({ page }) => {
     await page.addInitScript(() => {
       const w = window as unknown as { __csp: string[] };

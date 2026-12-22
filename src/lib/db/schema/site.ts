@@ -93,6 +93,22 @@ export const contentRevisions = pgTable(
   (t) => [index("content_revisions_entity_idx").on(t.entity, t.entityKey, t.createdAt)],
 );
 
+/**
+ * Unpublished site-wide edits from the visual editor (header menu, footer, contact, announcement,
+ * error pages, theme, texts). One row per area; Publish copies it into site_settings /
+ * site_strings and deletes the row. The public site never reads this table; only an admin's
+ * preview does. Additive (0015): nothing else changes shape.
+ */
+export const siteDrafts = pgTable("site_drafts", {
+  key: text("key").primaryKey(),
+  value: jsonb("value").notNull(),
+  updatedBy: uuid("updated_by").references(() => users.id, { onDelete: "set null" }),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .defaultNow()
+    .$onUpdate(() => new Date())
+    .notNull(),
+});
+
 /** Microcopy overrides (UI labels, buttons, form messages). Keys and defaults live in code. */
 export const siteStrings = pgTable("site_strings", {
   key: text("key").primaryKey(),
