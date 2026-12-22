@@ -184,7 +184,7 @@
   color: var(--on-deep2);
 }
 .note :global(.tag) {
-  background: rgba(157, 144, 242, 0.18);
+  background: color-mix(in srgb, var(--lilac) 18%, transparent);
   color: var(--lilac);
 }
 

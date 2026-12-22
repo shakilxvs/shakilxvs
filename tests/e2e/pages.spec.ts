@@ -40,8 +40,12 @@ for (const route of ROUTES) {
     await expect(page.locator("main#main")).toBeVisible();
     const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
     expect(canonical).toMatch(new RegExp(`${route === "/" ? "/?" : route}$`));
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    // On a phone, content wider than the screen widens the layout viewport (innerWidth) with
+    // it, so compare against the device width as well.
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > Math.min(window.innerWidth, window.screen.width) + 1);
     expect(overflow, "no sideways scroll").toBe(false);
+    // Every page carries a social card image, not only the home page.
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/(og\.png|[\w/-]*opengraph-image)/);
     expect(errors).toEqual([]);
   });
 }
@@ -82,6 +86,22 @@ test("unknown pages return 404 with a way back", async ({ page }) => {
   expect(res?.status()).toBe(404);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("is not here");
   await expect(page.getByRole("link", { name: "Back home" })).toBeVisible();
+  await expect(page).toHaveTitle(/^Page not found/);
+});
+
+test("the default social image is served", async ({ request }) => {
+  const res = await request.get("/og.png");
+  expect(res.status()).toBe(200);
+  expect(res.headers()["content-type"]).toContain("image/png");
+});
+
+test("newsletter keeps the email after a consent error", async ({ page }) => {
+  await page.goto("/about");
+  const form = page.locator("footer form").first();
+  await form.getByRole("textbox").fill("keep-me@example.com");
+  await form.getByRole("button", { name: /Subscribe/ }).click();
+  await expect(form.getByText("Tick the box to agree to updates.")).toBeVisible();
+  await expect(form.getByRole("textbox")).toHaveValue("keep-me@example.com");
 });
 
 test("contact brief validates each step before moving on", async ({ page }) => {

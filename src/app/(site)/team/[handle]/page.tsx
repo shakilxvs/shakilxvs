@@ -173,7 +173,7 @@ export default async function ProfilePage({ params }: Props) {
               </h2>
               <p className="lead">Projects {first} led or shipped.</p>
             </div>
-            <ul className="wg" role="list">
+            <ul className="wg sw" role="list">
               {projects.map((project) => (
                 <li key={project.slug}>
                   <WorkCard project={project} />

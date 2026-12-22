@@ -139,10 +139,6 @@
   margin: 0 0 16px;
 }
 .detail {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
   padding: 12px 14px;
   border-radius: var(--r1);
   background: var(--bg2);
@@ -153,8 +149,15 @@
   color: var(--ink3);
 }
 .detail dd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   margin: 2px 0 0;
   font: 600 16px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.detail dd > span {
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 .copy {
@@ -226,10 +229,14 @@
 .safe li span {
   color: var(--ink2);
 }
+.form > *,
+.row > * {
+  min-width: 0;
+}
 @media (max-width: 900px) {
   .grid,
   .row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media print {

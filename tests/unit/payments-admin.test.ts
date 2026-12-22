@@ -181,7 +181,7 @@ describe("pay page proof endpoint", () => {
     const inv = await issuedInvoice();
     const fake = new File([new TextEncoder().encode("<html>not an image</html>")], "receipt.png", { type: "image/png" });
     const res = await postProof(inv.ref, form(proofFields({ file: fake })));
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(200); // field errors are an inline answer, not a failed request
     expect(await res.json()).toMatchObject({ ok: false, fieldErrors: { file: expect.stringMatching(/PNG, JPG, WebP or PDF/) } });
     expect(await db.select().from(paymentSubmissions).where(eq(paymentSubmissions.invoiceId, inv.id))).toHaveLength(0);
   });
@@ -190,7 +190,7 @@ describe("pay page proof endpoint", () => {
     const inv = await issuedInvoice();
     const res = await postProof(inv.ref, form(proofFields({ method: "bkash", amount: "abc", sentOn: "2099-01-01", transactionId: "" })));
     const body = await res.json();
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(200);
     expect(Object.keys(body.fieldErrors).sort()).toEqual(["transactionId"]);
     const res2 = await postProof(inv.ref, form(proofFields({ method: "bkash", amount: "abc", sentOn: "2099-01-01" })));
     expect((await res2.json()).fieldErrors).toMatchObject({ method: expect.any(String), amount: expect.any(String), sentOn: expect.any(String) });

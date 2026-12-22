@@ -58,7 +58,7 @@ export async function SiteFooter() {
                     <li key={l.href}>
                       <Link
                         href={l.href}
-                        className="flex min-h-[38px] items-center text-base text-on-deep2! no-underline hover:text-on-deep! hover:underline hover:underline-offset-4"
+                        className="flex min-h-[38px] items-center py-1.5 text-base leading-[1.35] text-on-deep2! no-underline hover:text-on-deep! hover:underline hover:underline-offset-4"
                       >
                         {l.label}
                       </Link>

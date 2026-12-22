@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { PageSnapshot, SectionDoc } from "@/lib/db/schema";
 import { cldStatic } from "@/lib/cloudinary-loader";
 import { pageMetadata } from "@/lib/seo/metadata";
+import { SITE } from "@/lib/site";
 import { parseProps } from "./fields";
 import { getPublishedPage, loadPageForRender } from "./queries";
 import { renderers as blockRenderers } from "./sections/blocks.render";
@@ -73,7 +74,8 @@ export async function cmsMetadata(
   const title = seo?.title || page?.title || fallback.title;
   const meta = pageMetadata({
     title,
-    description: seo?.description || fallback.description,
+    // A page built without an SEO description still gets one (empty would drop the meta tag).
+    description: seo?.description || fallback.description || SITE.description,
     path: fallback.path,
     image: seo?.image ? cldStatic(seo.image.path) : undefined,
     noindex: seo?.noindex,

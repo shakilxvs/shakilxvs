@@ -38,6 +38,7 @@ export const ROUTE_SLUGS = [
   "llms.txt",
   "manifest.webmanifest",
   "opengraph-image",
+  "og.png",
   "icon",
   "apple-icon",
   "_next",

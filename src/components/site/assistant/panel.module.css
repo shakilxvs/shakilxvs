@@ -49,7 +49,7 @@
   height: 34px;
   border-radius: 10px;
   background: var(--deep);
-  color: #fff;
+  color: var(--on-deep);
   display: inline-flex;
   align-items: center;
   justify-content: center;

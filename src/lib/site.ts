@@ -21,7 +21,7 @@ export const SITE = {
     { label: "Instagram", href: "https://instagram.com/shakilxvs" },
     { label: "LinkedIn", href: "https://linkedin.com/in/shakilxvs" },
     { label: "X", href: "https://x.com/shakilxvs" },
-    { label: "Facebook", href: "https://facebook.com/shakilxvso" },
+    { label: "Facebook", href: "https://facebook.com/shakilxvs" },
   ],
 } as const;
 

@@ -29,8 +29,9 @@ export async function POST(req: Request) {
   if (guard.bot) return Response.json({ status: "success", ref: "OK" });
 
   const parsed = leadSchema.safeParse(leadFromFormData(fd));
-  if (!parsed.success)
-    return Response.json({ status: "error", message: "Some answers need a look.", fieldErrors: zodFieldErrors(parsed.error) }, { status: 400 });
+  // Field errors are an expected answer the form shows inline, not a failed request: a 4xx
+  // here would print a console error in the visitor's browser on every incomplete submit.
+  if (!parsed.success) return Response.json({ status: "error", message: "Some answers need a look.", fieldErrors: zodFieldErrors(parsed.error) });
   const lead = parsed.data;
 
   const { ref } = await recordSubmission("assistant", { name: lead.name, email: lead.email, brief: lead.brief });

@@ -208,7 +208,7 @@ textarea.input {
   margin: 20px 0 0;
   padding: 12px 16px;
   border-radius: 12px;
-  background: rgba(179, 38, 30, 0.1);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
   color: var(--danger);
   font-weight: 600;
 }

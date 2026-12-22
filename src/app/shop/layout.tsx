@@ -21,13 +21,20 @@ export default async function ShopLayout({ children }: LayoutProps<"/shop">) {
       <header className={s.mast}>
         <div className={`w ${s.mastIn}`}>
           {open ? (
-            <ShopLink href="/shop" className={s.brand} aria-label="shakilxvs shop home">
-              <Logo size="sm" />
-              <span className={s.brandShop}>shop</span>
+            <ShopLink href="/shop" className={s.brand}>
+              {/* One spoken name that starts with the visible words (WCAG 2.5.3). */}
+              <span className="sr-only">shakilxvs shop, home</span>
+              <span aria-hidden="true" style={{ display: "contents" }}>
+                <Logo size="sm" />
+                <span className={s.brandShop}>shop</span>
+              </span>
             </ShopLink>
           ) : (
-            <a href={siteUrl()} className={s.brand} aria-label="shakilxvs home">
-              <Logo size="sm" />
+            <a href={siteUrl()} className={s.brand}>
+              <span className="sr-only">shakilxvs, home</span>
+              <span aria-hidden="true" style={{ display: "contents" }}>
+                <Logo size="sm" />
+              </span>
             </a>
           )}
           <nav aria-label="Shop" className={s.mastNav}>
