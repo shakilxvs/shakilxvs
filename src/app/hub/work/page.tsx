@@ -1,22 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { requireRole } from "@/lib/auth/guard";
+import { WorkApp, type SearchParams } from "@/components/work/work-app";
+import { workContext } from "@/modules/work/context";
 
-export const metadata: Metadata = { title: "Work" };
+export const metadata: Metadata = { title: "Tasks" };
 
-export default async function Page() {
-  await requireRole("team", "/hub/work");
-  return (
-    <section className="hb-card" aria-labelledby="w-h" style={{ maxWidth: 720 }}>
-      <h1 id="w-h" className="h2">
-        Work
-      </h1>
-      <p className="lead" style={{ margin: "12px 0 20px" }}>
-        Your tasks and projects move here when XVSTask joins the hub. Until then, assignments come to you directly.
-      </p>
-      <Link href="/hub" className="btn bs">
-        Back to the hub
-      </Link>
-    </section>
-  );
+/** Members' task workspace (XVSTask's replacement). The owner can use it too. */
+export default async function Page({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const actor = await workContext("/hub/work");
+  return <WorkApp actor={actor} area="hub" searchParams={await searchParams} />;
 }

@@ -775,3 +775,149 @@ Security notice. We send these for every change to how you sign in.
 shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
 }
 `;
+
+exports[`email templates > work-activity renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "Work: Rafi, Updated task Refresh the winter banners",
+  "text": "shakilxvs
+
+
+Updated task Refresh the winter banners
+
+Rafi made a change in Pellishoes.
+
+Deadline
+
+26 Dec 2026 → 28 Dec 2026
+
+Priority
+
+Normal → High
+
+Open Work https://shakilxvs.com/admin/work
+
+Owner activity alert. Turn these off in Work settings.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
+exports[`email templates > work-comment renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "Rafi commented on Winter banners",
+  "text": "shakilxvs
+
+
+New comment on Winter banners
+
+Rafi commented on a task in Pellishoes.
+
+The 1200px version is uploaded. Can you check the colours?
+
+Reply in Work https://shakilxvs.com/hub/work?task=00000000-0000-4000-8000-000000000000
+
+You're getting this because you're on this task.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
+exports[`email templates > work-deadline-digest renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "2 days left: 2 deadline tasks",
+  "text": "shakilxvs
+
+
+2 days left
+
+2 open tasks are due in 2 days, on 24 Dec 2026.
+
+Pellishoes (1)
+
+• Winter banners · In progress · High
+
+----------------------------------------
+
+Casabella (1)
+
+• Product photos · To do · Normal
+
+----------------------------------------
+
+Open Work https://shakilxvs.com/admin/work
+
+You can turn deadline reminders off in Work settings.
+
+Private owner reminder. Time zone: America/New_York.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
+exports[`email templates > work-task-assigned renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "You're on: Winter banners (Pellishoes)",
+  "text": "shakilxvs
+
+
+You're on: Winter banners
+
+Shakil added you to a task in Pellishoes.
+
+Business
+
+Pellishoes
+
+Priority
+
+High
+
+Deadline
+
+28 Dec 2026
+
+Open the task https://shakilxvs.com/hub/work?task=00000000-0000-4000-8000-000000000000
+
+You're getting this because you use shakilxvs Work.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
+exports[`email templates > work-task-update renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "[Pellishoes] Task done: Refresh the winter collection banners",
+  "text": "shakilxvs
+
+
+Task completed: Refresh the winter collection banners
+
+An update on a task in Pellishoes.
+
+Business
+
+Pellishoes
+
+Status
+
+Done
+
+Priority
+
+High
+
+Deadline
+
+28 Dec 2026
+
+Three banner sizes for the home page and the collection page.
+
+Completion note: Uploaded to Shopify and scheduled.
+
+Open the task https://shakilxvs.com/hub/work?task=00000000-0000-4000-8000-000000000000
+
+You're getting this because your address is on the Pellishoes notification list.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;

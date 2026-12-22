@@ -49,3 +49,6 @@ next-env.d.ts
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# XVSTask migration runs (contain personal data, never commit)
+/.migration/

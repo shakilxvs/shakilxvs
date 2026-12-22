@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { eq } from "drizzle-orm";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { magicLink } from "better-auth/plugins/magic-link";
@@ -17,13 +18,20 @@ export type AuthDeps = {
   sendEmail: (input: SendEmailInput) => Promise<unknown>;
   production: boolean;
   trustedOrigins?: string[];
+  /** Google sign-in, only when both values are configured (GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET). */
+  google?: { clientId: string; clientSecret: string };
 };
+
+export const GOOGLE_ADMIN_REFUSED = "Google sign-in isn't available for owner accounts. Use your password and authenticator.";
 
 /**
  * Better Auth for shakilxvs.
  * - Email + password and magic link. Public sign-up is off: accounts come from invites or the admin CLI.
  * - Admin emails can't use magic links (they must pass password + TOTP).
  * - Sessions live in Postgres: 12h idle expiry, refreshed hourly; the 7-day cap is enforced by requireRole().
+ * - Optional Google sign-in (Phase 9, for team members): existing accounts only (no sign-up), linked
+ *   by verified email. Never for allow-listed admin emails: Better Auth's TOTP step only guards the
+ *   email/password sign-in, so a Google session would skip it.
  */
 export function createAuth(deps: AuthDeps) {
   return betterAuth({
@@ -54,6 +62,37 @@ export function createAuth(deps: AuthDeps) {
           to: user.email,
           props: { url, expiresInMinutes: 60 },
         });
+      },
+    },
+    ...(deps.google
+      ? {
+          socialProviders: {
+            google: { clientId: deps.google.clientId, clientSecret: deps.google.clientSecret, disableSignUp: true, disableImplicitSignUp: true, prompt: "select_account" as const },
+          },
+          account: { accountLinking: { enabled: true, trustedProviders: ["google"] } },
+        }
+      : {}),
+    databaseHooks: {
+      account: {
+        create: {
+          // Refuse to attach a Google identity to an owner account (TOTP must not be bypassed).
+          before: async (account) => {
+            if (account.providerId === "credential") return;
+            const [user] = await deps.db.select({ email: users.email }).from(users).where(eq(users.id, account.userId)).limit(1);
+            if (!user || isAllowListedAdmin(user.email, deps.adminEmails)) return false;
+          },
+        },
+      },
+      session: {
+        create: {
+          // Belt and braces: an admin session may only come from email + password (+ TOTP).
+          before: async (session, ctx) => {
+            const path = ctx?.path ?? "";
+            if (!path.startsWith("/callback/") && !path.startsWith("/sign-in/social") && !path.startsWith("/oauth2/")) return;
+            const [user] = await deps.db.select({ email: users.email }).from(users).where(eq(users.id, session.userId)).limit(1);
+            if (!user || isAllowListedAdmin(user.email, deps.adminEmails)) return false;
+          },
+        },
       },
     },
     session: {

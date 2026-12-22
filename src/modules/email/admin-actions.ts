@@ -10,7 +10,7 @@ import { auditAdmin } from "@/modules/admin/write";
 import { composeSchema, broadcastSchema, idSchema, suppressSchema, testSchema } from "./admin-schema";
 import { RECIPIENT_LABELS, resolveRecipient } from "./audiences";
 import { BroadcastError, cancelBroadcast, queueBroadcast, saveBroadcastDraft, type Actor } from "./broadcasts";
-import { drainEmailQueue, getEmailSender, replyToAddress, sendEmail, type SendResult } from "./index";
+import { drainEmailQueue, getEmailSender, replyToAddress, sendEmail, type SendEmailInput, type SendResult } from "./index";
 import { getSuppression, removeSuppression, suppressAddress } from "./suppressions";
 import { isTemplateName, TEMPLATES } from "./templates";
 import { testRecipient } from "./tokens";
@@ -51,13 +51,15 @@ export async function sendTestEmail(_prev: ActionState, fd: FormData): Promise<A
   const to = testRecipient(ctx.email, env().ADMIN_EMAILS);
   if (!to) return fail("Tests only go to an address on ADMIN_EMAILS.");
   const name = parsed.data.template;
+  // `name` is the whole template union; past 25 members TS can't match it to SendEmailInput's
+  // per-template variants, so assert it (props are each template's own PreviewProps).
   const r = await sendEmail({
     template: name,
     to,
     props: TEMPLATES[name].component.PreviewProps as never,
     tags: { kind: "test" },
     idempotencyKey: `test/${name}/${Date.now()}`,
-  });
+  } as SendEmailInput);
   await auditAdmin(ctx, "email.test", "email_template", name, { status: sendStatus(r) });
   refresh();
   return r.status === "sent" ? ok(`Test sent to ${to}. It counts toward today's limit.`) : ok(describe(r));

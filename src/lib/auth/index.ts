@@ -22,6 +22,13 @@ export function getAuth(): Auth {
     sendEmail,
     production: e.NODE_ENV === "production",
     trustedOrigins: [...origins],
+    google: googleConfig(),
   });
   return instance;
+}
+
+/** Google sign-in settings, or undefined unless both env values are set (then the button is hidden). */
+export function googleConfig(): { clientId: string; clientSecret: string } | undefined {
+  const e = env();
+  return e.GOOGLE_CLIENT_ID && e.GOOGLE_CLIENT_SECRET ? { clientId: e.GOOGLE_CLIENT_ID, clientSecret: e.GOOGLE_CLIENT_SECRET } : undefined;
 }
