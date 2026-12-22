@@ -1,0 +1,21 @@
+/* Fills and strokes for the isometric drawings, from theme tokens so one SVG serves light and dark. */
+.top { fill: var(--plate); }
+.l { fill: var(--plate-l); }
+.r { fill: var(--plate-r); }
+.side { fill: var(--plate-side); }
+.mist { fill: var(--tint); }
+.ink { fill: var(--ink); }
+.accent { fill: var(--accent); }
+.signal { fill: var(--signal); }
+.deep { fill: var(--deep); }
+.none { fill: none; }
+.st { stroke: var(--ink); stroke-width: 1.3; stroke-linejoin: round; }
+.stHair { stroke: var(--ink); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.stFaint { stroke: var(--ink); stroke-opacity: 0.35; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+.stDash { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+.pipe { stroke: var(--accent); stroke-width: 1.6; }
+.leader { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 3; stroke-opacity: 0.55; }
+.label { fill: var(--ink); font-family: var(--font-sans); font-weight: 640; font-stretch: 82%; }
+.sub { fill: var(--ink2); font-family: var(--font-sans); font-weight: 450; font-stretch: 90%; }
+.dot { fill: var(--grid); }
+.tape { stroke: var(--accent); stroke-width: 3; }

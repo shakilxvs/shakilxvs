@@ -1,0 +1,40 @@
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink);
+  font: 600 14px/1 var(--font-sans);
+  font-stretch: 90%;
+  white-space: nowrap;
+}
+.logo {
+  flex: none;
+  color: var(--ink);
+}
+.sm .chip {
+  height: 26px;
+  padding: 0 8px;
+  gap: 6px;
+  font-size: 13px;
+}
+:global(.dk) .chip {
+  background: var(--deep2);
+  box-shadow: inset 0 0 0 1px var(--deep-line);
+  color: var(--on-deep);
+}
+:global(.dk) .logo {
+  color: var(--on-deep);
+}

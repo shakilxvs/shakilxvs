@@ -9,6 +9,8 @@ import { OpsConsoleMock, ParcelAppMock, StoreBagMock, SupportInboxMock } from "@
 import { CldImage } from "@/components/ui/cld-image";
 import { DraftTag, PhotoSlot } from "@/components/ui/placeholders";
 import { SectionHead } from "@/components/ui/section-head";
+import { ExplodedStack } from "@/components/tech/exploded-stack";
+import { stackKeys } from "@/modules/tech/fields";
 import { SITE } from "@/lib/site";
 import { listLatestPosts } from "@/modules/blog";
 import { listLatestLogPosts } from "@/modules/log";
@@ -37,32 +39,38 @@ const Hero: SectionComponent<HomeHeroProps> = ({ props: p, ctx }) => {
     seen.add(m.id);
     return { id, label: t.label, url: t.url, pastel: t.pastel, panel: m.panel };
   });
+  const layers = (p.layers ?? []).map((l) => ({ ...l, stack: stackKeys(l.stack) }));
   return (
     <section className="bgp hero" aria-labelledby={ctx.id("hero-h")}>
       <div className="w">
-        <h1 id={ctx.id("hero-h")} className="h1" style={{ maxWidth: "12ch" }}>
-          {p.lines.map((line, i) => (
-            <span key={i} className="lnw">
-              <span className="ln">{line}</span>
-            </span>
-          ))}
-        </h1>
-        <div className="hrow">
-          <p className="lead" style={{ fontSize: "clamp(18px, 1.5vw, 21px)" }}>
-            {p.lead}
-          </p>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-            {p.primary.label && p.primary.href ? (
-              <Link href={p.primary.href} className="btn bp">
-                {p.primary.label}
-              </Link>
-            ) : null}
-            {p.secondary.label && p.secondary.href ? (
-              <Link href={p.secondary.href} className="btn bs">
-                {p.secondary.label}
-              </Link>
-            ) : null}
+        <div className={`htop${layers.length ? " has-stack" : ""}`}>
+          <div className="hcopy">
+            <h1 id={ctx.id("hero-h")} className="h1">
+              {p.lines.map((line, i) => (
+                <span key={i} className="lnw">
+                  <span className="ln">{line}</span>
+                </span>
+              ))}
+            </h1>
+            <p className="lead">{p.lead}</p>
+            <div className="hcta">
+              {p.primary.label && p.primary.href ? (
+                <Link href={p.primary.href} className="btn bp">
+                  {p.primary.label}
+                </Link>
+              ) : null}
+              {p.secondary.label && p.secondary.href ? (
+                <Link href={p.secondary.href} className="btn bs">
+                  {p.secondary.label}
+                </Link>
+              ) : null}
+            </div>
           </div>
+          {layers.length ? (
+            <div className="hstack">
+              <ExplodedStack layers={layers} alt={p.diagramAlt} pauseLabel={p.pauseLabel || "Pause"} playLabel={p.playLabel || "Play"} />
+            </div>
+          ) : null}
         </div>
         {tabs.length ? <HeroTabs tabs={tabs} /> : null}
       </div>
