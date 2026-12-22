@@ -5,7 +5,16 @@ import { getDb } from "@/lib/db";
 import { PRODUCTION_ORIGIN, siteUrl } from "@/lib/site-url";
 import { mediaConfig } from "@/modules/media/config";
 import { portfolioDataSchema } from "@/modules/portfolio/data";
-import { featurableProjects, getMyPortfolio, getPersonForUser, starterPortfolio, statsSummary, suggestUsername } from "@/modules/portfolio/queries";
+import {
+  featurableProjects,
+  getMyPortfolio,
+  getPersonForMember,
+  staffDefaultData,
+  staffPersonWithoutPage,
+  starterPortfolio,
+  statsSummary,
+  suggestUsername,
+} from "@/modules/portfolio/queries";
 import { portfolioUrl, subdomainsLive } from "@/modules/portfolio/urls";
 import { THEME_FONT_FACES } from "@/modules/site/theme-fonts";
 import { PortfolioEditor } from "./editor";
@@ -15,10 +24,18 @@ export const metadata: Metadata = { title: "My portfolio" };
 export default async function Page() {
   const session = await requireRole("team", "/hub/portfolio");
   const db = getDb();
-  const [mine, person, projects] = await Promise.all([getMyPortfolio(db, session.user.id), getPersonForUser(db, session.user.id), featurableProjects()]);
+  const isAdmin = session.roles.includes("admin");
+  const [mine, person, projects] = await Promise.all([getMyPortfolio(db, session.user.id), getPersonForMember(db, session.user.id, isAdmin), featurableProjects()]);
   const parsed = mine ? portfolioDataSchema.safeParse(mine.data) : null;
-  const initial = parsed?.success ? parsed.data : starterPortfolio(session.user.name, person);
-  const username = mine?.username ?? (await suggestUsername(db, person?.handle || session.user.name || session.user.email.split("@")[0]));
+  // The owner with no saved page: it is already live at their handle, built from the team profile.
+  const defaultLive = !mine && person && (isAdmin || person.isFounder) ? Boolean(await staffPersonWithoutPage(db, person.handle)) : false;
+  const initial = parsed?.success
+    ? parsed.data
+    : person && (isAdmin || person.isFounder)
+      ? await staffDefaultData(person)
+      : starterPortfolio(session.user.name, person);
+  const username =
+    mine?.username ?? (defaultLive && person ? person.handle : await suggestUsername(db, person?.handle || session.user.name || session.user.email.split("@")[0]));
   const stats = mine ? await statsSummary(db, mine.id) : null;
   const nonce = (await headers()).get("x-nonce") ?? undefined;
 
@@ -30,7 +47,8 @@ export default async function Page() {
         initial={initial}
         username={username}
         saved={Boolean(mine)}
-        published={Boolean(mine?.published)}
+        defaultLive={defaultLive}
+        published={mine ? mine.published : defaultLive}
         disabled={mine?.disabledAt ? mine.disabledReason || "-" : null}
         uploads={mediaConfig().uploads}
         projects={projects}

@@ -1,6 +1,7 @@
+import { Fragment } from "react";
 import { Mark } from "@/components/brand/logo";
 import { CLOUD_BASE } from "@/lib/cloudinary-cloud";
-import { contactHref, contactLabel, visibleLinks, type PortfolioData, type PortfolioImage } from "./data";
+import { contactHref, contactLabel, visibleLinks, type PortfolioData, type PortfolioImage, type SectionKey } from "./data";
 import { detectPlatform, displayUrl, PlatformIcon } from "./icons";
 import type { FeaturedProject } from "./queries";
 import { resolveTheme, themeVars } from "./theme";
@@ -49,6 +50,95 @@ export function PortfolioView({ data, username, projects, teamHref, vcardHref, s
   const [first, ...rest] = data.name.trim().split(/\s+/);
   const ext = preview ? { target: "_blank", rel: "noopener noreferrer" } : { rel: "noopener" };
   const meta = [data.title, data.location].filter(Boolean);
+  const blocks: Record<SectionKey, React.ReactNode> = {
+    contact: contact || data.vcard ? (
+      <div className={s.actions}>
+        {contact ? (
+          <a className={s.primary} href={contact} data-pl="contact" {...(data.contact.kind === "email" ? {} : ext)}>
+            {contactLabel(data.contact)}
+          </a>
+        ) : null}
+        {data.vcard ? (
+          <a className={s.secondary} href={vcardHref} data-pl="vcard" download={preview ? undefined : `${username}.vcf`}>
+            Save contact
+          </a>
+        ) : null}
+      </div>
+    ) : null,
+    socials: data.socials.length ? (
+      <ul className={s.socials} aria-label="Elsewhere">
+        {data.socials.map((x) => {
+          const p = detectPlatform(x.url);
+          return (
+            <li key={x.id}>
+              <a href={x.url} aria-label={p.name} title={p.name} data-pl={`s:${x.id}`} {...ext}>
+                <PlatformIcon k={p.key} />
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    ) : null,
+    links: links.length ? (
+      <ul className={s.links} aria-label="Links">
+        {links.map((l) => {
+          const p = detectPlatform(l.url);
+          return (
+            <li key={l.id}>
+              <a className={s.link} href={l.url} data-pl={l.id} {...(l.url.startsWith("mailto:") || l.url.startsWith("tel:") ? {} : ext)}>
+                <span className={s.thumb} data-img={l.thumb ? "" : undefined}>
+                  {l.thumb ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={img(l.thumb, "c_fill,g_auto,w_112,h_112,f_auto,q_auto")} alt="" width={56} height={56} loading="lazy" />
+                  ) : (
+                    <PlatformIcon k={p.key} />
+                  )}
+                </span>
+                <span className={s.text}>
+                  <span className={s.label}>{l.label}</span>
+                  <span className={s.url}>{displayUrl(l.url)}</span>
+                </span>
+                <Arrow />
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    ) : null,
+    work: work.length ? (
+      <section className={s.work} aria-labelledby={`${username}-work`}>
+        <h2 id={`${username}-work`}>Selected work</h2>
+        <ul>
+          {work.map((w) => {
+            const inner = (
+              <>
+                <span className={s.shot}>
+                  {w.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={img(w.image, "c_fill,g_north,w_560,h_420,f_auto,q_auto")} alt="" width={280} height={210} loading="lazy" />
+                  ) : null}
+                </span>
+                <span className={s.wtitle}>{w.title}</span>
+                {w.note ? <span className={s.wnote}>{w.note}</span> : null}
+              </>
+            );
+            return (
+              <li key={w.id}>
+                {w.href ? (
+                  <a href={w.href} data-pl={`w:${w.id}`} {...ext}>
+                    {inner}
+                  </a>
+                ) : (
+                  <div>{inner}</div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ) : null,
+  };
+  const sections = data.sections.filter((x) => !x.hidden).map((x) => x.key);
 
   return (
     <div
@@ -92,95 +182,9 @@ export function PortfolioView({ data, username, projects, teamHref, vcardHref, s
 
         {data.bio ? <p className={s.bio}>{data.bio}</p> : null}
 
-        {contact || data.vcard ? (
-          <div className={s.actions}>
-            {contact ? (
-              <a className={s.primary} href={contact} data-pl="contact" {...(data.contact.kind === "email" ? {} : ext)}>
-                {contactLabel(data.contact)}
-              </a>
-            ) : null}
-            {data.vcard ? (
-              <a className={s.secondary} href={vcardHref} data-pl="vcard" download={preview ? undefined : `${username}.vcf`}>
-                Save contact
-              </a>
-            ) : null}
-          </div>
-        ) : null}
-
-        {data.socials.length ? (
-          <ul className={s.socials} aria-label="Elsewhere">
-            {data.socials.map((x) => {
-              const p = detectPlatform(x.url);
-              return (
-                <li key={x.id}>
-                  <a href={x.url} aria-label={p.name} title={p.name} data-pl={`s:${x.id}`} {...ext}>
-                    <PlatformIcon k={p.key} />
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        ) : null}
-
-        {links.length ? (
-          <ul className={s.links} aria-label="Links">
-            {links.map((l) => {
-              const p = detectPlatform(l.url);
-              return (
-                <li key={l.id}>
-                  <a className={s.link} href={l.url} data-pl={l.id} {...(l.url.startsWith("mailto:") || l.url.startsWith("tel:") ? {} : ext)}>
-                    <span className={s.thumb} data-img={l.thumb ? "" : undefined}>
-                      {l.thumb ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={img(l.thumb, "c_fill,g_auto,w_112,h_112,f_auto,q_auto")} alt="" width={56} height={56} loading="lazy" />
-                      ) : (
-                        <PlatformIcon k={p.key} />
-                      )}
-                    </span>
-                    <span className={s.text}>
-                      <span className={s.label}>{l.label}</span>
-                      <span className={s.url}>{displayUrl(l.url)}</span>
-                    </span>
-                    <Arrow />
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        ) : null}
-
-        {work.length ? (
-          <section className={s.work} aria-labelledby={`${username}-work`}>
-            <h2 id={`${username}-work`}>Selected work</h2>
-            <ul>
-              {work.map((w) => {
-                const inner = (
-                  <>
-                    <span className={s.shot}>
-                      {w.image ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={img(w.image, "c_fill,g_north,w_560,h_420,f_auto,q_auto")} alt="" width={280} height={210} loading="lazy" />
-                      ) : null}
-                    </span>
-                    <span className={s.wtitle}>{w.title}</span>
-                    {w.note ? <span className={s.wnote}>{w.note}</span> : null}
-                  </>
-                );
-                return (
-                  <li key={w.id}>
-                    {w.href ? (
-                      <a href={w.href} data-pl={`w:${w.id}`} {...ext}>
-                        {inner}
-                      </a>
-                    ) : (
-                      <div>{inner}</div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ) : null}
+        {sections.map((key) => (
+          <Fragment key={key}>{blocks[key]}</Fragment>
+        ))}
 
         <footer className={s.foot}>
           {teamHref ? (

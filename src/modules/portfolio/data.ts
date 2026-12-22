@@ -11,6 +11,15 @@ export const MODES = ["auto", "light", "dark"] as const;
 export const SHAPES = ["pill", "rounded", "square"] as const;
 export const FILLS = ["soft", "solid", "outline"] as const;
 export const CONTACT_KINDS = ["none", "email", "whatsapp", "booking"] as const;
+/** The blocks under the name card and bio, in the member's order. */
+export const SECTION_KEYS = ["contact", "socials", "links", "work"] as const;
+export type SectionKey = (typeof SECTION_KEYS)[number];
+export const SECTION_LABELS: Record<SectionKey, string> = {
+  contact: "Contact buttons",
+  socials: "Social icons",
+  links: "Links",
+  work: "Selected work",
+};
 
 const hex = z
   .string()
@@ -67,6 +76,8 @@ export const themeSchema = z.object({
   /** Custom colours; null = the preset's. */
   panel: hex.nullable().default(null),
   accent: hex.nullable().default(null),
+  /** Page background in light mode; null = a tint of the name card colour. */
+  background: hex.nullable().default(null),
   font: z.enum(FONT_KEYS).default("sora"),
   shape: z.enum(SHAPES).default("rounded"),
   fill: z.enum(FILLS).default("soft"),
@@ -85,6 +96,27 @@ export const contactSchema = z
     if (c.kind === "booking" && !/^https:\/\/\S{4,}$/.test(c.value)) ctx.addIssue({ code: "custom", message: "Add your booking page address, starting with https://." });
   });
 
+export type PortfolioSection = { key: SectionKey; hidden: boolean };
+
+/** Every section exactly once: the saved order first, then any missing ones in the default order. */
+export function normalizeSections(list: { key: SectionKey; hidden?: boolean }[]): PortfolioSection[] {
+  const seen = new Set<SectionKey>();
+  const out: PortfolioSection[] = [];
+  for (const x of list) {
+    if (seen.has(x.key)) continue;
+    seen.add(x.key);
+    out.push({ key: x.key, hidden: Boolean(x.hidden) });
+  }
+  for (const key of SECTION_KEYS) if (!seen.has(key)) out.push({ key, hidden: false });
+  return out;
+}
+
+const sectionsSchema = z
+  .array(z.object({ key: z.enum(SECTION_KEYS), hidden: z.boolean().default(false) }))
+  .max(SECTION_KEYS.length * 2)
+  .default([])
+  .transform(normalizeSections);
+
 export const portfolioDataSchema = z.object({
   name: z.string().trim().min(1, { error: "Add your name." }).max(80),
   title: z.string().trim().max(80).default(""),
@@ -100,6 +132,8 @@ export const portfolioDataSchema = z.object({
   /** A "Studio profile" link to /team/<handle> when the member is listed there. */
   teamLink: z.boolean().default(true),
   theme: themeSchema.default(themeSchema.parse({})),
+  /** Order and visibility of the blocks below the bio. */
+  sections: sectionsSchema,
   seo: z
     .object({ title: z.string().trim().max(70).default(""), description: z.string().trim().max(160).default("") })
     .default({ title: "", description: "" }),

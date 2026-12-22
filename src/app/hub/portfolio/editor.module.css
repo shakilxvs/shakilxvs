@@ -339,6 +339,7 @@
 .projectName { font-weight: 600; flex: 1; }
 
 .itemFoot { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.sectionName { font-weight: 600; margin-right: auto; }
 
 .remove {
   margin-left: auto;

@@ -1,11 +1,13 @@
 import "server-only";
-import { and, desc, eq, gte, isNull, ne, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
+import { getUserRoles } from "@/lib/auth/queries";
 import type { Db } from "@/lib/db";
 import { getDb } from "@/lib/db";
 import { people, users } from "@/lib/db/schema";
+import { PRODUCTION_ORIGIN } from "@/lib/site-url";
 import { contentCacheScope, contentFromDb } from "@/modules/content/source";
-import { listProjects, type Project } from "@/modules/projects";
+import { listFeaturedProjects, listProjects, type Project } from "@/modules/projects";
 import { PORTFOLIO_TAG, portfolioTag } from "./cache";
 import { portfolioDataSchema, type PortfolioData } from "./data";
 import { portfolios, portfolioStats } from "./db-schema";
@@ -37,20 +39,38 @@ async function loadPublic(db: Db, username: string): Promise<PublicPortfolio | n
     .leftJoin(people, eq(people.id, portfolios.personId))
     .where(and(eq(portfolios.username, username), eq(portfolios.published, true), isNull(portfolios.disabledAt)))
     .limit(1);
-  if (!row) return null;
+  if (!row) return loadStaffDefault(db, username);
   const parsed = portfolioDataSchema.safeParse(row.p.data);
   if (!parsed.success) return null;
   const data = parsed.data;
-  const wanted = new Set(data.featured.flatMap((f) => (f.kind === "project" ? [f.slug] : [])));
-  const projects: Record<string, FeaturedProject> = {};
-  if (wanted.size) for (const p of await featurableProjects()) if (wanted.has(p.slug)) projects[p.slug] = p;
   const listed = row.handle && row.status === "active" && (row.visibility === "public" || row.visibility === "unlisted");
   return {
     username: row.p.username,
     data,
     teamHandle: data.teamLink && listed ? row.handle : null,
-    projects,
+    projects: await resolveFeatured(data),
     updatedAt: row.p.updatedAt.toISOString(),
+  };
+}
+
+async function resolveFeatured(data: PortfolioData): Promise<Record<string, FeaturedProject>> {
+  const wanted = new Set(data.featured.flatMap((f) => (f.kind === "project" ? [f.slug] : [])));
+  const projects: Record<string, FeaturedProject> = {};
+  if (wanted.size) for (const p of await featurableProjects()) if (wanted.has(p.slug)) projects[p.slug] = p;
+  return projects;
+}
+
+/** The owner's page before they save one: built from their team profile, live at <handle>. */
+async function loadStaffDefault(db: Db, username: string): Promise<PublicPortfolio | null> {
+  const person = await staffPersonWithoutPage(db, username);
+  if (!person) return null;
+  const data = await staffDefaultData(person);
+  return {
+    username,
+    data,
+    teamHandle: data.teamLink ? person.handle : null,
+    projects: await resolveFeatured(data),
+    updatedAt: person.updatedAt.toISOString(),
   };
 }
 
@@ -61,6 +81,8 @@ export async function getPublicPortfolio(username: string): Promise<PublicPortfo
   try {
     const cached = unstable_cache(() => loadPublic(getDb(), name), [contentCacheScope(), "portfolio", name], {
       tags: [PORTFOLIO_TAG, portfolioTag(name)],
+      // A default page follows the team profile; saved pages are revalidated on save.
+      revalidate: 300,
     });
     return await cached();
   } catch (err) {
@@ -81,10 +103,11 @@ export async function getPortfolioForHandle(handle: string): Promise<string | nu
           .innerJoin(people, eq(people.id, portfolios.personId))
           .where(and(eq(people.handle, handle), eq(portfolios.published, true), isNull(portfolios.disabledAt)))
           .limit(1);
-        return row?.username ?? null;
+        if (row) return row.username;
+        return (await staffPersonWithoutPage(getDb(), handle)) ? handle : null;
       },
       [contentCacheScope(), "portfolio-for", handle],
-      { tags: [PORTFOLIO_TAG] },
+      { tags: [PORTFOLIO_TAG], revalidate: 300 },
     );
     return await cached();
   } catch {
@@ -107,16 +130,111 @@ export async function usernameTaken(db: Db, username: string, exceptId?: string)
   return Boolean(row);
 }
 
-type PersonLite = { id: string; handle: string; name: string; role: string; location: string; bio: string; photo: { path: string; alt: string; width: number; height: number } | null; socials: { label: string; href: string }[] };
+export type PersonLite = {
+  id: string;
+  userId: string | null;
+  handle: string;
+  name: string;
+  role: string;
+  location: string;
+  bio: string;
+  photo: { path: string; alt: string; width: number; height: number } | null;
+  socials: { label: string; href: string }[];
+  isFounder: boolean;
+  updatedAt: Date;
+};
+
+const PERSON_COLS = {
+  id: people.id,
+  userId: people.userId,
+  handle: people.handle,
+  name: people.name,
+  role: people.role,
+  location: people.location,
+  bio: people.bio,
+  photo: people.photo,
+  socials: people.socials,
+  isFounder: people.isFounder,
+  updatedAt: people.updatedAt,
+};
 
 /** The member's team profile row, linked by account. */
 export async function getPersonForUser(db: Db, userId: string): Promise<PersonLite | null> {
-  const [row] = await db
-    .select({ id: people.id, handle: people.handle, name: people.name, role: people.role, location: people.location, bio: people.bio, photo: people.photo, socials: people.socials })
-    .from(people)
-    .where(eq(people.userId, userId))
-    .limit(1);
+  const [row] = await db.select(PERSON_COLS).from(people).where(eq(people.userId, userId)).limit(1);
   return row ?? null;
+}
+
+/**
+ * The team profile a hub member edits their page from. The owner's founder profile is often not
+ * linked to their account, so an admin with no linked profile gets the founder's, unless another
+ * account's page already uses it.
+ */
+export async function getPersonForMember(db: Db, userId: string, isAdmin: boolean): Promise<PersonLite | null> {
+  const linked = await getPersonForUser(db, userId);
+  if (linked || !isAdmin) return linked;
+  const [founder] = await db
+    .select(PERSON_COLS)
+    .from(people)
+    .where(and(eq(people.isFounder, true), isNull(people.userId)))
+    .limit(1);
+  if (!founder) return null;
+  const [other] = await db
+    .select({ id: portfolios.id })
+    .from(portfolios)
+    .where(and(eq(portfolios.personId, founder.id), ne(portfolios.userId, userId)))
+    .limit(1);
+  return other ? null : founder;
+}
+
+/**
+ * A team profile whose page is live by default: the founder, or a member whose account is an
+ * admin, listed on the site, with no saved page of their own (a saved page wins, published or
+ * not) and no one else holding the name.
+ */
+export async function staffPersonWithoutPage(db: Db, handle: string): Promise<PersonLite | null> {
+  if (!checkUsername(handle).ok) return null;
+  const [p] = await db
+    .select(PERSON_COLS)
+    .from(people)
+    .where(
+      and(
+        eq(people.handle, handle),
+        eq(people.status, "active"),
+        inArray(people.visibility, ["public", "unlisted"]),
+        isNull(people.suspendedAt),
+        eq(people.sample, false),
+        eq(people.placeholder, false),
+      ),
+    )
+    .limit(1);
+  if (!p) return null;
+  if (!p.isFounder && !(p.userId && (await getUserRoles(db, p.userId)).includes("admin"))) return null;
+  const [saved] = await db
+    .select({ id: portfolios.id })
+    .from(portfolios)
+    .where(
+      or(
+        eq(portfolios.username, handle),
+        eq(portfolios.personId, p.id),
+        ...(p.userId ? [eq(portfolios.userId, p.userId)] : []),
+      ),
+    )
+    .limit(1);
+  return saved ? null : p;
+}
+
+/** The owner's starting page: their team profile, the studio links and (founder) featured work. */
+export async function staffDefaultData(person: PersonLite): Promise<PortfolioData> {
+  const base = starterPortfolio(person.name, person);
+  const featured = person.isFounder ? (await listFeaturedProjects(3)).map((p, i) => ({ id: `defwork${i}`, kind: "project" as const, slug: p.slug })) : [];
+  return portfolioDataSchema.parse({
+    ...base,
+    links: [
+      { id: "deflink0", label: "Studio website", url: PRODUCTION_ORIGIN },
+      { id: "deflink1", label: "Start a project", url: `${PRODUCTION_ORIGIN}/contact` },
+    ],
+    featured,
+  });
 }
 
 /** A first draft from the team profile (or just the account name), never saved until the member saves. */
