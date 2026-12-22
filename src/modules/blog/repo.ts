@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/db";
 import { posts } from "@/lib/db/schema";
 import { blocksToMarkdown, markdownToBlocks, readingMinutes } from "@/lib/markdown";
@@ -52,13 +52,4 @@ export async function dbListPosts(db: Db): Promise<Post[]> {
     .where(eq(posts.status, "published"))
     .orderBy(desc(posts.publishedOn), desc(posts.createdAt));
   return rows.map(rowToPost);
-}
-
-export async function dbGetPost(db: Db, slug: string): Promise<Post | null> {
-  const [row] = await db
-    .select()
-    .from(posts)
-    .where(and(eq(posts.slug, slug), eq(posts.status, "published")))
-    .limit(1);
-  return row ? rowToPost(row) : null;
 }

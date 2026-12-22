@@ -241,34 +241,3 @@ export function ParcelAppMock() {
     </div>
   );
 }
-
-/** Compact card mocks for work tiles without a screenshot. */
-export function ReceivingCardMock() {
-  const rows: [string, string, number][] = [
-    ["Overshirt, M", "48 of 60", 80],
-    ["Trousers, 32", "60 of 60", 100],
-    ["Knit polo, L", "12 of 40", 30],
-  ];
-  return (
-    <div className="fr">
-      <div style={{ padding: "14px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid var(--line)" }}>
-        <strong style={{ ...display, fontSize: 16, lineHeight: 1 }}>Receiving, dock 2</strong>
-        <span className="pill p-ok">Live</span>
-      </div>
-      <div style={{ padding: "14px 16px 16px", display: "flex", flexDirection: "column", gap: 12 }}>
-        <div style={{ padding: "10px 12px", borderRadius: 10, boxShadow: "inset 0 0 0 2px var(--accent)", ...muted }}>Scan a SKU</div>
-        {rows.map(([n, q, pct]) => (
-          <div key={n}>
-            <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 600, marginBottom: 6 }}>
-              <span>{n}</span>
-              <span>{q}</span>
-            </div>
-            <div style={{ height: 7, borderRadius: 99, background: "var(--line)" }}>
-              <div style={{ width: `${pct}%`, height: "100%", borderRadius: 99, background: pct === 100 ? "var(--ok)" : "var(--accent)" }} />
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}

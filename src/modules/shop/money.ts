@@ -3,10 +3,6 @@
 export const CURRENCIES = ["BDT", "USD", "EUR", "GBP"] as const;
 export type Currency = (typeof CURRENCIES)[number];
 
-export function isCurrency(v: string): v is Currency {
-  return (CURRENCIES as readonly string[]).includes(v);
-}
-
 /** 120000 BDT minor -> "৳1,200"; keeps decimals only when there are some. */
 export function formatMoney(minor: number, currency: string): string {
   const whole = minor % 100 === 0;

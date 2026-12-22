@@ -9,7 +9,6 @@ import {
   appendTurns,
   deleteAllConversations,
   deleteConversation,
-  dhakaDay,
   getAssistantSettings,
   getConversation,
   listConversations,
@@ -22,6 +21,7 @@ import {
   setLeadRef,
 } from "@/modules/assistant/store";
 import { DEFAULT_COPY } from "@/modules/assistant/copy";
+import { dhakaDay } from "@/lib/format";
 
 // Real migrations on in-memory Postgres (PGlite).
 let db: Db;

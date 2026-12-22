@@ -13,7 +13,6 @@ export const proofSchema = z.object({
   note: z.string().trim().max(1000, { error: "Keep it under 1,000 characters." }).default(""),
 });
 
-export type ProofFields = z.infer<typeof proofSchema>;
 
 export type ProofResponse =
   | { ok: true; status: "proof_received" }

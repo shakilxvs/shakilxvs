@@ -20,6 +20,7 @@ test("create and publish a service, then see it on the public site", async ({ pa
 
   await expect(page).toHaveURL(/\/admin\/services\/[0-9a-f-]{36}$/);
   await expect(page.getByRole("button", { name: "Unpublish" })).toBeVisible();
+  const serviceId = new URL(page.url()).pathname.split("/").pop()!;
 
   // On-demand revalidation: the public pages pick it up on the next request.
   await expect(async () => {
@@ -34,9 +35,13 @@ test("create and publish a service, then see it on the public site", async ({ pa
     await expect(page.getByText(name).first()).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: 20_000 });
 
-  // The write is on the dashboard's activity feed.
+  // The write is in the audit log, under this service's own id. (The dashboard's "Recent activity"
+  // shows only the latest 10 entries site-wide, so parallel admin tests push it off that list.)
+  await page.goto("/admin/audit?entity=service");
+  const entries = page.getByRole("region", { name: "Audit entries" });
+  await expect(entries.getByRole("row").filter({ hasText: serviceId }).filter({ hasText: "service.create" })).toHaveCount(1);
   await page.goto("/admin");
-  await expect(page.getByRole("region", { name: "Recent activity" }).getByText(/(Created|Published) a service/).first()).toBeVisible();
+  await expect(page.getByRole("region", { name: "Recent activity" }).getByRole("listitem").first()).toBeVisible();
 });
 
 test("signed-out visitors cannot reach the console", async ({ browser }) => {

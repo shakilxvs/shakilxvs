@@ -1,7 +1,5 @@
 /** Date helpers. Dates are `YYYY-MM-DD` strings; zones are IANA names. */
 
-export const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
-
 export function addDays(date: string, amount: number): string {
   const d = new Date(`${date}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + amount);
@@ -38,9 +36,4 @@ export function zonedParts(now: Date, zone: string): { date: string; hour: numbe
 
 export function todayIn(zone: string, now = new Date()): string {
   return zonedParts(now, zone).date;
-}
-
-export function fmtDay(date: string | null | undefined): string {
-  if (!date) return "";
-  return new Date(`${date.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 }

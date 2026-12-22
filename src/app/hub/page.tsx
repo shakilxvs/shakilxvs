@@ -4,16 +4,11 @@ import { requireRole } from "@/lib/auth/guard";
 import { evaluateAccess } from "@/lib/auth/roles";
 import { getDb } from "@/lib/db";
 import { editableProfile, getMemberProfile, listAnnouncements, onboarding, profileChecklist, type ChecklistItem } from "@/modules/people/hub";
-import { fmtDay } from "@/modules/work/dates";
+import { dhakaGreeting, fmtDay } from "@/lib/format";
 import { myOpenTasks } from "@/modules/work/queries";
 import { loadViewer } from "@/modules/work/service";
 
 const fmt = (d: Date, opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", { ...opts, timeZone: "Asia/Dhaka" }).format(d);
-
-function greeting(now: Date) {
-  const h = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Dhaka" }).format(now));
-  return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
-}
 
 function Check({ done }: { done: boolean }) {
   return (
@@ -74,7 +69,7 @@ export default async function Page() {
       <div className="hb-head">
         <p className="hb-date">{fmt(now, { weekday: "long", day: "numeric", month: "long" })}</p>
         <h1 className="h2">
-          {greeting(now)}
+          {dhakaGreeting(now)}
           {first ? `, ${first}` : ""}.
         </h1>
       </div>

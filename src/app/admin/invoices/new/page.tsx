@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { EmptyState, PageHead } from "@/components/admin/ui";
 import { requireAdmin } from "@/modules/admin/context";
 import { activeClientOptions } from "@/modules/payments/service";
-import { dhakaToday } from "@/modules/payments/status";
+import { dhakaDay } from "@/lib/format";
 import { InvoiceForm } from "../invoice-form";
 import "../../payments/payments.css";
 
@@ -19,7 +19,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const sp = await searchParams;
   const clientId = typeof sp.client === "string" ? sp.client : "";
   const clients = await activeClientOptions(db);
-  const today = dhakaToday();
+  const today = dhakaDay();
   return (
     <>
       <PageHead title="New invoice" lead="Starts as a draft. Issue it to email the client the pay link." />

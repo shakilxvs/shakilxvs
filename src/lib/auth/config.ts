@@ -31,8 +31,6 @@ export type AuthDeps = {
  */
 const serverLinks = new Map<string, (url: string) => void>();
 
-export const GOOGLE_ADMIN_REFUSED = "Google sign-in isn't available for owner accounts. Use your password and authenticator.";
-
 /**
  * Better Auth for shakilxvs.
  * - Email + password and magic link. Public sign-up is off: accounts come from invites or the admin CLI.

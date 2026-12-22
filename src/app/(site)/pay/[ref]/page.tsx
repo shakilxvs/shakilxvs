@@ -6,12 +6,12 @@ import { env } from "@/env";
 import { getDb } from "@/lib/db";
 import { SITE } from "@/lib/site";
 import { accessCookieName, hasAccess } from "@/modules/payments/access";
-import { fmtDay } from "@/modules/payments/format";
+import { dhakaDay, fmtDay } from "@/lib/format";
 import { fillMethodText, hasPlaceholders, methodsFor } from "@/modules/payments/methods";
 import { amountDue, formatMinor, formatMoney, formatPercent, formatQuantity } from "@/modules/payments/money";
 import { getPaymentMethods, getPublicInvoice } from "@/modules/payments/queries";
 import { isInvoiceRef } from "@/modules/payments/ref";
-import { MAX_PENDING_PROOFS, dhakaToday } from "@/modules/payments/status";
+import { MAX_PENDING_PROOFS } from "@/modules/payments/status";
 import { MethodTabs, PrintButton, ProofForm, UnlockForm, type ShownMethod } from "./pay-client";
 import s from "../pay.module.css";
 
@@ -263,7 +263,7 @@ export default async function PayPage({ params }: { params: Promise<{ ref: strin
                   {pending.length ? "Send another proof" : "Already paid? Upload proof"}
                 </h2>
                 <p style={{ margin: "0 0 20px", color: "var(--ink2)" }}>Send us your receipt so we can match it.</p>
-                <ProofForm refCode={ref} methods={methods} amount={formatMinor(due, inv.currency)} currency={inv.currency} today={dhakaToday()} />
+                <ProofForm refCode={ref} methods={methods} amount={formatMinor(due, inv.currency)} currency={inv.currency} today={dhakaDay()} />
               </section>
             ) : null}
           </div>

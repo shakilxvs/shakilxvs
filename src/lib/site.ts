@@ -24,5 +24,3 @@ export const SITE = {
     { label: "Facebook", href: "https://facebook.com/shakilxvs" },
   ],
 } as const;
-
-export type Social = (typeof SITE.socials)[number];

@@ -3,9 +3,6 @@ import type { Db } from "@/lib/db";
 import { clientLogos, siteSettings, testimonials } from "@/lib/db/schema";
 import type { ClientMark, Testimonial } from "./types";
 
-export type ClientLogoRow = typeof clientLogos.$inferSelect;
-export type TestimonialRow = typeof testimonials.$inferSelect;
-
 export function markToRow(m: ClientMark, i: number) {
   return { name: m.name, logo: m.logo, href: m.href, visible: true, sortOrder: i + 1 };
 }

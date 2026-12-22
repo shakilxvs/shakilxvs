@@ -101,7 +101,3 @@ export const REJECT_MESSAGES: Record<(typeof REJECT_REASONS)[number], string> = 
   Other: "",
 };
 
-/** Studio dates are Asia/Dhaka (UTC+6, no DST). */
-export function dhakaToday(now = new Date()): string {
-  return new Date(now.getTime() + 6 * 60 * 60 * 1000).toISOString().slice(0, 10);
-}

@@ -8,6 +8,7 @@ import { createNeonDb } from "@/lib/db/client";
 import { MIGRATIONS_DIR } from "@/lib/db/migrate";
 import { setUpDatabase, shouldSetUpDatabase } from "@/lib/db/preview-setup";
 import { describeDbUrl, isPostgresUrl, normalizeDbUrl } from "@/lib/db/url";
+import { WORK_MIGRATE_APPLY, workMigrateGate } from "@/lib/db/work-migrate-gate";
 
 // Vercel runs `npm run vercel-build` instead of `build` (D-014, D-023).
 // Preview with DATABASE_URL: migrate (Neon serverless driver, works on the -pooler URL), seed
@@ -75,6 +76,27 @@ if (production && process.env.LEGACY_IMPORT_ON_BUILD === "LEGACY-IMPORT") {
     console.error("[legacy-import] FAILED, stopping the build");
     process.exit(1);
   }
+}
+
+// One-time XVSTask -> Work import (docs/XVSTASK-MIGRATION.md §4), gated like the legacy import.
+// WORK_MIGRATE_ON_BUILD=DRY-RUN prints counts; =XVSTASK-WORK applies (a rerun inserts nothing);
+// anything else skips. Needs XVSTASK_DATABASE_URL (a Neon branch of the old DB, opened read-only).
+// The script never prints a connection string. Any reject or mismatch fails the build.
+const work = workMigrateGate(process.env);
+if (!work.run) {
+  console.info(`[work-migrate] skipped (${work.reason})`);
+} else {
+  console.info(`[work-migrate] ${work.apply ? "APPLY" : "DRY RUN"} on ${process.env.VERCEL_ENV}`);
+  const run = spawnSync("npx", work.args, {
+    encoding: "utf8",
+    env: { ...process.env, DATABASE_URL: normalizeDbUrl(process.env.DATABASE_URL), MIGRATION_CONFIRM: WORK_MIGRATE_APPLY },
+  });
+  for (const line of `${run.stdout ?? ""}${run.stderr ?? ""}`.split("\n")) if (line.trim()) console.info(`[work-migrate] ${line}`);
+  if (run.status !== 0) {
+    console.error(`[work-migrate] FAILED (exit ${run.status ?? run.signal ?? run.error?.message}), stopping the build`);
+    process.exit(1);
+  }
+  console.info("[work-migrate] OK");
 }
 
 const build = spawnSync("npx", ["next", "build"], { stdio: "inherit", env: process.env });

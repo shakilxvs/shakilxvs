@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHead, StatusPill } from "@/components/admin/ui";
 import { requireAdmin } from "@/modules/admin/context";
-import { fmtDay } from "@/modules/payments/format";
+import { fmtDay } from "@/lib/format";
 import { formatMoney } from "@/modules/payments/money";
 import { asc } from "drizzle-orm";
 import { projects } from "@/lib/db/schema";

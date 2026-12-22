@@ -18,8 +18,11 @@ export default defineConfig({
     { name: "desktop", use: { ...devices["Desktop Chrome"] }, testIgnore: /admin\./ },
     { name: "phone", use: { ...devices["Pixel 7"] }, testIgnore: /admin\./ },
     { name: "admin-setup", testMatch: /admin\.setup\.ts/, use: { ...devices["Desktop Chrome"] } },
+    // Admin specs write through server actions, and every query queues on one PGlite process, so a
+    // busy full run needs more than the default 5 s for a write to show. Still waits on state, not time.
     {
       name: "admin",
+      expect: { timeout: 10_000 },
       testMatch: /admin\.spec\.ts/,
       testIgnore: /cms\.admin\.spec\.ts/,
       dependencies: ["admin-setup"],
@@ -28,6 +31,7 @@ export default defineConfig({
     // Site CMS edits change shared pages (home, theme), so they run after everything else.
     {
       name: "cms",
+      expect: { timeout: 10_000 },
       testMatch: /cms\.admin\.spec\.ts/,
       dependencies: ["admin-setup", "desktop", "phone", "admin"],
       use: { ...devices["Desktop Chrome"], storageState: ADMIN_STATE, viewport: { width: 1440, height: 900 } },

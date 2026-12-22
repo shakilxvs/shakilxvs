@@ -454,12 +454,6 @@
     border-radius: 4px;
     flex: none;
   }
-  .w-inline {
-    display: inline-flex;
-    gap: 6px;
-    align-items: center;
-    margin: 0;
-  }
   .w-matrix td,
   .w-matrix th {
     white-space: nowrap;
