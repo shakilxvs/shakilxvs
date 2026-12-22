@@ -9,3 +9,4 @@ export * from "../../../modules/shop/schema";
 export * from "../../../modules/recruitment/db-schema";
 export * from "../../../modules/people/db-schema";
 export * from "../../../modules/work/schema";
+export * from "../../../modules/assistant/schema";

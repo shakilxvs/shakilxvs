@@ -26,10 +26,12 @@
     "email": "email dev --dir emails --port 3001"
   },
   "dependencies": {
+    "@ai-sdk/openai-compatible": "^3.0.111",
     "@electric-sql/pglite": "^0.6.4",
     "@neondatabase/serverless": "^1.2.2",
     "@react-email/components": "^1.0.12",
     "@react-email/render": "^2.3.2",
+    "ai": "^7.1.17",
     "better-auth": "^1.7.31",
     "drizzle-orm": "^0.45.4",
     "next": "^16.5.3",

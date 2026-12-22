@@ -71,6 +71,18 @@ export default function PrivacyPage() {
               this check. We also count recent submissions per IP address for a few minutes to stop floods; that count is kept in memory and then dropped.
             </p>
 
+            <h2 id="assistant">The site assistant</h2>
+            <p>
+              The &ldquo;Ask shakilxvs&rdquo; button opens an assistant that answers from the pages of this site. It loads only when you open it. What you type is
+              sent to our server to find matching pages and, when a language model is switched on, to that model with excerpts from our pages. Nothing else about
+              you is sent to the model: no name, email, IP address or cookie. Please don&apos;t type passwords, payment details or anything private.
+            </p>
+            <p>
+              We may keep the questions and answers for up to 90 days (the assistant shows the exact period) to improve answers and stop abuse, next to a code
+              made from your IP address that changes every day and cannot be turned back into it. We also count requests per IP address and per chat to limit
+              misuse. If you send a brief from the assistant, it is handled like the contact form above. You can ask us to delete a conversation.
+            </p>
+
             <h2>Who helps us run the site</h2>
             <ul>
               <li>
@@ -80,14 +92,14 @@ export default function PrivacyPage() {
                 <strong>Cloudinary</strong> stores and serves our images. Your browser loads images from Cloudinary&apos;s servers.
               </li>
               <li>
-                <strong>Cloudflare</strong> runs the Turnstile check on our forms.
+                <strong>Cloudflare</strong> runs the Turnstile check on our forms and, when the assistant uses a language model, runs that model (Workers AI).
               </li>
             </ul>
             <p>These providers may process data outside your country, under their own privacy terms.</p>
 
             <h2>Cookies and storage</h2>
             <p>
-              We do not use analytics or advertising cookies. Your light or dark theme choice is saved in your browser&apos;s local storage. If you sign in to the client
+              We do not use analytics or advertising cookies. Your light or dark theme choice is saved in your browser&apos;s local storage. The assistant keeps a random chat id in your browser&apos;s session storage until you close the tab. If you sign in to the client
               portal, we set a cookie that keeps you signed in.
             </p>
 
