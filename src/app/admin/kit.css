@@ -170,12 +170,30 @@
     background: var(--bg);
     color: var(--ink3);
   }
+  /* Text boxes grow with what is typed (field-sizing; TextArea adds a script fallback), from
+     `--rows` lines up to most of the screen, then scroll. */
   .a-shell textarea.input,
   .a-shell .a-fields textarea.input {
-    min-height: 104px;
+    --rows: 3;
+    field-sizing: content;
+    min-height: calc(var(--rows) * 1.55em + 20px);
+    max-height: 70vh;
     padding: 9px 12px;
     line-height: 1.55;
     resize: vertical;
+  }
+  .a-count {
+    align-self: flex-end;
+    margin-top: -2px;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink3);
+  }
+  .a-count[data-near] {
+    color: var(--warn);
+  }
+  .a-count[data-full] {
+    color: var(--danger);
   }
 
   /* ---- Select: native (short lists) and combobox (long lists) share the closed look ---- */

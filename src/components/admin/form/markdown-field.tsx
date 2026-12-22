@@ -90,3 +90,56 @@ export function MarkdownField({
 
 /** The same field under its current name. */
 export const RichTextField = MarkdownField;
+
+/**
+ * The editor without a form field around it, for controlled editors (the site editor's
+ * inspector, list items). `value` may be markdown or document JSON; `onChange` gets document
+ * JSON ("" when empty). When `value` changes from outside (another section picked, undo), the
+ * editor starts over from it; its own edits coming back as `value` don't.
+ */
+export function RichTextInput({
+  value,
+  onChange,
+  labelId,
+  describedBy,
+  invalid,
+  maxLength = 40000,
+  placeholder = "Write here, or type / for blocks…",
+}: {
+  value: string;
+  onChange: (next: string) => void;
+  labelId: string;
+  describedBy?: string;
+  invalid?: boolean;
+  maxLength?: number;
+  placeholder?: string;
+}) {
+  const [shown, setShown] = useState(value);
+  const [emitted, setEmitted] = useState(value);
+  const [generation, setGeneration] = useState(0);
+  if (value !== shown) {
+    setShown(value);
+    if (value !== emitted) setGeneration((g) => g + 1);
+  }
+  const change = useCallback(
+    (next: string) => {
+      setEmitted(next);
+      onChange(next);
+    },
+    [onChange],
+  );
+  return (
+    <div className="rt-field" data-size="sm">
+      <RichTextEditor
+        key={generation}
+        initialValue={value}
+        onChange={change}
+        labelId={labelId}
+        describedBy={describedBy}
+        invalid={invalid}
+        maxLength={maxLength}
+        placeholder={placeholder}
+      />
+    </div>
+  );
+}
