@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Reorder } from "@/components/admin/reorder";
-import { EmptyState, PageHead, StatusPill } from "@/components/admin/ui";
+import { DeletedNote, EmptyState, PageHead, StatusPill } from "@/components/admin/ui";
 import { requireAdmin } from "@/modules/admin/context";
 import { dbGetSettings } from "@/modules/settings/repo";
 import { adminListLogos } from "@/modules/showcase/admin";
@@ -9,7 +9,8 @@ import { moveLogo, toggleLogo } from "@/modules/showcase/admin-actions";
 
 export const metadata: Metadata = { title: "Logos" };
 
-export default async function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = await searchParams;
   const { db } = await requireAdmin("/admin/logos");
   const [rows, settings] = await Promise.all([adminListLogos(db), dbGetSettings(db)]);
   return (
@@ -28,6 +29,7 @@ export default async function Page() {
           New mark
         </Link>
       </PageHead>
+      <DeletedNote show={sp.deleted === "1"} />
       <section className="a-card" aria-label="Client marks">
         {rows.length ? (
           <div className="a-tbl-wrap">

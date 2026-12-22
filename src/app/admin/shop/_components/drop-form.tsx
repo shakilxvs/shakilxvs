@@ -25,7 +25,7 @@ export function DropForm({ v }: { v: DropFormValues }) {
             </div>
           </section>
         </div>
-        <PublishPanel status={v.status} publicHref={v.slug ? `/shop/drops/${v.slug}` : null} updatedAt={v.updatedAt} />
+        <PublishPanel status={v.status} record={{ kind: "drop", id: v.id, noun: "drop" }} publicHref={v.slug ? `/shop/drops/${v.slug}` : null} updatedAt={v.updatedAt} />
       </div>
     </EditorForm>
   );

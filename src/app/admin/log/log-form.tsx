@@ -132,7 +132,7 @@ export function LogForm({ v }: { v: LogFormValues }) {
             </div>
           </section>
         </div>
-        <PublishPanel status={v.status} publicHref={v.slug ? `/log/${v.slug}` : null} updatedAt={v.updatedAt}>
+        <PublishPanel status={v.status} record={{ kind: "log", id: v.id, noun: "LogBook entry" }} publicHref={v.slug ? `/log/${v.slug}` : null} updatedAt={v.updatedAt}>
           <CheckboxField name="featured" label="Featured" defaultChecked={v.featured} />
           <CheckboxField name="sample" label="Sample" hint="Labelled sample, shown only while placeholders are on." defaultChecked={v.sample} />
         </PublishPanel>

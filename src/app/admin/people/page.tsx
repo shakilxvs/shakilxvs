@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Reorder } from "@/components/admin/reorder";
-import { EmptyState, PageHead, StatusFilter, StatusPill, fmtDate } from "@/components/admin/ui";
+import { DeletedNote, EmptyState, PageHead, StatusFilter, StatusPill, fmtDate } from "@/components/admin/ui";
 import { requireAdmin } from "@/modules/admin/context";
 import { getSampleSwitches } from "@/modules/samples/live";
 import { LiveStatusPill, ReplaceSampleLink, SampleTag } from "@/components/admin/samples";
@@ -29,6 +29,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       <div className="a-filters">
         <StatusFilter base="/admin/people" current={status ?? "all"} options={STATUS_ORDER} counts={counts} />
       </div>
+      <DeletedNote show={sp.deleted === "1"} />
       <section className="a-card" aria-label="Team">
         {rows.length ? (
           <div className="a-tbl-wrap">

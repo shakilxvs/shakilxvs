@@ -25,6 +25,7 @@ function nextJobStatus(intent: JobIntent, selected: JobStatus | undefined, curre
   if (intent === "publish") return "published";
   if (intent === "close") return "closed";
   if (intent === "archive") return "archived";
+  if (intent === "restore") return "draft";
   return selected ?? current ?? "draft";
 }
 

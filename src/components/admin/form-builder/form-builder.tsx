@@ -28,8 +28,9 @@ export type CopySource = { id: string; kind?: "template" | "role"; label: string
 const uid = () => Math.random().toString(36).slice(2, 10);
 const RESERVED = new Set(["name", "email", "consent"]);
 
-function toRows(fields: BuilderField[], autoKey = false): Row[] {
-  return fields.map((f) => ({ ...f, config: { ...f.config }, options: [...f.options], uid: uid(), autoKey }));
+function toRows(fields: BuilderField[], autoKey = false, stable = false): Row[] {
+  // The first render runs on the server too: random ids there would not match the browser's.
+  return fields.map((f, i) => ({ ...f, config: { ...f.config }, options: [...f.options], uid: stable ? `s${i}` : uid(), autoKey }));
 }
 
 /** A key from the label, unique in the form (the server applies the same rule). */
@@ -167,7 +168,7 @@ export function FormBuilder({
 }) {
   const router = useRouter();
   const id = useId();
-  const [rows, setRows] = useState<Row[]>(() => toRows(fields));
+  const [rows, setRows] = useState<Row[]>(() => toRows(fields, false, true));
   const [open, setOpen] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [view, setView] = useState<"build" | "preview">("build");

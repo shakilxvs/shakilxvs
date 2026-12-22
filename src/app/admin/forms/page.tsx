@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EmptyState, PageHead, fmtDate } from "@/components/admin/ui";
+import { DeletedNote, EmptyState, PageHead, fmtDate } from "@/components/admin/ui";
 import { requireAdmin } from "@/modules/admin/context";
 import { adminListForms } from "@/modules/recruitment/applications-admin";
 
 export const metadata: Metadata = { title: "Forms" };
 
-export default async function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = await searchParams;
   const { db } = await requireAdmin("/admin/forms");
   const rows = await adminListForms(db);
   return (
@@ -27,6 +28,7 @@ export default async function Page() {
           New form
         </Link>
       </PageHead>
+      <DeletedNote show={sp.deleted === "1"} />
       <section className="a-card" aria-label="Forms">
         {rows.length ? (
           <div className="a-tbl-wrap">

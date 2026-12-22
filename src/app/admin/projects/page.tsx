@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Reorder } from "@/components/admin/reorder";
-import { EmptyState, PageHead, StatusFilter, StatusPill, fmtDate } from "@/components/admin/ui";
+import { DeletedNote, EmptyState, ListSearch, PageHead, StatusFilter, StatusPill, fmtDate } from "@/components/admin/ui";
+import { AllCheck, BulkList, RowCheck } from "@/components/admin/records";
 import { CONTENT_STATUSES, type ContentStatus } from "@/lib/db/schema";
 import { requireAdmin } from "@/modules/admin/context";
+import { matchesQuery } from "@/modules/admin/records";
 import { adminCountProjects, adminListProjects, adminPracticeOptions } from "@/modules/projects/admin";
 import { moveProject } from "@/modules/projects/admin-actions";
 
@@ -13,7 +15,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const { db } = await requireAdmin("/admin/projects");
   const sp = await searchParams;
   const status = CONTENT_STATUSES.includes(sp.status as ContentStatus) ? (sp.status as ContentStatus) : undefined;
-  const [rows, counts, practices] = await Promise.all([adminListProjects(db, status), adminCountProjects(db), adminPracticeOptions(db)]);
+  const q = typeof sp.q === "string" ? sp.q.trim() : "";
+  const [allRows, counts, practices] = await Promise.all([adminListProjects(db, status), adminCountProjects(db), adminPracticeOptions(db)]);
+  const rows = allRows.filter((r) => matchesQuery(q, r.title, r.slug, r.client));
   const practiceName = new Map(practices.map((p) => [p.value, p.label]));
   return (
     <>
@@ -24,13 +28,19 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       </PageHead>
       <div className="a-filters">
         <StatusFilter base="/admin/projects" current={status ?? "all"} options={CONTENT_STATUSES} counts={counts} />
+        <ListSearch base="/admin/projects" q={q} status={status} label="Search case studies" placeholder="Title, client or slug" />
       </div>
+      <DeletedNote show={sp.deleted === "1"} />
+      <BulkList kind="project" noun="case study" nouns="case studies" />
       <section className="a-card" aria-label="Projects">
         {rows.length ? (
           <div className="a-tbl-wrap">
             <table className="a-tbl">
               <thead>
                 <tr>
+                  <th className="a-check-col">
+                    <AllCheck kind="project" />
+                  </th>
                   <th className="a-num-col">Order</th>
                   <th>Project</th>
                   <th>Practice</th>
@@ -41,8 +51,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
               <tbody>
                 {rows.map((r, i) => (
                   <tr key={r.id}>
+                    <td className="a-check-col">
+                      <RowCheck kind="project" id={r.id} label={r.title || r.slug} />
+                    </td>
                     <td className="a-num-col">
-                      {status ? (
+                      {status || q ? (
                         r.sortOrder
                       ) : (
                         <Reorder label={r.title} first={i === 0} last={i === rows.length - 1} move={moveProject.bind(null, r.id)} />
@@ -68,7 +81,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           </div>
         ) : (
           <EmptyState href="/admin/projects/new" cta="New project">
-            No projects{status ? ` with status “${status}”` : ""} yet.
+            {q ? `Nothing matches “${q}”.` : <>No projects{status ? ` with status “${status}”` : ""} yet.</>}
           </EmptyState>
         )}
       </section>

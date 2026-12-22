@@ -1,5 +1,5 @@
 import "server-only";
-import { desc, eq, isNull } from "drizzle-orm";
+import { desc, eq, isNotNull, isNull } from "drizzle-orm";
 import type { Db } from "@/lib/db";
 import { announcements, people, type PendingProfile } from "@/lib/db/schema";
 
@@ -54,6 +54,11 @@ export function onboarding(p: MemberRow | null): ChecklistItem[] {
 }
 
 /** Current announcements, newest first. */
+/** Archived announcements, newest first (admin only: restore or delete). */
+export async function listArchivedAnnouncements(db: Db, max = 50) {
+  return db.select().from(announcements).where(isNotNull(announcements.archivedAt)).orderBy(desc(announcements.archivedAt)).limit(max);
+}
+
 export async function listAnnouncements(db: Db, max = 10) {
   return db.select().from(announcements).where(isNull(announcements.archivedAt)).orderBy(desc(announcements.publishedAt)).limit(max);
 }

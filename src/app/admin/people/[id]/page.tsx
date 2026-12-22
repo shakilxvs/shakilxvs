@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHead, StatusPill, fmtDate } from "@/components/admin/ui";
 import { requireAdmin } from "@/modules/admin/context";
+import { DangerZone } from "@/components/admin/records";
+import { deletePerson } from "@/modules/people/delete-actions";
 import { adminGetPerson, adminPersonHire } from "@/modules/people/admin";
 import { DISCIPLINES } from "@/modules/people/content";
 import { allowedActions, STATUS_LABEL } from "@/modules/people/lifecycle";
@@ -154,6 +156,13 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           leftOn: r.leftOn ?? "",
         }}
       />
+      {r.status === "archived" && !r.isFounder ? (
+        <DangerZone
+          action={deletePerson.bind(null, r.id)}
+          confirm={`Delete ${r.name}'s profile for good? This can't be undone. Archived keeps it instead.`}
+          hint="Removes the profile from admin and the site. Their past applications and the audit log stay."
+        />
+      ) : null}
     </>
   );
 }

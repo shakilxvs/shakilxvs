@@ -5,7 +5,7 @@ import { optionalId } from "@/modules/admin/publish";
 import { withSeo } from "@/modules/admin/seo-schema";
 
 /** Job editor buttons. Save keeps the status chosen on the Publish tab. */
-export const JOB_INTENTS = ["save", "publish", "close", "archive"] as const;
+export const JOB_INTENTS = ["save", "publish", "close", "archive", "restore"] as const;
 export type JobIntent = (typeof JOB_INTENTS)[number];
 
 /** Fields the job editor may set. Anything else in the form is ignored. */

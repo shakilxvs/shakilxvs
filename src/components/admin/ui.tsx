@@ -142,3 +142,27 @@ export function ListCapNote({ shown }: { shown: number }) {
     </p>
   );
 }
+
+/** Search box for a list page (?q=…), keeping the current status filter. */
+export function ListSearch({ base, q, status, view, label, placeholder }: { base: string; q?: string; status?: string; view?: string; label: string; placeholder: string }) {
+  return (
+    <form role="search" action={base} style={{ display: "flex", gap: 8, flex: "1 1 260px" }}>
+      {status ? <input type="hidden" name="status" value={status} /> : null}
+      {view ? <input type="hidden" name="view" value={view} /> : null}
+      <input className="input" type="search" name="q" defaultValue={q} aria-label={label} placeholder={placeholder} maxLength={80} style={{ flex: 1, minWidth: 0 }} />
+      <button type="submit" className="btn bs a-btn">
+        Search
+      </button>
+    </form>
+  );
+}
+
+/** One-line confirmation after an editor deleted its record and came back to the list. */
+export function DeletedNote({ show }: { show: boolean }) {
+  if (!show) return null;
+  return (
+    <p className="a-banner" role="status" data-tone="ok" style={{ margin: "0 0 12px" }}>
+      Deleted for good.
+    </p>
+  );
+}
