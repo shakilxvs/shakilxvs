@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { getSiteSettings } from "@/modules/settings/queries";
+import { getClientPortalOpen } from "@/modules/people/client-portal";
 import { getShopEnabled } from "@/modules/shop/queries";
 import { shopHomeHref } from "@/modules/shop/urls";
 import { copyrightLine, visibleFooterColumns } from "@/modules/site/globals";
@@ -9,16 +10,18 @@ import { NewsletterForm } from "./newsletter-form";
 
 /**
  * Footer from Admin → Site. The shop link shows only while the admin switch is on, and points
- * at the shop's home. The email is Settings → Contact email.
+ * at the shop's home. "Client login" shows once a client account exists. The email is
+ * Settings → Contact email.
  */
 export async function SiteFooter() {
-  const [{ footer }, s, settings, shopOn] = await Promise.all([
+  const [{ footer }, s, settings, shopOn, portalOpen] = await Promise.all([
     getSiteGlobals(),
     getStrings(),
     getSiteSettings(),
     getShopEnabled().catch(() => false),
+    getClientPortalOpen().catch(() => false),
   ]);
-  const columns = visibleFooterColumns(footer, shopOn, shopHomeHref());
+  const columns = visibleFooterColumns(footer, shopOn, shopHomeHref(), portalOpen);
   const email = settings.contactEmail;
   return (
     <footer className="dk overflow-hidden border-t border-deep-line">

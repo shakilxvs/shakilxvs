@@ -1,7 +1,6 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { setFlash, takeFlash } from "@/components/admin/cms/flash";
 import { useMemo, useState, useTransition } from "react";
 import { resetGlobal, restoreGlobalRevision, saveTheme, type GlobalSaveResult } from "@/modules/site/admin-actions";
 import { contrastIssues, DEFAULT_THEME, FONT_OPTIONS, fontFamily, PALETTE_KEYS, type FontKey, type PaletteKey, type Theme } from "@/modules/site/theme";
@@ -9,10 +8,13 @@ import { contrastIssues, DEFAULT_THEME, FONT_OPTIONS, fontFamily, PALETTE_KEYS, 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
 export function ThemeEditor({
+  version,
   initial,
   custom,
   revisions,
 }: {
+  /** Latest revision id: when a save, reset or restore lands, the edits start again from `initial`. */
+  version: string;
   initial: Theme;
   custom: boolean;
   revisions: { id: string; note: string; at: string }[];
@@ -20,7 +22,15 @@ export function ThemeEditor({
   const router = useRouter();
   const [t, setT] = useState<Theme>(initial);
   const [mode, setMode] = useState<"light" | "dark">("light");
-  const [result, setResult] = useState<GlobalSaveResult | null>(() => takeFlash<GlobalSaveResult>("theme"));
+  const [result, setResult] = useState<GlobalSaveResult | null>(null);
+  // Reset the edits in place rather than remounting on a new key: the action's refreshed page can
+  // arrive before `run` resumes, and a remount would drop the "Theme saved" / "Back to the
+  // default." message with the old instance.
+  const [synced, setSynced] = useState(version);
+  if (synced !== version) {
+    setSynced(version);
+    setT(initial);
+  }
   const [pending, start] = useTransition();
   const valid = PALETTE_KEYS.every(([k]) => HEX.test(t.light[k]) && HEX.test(t.dark[k]));
   const issues = useMemo(() => (valid ? contrastIssues(t) : []), [t, valid]);
@@ -28,10 +38,7 @@ export function ThemeEditor({
     start(async () => {
       const r = await fn();
       setResult(r);
-      if (r.status === "ok") {
-        setFlash("theme", r);
-        router.refresh();
-      }
+      if (r.status === "ok") router.refresh();
     });
   const setColor = (k: PaletteKey, v: string) => setT((x) => ({ ...x, [mode]: { ...x[mode], [k]: v } }));
   const p = t[mode];
