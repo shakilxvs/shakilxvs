@@ -829,7 +829,7 @@
     min-height: 120px;
     padding: 12px 16px;
     line-height: 1.55;
-    resize: vertical;
+    resize: none;
   }
   .a-hint {
     font-weight: 400;

@@ -180,7 +180,8 @@
     max-height: 70vh;
     padding: 9px 12px;
     line-height: 1.55;
-    resize: vertical;
+    /* No drag grip: the box already grows with its text. */
+    resize: none;
   }
   .a-count {
     align-self: flex-end;
