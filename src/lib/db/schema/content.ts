@@ -366,6 +366,8 @@ export const siteSettings = pgTable(
     seoDescription: text("seo_description").notNull().default(""),
     /** Phase 7: how clients can pay, shown on /pay/<ref> (see src/modules/payments/methods.ts). */
     paymentMethods: jsonb("payment_methods").$type<PaymentMethodConfig[]>(),
+    /** Shop on/off (Phase 7b). Off: the shop link appears nowhere and the shop shows "opening soon". */
+    shopEnabled: boolean("shop_enabled").notNull().default(false),
     ...editedBy,
     ...timestamps,
   },

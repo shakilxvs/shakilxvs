@@ -28,6 +28,7 @@ export const CONTENT_TAGS = {
   people: "content:people",
   jobs: "content:jobs",
   settings: "content:settings",
+  shop: "content:shop",
 } as const;
 
 export type ContentTag = (typeof CONTENT_TAGS)[keyof typeof CONTENT_TAGS];

@@ -3,13 +3,30 @@ import { SITE } from "@/lib/site";
 import { listPosts } from "@/modules/blog";
 import { listProjects } from "@/modules/projects";
 import { listPractices } from "@/modules/services";
+import { getShopEnabled, listShopProducts } from "@/modules/shop/queries";
+import { shopUrl } from "@/modules/shop/urls";
 
 export const dynamic = "force-static";
 
 /** /llms.txt: a plain map of the site for AI assistants (https://llmstxt.org). */
 export async function GET() {
   const base = siteUrl();
-  const [practices, projects, posts] = await Promise.all([listPractices(), listProjects(), listPosts()]);
+  const [practices, projects, posts, shopOn, products] = await Promise.all([
+    listPractices(),
+    listProjects(),
+    listPosts(),
+    getShopEnabled(),
+    listShopProducts(),
+  ]);
+  // Only while the shop is open, and never its samples.
+  const shop = shopOn
+    ? [
+        "## Shop",
+        `- [shakilxvs shop](${shopUrl("/")}): our own goods, released in Drops. Cash on delivery in Bangladesh.`,
+        ...products.filter((p) => !p.sample).map((p) => `- [${p.name}](${shopUrl(`/${p.slug}`)}): ${p.summary}`),
+        "",
+      ]
+    : [];
   const lines = [
     `# ${SITE.name}`,
     "",
@@ -32,6 +49,7 @@ export async function GET() {
     `- [Careers](${base}/careers): open roles and general applications`,
     `- [LogBook](${base}/log): ${SITE.founder.name}'s photos, clips, notes and voice memos`,
     "",
+    ...shop,
     "## Optional",
     `- [Privacy](${base}/privacy)`,
     `- [Terms](${base}/terms)`,

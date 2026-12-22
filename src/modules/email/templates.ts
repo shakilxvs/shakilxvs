@@ -16,10 +16,14 @@ import PaymentProofReceived from "../../../emails/payment-proof-received";
 import PaymentProofRejected from "../../../emails/payment-proof-rejected";
 import PaymentReceipt from "../../../emails/payment-receipt";
 import SecurityAlert from "../../../emails/security-alert";
+import ShopDownloadReady from "../../../emails/shop-download-ready";
+import ShopOrderAlert from "../../../emails/shop-order-alert";
+import ShopOrderPlaced from "../../../emails/shop-order-placed";
+import ShopOrderStatus from "../../../emails/shop-order-status";
 import TeamInvite from "../../../emails/team-invite";
 import TotpEnabled from "../../../emails/totp-enabled";
 
-export type EmailCategory = "auth" | "security" | "inquiry" | "team" | "recruitment" | "billing" | "announcement";
+export type EmailCategory = "auth" | "security" | "inquiry" | "team" | "recruitment" | "billing" | "shop" | "announcement";
 
 // Props come from the component's parameter only; PreviewProps and subject() must not narrow them.
 type TemplateComponent<P> = ((props: P) => ReactElement) & { PreviewProps: NoInfer<P> };
@@ -131,6 +135,27 @@ export const TEMPLATES = {
     component: PaymentReceipt,
     subject: (p) => `Receipt ${p.receiptNumber}: payment verified`,
     category: "billing",
+  }),
+  "shop-order-placed": define({
+    component: ShopOrderPlaced,
+    subject: (p) => `Order ${p.orderRef} received | shakilxvs shop`,
+    category: "shop",
+  }),
+  "shop-order-alert": define({
+    component: ShopOrderAlert,
+    subject: (p) => `New order ${p.orderRef}: ${p.total}`,
+    category: "shop",
+    critical: true,
+  }),
+  "shop-order-status": define({
+    component: ShopOrderStatus,
+    subject: (p) => `${p.status}: order ${p.orderRef} | shakilxvs shop`,
+    category: "shop",
+  }),
+  "shop-download-ready": define({
+    component: ShopDownloadReady,
+    subject: (p) => `Your download for ${p.orderRef} | shakilxvs shop`,
+    category: "shop",
   }),
   announcement: define({
     component: Announcement,

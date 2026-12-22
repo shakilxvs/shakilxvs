@@ -41,6 +41,16 @@ const TONES: Record<string, "ok" | "warn" | "accent" | "danger" | undefined> = {
   pending: "accent",
   accepted: "ok",
   rejected: "danger",
+  // Shop orders (paid is shared with invoices above).
+  placed: "accent",
+  confirmed: "warn",
+  packed: "warn",
+  shipped: "accent",
+  delivered: "ok",
+  cancelled: "danger",
+  returned: "danger",
+  granted: "ok",
+  unpaid: "warn",
 };
 
 export function statusLabel(s: string) {
