@@ -10,8 +10,9 @@
   font-weight: 600;
 }
 
+/* About 70 characters of running text per line (Mona Sans "0", which ch measures, is wide). */
 .prose {
-  max-width: 70ch;
+  max-width: 56ch;
   padding-bottom: clamp(88px, 10vw, 150px);
   font-size: 17px;
   line-height: 1.7;

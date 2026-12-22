@@ -149,6 +149,25 @@ export function MissingPlateDrawing({ className }: { className?: string }) {
   );
 }
 
+/**
+ * The error page: a server stack on its plate, the pipe up to the page broken by an amber stop,
+ * and the page's plate still dashed. Returned as markup: the client error boundary gets it inside
+ * the error copy, so the drawing kit stays out of every page's JavaScript.
+ */
+export function stalledSvg(className: string): string {
+  const H = 44;
+  const page = flat(160, 62, `<rect x="${-H}" y="${-H}" width="${2 * H}" height="${2 * H}" rx="12" class="${s.none} ${s.stDash}"/>`);
+  const base =
+    plate(160, 232, 70, 9) +
+    box(160, 232, -44, -40, 44, 44, 30, { slots: 3 }) +
+    box(160, 202, -44, -40, 44, 44, 26, { slots: 2 }) +
+    cyl(160, 232, 30, 16, 14, 20, { logo: "postgresql" });
+  const [tx, ty] = proj(160, 176, -22, -18);
+  const pipe = `<line x1="${f(tx)}" y1="${f(ty)}" x2="${f(tx)}" y2="${f(62 + H)}" class="${s.pipe}"/>`;
+  const stop = `<circle cx="${f(tx)}" cy="${f((ty + 62 + H) / 2)}" r="6" class="${s.signal} ${s.stHair}"/>`;
+  return `<svg viewBox="40 0 240 300" class="${className}" aria-hidden="true" focusable="false">${page}${pipe}${base}${stop}</svg>`;
+}
+
 /** The closed shop: parcels on a plate, one dashed slot still empty. Decorative. */
 export function ParcelsDrawing({ className }: { className?: string }) {
   const slot = `<rect x="14" y="14" width="40" height="40" rx="8" class="${s.none} ${s.stDash}"/>`;

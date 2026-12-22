@@ -13,6 +13,11 @@ export const STRING_DEFS = {
   "nav.main_aria": { group: "Header", default: "Main" },
   "nav.menu_open": { group: "Header", default: "Open menu" },
   "nav.menu_close": { group: "Header", default: "Close menu" },
+  "error.contact": {
+    group: "Error pages",
+    default: "Still not working? Email us at",
+    hint: "On the error page, before the contact email (Settings → Contact email).",
+  },
   "theme_toggle.group": { group: "Header", default: "Appearance" },
   "theme_toggle.system": { group: "Header", default: "Match system appearance" },
   "theme_toggle.light": { group: "Header", default: "Light appearance" },
@@ -188,6 +193,9 @@ export const STRING_DEFS = {
   "service.related_all": { group: "Practice page", default: "See all work" },
   "service.faq_title": { group: "Practice page", default: "Questions" },
   "service.faq_lead": { group: "Practice page", default: "Not here? Ask us directly." },
+  "cta.title": { group: "Closing panel", default: "Have something to build?", hint: "Closing panel on case studies and articles." },
+  "cta.lead": { group: "Closing panel", default: "Tell us about it. We reply with clear next steps." },
+  "cta.primary": { group: "Closing panel", default: "Start a project", hint: "The panel's button; it opens Contact." },
   "service.cta_title": { group: "Practice page", default: "Have something in mind?" },
   "service.cta_lead": { group: "Practice page", default: "Tell us what it needs to do. We reply with clear next steps." },
 

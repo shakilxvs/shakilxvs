@@ -1536,19 +1536,8 @@
   }
 }
 
-/* Scroll reveal: a blur-fade, once per element (src/components/site/reveal.tsx). Only elements that
-   start below the fold get .rv-wait, so nothing is ever hidden without the script. */
-.rv.rv-go {
-  transition:
-    opacity 760ms var(--ease) var(--rv-delay, 0ms),
-    filter 760ms var(--ease) var(--rv-delay, 0ms),
-    transform 760ms var(--ease) var(--rv-delay, 0ms);
-}
-.rv.rv-wait {
-  opacity: 0;
-  filter: blur(12px);
-  transform: translate3d(0, 18px, 0);
-}
+/* Scroll reveal: a blur-fade, once per element, run by src/components/site/reveal.tsx with Web
+   Animations (no classes, so late-hydrating sections still match their server HTML). */
 @keyframes up-in {
   from {
     opacity: 0;
