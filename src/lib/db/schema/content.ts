@@ -548,6 +548,11 @@ export const testimonials = pgTable(
     sourceUrl: text("source_url").notNull().default(""),
     /** Sent in through the request link and not yet approved by the owner (never public). */
     pending: boolean("pending").notNull().default(false),
+    /**
+     * The client allowed it to be shown publicly. A client review sent without that permission is
+     * kept as private feedback: it can't be published (src/modules/showcase/admin-actions.ts).
+     */
+    publicConsent: boolean("public_consent").notNull().default(true),
     /** Where it came from: "legacy:reviews/<id>", "form", "manual". Unique per source. */
     source: text("source").notNull(),
     featured: boolean("featured").notNull().default(false),

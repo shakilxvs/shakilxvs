@@ -246,6 +246,13 @@
       "when": 1797968914960,
       "tag": "0034_honest_roles_logos",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1797979006850,
+      "tag": "0035_client_reviews",
+      "breakpoints": true
     }
   ]
 }

@@ -173,10 +173,17 @@ export function TestimonialsManager({ rows, link, origin, onChanged }: Props) {
               <li key={r.id} className={m.card} data-testid="testimonial-pending">
                 <Summary r={r} />
                 {r.contactEmail ? <p className={m.meta}>Sent by {r.contactEmail} (private)</p> : null}
+                {r.publicConsent ? null : <p className={m.meta}>Private feedback: they didn&apos;t allow it on the site, so it can&apos;t be published.</p>}
                 <div className={m.row}>
-                  <button type="button" className="btn bp a-btn a-btn-sm" disabled={busy} onClick={() => act(r.id, "approve", `Published the testimonial from ${r.name}.`)}>
-                    Approve and publish<span className="sr-only"> {r.name}</span>
-                  </button>
+                  {r.publicConsent ? (
+                    <button type="button" className="btn bp a-btn a-btn-sm" disabled={busy} onClick={() => act(r.id, "approve", `Published the testimonial from ${r.name}.`)}>
+                      Approve and publish<span className="sr-only"> {r.name}</span>
+                    </button>
+                  ) : (
+                    <button type="button" className="btn bp a-btn a-btn-sm" disabled={busy} onClick={() => act(r.id, "approve", `Kept the feedback from ${r.name}; it stays off the site.`)}>
+                      Keep as private feedback<span className="sr-only"> {r.name}</span>
+                    </button>
+                  )}
                   <button type="button" className="btn bs a-btn a-btn-sm" disabled={busy} onClick={() => setEditing({ id: r.id, value: toForm(r) })}>
                     Edit<span className="sr-only"> {r.name}</span>
                   </button>
@@ -207,11 +214,11 @@ export function TestimonialsManager({ rows, link, origin, onChanged }: Props) {
                     <button type="button" className="btn bs a-btn a-btn-sm" disabled={busy} onClick={() => act(r.id, "unpublish", `Hid the testimonial from ${r.name}.`)}>
                       Hide<span className="sr-only"> {r.name}</span>
                     </button>
-                  ) : (
+                  ) : r.publicConsent ? (
                     <button type="button" className="btn bs a-btn a-btn-sm" disabled={busy} onClick={() => act(r.id, "publish", `Published the testimonial from ${r.name}.`)}>
                       Publish<span className="sr-only"> {r.name}</span>
                     </button>
-                  )}
+                  ) : null}
                   <button
                     type="button"
                     className="btn bs a-btn a-btn-sm"
@@ -283,6 +290,15 @@ function Summary({ r }: { r: TestimonialRow }) {
         {r.featured ? <span className={m.chip}>Featured</span> : null}
       </p>
       {byline(r) ? <p className={m.meta}>{byline(r)}</p> : null}
+      {r.client ? (
+        <p className={m.meta}>
+          {r.rating ? `${r.rating} of 5 · ` : ""}From client{" "}
+          <a href={`/admin/clients/${r.client.id}`}>
+            {r.client.company || r.client.name}
+          </a>
+          {r.publicConsent ? "" : " · Private feedback"}
+        </p>
+      ) : null}
       <p className={m.quote}>{r.quote}</p>
     </>
   );

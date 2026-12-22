@@ -64,6 +64,8 @@ function actionSet(row: typeof testimonials.$inferSelect, action: TestimonialAct
       return { featured: action === "feature" };
     case "publish":
     case "approve":
+      // Private feedback (the client didn't allow it on the site) is accepted but stays hidden.
+      if (!row.publicConsent) return action === "approve" ? { pending: false, status: "draft" as const } : null;
       return { status: "published" as const, pending: false, publishedAt: row.publishedAt ?? new Date() };
     case "unpublish":
     case "restore":
@@ -81,7 +83,9 @@ export async function setTestimonial(id: string, action: TestimonialAction): Pro
   if (!TESTIMONIAL_ACTIONS.includes(action)) return;
   const [row] = await ctx.db.select().from(testimonials).where(eq(testimonials.id, id)).limit(1);
   if (!row) return;
-  await ctx.db.update(testimonials).set({ ...actionSet(row, action), updatedBy: ctx.actorId }).where(eq(testimonials.id, id));
+  const set = actionSet(row, action);
+  if (!set) return;
+  await ctx.db.update(testimonials).set({ ...set, updatedBy: ctx.actorId }).where(eq(testimonials.id, id));
   await auditAdmin(ctx, `testimonial.${action}`, "testimonial", id);
   revalidateContent(CONTENT_TAGS.showcase);
 }

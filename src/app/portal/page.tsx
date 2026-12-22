@@ -1,9 +1,13 @@
+import Link from "next/link";
 import { requireRole } from "@/lib/auth/guard";
 import { getDb } from "@/lib/db";
 import { fmtDay } from "@/lib/format";
 import { formatMoney } from "@/modules/payments/money";
 import { isOpen, STATUS_LABELS } from "@/modules/payments/status";
+import { env } from "@/env";
+import { siteUrl } from "@/lib/site-url";
 import { portalView } from "@/modules/portal/invites";
+import { clientReviewStatus } from "@/modules/reviews/requests";
 
 const card = "flex flex-col gap-4 rounded-r3 border border-line bg-surface p-8 max-[560px]:p-5";
 
@@ -12,6 +16,10 @@ export default async function Page() {
   const session = await requireRole("client", "/portal");
   const view = await portalView(getDb(), session.user.id);
   const names = view.clients.map((c) => c.company || c.name);
+  // The review card is for their first client (a person linked to several is rare).
+  const reviewFor = view.clients[0] ?? null;
+  const review = reviewFor ? await clientReviewStatus(getDb(), reviewFor.id, { secret: env().authSecret, base: siteUrl() }) : null;
+  const reviewSent = Boolean(review?.review && !review.open);
 
   return (
     <div className="flex flex-col gap-6">
@@ -94,6 +102,29 @@ export default async function Page() {
           <p className="text-ink2">No invoices yet.</p>
         )}
       </section>
+
+      {reviewFor ? (
+        <section className={card} aria-labelledby="portal-review">
+          <h2 id="portal-review" className="h3">
+            {reviewSent ? "Thanks, received" : "Leave a review"}
+          </h2>
+          {reviewSent ? (
+            <p className="text-ink2">
+              We have your review from {review!.review!.submittedAt.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dhaka" })}. Nothing goes on the site
+              before we approve it.
+            </p>
+          ) : (
+            <>
+              <p className="text-ink2">How was it to work with us? Rate us and write a few sentences. You choose whether we may show it on our website.</p>
+              <div>
+                <Link href="/portal/review" className="btn bp">
+                  Leave a review
+                </Link>
+              </div>
+            </>
+          )}
+        </section>
+      ) : null}
 
       <section className={card} aria-labelledby="portal-projects">
         <h2 id="portal-projects" className="h3">
