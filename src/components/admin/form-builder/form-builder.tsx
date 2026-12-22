@@ -407,8 +407,8 @@ export function FormBuilder({
         </div>
 
         {onSaveTemplate && naming !== null ? (
-          <div className="fb-tpl" role="group" aria-labelledby={`${id}-tpl-l`}>
-            <label id={`${id}-tpl-l`} htmlFor={`${id}-tpl`} className="fb-tools-l">
+          <div className="fb-tpl" role="group" aria-label="Save as a template">
+            <label htmlFor={`${id}-tpl`} className="fb-tools-l">
               Template name
             </label>
             <input

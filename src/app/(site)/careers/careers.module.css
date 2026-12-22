@@ -492,15 +492,17 @@ textarea.input {
   gap: 8px 10px;
 }
 
+/* Wide: amount, currency and how often on one line. Narrow: the amount, then both pickers side by side. */
 .amount {
-  flex: 1 1 140px;
+  flex: 3 1 180px;
   width: auto;
   min-width: 0;
 }
 
 .moneySel {
-  flex: 0 1 150px;
+  flex: 1 1 110px;
   width: auto;
+  min-width: 0;
 }
 
 .affix {

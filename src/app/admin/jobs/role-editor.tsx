@@ -164,7 +164,8 @@ export function RoleEditor({
       {created ? (
         <div className="a-banner re-created" data-tone="ok" role="status">
           <span>
-            Role created as a draft, with {form.fields.length} question{form.fields.length === 1 ? "" : "s"} on its application form.
+            Role created {v.status === "published" ? "and open for applications" : "as a draft"}, with {form.fields.length} question
+            {form.fields.length === 1 ? "" : "s"} on its application form.
           </span>
           <button type="button" className="btn bs a-btn a-btn-sm" onClick={() => choose("form", true)}>
             Edit the form

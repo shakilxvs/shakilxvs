@@ -105,7 +105,7 @@ test("a new role starts as a draft with the Standard form", async ({ page }) => 
   await page.getByLabel("Intro").fill("Cut short videos for our clients' social channels.");
   await page.getByRole("button", { name: "Save draft" }).click();
   await expect(page).toHaveURL(/\/admin\/jobs\/[0-9a-f-]{36}\?created=1$/);
-  await expect(page.getByText("Role created as a draft, with the Standard application form.")).toBeVisible();
+  await expect(page.getByText(/^Role created as a draft, with \d+ questions on its application form\.$/)).toBeVisible();
   await page.getByRole("button", { name: "Edit the form" }).click();
   await expect(page.getByRole("tab", { name: /^Application form/ })).toHaveAttribute("aria-selected", "true");
   await expect(page.locator(".fb-card").filter({ hasText: "Phone number" })).toBeVisible();
