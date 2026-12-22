@@ -1,7 +1,7 @@
 import "server-only";
-import { and, asc, count, eq, isNotNull } from "drizzle-orm";
+import { and, asc, count, desc, eq, isNotNull } from "drizzle-orm";
 import type { Db } from "@/lib/db";
-import { people, type PEOPLE_STATUSES } from "@/lib/db/schema";
+import { applications, invites, people, type PEOPLE_STATUSES } from "@/lib/db/schema";
 
 export type PersonStatus = (typeof PEOPLE_STATUSES)[number];
 
@@ -19,6 +19,18 @@ export async function adminListPeople(db: Db, status?: PersonStatus) {
 export async function adminGetPerson(db: Db, id: string) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const [row] = await db.select().from(people).where(eq(people.id, id)).limit(1);
+  return row ?? null;
+}
+
+/** The application a person was hired from (application → hire → member), newest first. */
+export async function adminPersonHire(db: Db, personId: string) {
+  const [row] = await db
+    .select({ id: applications.id, ref: applications.ref, jobTitle: applications.jobTitle, invitedAt: invites.createdAt })
+    .from(invites)
+    .innerJoin(applications, eq(applications.id, invites.applicationId))
+    .where(eq(invites.personId, personId))
+    .orderBy(desc(invites.createdAt))
+    .limit(1);
   return row ?? null;
 }
 

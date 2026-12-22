@@ -227,7 +227,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                     {openInvite ? (
                       <div className="a-stack" style={{ gap: 8 }}>
                         <p className="a-hint" style={{ margin: 0 }}>
-                          Invite sent {fmtDate(openInvite.createdAt, true)} to {openInvite.email}. Expires {fmtDate(openInvite.expiresAt, true)}.
+                          Invite sent {fmtDate(openInvite.createdAt, true)} to {openInvite.email}. Expires {fmtDate(openInvite.expiresAt, true)}.{" "}
+                          {openInvite.personId ? <Link href={`/admin/people/${openInvite.personId}`}>Their team record</Link> : null}
                         </p>
                         <RevokeInviteForm inviteId={openInvite.id} />
                       </div>

@@ -85,8 +85,9 @@ Light and dark: visitors choose **System, Light or Dark** with the switch on the
 
 How someone joins the team:
 1. They apply through Careers.
-2. In **Applications**, move them to **hired**. Then press **Send team invite**.
-3. The invite link works once and lasts 72 hours. They pick their own password.
+2. In **Applications**, move them to **Hired**. Then press **Send team invite**. The email congratulates them on the role and names their application.
+3. The invite link works once and lasts 72 hours. They pick their own password. Sending it again (or **Resend invite** on Team) reuses the same team profile, so nobody is listed twice.
+4. The application links to their team record, and the team record says which application they were hired from.
 
 ---
 

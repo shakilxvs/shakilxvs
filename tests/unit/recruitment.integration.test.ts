@@ -12,6 +12,8 @@ const state = vi.hoisted(() => {
   process.env.ADMIN_EMAILS = "owner@example.com";
   return {
     session: null as null | { user: { id: string; email: string; name: string; twoFactorEnabled: boolean }; session: { createdAt: Date } },
+    /** Every email asked for, passed on to the real sender (which skips it: Resend is off here). */
+    emails: [] as { template: string; to: string; props: Record<string, unknown> }[],
   };
 });
 
@@ -38,11 +40,22 @@ vi.mock("next/cache", () => ({
   unstable_cache: (fn: () => unknown) => fn,
 }));
 vi.mock("@/lib/auth", () => ({ getAuth: () => ({ api: { getSession: async () => state.session } }) }));
+vi.mock("@/modules/email", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@/modules/email")>();
+  return {
+    ...real,
+    sendEmail: (input: Parameters<typeof real.sendEmail>[0]) => {
+      state.emails.push(input as never);
+      return real.sendEmail(input);
+    },
+  };
+});
 
 const { setDb } = await import("@/lib/db");
 const { moveApplication, addApplicationNote, rateApplication } = await import("@/modules/recruitment/applications-actions");
 const { storeApplication } = await import("@/modules/recruitment/applications");
-const { sendTeamInvite, cancelTeamInvite, approveProfile } = await import("@/modules/people/team-actions");
+const { sendTeamInvite, cancelTeamInvite, approveProfile, resendMemberInvite } = await import("@/modules/people/team-actions");
+const { adminPersonHire } = await import("@/modules/people/admin");
 const { saveMyProfile } = await import("@/modules/people/hub-actions");
 const { savePerson } = await import("@/modules/people/admin-actions");
 const { acceptInvite, claimInvite, createInvite, InviteError } = await import("@/modules/people/invites");
@@ -176,6 +189,26 @@ describe("hire → invite → profile → approval", () => {
     const fresh = tokenFrom(res.status === "ok" ? res.message : "");
     await expect(acceptInvite({ auth, db, token, name: "Rafi", password: PASSWORD })).rejects.toMatchObject({ code: "invalid" });
     token = fresh;
+  });
+
+  it("a hire invite congratulates them, keeps one person, and links application and member", async () => {
+    const [app] = await db.select().from(applications).where(eq(applications.id, appId));
+    const invitesSent = state.emails.filter((e) => e.template === "team-invite");
+    expect(invitesSent.length).toBeGreaterThanOrEqual(2);
+    for (const e of invitesSent) expect(e.props).toMatchObject({ role: "QA engineer", hired: { ref: app.ref } });
+    // Two invites for the same hire, one person.
+    const rows = await db.select().from(invites).where(eq(invites.applicationId, appId));
+    expect(rows.length).toBeGreaterThanOrEqual(2);
+    expect(new Set(rows.map((r) => r.personId)).size).toBe(1);
+    // Member → application.
+    expect(await adminPersonHire(db, rows[0].personId!)).toMatchObject({ id: appId, ref: app.ref, jobTitle: "Test Engineer" });
+    // A resend from the Team page still reads as a hire.
+    asOwner();
+    state.emails.length = 0;
+    const again = await resendMemberInvite(IDLE, form({ id: rows[0].personId! }));
+    expect(again.status).toBe("ok");
+    expect(state.emails.find((e) => e.template === "team-invite")?.props).toMatchObject({ hired: { ref: app.ref } });
+    token = tokenFrom(again.status === "ok" ? again.message : "");
   });
 
   it("refuses an expired invite", async () => {

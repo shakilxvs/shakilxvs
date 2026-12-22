@@ -401,3 +401,22 @@ describe("Resend webhook", () => {
     expect(nextStatus("queued", "sent")).toBe("sent");
   });
 });
+
+describe("team invite after a hire", () => {
+  const base = { name: "Rafi", inviterName: "Shakil Ahmed", role: "QA engineer", url: "https://shakilxvs.com/join?token=t", expiresInDays: 3 };
+
+  it("congratulates a hired applicant and names their application", async () => {
+    const mail = await renderTemplate("team-invite", { ...base, hired: { ref: "AP-1A2B3C4D" } });
+    expect(mail.subject).toBe("Congratulations: you're joining shakilxvs as QA engineer");
+    expect(mail.text).toContain("Congratulations, Rafi!");
+    expect(mail.text).toContain("You got the QA engineer role.");
+    expect(mail.text).toContain("AP-1A2B3C4D");
+    expect(mail.text).toContain("https://shakilxvs.com/join?token=t");
+  });
+
+  it("keeps the plain invite for a direct invite", async () => {
+    const mail = await renderTemplate("team-invite", base);
+    expect(mail.subject).toBe("Shakil Ahmed invited you to join shakilxvs");
+    expect(mail.text).not.toContain("Congratulations");
+  });
+});
