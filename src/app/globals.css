@@ -183,6 +183,14 @@
   html {
     -webkit-text-size-adjust: 100%;
   }
+  /* In-page links land below the floating header. */
+  html:has([data-site-header]) {
+    scroll-padding-top: 100px;
+  }
+  /* The full-screen site menu is open: the page behind does not scroll. */
+  html[data-menu] {
+    overflow: hidden;
+  }
   body {
     margin: 0;
     background: var(--bg);
@@ -1104,6 +1112,7 @@
   .hs[data-mode="scroll"] .hs-pin {
     position: sticky;
     top: var(--hs-top, 12svh);
+    max-height: var(--hs-max, none);
   }
   .hs-run {
     height: calc((var(--n) - 1) * 72svh);
@@ -1125,16 +1134,17 @@
   }
   .hs-ind {
     position: absolute;
-    top: 5px;
+    top: 0;
     left: 0;
-    bottom: 5px;
     width: 0;
-    border-radius: 999px;
+    height: 0;
+    border-radius: var(--r1);
     background: var(--bg2);
     box-shadow: var(--sh1);
     transition:
       transform var(--d2) var(--ease),
-      width var(--d2) var(--ease);
+      width var(--d2) var(--ease),
+      height var(--d2) var(--ease);
   }
   .hs-stack {
     display: grid;
@@ -1576,6 +1586,12 @@
   .sg {
     white-space: nowrap;
     padding: 0 14px;
+  }
+  /* The showcase tabs wrap instead of scrolling, so every tab stays in sight. */
+  .hs-seg {
+    flex-wrap: wrap;
+    justify-content: center;
+    overflow: visible;
   }
 }
 
