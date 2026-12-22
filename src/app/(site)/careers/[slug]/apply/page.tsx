@@ -7,7 +7,7 @@ import { KeepHyphens } from "@/components/ui/keep-hyphens";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { SITE } from "@/lib/site";
 import { mediaConfig } from "@/modules/media/config";
-import { getJob, getRolePage, listJobSlugs } from "@/modules/recruitment";
+import { getJob, getRolePage } from "@/modules/recruitment";
 import { submitApplication } from "@/modules/recruitment/apply-actions";
 import { getApplyTarget } from "@/modules/recruitment/forms";
 import { getStrings } from "@/modules/site/site-queries";
@@ -16,14 +16,12 @@ import s from "../job.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
 
-// New slugs published from the CMS render on first request (unknown ones 404).
-export const dynamicParams = true;
-// The hourly pass sends visitors back to the role page once its deadline day ends.
-export const revalidate = 3600;
-
-export async function generateStaticParams() {
-  return (await listJobSlugs()).map((slug) => ({ slug }));
-}
+// Rendered on every request, never from the page cache. This page's job is to check the role's
+// status now: an open role shows the form; paused, under review, filled, closed or past its
+// deadline sends the visitor to the role page. A cached copy outlives a status change. On-demand
+// revalidation serves the stale copy once, and the role page prefetches this route while the role
+// is still open, so an old /apply link could show the form for a paused role, or a cached 404.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -44,9 +42,11 @@ export default async function ApplyPage({ params }: Props) {
   const { slug } = await params;
   const [page, target, strings] = await Promise.all([getRolePage(slug), getApplyTarget(slug), getStrings()]);
   if (!page) notFound();
-  // Paused, under review, filled, closed or past its deadline: the role page says so.
-  if (page.notice) redirect(`/careers/${page.job.slug}`);
-  if (!target) notFound();
+  // Paused, under review, filled, closed or past its deadline: the role page says so. The same
+  // goes when the role has a page but no apply target (only an open role has one). The two reads
+  // run in parallel, so a status change landing between them can disagree for one request. The
+  // role page is the right place then, not a 404.
+  if (page.notice || !target) redirect(`/careers/${page.job.slug}`);
   const { job } = page;
   const tx = (key: string, vars?: Record<string, string | number>) => t(strings, key, vars);
 
