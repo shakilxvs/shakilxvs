@@ -1,0 +1,83 @@
+/*
+ * One row of filter chips. When the row is wider than its box it scrolls sideways (no wrapping
+ * into a second line) and fades at the edge that has more, so it is clear there is more.
+ * On phones the row runs to the screen edges.
+ */
+.scroller {
+  position: relative;
+  --fl: 0px;
+  --fr: 0px;
+  margin: -6px;
+  padding: 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent);
+}
+.scroller::-webkit-scrollbar {
+  display: none;
+}
+.scroller[data-more-l] {
+  --fl: 40px;
+}
+.scroller[data-more-r] {
+  --fr: 40px;
+}
+.row {
+  display: flex;
+  gap: 8px;
+  width: max-content;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r1);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink2);
+  font: 600 15px/1 var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--d2),
+    color var(--d2),
+    box-shadow var(--d2);
+}
+.chip:hover {
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 32%, transparent);
+}
+.chip:focus-visible {
+  outline-offset: 2px;
+}
+.chip[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+  box-shadow: none;
+}
+.count {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink3);
+}
+.chip[aria-pressed="true"] .count {
+  color: color-mix(in oklab, var(--bg) 72%, var(--ink));
+}
+@media (max-width: 760px) {
+  .scroller {
+    margin-inline: -20px;
+    padding-inline: 20px;
+    scroll-padding-inline: 20px;
+  }
+  .scroller[data-more-l] {
+    --fl: 28px;
+  }
+  .scroller[data-more-r] {
+    --fr: 28px;
+  }
+}

@@ -42,10 +42,15 @@ export function HeroTabs({ tabs }: { tabs: HeroTab[] }) {
     const fit = () => {
       const el = tile.current;
       if (!el || n < 2) return setMode("tabs");
-      const h = el.offsetHeight;
-      const vh = window.innerHeight;
-      el.style.setProperty("--hs-top", `${Math.max(12, Math.round((vh - h) / 2))}px`);
-      setMode(rm.matches || h > vh - 24 ? "tabs" : "scroll");
+      // Pin the tile in the space under the sticky header. A tile taller than that space is cut
+      // at the bottom (the frames already run past the tile's edge); too little space: plain tabs.
+      const natural = el.scrollHeight;
+      const hh = document.querySelector<HTMLElement>("[data-site-header]")?.offsetHeight ?? 0;
+      const room = window.innerHeight - hh;
+      const h = Math.min(natural, room - 24);
+      el.style.setProperty("--hs-max", `${h}px`);
+      el.style.setProperty("--hs-top", `${hh + Math.max(12, Math.round((room - h) / 2))}px`);
+      setMode(rm.matches || h < 460 ? "tabs" : "scroll");
     };
     fit();
     const ro = new ResizeObserver(fit);
@@ -110,8 +115,10 @@ export function HeroTabs({ tabs }: { tabs: HeroTab[] }) {
     const s = seg.current;
     const i = ind.current;
     if (!btn || !s || !i) return;
+    // The row wraps on phones, so the pill follows the tab on both axes.
     i.style.width = `${btn.offsetWidth}px`;
-    i.style.transform = `translateX(${btn.offsetLeft}px)`;
+    i.style.height = `${btn.offsetHeight}px`;
+    i.style.transform = `translate(${btn.offsetLeft}px, ${btn.offsetTop}px)`;
     if (s.scrollWidth > s.clientWidth) {
       const left = btn.offsetLeft - (s.clientWidth - btn.offsetWidth) / 2;
       s.scrollTo({ left, behavior: mode === "scroll" ? "smooth" : "auto" });
