@@ -39,6 +39,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: SECURITY_HEADERS },
       ...(indexable || !process.env.VERCEL_ENV ? [] : [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }]),
+      // Private payment-methods page: shared by link only, never indexed or archived.
+      { source: "/payment", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }] },
       // Theme font files are content-hashed, like next/font's own.
       { source: "/fonts/theme/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       {
