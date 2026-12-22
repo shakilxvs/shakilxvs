@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { keepDash } from "@/components/cards/post-card";
 import { CldImage } from "@/components/ui/cld-image";
 import { FilterBar } from "@/components/ui/filter-bar";
 import { ArrowCircle } from "@/components/ui/icons";
@@ -22,7 +23,7 @@ const Hero: SectionComponent<InsightsHeroProps> = async ({ props: p, ctx }) => {
               <span className={`tag ${styles.onSurface}`}>{p.latestLabel}</span>
               <span className={`tag ${styles.onSurface}`}>{practiceName(latest.practice)}</span>
             </span>
-            <span className={`h2 ${styles.ftTitle}`}>{latest.title}</span>
+            <span className={`h2 ${styles.ftTitle}`}>{keepDash(latest.title)}</span>
             <span className={styles.ftMeta}>
               <ArrowCircle />
               <span>

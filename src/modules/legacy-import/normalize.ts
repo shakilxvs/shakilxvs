@@ -15,9 +15,17 @@ export const LEGACY_CLOUDS = ["dot2ulzin"];
 /** Keys that are never imported anywhere (credentials). Matched case-insensitively on any level. */
 const SECRET_KEY = /^(password|passwordplain|passwordhash|pass|pwd|secret|token|resettoken|apikey|privatekey)$/i;
 
-/** Deep copy with secret keys removed and legacy Cloudinary URLs pointed at `cloud`. */
+/**
+ * The brand is always lowercase: "ShakilXVS", "Shakilxvs" or "SHAKILXVS" -> "shakilxvs".
+ * A match inside a URL path (next to a "/") is left alone: Cloudinary paths are case-sensitive.
+ */
+export function fixBrandCase(s: string): string {
+  return s.replace(/(?<![/\w])shakilxvs(?![/\w])/gi, (m) => m.toLowerCase());
+}
+
+/** Deep copy with secret keys removed, legacy Cloudinary URLs pointed at `cloud` and the brand in lowercase. */
 export function cleanValue(v: unknown, cloud: string): unknown {
-  if (typeof v === "string") return rewriteCloud(v, cloud);
+  if (typeof v === "string") return fixBrandCase(rewriteCloud(v, cloud));
   if (Array.isArray(v)) return v.map((x) => cleanValue(x, cloud));
   if (v && typeof v === "object") {
     const out: Record<string, unknown> = {};

@@ -2,13 +2,17 @@ import { TECH_ICON_FILES } from "@/modules/tech/icon-files";
 import { resolveStack, type Tech } from "@/modules/tech/registry";
 import x from "./stack-strip.module.css";
 
-/** A technology's logo (Simple Icons, CC0), drawn in currentColor. Nothing when it has none. */
+/**
+ * A technology's logo (Simple Icons, CC0), or its plain in-house `glyph`, drawn in currentColor.
+ * Nothing when it has neither.
+ */
 export function TechLogo({ tech, size = 18, className }: { tech: Tech | undefined; size?: number; className?: string }) {
   const file = tech?.icon ? TECH_ICON_FILES[tech.icon] : undefined;
-  if (!file) return null;
+  const glyph = file ? undefined : tech?.glyph;
+  if (!file && !glyph) return null;
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} className={className} aria-hidden="true" focusable="false">
-      <use href={`${file}#i`} fill="currentColor" />
+      {file ? <use href={`${file}#i`} fill="currentColor" /> : <path d={glyph} fill="currentColor" fillRule="evenodd" />}
     </svg>
   );
 }

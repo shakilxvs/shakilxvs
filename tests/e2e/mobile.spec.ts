@@ -29,8 +29,8 @@ async function expectCardFillsFrame(page: Page) {
   expect(Math.abs(box.img.width - box.frame.width)).toBeLessThanOrEqual(1);
   expect(Math.abs(box.img.top - box.bar.bottom)).toBeLessThanOrEqual(1);
   expect(Math.abs(box.img.bottom - box.frame.bottom)).toBeLessThanOrEqual(1);
-  // 4:3 screenshot, not squashed or stretched.
-  expect(box.img.width / box.img.height).toBeCloseTo(4 / 3, 1);
+  // 3:2 cover, not squashed or stretched.
+  expect(box.img.width / box.img.height).toBeCloseTo(3 / 2, 1);
 }
 
 for (const width of WIDTHS) {
@@ -43,8 +43,9 @@ for (const width of WIDTHS) {
       const row = page.locator("ul.sw").first();
       await expect(row).toHaveCSS("scroll-snap-type", /x mandatory/);
       await expect(row.locator("> li").first()).toHaveCSS("scroll-snap-align", "start");
-      // A project with a live site shows its host in the address bar (concept projects have none).
-      const hosts = await page.locator(".wk .bar .url").allTextContents();
+      // A project with a live site shows its host in the address bar. Concept projects have none:
+      // their bar keeps a blank, hidden pill so every card's bar is the same height.
+      const hosts = (await page.locator(".wk .bar .url").allTextContents()).filter((h) => h.trim());
       for (const h of hosts) expect(h).toMatch(/^[a-z0-9.-]+\.[a-z]{2,}$/);
       await noSidewaysScroll(page);
     });

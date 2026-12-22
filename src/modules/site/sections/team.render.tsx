@@ -77,7 +77,7 @@ const Directory: SectionComponent<TeamDirectoryProps> = async ({ props: p, ctx }
                     alt={founder.photo.alt}
                     width={680}
                     height={850}
-                    sizes="(max-width: 760px) 200px, (max-width: 1000px) 280px, 340px"
+                    sizes="(max-width: 760px) 200px, (max-width: 1000px) 260px, 340px"
                     className={s.portrait}
                   />
                 ) : (

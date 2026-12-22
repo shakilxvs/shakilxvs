@@ -43,7 +43,7 @@ describe("section schemas", () => {
   });
 
   it("has a seed for every public page and none for unknown slugs", () => {
-    for (const slug of ["home", "services", "work", "about", "team", "careers", "insights", "log", "contact", "privacy", "terms", "shop"]) {
+    for (const slug of ["home", "services", "work", "about", "team", "careers", "insights", "log", "contact", "privacy", "terms", "shop", "identity"]) {
       expect(seedPage(slug), slug).not.toBeNull();
     }
     expect(seedPage("nope")).toBeNull();

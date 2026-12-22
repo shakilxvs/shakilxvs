@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { WorkCard } from "@/components/cards/work-card";
+import { WorkCard, perRowOf, workGridClass } from "@/components/cards/work-card";
 import { ProcessSteps, type ProcessDrawing } from "@/components/tech/process-steps";
 import { StackStrip } from "@/components/tech/stack-strip";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -100,6 +100,8 @@ export default async function PracticePage({ params }: Props) {
   const lines = titleLines(practice.name);
   // Entries cached before the practice FAQ field existed have none.
   const faqs = [...(practice.faqs ?? []), ...extras.faqs];
+  // Related work: up to one row of cards; a shorter list fills its row (see workGridClass).
+  const shown = related.slice(0, 3);
 
   return (
     <>
@@ -169,11 +171,9 @@ export default async function PracticePage({ params }: Props) {
             {practice.includes.map((item, i) => (
               <li key={item.title} className={`${s.buildCard} rv`}>
                 <span className={s.buildIcon}>{BUILD_ICONS[i % BUILD_ICONS.length]}</span>
-                <div>
-                  <h3 className="h3" style={{ fontSize: 24, marginBottom: 8 }}>
-                    {item.title}
-                  </h3>
-                  <span style={{ color: "var(--ink2)" }}>{item.text}</span>
+                <div className={s.buildBody}>
+                  <h3 className={`h3 ${s.buildTitle}`}>{item.title}</h3>
+                  <span className={s.buildText}>{item.text}</span>
                 </div>
               </li>
             ))}
@@ -224,10 +224,10 @@ export default async function PracticePage({ params }: Props) {
               lead={t["service.related_lead"]}
               action={{ href: `/work?practice=${practice.slug}`, label: t["service.related_all"] }}
             />
-            <ul className="wg sw">
-              {related.slice(0, 3).map((p) => (
+            <ul className={`wg sw ${workGridClass(shown.length)}`}>
+              {shown.map((p) => (
                 <li key={p.slug}>
-                  <WorkCard project={p} />
+                  <WorkCard project={p} perRow={perRowOf(shown.length)} />
                 </li>
               ))}
             </ul>

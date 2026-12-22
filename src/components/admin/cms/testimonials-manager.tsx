@@ -132,7 +132,7 @@ export function TestimonialsManager({ rows, link, origin, onChanged }: Props) {
           <>
             <p className={m.p}>Send this link to a client. What they write waits here for you to approve; nothing goes on the site before that.</p>
             <div className={m.linkRow}>
-              <input className="input" readOnly value={url} aria-label="Request link" data-testid="request-link" onFocus={(e) => e.currentTarget.select()} />
+              <input className={`input ${m.linkInput}`} readOnly value={url} aria-label="Request link" data-testid="request-link" onFocus={(e) => e.currentTarget.select()} />
               <button
                 type="button"
                 className="btn bs a-btn a-btn-sm"

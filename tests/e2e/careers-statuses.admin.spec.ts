@@ -45,6 +45,10 @@ test("the owner opens a role, then pauses, fills and closes it; the public page 
   await eventually(visitor, `/careers/${ROLE.slug}`, async () => {
     await expect(visitor.getByRole("link", { name: "Apply for this role" })).toBeVisible({ timeout: 1000 });
   });
+  // While the role is open its apply page shows the form. This visit also stands in for the role
+  // page's prefetch of the Apply link: the status changes below must not leave a stale copy behind.
+  await visitor.goto(`/careers/${ROLE.slug}/apply`);
+  await expect(visitor.getByRole("form", { name: `Apply for ${ROLE.title}` })).toBeVisible();
 
   await setStatus(page, "Paused");
   await eventually(visitor, `/careers/${ROLE.slug}`, async () => {

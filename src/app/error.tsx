@@ -1,10 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect } from "react";
 import { SYSTEM_COPY } from "@/lib/copy/system";
 
 const C = SYSTEM_COPY.error;
+
+/* eslint-disable @next/next/no-html-link-for-pages -- plain links on purpose: a full load is the surer way
+   out of an error, and next/link made this boundary a second copy of the router link in a chunk every page
+   loads (global-error.tsx too). */
 
 /** 500 for any route below the root layout. Keeps the page calm and offers a retry. */
 export default function ErrorPage({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
@@ -28,12 +31,12 @@ export default function ErrorPage({ error, retry }: { error: Error & { digest?: 
             <button type="button" className="btn bp" onClick={() => retry()}>
               {C.retry}
             </button>
-            <Link href="/" className="btn bs">
+            <a href="/" className="btn bs">
               {C.home}
-            </Link>
-            <Link href="/contact" className="btn bs">
+            </a>
+            <a href="/contact" className="btn bs">
               {C.contact}
-            </Link>
+            </a>
           </div>
         </div>
       </section>

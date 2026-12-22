@@ -29,11 +29,14 @@
   margin: 0;
   padding: 0;
 }
+/* Icon, title and line sit on rows shared across the row of cards (subgrid), so a two-line title
+   neighbours one-line ones at the same top and every line starts level. */
 .model {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  min-height: 230px;
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 14px;
+  align-content: start;
   padding: 28px;
   background: var(--surface);
   border-radius: var(--r2);
@@ -48,7 +51,7 @@
   justify-content: center;
   background: var(--accent-soft);
   color: var(--accent);
-  margin-bottom: auto;
+  margin-bottom: 26px;
 }
 
 /* Detail: what we build. */
@@ -64,7 +67,6 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  min-height: 240px;
   padding: 28px;
   border-radius: var(--r2);
   background: var(--surface);
@@ -80,7 +82,33 @@
   justify-content: center;
   background: var(--accent-soft);
   color: var(--accent);
-  margin-bottom: auto;
+}
+.buildTitle {
+  font-size: 24px;
+  margin-bottom: 8px;
+}
+.buildText {
+  color: var(--ink2);
+}
+/* Side by side: icon, title and line on rows shared across the row of cards (subgrid), so every
+   title starts at the same height whether it runs to one line or two. */
+@media (min-width: 761px) {
+  .buildCard {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 8px;
+    align-content: start;
+  }
+  .buildBody {
+    display: contents;
+  }
+  .buildIcon {
+    margin-bottom: 30px;
+  }
+  .buildTitle {
+    margin-bottom: 0;
+  }
 }
 /* Detail hero: lead and the practice's tools; the sample screen on a dotted plate. */
 .heroCopy {
@@ -99,6 +127,66 @@
   font-size: 15px;
   font-weight: 600;
   color: var(--ink2);
+}
+
+/* Detail hero previews drawn here (_mocks.tsx): each composes to fit a phone instead of squeezing
+   the desktop layout. */
+.mockMain {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+  padding: 22px 24px;
+}
+.mockHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+/* Title and its note stay whole; when the row is tight the note drops under the title. */
+.mockTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  min-width: 0;
+}
+.mockTitle > * {
+  white-space: nowrap;
+}
+.mockKpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+/* Label and figure rows are shared by the three cards, so a label that wraps keeps the figures level. */
+.mockKpis > * {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  align-items: end;
+}
+.growth {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+}
+.growthSide {
+  min-width: 0;
+  padding: 22px 24px;
+  border-left: 1px solid var(--line);
+}
+.chRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 60px 44px 64px;
+  gap: 10px;
+  align-items: center;
+}
+.chName {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Detail: two-column bands (deliverables, FAQ). */
@@ -193,11 +281,35 @@
 }
 
 @media (max-width: 1000px) {
+  /* The report runs in one column: summary on top, channels underneath. */
+  .growth {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .growthSide {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}
+@media (max-width: 560px) {
+  .mockMain,
+  .growthSide {
+    padding: 18px 16px;
+  }
+  .mockKpis {
+    gap: 8px;
+  }
+  /* Phones: the channel table drops its visits column. */
+  .chRow {
+    grid-template-columns: minmax(0, 1fr) 44px 64px;
+  }
+  .chWide {
+    display: none;
+  }
+}
+@media (max-width: 1000px) {
   .models {
     grid-template-columns: 1fr;
-  }
-  .model {
-    min-height: 0;
   }
   .modelIcon {
     margin-bottom: 12px;
@@ -229,7 +341,6 @@
     gap: 12px;
   }
   .buildCard {
-    min-height: 0;
     flex-direction: row;
     align-items: center;
     gap: 16px;

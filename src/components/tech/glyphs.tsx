@@ -140,7 +140,7 @@ export function MissingPlateDrawing({ className }: { className?: string }) {
   const stop = `<circle cx="${f(x2)}" cy="124" r="5" class="${s.signal} ${s.stHair}"/>`;
   return (
     <svg
-      viewBox="40 0 240 300"
+      viewBox="40 0 240 320"
       className={className}
       aria-hidden="true"
       focusable="false"
@@ -165,7 +165,7 @@ export function stalledSvg(className: string): string {
   const [tx, ty] = proj(160, 176, -22, -18);
   const pipe = `<line x1="${f(tx)}" y1="${f(ty)}" x2="${f(tx)}" y2="${f(62 + H)}" class="${s.pipe}"/>`;
   const stop = `<circle cx="${f(tx)}" cy="${f((ty + 62 + H) / 2)}" r="6" class="${s.signal} ${s.stHair}"/>`;
-  return `<svg viewBox="40 0 240 300" class="${className}" aria-hidden="true" focusable="false">${page}${pipe}${base}${stop}</svg>`;
+  return `<svg viewBox="40 0 240 320" class="${className}" aria-hidden="true" focusable="false">${page}${pipe}${base}${stop}</svg>`;
 }
 
 /** The closed shop: parcels on a plate, one dashed slot still empty. Decorative. */

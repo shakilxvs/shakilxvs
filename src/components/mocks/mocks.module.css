@@ -1,0 +1,224 @@
+/* Product UI previews (mocks.tsx). Shared pieces (.m1, .mb, .kp, .row, .pill …) live in globals.css;
+   these rules let each preview compose cleanly at every width instead of squeezing the desktop layout. */
+
+/* ---------- Ops console ---------- */
+.opsMain {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+  padding: 22px 24px;
+}
+.opsHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+/* "Today" and the site name stay whole: when the row is tight the site name drops under "Today". */
+.opsTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  min-width: 0;
+}
+.opsTitle > * {
+  white-space: nowrap;
+}
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.opsBody {
+  flex: 1 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 20px;
+}
+.oid {
+  flex: none;
+  width: 60px;
+}
+/* A long customer name ends in an ellipsis instead of wrapping the row. */
+.who {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chart {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.bars {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  min-height: 110px;
+  padding-top: 12px;
+}
+.bars > span {
+  flex: 1;
+  border-radius: 6px 6px 2px 2px;
+  background: var(--accent);
+}
+/* One column: orders, then the chart, which takes whatever height the frame has left. */
+@media (max-width: 1000px) {
+  .opsBody {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .opsMain {
+    padding: 18px 16px;
+    gap: 16px;
+  }
+  .kpis {
+    gap: 8px;
+  }
+  .oid {
+    width: 52px;
+  }
+}
+
+/* ---------- Storefront and bag ---------- */
+.storeMain {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+  padding: 22px 24px;
+}
+.storeNav {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  white-space: nowrap;
+}
+.brand {
+  margin-right: auto;
+}
+.products {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+/* Product art: a drawing of the garment on a tinted card, cut to a 4:5 product shot. */
+.art {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 5;
+  border-radius: 14px;
+  background: var(--tint);
+  overflow: hidden;
+}
+/* The drawing keeps its own 4:5 shape inside a portrait or square tile. */
+.art svg {
+  height: 86%;
+  width: auto;
+  max-width: 86%;
+  aspect-ratio: 120 / 150;
+}
+.pname {
+  margin-top: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bagArt {
+  flex: none;
+  width: 52px;
+  height: 64px;
+  border-radius: 10px;
+  aspect-ratio: auto;
+}
+/* A narrow store (phones): two products a row, and only the nav links that fit. */
+@container (max-width: 460px) {
+  .products .art {
+    aspect-ratio: 1;
+  }
+  .products {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .products > :nth-child(n + 3) {
+    display: none;
+  }
+  .storeNav {
+    gap: 16px;
+  }
+  .navWide {
+    display: none;
+  }
+}
+@container (max-width: 300px) {
+  .navMid {
+    display: none;
+  }
+}
+.cart {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 22px;
+  border-left: 1px solid var(--line);
+}
+/* Stacked (tablets and phones): the bag sits straight under the products, behind a rule. */
+@media (max-width: 1000px) {
+  .store {
+    gap: 0;
+  }
+  .cart {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}
+@media (max-width: 760px) {
+  .storeMain,
+  .cart {
+    padding: 18px 16px;
+  }
+}
+
+/* AI & automation: the inbox thread, then what the workflow did. */
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 22px 24px;
+  border-right: 1px solid var(--line);
+}
+.flow {
+  min-width: 0;
+  padding: 22px 24px;
+}
+/* Stacked: the steps sit straight under the thread, behind a rule. */
+@media (max-width: 1000px) {
+  .inbox {
+    gap: 0;
+  }
+  .thread {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+}
+/* Phones: the thread, and the workflow's last two steps (where it stands now). */
+@media (max-width: 760px) {
+  .thread,
+  .flow {
+    padding: 18px 16px;
+  }
+  .step:nth-of-type(-n + 3) {
+    display: none;
+  }
+}

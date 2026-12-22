@@ -2,8 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { LogTile } from "@/components/cards/log-tile";
 import { PostCard } from "@/components/cards/post-card";
-import { PracticeCard } from "@/components/cards/practice-card";
-import { WorkCard } from "@/components/cards/work-card";
+import { PracticeCard, practiceItemClass } from "@/components/cards/practice-card";
+import { WorkCard, perRowOf, workGridClass } from "@/components/cards/work-card";
 import { HeroTabs } from "@/components/mocks/hero-tabs";
 import { OpsConsoleMock, ParcelAppMock, StoreBagMock, SupportInboxMock } from "@/components/mocks/mocks";
 import { CldImage } from "@/components/ui/cld-image";
@@ -22,6 +22,7 @@ import type { LinkValue } from "../fields";
 import { frameFor } from "@/lib/image-frame";
 import { HERO_SPEED_FACTOR, type CountedHeadProps, type FounderOverride, type HeadProps, type HomeFounderProps, type HomeHeroProps, type HomeProcessProps } from "./home.defs";
 import type { SectionComponent } from "./types";
+import h from "./home.module.css";
 
 /** A section head's button, or none when its label or link is empty. */
 export const action = (a: LinkValue | undefined) => (a?.label && a.href ? { href: a.href, label: a.label } : undefined);
@@ -69,7 +70,7 @@ const Hero: SectionComponent<HomeHeroProps> = ({ props: p, ctx }) => {
             </div>
           </div>
           {layers.length ? (
-            <div className="hstack">
+            <div className={`hstack ${h.stack}`}>
               <ExplodedStack layers={layers} alt={p.diagramAlt} animate={p.animate} speed={HERO_SPEED_FACTOR[p.speed] ?? 1} />
             </div>
           ) : null}
@@ -83,12 +84,12 @@ const Hero: SectionComponent<HomeHeroProps> = ({ props: p, ctx }) => {
 const Practices: SectionComponent<HeadProps> = async ({ props: p, ctx }) => {
   const practices = await listPractices();
   return (
-    <section className="bgp sec" aria-labelledby={ctx.id("pr-h")} style={{ paddingTop: 0 }}>
+    <section className={`bgp sec ${h.flush}`} aria-labelledby={ctx.id("pr-h")}>
       <div className="w">
         <SectionHead id={ctx.id("pr-h")} title={p.title} lead={p.lead || undefined} action={action(p.action)} />
         <ul className="pg">
           {practices.map((pr, i) => (
-            <li key={pr.slug}>
+            <li key={pr.slug} className={practiceItemClass}>
               <PracticeCard practice={pr} index={i} />
             </li>
           ))}
@@ -104,10 +105,10 @@ const Work: SectionComponent<CountedHeadProps> = async ({ props: p, ctx }) => {
     <section className="sec" aria-labelledby={ctx.id("wk-h")} style={{ background: "var(--bg2)" }}>
       <div className="w">
         <SectionHead id={ctx.id("wk-h")} title={p.title} lead={p.lead || undefined} action={action(p.action)} />
-        <ul className="wg sw" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+        <ul className={`wg sw ${workGridClass(projects.length)}`} style={{ listStyle: "none", margin: 0, padding: 0 }}>
           {projects.map((pr) => (
             <li key={pr.slug}>
-              <WorkCard project={pr} />
+              <WorkCard project={pr} perRow={perRowOf(projects.length)} />
             </li>
           ))}
         </ul>
@@ -119,7 +120,7 @@ const Work: SectionComponent<CountedHeadProps> = async ({ props: p, ctx }) => {
 const Process: SectionComponent<HomeProcessProps> = async ({ props: p, ctx }) => {
   const extras = await getServiceExtras();
   return (
-    <section className="bgp sec" aria-labelledby={ctx.id("hw-h")} style={{ paddingTop: 0 }}>
+    <section className={`bgp sec ${h.flush}`} aria-labelledby={ctx.id("hw-h")}>
       <div className="w">
         <SectionHead id={ctx.id("hw-h")} title={p.title} lead={p.lead || undefined} action={action(p.action)} />
         <ProcessSteps steps={extras.process} drawings={drawingsOf(p.drawings)} />
@@ -217,7 +218,7 @@ const Insights: SectionComponent<CountedHeadProps> = async ({ props: p, ctx }) =
     <section className="sec" aria-labelledby={ctx.id("in-h")} style={{ background: "var(--bg2)" }}>
       <div className="w">
         <SectionHead id={ctx.id("in-h")} title={p.title} lead={p.lead || undefined} action={action(p.action)} />
-        <ul className="ig sw" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+        <ul className={`ig sw ${posts.length === 1 ? h.one : posts.length === 2 ? h.two : ""}`} style={{ listStyle: "none", margin: 0, padding: 0 }}>
           {posts.map((post) => (
             <li key={post.slug}>
               <PostCard post={post} />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import s from "./hero-tabs.module.css";
 
 export type HeroTab = { id: string; label: string; url: string; pastel: number; panel: ReactNode };
 
@@ -109,20 +110,28 @@ export function HeroTabs({ tabs }: { tabs: HeroTab[] }) {
     };
   }, [mode, n]);
 
-  // Slide the pill under the active tab, and keep it in view when the tab row scrolls (phones).
+  // Slide the pill under the active tab, and keep it in view when the tab row scrolls. On phones
+  // the tabs sit in two columns, so the pill follows the tab on both axes; it moves again when the
+  // row's layout changes (a resize across the phone breakpoint).
   useIsoLayoutEffect(() => {
-    const btn = refs.current[active];
-    const s = seg.current;
+    const row = seg.current;
     const i = ind.current;
-    if (!btn || !s || !i) return;
-    // The row wraps on phones, so the pill follows the tab on both axes.
-    i.style.width = `${btn.offsetWidth}px`;
-    i.style.height = `${btn.offsetHeight}px`;
-    i.style.transform = `translate(${btn.offsetLeft}px, ${btn.offsetTop}px)`;
-    if (s.scrollWidth > s.clientWidth) {
-      const left = btn.offsetLeft - (s.clientWidth - btn.offsetWidth) / 2;
-      s.scrollTo({ left, behavior: mode === "scroll" ? "smooth" : "auto" });
-    }
+    if (!row || !i) return;
+    const place = (smooth: boolean) => {
+      const btn = refs.current[active];
+      if (!btn) return;
+      i.style.width = `${btn.offsetWidth}px`;
+      i.style.height = `${btn.offsetHeight}px`;
+      i.style.transform = `translate(${btn.offsetLeft}px, ${btn.offsetTop}px)`;
+      if (row.scrollWidth > row.clientWidth) {
+        const left = btn.offsetLeft - (row.clientWidth - btn.offsetWidth) / 2;
+        row.scrollTo({ left, behavior: smooth ? "smooth" : "auto" });
+      }
+    };
+    place(mode === "scroll");
+    const ro = new ResizeObserver(() => place(false));
+    ro.observe(row);
+    return () => ro.disconnect();
   }, [active, mode]);
 
   const go = useCallback(
@@ -158,7 +167,7 @@ export function HeroTabs({ tabs }: { tabs: HeroTab[] }) {
     <div ref={track} className="hs" data-mode={mode} style={{ "--n": n } as CSSProperties}>
       <div ref={tile} className="tile pastel hs-pin" style={{ "--pc": `var(--p${cur.pastel})`, "--p": 0 } as CSSProperties}>
         <div className="tabs">
-          <div ref={seg} role="tablist" aria-label="What we build" className="seg hs-seg" onKeyDown={onKey}>
+          <div ref={seg} role="tablist" aria-label="What we build" className={`seg hs-seg ${s.seg}`} onKeyDown={onKey}>
             <span ref={ind} className="hs-ind" aria-hidden="true" />
             {tabs.map((t, i) => (
               <button
@@ -168,7 +177,7 @@ export function HeroTabs({ tabs }: { tabs: HeroTab[] }) {
                 }}
                 type="button"
                 role="tab"
-                className="sg"
+                className={`sg ${s.tab}`}
                 id={`tab-${t.id}`}
                 aria-selected={i === active}
                 aria-controls={`panel-${t.id}`}

@@ -1,11 +1,15 @@
 "use client";
 
-import Link from "next/link";
 import { SYSTEM_COPY } from "@/lib/copy/system";
+// The root layout's font CSS rides along with globals.css, so both stay in one CSS file (see _fonts).
+import "./_fonts";
 import "./globals.css";
 
 const C = SYSTEM_COPY.error;
 const G = SYSTEM_COPY.globalError;
+
+/* eslint-disable @next/next/no-html-link-for-pages -- a plain link on purpose: the root layout failed, so
+   "Back home" is a full load, and next/link put a copy of the router link in a chunk every page loads. */
 
 /** Last-resort 500 when the root layout itself fails. Renders its own document. */
 export default function GlobalError({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
@@ -28,9 +32,9 @@ export default function GlobalError({ error, retry }: { error: Error & { digest?
                 <button type="button" className="btn bp" onClick={() => retry()}>
                   {C.retry}
                 </button>
-                <Link href="/" className="btn bs">
+                <a href="/" className="btn bs">
                   {C.home}
-                </Link>
+                </a>
               </div>
             </div>
           </section>

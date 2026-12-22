@@ -1,0 +1,21 @@
+/* Practice cards in a row line up part by part: glyph, then name and line, then tools, each at the
+   same height across the row (subgrid), however long a neighbour's name runs. The list item opts in
+   with `practiceItemClass`; elsewhere the card keeps its plain stacked layout from globals.css. */
+@media (min-width: 761px) {
+  .item {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 18px;
+  }
+  .item > .card {
+    display: grid;
+    grid-row: 1 / span 3;
+    grid-template-rows: subgrid;
+    row-gap: 18px;
+    align-content: start;
+  }
+  .item > .large {
+    row-gap: 0;
+  }
+}

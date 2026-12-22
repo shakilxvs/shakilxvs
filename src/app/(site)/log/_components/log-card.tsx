@@ -1,4 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
+import { videoStill } from "@/components/cards/log-tile";
 import { CldImage } from "@/components/ui/cld-image";
 import { PlayIcon } from "@/components/ui/icons";
 import { formatDate } from "@/lib/format";
@@ -48,17 +50,24 @@ export function LogCard({ post }: { post: LogPost }) {
     );
   }
 
+  // A video with no poster: its first frame when the file is on Cloudinary, else the dark clip frame.
+  const still = post.type === "video" && !post.media ? videoStill(post.src, "c_fill,g_auto,ar_16:9,w_960,f_auto,q_auto") : null;
+  const ratio = post.media ? `${post.media.width} / ${post.media.height}` : "16 / 9";
+
   return (
     <Link href={href} className={`lift ${styles.card}`}>
       {post.type === "photo" || post.type === "video" ? (
-        <span className={styles.pm} style={{ aspectRatio: post.media ? `${post.media.width} / ${post.media.height}` : "16 / 9" }}>
-          {post.media ? <CldImage path={post.media.path} alt="" width={640} height={heightFor(post.media, 640)} sizes={SIZES} /> : null}
+        <span className={`${styles.pm} ${post.media || still ? "" : styles.clip}`.trim()} style={{ aspectRatio: ratio }}>
+          {post.media ? (
+            <CldImage path={post.media.path} alt="" width={640} height={heightFor(post.media, 640)} sizes={SIZES} />
+          ) : still ? (
+            <Image src={still} alt="" width={960} height={540} unoptimized />
+          ) : null}
           {post.type === "video" ? (
-            <span className={`play ${post.media ? styles.overlay : ""}`.trim()}>
+            <span className={`play ${post.media || still ? styles.overlay : ""}`.trim()}>
               <PlayIcon />
             </span>
           ) : null}
-          {post.media ? null : <span>{post.type === "video" ? "Video" : "Photo"}</span>}
           {post.type === "video" && post.duration ? <span className={styles.dur}>{post.duration}</span> : null}
         </span>
       ) : (

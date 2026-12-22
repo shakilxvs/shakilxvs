@@ -237,6 +237,11 @@
   }
 }
 
+/* /pay: "How it works" and "Lost the link?" sit side by side and end on one line. */
+.even {
+  align-items: stretch;
+}
+
 /* "How it works" on /pay: Tailwind's reset drops list markers, so the steps lost their numbers. */
 .grid > .card > ol {
   list-style: decimal;

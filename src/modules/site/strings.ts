@@ -77,6 +77,11 @@ export const STRING_DEFS = {
     default: "I agree to the privacy notice. We use these answers only to reply to this inquiry.",
   },
   "form.contact.step_counter": { group: "Contact form", default: "Step {n} of {total}" },
+  "form.contact.step_named": {
+    group: "Contact form",
+    default: "Step {n} of {total}: {step}",
+    hint: "Phones only, under the progress bars, where the step names don't fit. {step} is the current step's name.",
+  },
   "form.contact.submit": { group: "Contact form", default: "Send inquiry" },
   "form.contact.err.consent": { group: "Contact form", default: "Please agree to the privacy notice." },
   "form.contact.success.title": { group: "Contact form", default: "Thanks, {first}." },
@@ -220,6 +225,8 @@ export const STRING_DEFS = {
   "team.photo_missing": { group: "Team profile", default: "Portrait of {first}", hint: "Shown where the photo will go." },
   "team.about_title": { group: "Team profile", default: "About" },
   "team.about_lead": { group: "Team profile", default: "{role} at shakilxvs, based in {city}." },
+  "team.about_lead_remote": { group: "Team profile", default: "{role} at shakilxvs, working remotely.", hint: "Used instead when the person's location is Remote (or Anywhere, Worldwide)." },
+  "team.about_lead_plain": { group: "Team profile", default: "{role} at shakilxvs.", hint: "Used instead when the person has no location." },
   "team.focus_title": { group: "Team profile", default: "Focus areas" },
   "team.focus_draft": { group: "Team profile", default: "Draft, confirm before publishing", retired: true },
   "team.work_title": { group: "Team profile", default: "Selected work" },
@@ -232,6 +239,8 @@ export const STRING_DEFS = {
   "team.closing_lead": { group: "Team profile", default: "Tell us what you are building." },
   "team.closing_cta": { group: "Team profile", default: "Start a project" },
   "team.meta_description": { group: "Team profile", default: "{name}, {role} of shakilxvs. Based in {location}.", hint: "Search and share text. {role} is in lower case." },
+  "team.meta_description_remote": { group: "Team profile", default: "{name}, {role} of shakilxvs, working remotely.", hint: "Search and share text when the location is Remote (or Anywhere, Worldwide). {role} is in lower case." },
+  "team.meta_description_plain": { group: "Team profile", default: "{name}, {role} of shakilxvs.", hint: "Search and share text when the person has no location. {role} is in lower case." },
 
   // Practice pages (/services/[slug]); the practice's own words are under Services
   "service.back": { group: "Practice page", default: "All services" },
@@ -275,6 +284,22 @@ export const STRING_DEFS = {
   "case.more_aria": { group: "Case study", default: "More case studies" },
   "case.previous": { group: "Case study", default: "Previous" },
   "case.next": { group: "Case study", default: "Next" },
+
+  // LogBook post page (/log/[id])
+  "log.back": { group: "LogBook post", default: "Back to LogBook" },
+  "log.tags_aria": { group: "LogBook post", default: "Tags", hint: "Screen-reader name of the tag list." },
+  "log.more_aria": { group: "LogBook post", default: "More posts", hint: "Screen-reader name of the previous/next links." },
+  "log.previous": { group: "LogBook post", default: "Previous" },
+  "log.next": { group: "LogBook post", default: "Next" },
+  "log.previous_aria": { group: "LogBook post", default: "Previous post: {title}", hint: "Screen-reader name of the Previous link." },
+  "log.next_aria": { group: "LogBook post", default: "Next post: {title}", hint: "Screen-reader name of the Next link." },
+  "log.position": { group: "LogBook post", default: "{position} of {total}", hint: "Between Previous and Next, e.g. “3 of 15”." },
+
+  // Insight article page (/insights/[slug])
+  "insight.back": { group: "Insight article", default: "All insights", hint: "Link above the title, back to /insights." },
+  "insight.tags_aria": { group: "Insight article", default: "Tags", hint: "Screen-reader name of the tag list." },
+  "insight.keep_reading": { group: "Insight article", default: "Keep reading", hint: "Heading over the related articles." },
+  "insight.all": { group: "Insight article", default: "All insights", hint: "Button beside “Keep reading”." },
 
   // Shop: frame, catalogue and shared words
   "shop.mast.home_aria": { group: "Shop", default: "shakilxvs shop, home", hint: "Screen-reader name of the shop logo link." },

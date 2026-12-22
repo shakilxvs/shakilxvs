@@ -34,7 +34,7 @@ export type Palette = Record<PaletteKey, string>;
  */
 export const FONT_OPTIONS = [
   { value: "mona-sans", label: "Mona Sans", family: "var(--font-mona)" },
-  { value: "sora", label: "Sora", family: "var(--font-sora)" },
+  { value: "sora", label: "Sora", family: "var(--font-sora-text)" },
   { value: "inter", label: "Inter", family: "var(--font-inter)" },
   { value: "manrope", label: "Manrope", family: `"Manrope","Manrope Fallback"` },
   { value: "dm-sans", label: "DM Sans", family: `"DM Sans","DM Sans Fallback"` },
