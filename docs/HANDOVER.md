@@ -1,0 +1,291 @@
+# shakilxvs.com: developer handover
+
+For whoever maintains shakilxvs.com next. It describes the code on `next` as of the launch (2026-12-22, PR #20 `next` → `main`). The owner's own guide is [OWNER-GUIDE.md](OWNER-GUIDE.md).
+
+Other docs in this folder: [QA-ADMIN.md](QA-ADMIN.md), [QA-PUBLIC.md](QA-PUBLIC.md) and [CMS-AUDIT.md](CMS-AUDIT.md). Local setup is also in [../DEVELOPING.md](../DEVELOPING.md). The planning docs (master plan, decisions, deployment, launch runbook, XVSTask migration) live outside the repo, in the owner's project folder `docs/`.
+
+Ground rules that still apply:
+- The brand is always lowercase **shakilxvs**.
+- Never print or commit secret values. Env var **names** only.
+- Never touch **Dais** (the owner's other project). Its DNS records sit in the same Cloudflare account.
+- Never delete XVSTask (Render `taskxvs`) or its database. Suspend only.
+- No paid service without the owner's approval.
+
+---
+
+## 1. Architecture
+
+One Next.js app (App Router, React 19, TypeScript) on Vercel. One Postgres database (Neon) through Drizzle. Everything runs on free tiers.
+
+| Layer | What |
+|---|---|
+| Framework | Next.js 16, React 19, Tailwind 4, Node 24 (`package.json` engines, `.nvmrc`) |
+| Data | Neon Postgres + Drizzle ORM. Locally: PGlite (`.data/pglite`), no cloud needed |
+| Auth | Better Auth: email + password, TOTP 2FA, magic link (clients), optional Google (team) |
+| Email | Resend + React Email templates (`emails/`) |
+| Media | Cloudinary (signed direct uploads; private `authenticated` assets for payment proofs and shop downloads) |
+| Bot check | Vercel BotID on production POSTs; Cloudflare Turnstile if its keys are set |
+| AI assistant | BM25 site search; optional free model (Cloudflare Workers AI, Vercel AI Gateway or any OpenAI-style API) |
+
+Request flow:
+- **Public pages** are static/ISR. They read the CMS tables when `DATABASE_URL` is set, else the typed seed files. A DB read error falls back to the seed and logs `content.db_read_failed` (D-016).
+- **Saving in admin** writes through a server action (`requireAdmin()` + Zod + `audit_log`), then revalidates the content tags and `/`, so every public page rebuilds on its next visit.
+- **`src/proxy.ts`** (Next's middleware) runs only on dynamic areas. It sets the per-request nonce CSP there, rewrites the `shop.` host to `/shop/*`, and sends `/shop` to `NEXT_PUBLIC_SHOP_URL` once that is set.
+
+### Folder map
+
+```
+src/
+  app/                 routes
+    (site)/            public pages: /, services, work, insights, log, about, team, careers, contact, pay, privacy, terms, [slug] custom pages
+    (auth)/            sign-in, two-factor, forgot/reset-password, join (team invite), join/client (portal invite)
+    admin/             owner console (admin role + allow-list + TOTP)
+    hub/               team hub: dashboard, profile, work (tasks)
+    portal/            client portal: invoices, pay links, projects
+    shop/              shop pages (served on shop.shakilxvs.com via the proxy)
+    account/           2FA setup
+    api/               route handlers: auth, cron, webhooks, uploads/signing, assistant, CSV exports
+    projects/[slug]/   legacy /projects/* redirects
+    sitemap.ts, robots.ts, llms.txt/, og.png/
+  modules/<domain>/    domain logic: queries, actions, schema, seed content
+                       admin, assistant, audit, blog, content, email, forms, inquiries, legacy-import, log,
+                       media, payments, people, portal, projects, recruitment, services, settings, shop,
+                       showcase, site (page builder, globals, strings, theme), work (tasks)
+  lib/
+    auth/              Better Auth config, guards (requireRole/requireAdmin), roles rule
+    db/                client, migrator, preview/prod setup, schema/ (auth, content, public, site, work)
+    email/             send, queue, caps
+    security/          CSP builder, allowed embed hosts
+    theme/, seo/, copy/, legacy-redirects.ts, site-url.ts
+  components/          admin/, site/, ui/, forms/, work/, careers/, auth/, brand/, seo/, …
+  env.ts               Zod env schema (read on first use, never at import)
+  proxy.ts             route guard, nonce CSP, shop host rewrite
+  instrumentation-client.ts   BotID client (production only)
+emails/                React Email templates
+drizzle/               SQL migrations 0000–0013 + meta/
+scripts/               vercel-build, db-migrate, db-seed, db-local, grant-admin, legacy-import, xvstask-migrate, e2e-db
+tests/                 unit/ (Vitest, incl. PGlite integration), e2e/ (Playwright), visual/, fixtures/
+```
+
+Main admin areas (sidebar in `src/components/admin/nav.ts`): Inquiries, Payments (+ invoices), Clients, Email, **Tasks** (`/admin/work`, the XVSTask replacement), Pages, Site, Texts, Theme, Services, **Work** (`/admin/projects`, case studies), Insights (`/admin/posts`), LogBook, Testimonials, Logos, Team (`/admin/people`), Careers (`/admin/jobs`), Shop, Applications, Forms, Announcements, Assistant, Media, Audit log, Settings.
+
+---
+
+## 2. Services and hosting
+
+| Service | Name | Used for |
+|---|---|---|
+| GitHub | `shakilxvs/shakilxvs` | Code. CI in `.github/workflows/ci.yml` |
+| Vercel | project `shakilxvs` (team `shakilxvs`, Hobby) | Hosting, Preview + Production, the daily cron |
+| Neon | project `shakilxvs-platform` | Postgres. Production uses the `production` branch via the Vercel integration; previews get a branch per git branch |
+| Cloudinary | cloud `shakilxvs` (renamed from `dot2ulzin`, D-021) | Images, CVs, member photos, payment proofs, shop files |
+| Resend | domain `shakilxvs.com` | All email (free tier: 100/day, 3,000/month) |
+| Cloudflare | `shakilxvs.com` zone | DNS. **Also hosts Dais: don't touch its records.** Optional: Workers AI for the assistant, Turnstile, a Worker cron for Work |
+| Firebase | legacy project | The old site's backend. Read only by the one-time `legacy:import`. Remove its config after a stable week (D-006) |
+| Render | `taskxvs` | XVSTask (old task tool), still running. Suspend after the Work data move is verified. Never delete |
+
+Domains: `shakilxvs.com` → Vercel Production. `shop.shakilxvs.com` is **not set up yet** (see §9). `task.shakilxvs.com` still points at XVSTask.
+
+---
+
+## 3. Environment variables (names only)
+
+Set in **Vercel → shakilxvs → Settings → Environment Variables**, per environment. Locally, put them in `.env.local` (git-ignored); `.env.example` lists them. CI (GitHub Actions) has **none** on purpose: the build must not need them. Check what's set with `vercel env ls --scope shakilxvs`.
+
+The server schema is `src/env.ts`. On a deployed runtime, `DATABASE_URL`, `BETTER_AUTH_SECRET` and `ADMIN_EMAILS` are required, plus `RESEND_API_KEY` on Production. A missing one fails with an error naming the variable.
+
+| Name | Where | Notes |
+|---|---|---|
+| `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | Vercel (Neon integration) | Pooled URL is what the app uses |
+| `BETTER_AUTH_SECRET` | Vercel, per env | 32+ chars, different per environment |
+| `BETTER_AUTH_URL` | Vercel Production | `https://shakilxvs.com`. Production defaults to it anyway |
+| `ADMIN_EMAILS` | Vercel | Comma-separated admin allow-list |
+| `RESEND_API_KEY` | Vercel | Without it nothing is sent |
+| `RESEND_WEBHOOK_SECRET` | Vercel Production | `whsec_…`. **Not set yet**: webhook answers 503, statuses stay "sent" |
+| `EMAIL_FROM` | optional | Default `shakilxvs <hey@shakilxvs.com>` |
+| `CRON_SECRET` | Vercel | 16+ chars. Without it `/api/cron/email-queue` refuses every call |
+| `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Vercel | Signed uploads, private proofs/downloads |
+| `CLOUDINARY_CLOUD_NAME`, `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` | optional | Default `shakilxvs` |
+| `CLOUDINARY_UPLOAD_FOLDER` | optional | Default `site` |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | optional | Without them, production forms use BotID |
+| `NEXT_PUBLIC_SHOP_URL` | Production, only when the shop opens | `https://shop.shakilxvs.com` |
+| `NEXT_PUBLIC_SITE_URL` | optional | Overrides the site origin. Production is pinned to `https://shakilxvs.com` without it |
+| `WORK_CRON_SECRET` | optional | 32+ chars. Signs the finer Work cron (`/api/work/cron`) |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | optional | Google sign-in for team members. Never for admins |
+| `ASSISTANT_PROVIDER`, `ASSISTANT_MODEL`, `CLOUDFLARE_AI_ACCOUNT_ID`, `CLOUDFLARE_AI_API_TOKEN`, `ASSISTANT_BASE_URL`, `ASSISTANT_API_KEY` | optional | Assistant model. Unset = site search only. `AI_GATEWAY_API_KEY` is for local dev only |
+| `PROD_DB_SETUP` | optional | `0` skips the production DB setup on build |
+| `LEGACY_IMPORT_ON_BUILD` | Production | One-time Firestore import trigger. Now `done`, so it no longer runs |
+| `FIREBASE_ADMIN_KEY` | Production (legacy) | Service account JSON, read only by the legacy import |
+| `XVSTASK_DATABASE_URL`, `MIGRATION_CONFIRM` | local, for `work:migrate` only | Point at a **Neon branch** of the old XVSTask DB, never its production endpoint |
+| `LEGACY_IMPORT_CONFIRM`, `FIREBASE_SERVICE_ACCOUNT` | local, for `legacy:import` only | |
+
+**Never on Production:** `EMAIL_PREVIEW_LINKS`, `EMAIL_SINK`, `CONTENT_SOURCE`, `PGLITE_DIR`, `ADMIN_PASSWORD`.
+
+Legacy-only names still on Production (`NEXT_PUBLIC_FIREBASE_*`, `NEXT_PUBLIC_ADMIN_EMAIL`, `NEXT_PUBLIC_EMAILJS_*`, `PORTAL_JWT_SECRET`) are unused by the new app. Remove them together with the Firebase config once the owner agrees.
+
+---
+
+## 4. Build and deploy flow
+
+Vercel runs `npm run vercel-build` (`scripts/vercel-build.ts`), not `build`:
+
+1. **Preview** with a usable `DATABASE_URL`: migrate (Neon serverless driver), seed (insert-missing by slug/handle, never overwrites admin edits), make sure every `ADMIN_EMAILS` address exists as an admin **with no password**, then `next build`. Logged as `[preview-db]`. Any failure stops the build.
+2. **Production** (D-023): the same idempotent setup, logged as `[prod-db]`, so the production DB URL never leaves Vercel. Migrations are forward-only. Opt out with `PROD_DB_SETUP=0`.
+3. **One-time legacy import** (production only): runs `legacy-import.ts --confirm --rewrite-stored` only while `LEGACY_IMPORT_ON_BUILD=LEGACY-IMPORT`. It ran once at launch (304 legacy records) and the variable is now `done`. Re-runs are no-ops anyway.
+4. Without a database (CI, local), it goes straight to `next build`. The build needs no secrets.
+
+New admins get no password: they set one at `/forgot-password` (D-017), then set up TOTP.
+
+---
+
+## 5. Database: migrations and seeding
+
+- Schema: `src/lib/db/schema/*`. Work tables live in their own `work` schema.
+- Migrations: `drizzle/0000_init` … `0013_client_portal`. Make a new one with `npm run db:generate` and review the SQL in the PR.
+- **Migration numbering trap:** Drizzle orders by the journal timestamp. If a PR preview applied a migration to a shared or per-branch DB and the migration is later renumbered on rebase, that preview DB breaks. Fix by resetting that Neon preview branch from its parent. Don't let a PR deploy a preview until its migration number is final.
+- Seed: `npm run db:seed` inserts missing rows only. `--force` resets seeded rows to the seed values. A remote DB needs `--confirm`.
+- By hand against a remote DB: `npm run db:migrate -- --confirm`, `npm run db:seed -- --confirm`, `npm run admin:grant -- <email>`. Not normally needed: the build does it.
+- No hard deletes for content: archive instead (D-016).
+
+---
+
+## 6. Running locally
+
+```bash
+npm install
+npm run db:local          # migrate PGlite in .data/pglite
+npm run db:seed
+ADMIN_EMAILS=you@example.com npm run admin:grant -- you@example.com
+CONTENT_SOURCE=db ADMIN_EMAILS=you@example.com npm run dev
+```
+
+- No cloud services needed. Without `RESEND_API_KEY`, the dev server logs the template name and any sign-in link instead of sending.
+- PGlite allows one process per folder: stop `dev` before `db:local` or `admin:grant`.
+- `npm run email` previews the email templates on port 3001.
+- `EMAIL_SINK=1` (local/e2e only) accepts mail without sending, to test queues and broadcasts.
+- The shop: `http://shop.localhost:3000` or any page with `?shop=1`.
+
+---
+
+## 7. Tests and CI
+
+| Command | What |
+|---|---|
+| `npm run typecheck` | `next typegen` + `tsc` |
+| `npm run lint` | ESLint |
+| `npm test` | Vitest: unit + PGlite integration tests (`tests/unit`) |
+| `npm run build` then `npm run e2e` | Playwright on the production build, against a fresh PGlite DB in `.data/e2e`: public smoke, axe accessibility (light and dark), and admin flows (TOTP sign-in, CMS, payments, shop, email, recruitment, portal, work, assistant) |
+
+CI (`.github/workflows/ci.yml`, job **`verify`**) runs all of these on every PR and every push to `next`, with no secrets and no database. The CMS e2e flows run last as their own Playwright project, because they change shared content.
+
+---
+
+## 8. Branches, releases and rollback
+
+- **`next` = staging.** Every push builds a Vercel Preview (behind Vercel deployment protection, `noindex`).
+- **`main` = production.** Vercel deploys Production from `main` only.
+- **Work on a feature branch → PR into `next`.** Merge when `verify` and the preview are green. Release by a PR from `next` into `main` (merge commit, no squash).
+- The old site is tagged **`legacy-main-2026-12`**.
+
+**Rollback (instant, code only):**
+1. Vercel → shakilxvs → Deployments → the last good Production deployment → **Promote to Production**, or `vercel promote <deployment-url> --scope shakilxvs`.
+2. Then revert the bad change on `main` in a PR (`git revert -m 1 <merge sha>` for a merge), so the next push doesn't redeploy it.
+
+Rolling code back does **not** undo database migrations. They are additive, so older code keeps working, but check before promoting a build older than a migration that dropped or renamed anything.
+
+Emergency only: the legacy site's deployment `shakilxvs-xguvrjn4l` can still be promoted. It reads Firebase, not Postgres.
+
+---
+
+## 9. Opening the shop (`shop.` subdomain)
+
+The shop is built and off (`site_settings.shop_enabled`). When the owner wants it open:
+
+1. Vercel → shakilxvs → Domains → add `shop.shakilxvs.com`.
+2. Cloudflare → `shakilxvs.com` → DNS → add **one** record: `CNAME shop → cname.vercel-dns.com`, **DNS only (grey cloud)**. Edit nothing else. Dais records stay exactly as they are.
+3. Wait until Vercel shows the domain as Valid.
+4. Set `NEXT_PUBLIC_SHOP_URL=https://shop.shakilxvs.com` on Production, redeploy.
+5. Owner presses **Open the shop** in `/admin/shop`.
+
+Check: `shop.shakilxvs.com` shows the shop, `shakilxvs.com/shop` 308s there, and the sitemap lists shop URLs. Rollback: close the shop, remove the variable, redeploy, delete only that CNAME.
+
+---
+
+## 10. Backups and restore
+
+- **Neon point-in-time restore:** Neon console → `shakilxvs-platform` → Branches → `production` → **Restore** to a time, or to another branch. How far back you can go depends on the Neon plan's history window: check it in the project settings before you rely on it.
+- **Before anything risky** (a big data change, a manual migration, an import), create a branch of `production` from "now" in the Neon console. Restoring from it is the rollback.
+- Content edits are also kept as revisions (20 per page) and the audit log records every admin write.
+- Cloudinary holds the media files. The database stores only their paths and URLs.
+- XVSTask: its old database is kept read-only for at least 90 days after the Work move (D-015).
+
+---
+
+## 11. Scheduled jobs
+
+| Job | Schedule | What |
+|---|---|---|
+| `/api/cron/email-queue` | Daily 03:00 UTC (`vercel.json`) | Bearer `CRON_SECRET`. Marks late invoices overdue and sends reminders, runs the Work sweep (overdue alerts, the owner's deadline digest), then sends mail queued past the Resend daily cap |
+| `/api/work/cron` | Optional, not deployed | A Cloudflare Worker can call it every 15 min, signed with `WORK_CRON_SECRET` (HMAC of `"<timestamp>.<body>"`). Every send is claimed in the DB first, so frequent runs are safe |
+| Assistant index | On build and on publish | `/api/assistant/index` is static and rebuilt when published content changes |
+
+Vercel Hobby allows only daily crons. That is why finer schedules go through a Cloudflare Worker (D-009).
+
+---
+
+## 12. Security notes
+
+- **Admin access** needs all three: the `admin` role, an email on `ADMIN_EMAILS`, and TOTP 2FA turned on (`src/lib/auth/roles.ts`). Without TOTP, `/admin` sends you to `/account/two-factor`. A wrong role gets a 404, so protected areas don't reveal themselves.
+- Google sign-in is refused for any `ADMIN_EMAILS` address. Sign-up is off everywhere: accounts come only from invites, the allow-list or `admin:grant`.
+- **Sessions:** 12 h idle, 7 days absolute. Sensitive actions need a session under 10 minutes old.
+- **Clients** sign in by magic link only (10 minutes, one use). Team and client invites are single-use and last 72 hours.
+- **CSP:** public pages get a static CSP (`script-src 'self' 'unsafe-inline'`, no framing). Dynamic areas (`/admin`, `/hub`, `/portal`, `/account`, sign-in pages) get a per-request nonce CSP with `'strict-dynamic'` from the proxy. All routes send HSTS (2 years, preload), `nosniff`, `X-Frame-Options: DENY`, a referrer policy, Permissions-Policy and COOP. Previews also send `X-Robots-Tag: noindex`.
+- **Bots:** public forms have a honeypot, DB-backed rate limits, and Turnstile if keyed, else **Vercel BotID** on production POSTs (fails closed).
+- **Payments:** a client's proof never pays an invoice (D-019). Only the admin's Verify or Record payment writes a payment. Proof files are private Cloudinary assets, opened through a logged 5-minute signed link.
+- **Audit log:** `audit_log` records every admin write, sign-in event and export. It is append-only in the app; viewer and CSV at `/admin/audit`.
+- Uploads are signed server-side with a fixed folder. Proofs and photos are size- and type-checked on the server.
+- Production origin is pinned to `https://shakilxvs.com` for canonicals, the sitemap and robots.
+
+---
+
+## 13. Open items at handover
+
+- **XVSTask → Work data move:** in progress in a separate session. XVSTask keeps running until it is verified. Then suspend Render `taskxvs` (never delete).
+- **Resend webhook secret** not set. Statuses stay at "sent" until it is.
+- **Google Search Console** not set up.
+- **Turnstile** optional (BotID covers production).
+- **Shop subdomain:** only when the owner opens the shop (§9).
+- **Not yet editable in admin** (against D-022): shop, pay and apply page microcopy, form-guard errors and a few JSON-LD defaults are still in code. Emails and OG images are not themed.
+- Owner content gaps: see "Your to-do list" in [OWNER-GUIDE.md](OWNER-GUIDE.md).
+
+---
+
+## 14. Decisions index (D-001 to D-023)
+
+The full log is `docs/DECISIONS.md` in the owner's project folder (outside the repo).
+
+| ID | Decision |
+|---|---|
+| D-001 | Brand is always lowercase **shakilxvs** / **@shakilxvs** |
+| D-002 | Logo v2 "the weave" wordmark (later replaced by D-013) |
+| D-003 | Legacy repos are reference only. The rebuild is a new codebase |
+| D-004 | XVSTask keeps running until its features are rebuilt; WhatsApp retired; data preserved |
+| D-005 | Neon Postgres is the single platform DB; XVSTask data moves into its own schema |
+| D-006 | Canonical repo `shakilxvs/shakilxvs`, rebuild on `next`, merged at launch; `gfgsdf` archived after cut-over |
+| D-007 | Legacy security hotfixes (SPF merged, code fixes by PR, console changes by the owner) |
+| D-008 | No Render for anything new; XVSTask leaves Render after the cut-over |
+| D-009 | Vercel Hobby; static/ISR public pages; finer crons via a Cloudflare Worker; code kept portable |
+| D-010 | Stack: Next.js + TypeScript, Neon + Drizzle, Better Auth (admin TOTP), Resend, Cloudinary signed, Turnstile |
+| D-011 | Team profiles at `/team/<handle>`, not subdomains |
+| D-012 | Six-practice service catalogue; "product & technology studio" positioning |
+| D-013 | Logo is the owner-supplied hat-figure silhouette. IP risk noted; one file (`brand/v4/mark.svg`) swaps it everywhere |
+| D-014 | Preview DB migrations run inside the Vercel preview build |
+| D-015 | XVSTask fold-in: `/hub/work` for members, `/admin/work` for the owner, Google sign-in, direct Cloudinary attachments, Render suspended not deleted, old DB read-only 90+ days |
+| D-016 | CMS: DB or seed content source, full revalidation on publish, no hard deletes, insert-missing seed, markdown subset |
+| D-017 | First admin password via a one-time reset link, not a bootstrap secret |
+| D-018 | Email wiring: daily cron drains the queue; contact form confirmation and alert emails |
+| D-019 | Payments: proofs are claims, only the admin marks paid; money in integer minor units; `/pay/<ref>` links |
+| D-020 | Shop on `shop.shakilxvs.com` in the same app; groups called Drops; COD-first; footer link only |
+| D-021 | Cloudinary cloud renamed `dot2ulzin` → `shakilxvs` on launch day; cloud name from env only |
+| D-022 | Everything on the public site is editable from admin; no hard-coded public copy |
+| D-023 | Production DB setup on deploy; one-time legacy import gated by a variable; BotID by default |
