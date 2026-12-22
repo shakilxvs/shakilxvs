@@ -32,6 +32,81 @@ shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
 }
 `;
 
+exports[`email templates > application-alert renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "New application: Farhana Akter for Social Media & Marketing [AP-1A2B3C4D]",
+  "text": "shakilxvs
+
+New application: Social Media & Marketing
+
+Role
+
+Social Media & Marketing
+
+From
+
+Farhana Akter
+
+Email
+
+farhana@example.com
+
+Phone
+
++880 1711 000000
+
+Location
+
+Mirpur 10, Dhaka, Bangladesh
+
+Reference
+
+AP-1A2B3C4D
+
+Their answers
+
+Which platform do you know best?
+
+Instagram
+
+Tools you use
+
+Canva, CapCut, Meta Business Suite
+
+Expected monthly salary
+
+BDT 45,000
+
+CV
+
+farhana-akter-cv.pdf https://shakilxvs.com/api/admin/applications/files/preview
+
+Portfolio
+
+https://instagram.com/example
+
+Anything else?
+
+I ran the page for a local bakery and grew it from 2k to 18k followers in a year.
+
+Files are private: they open in admin, so you may be asked to sign in.
+
+Open the application https://shakilxvs.com/admin/applications/preview
+
+Admin alert. Reply to this email to answer the applicant directly.
+
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+}
+`;
+
 exports[`email templates > application-received renders on-brand HTML and a plain-text version 1`] = `
 {
   "subject": "Application received: Product designer [APP-2026-0142]",

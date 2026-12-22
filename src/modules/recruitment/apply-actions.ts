@@ -4,7 +4,6 @@ import { after } from "next/server";
 import { env } from "@/env";
 import { getDb } from "@/lib/db";
 import { contentFromDb } from "@/modules/content/source";
-import { sendEmail } from "@/modules/email";
 import { guardSubmission, limit } from "@/modules/forms/guard";
 import { recordSubmission } from "@/modules/forms/record";
 import type { FormState } from "@/modules/forms/types";
@@ -14,6 +13,7 @@ import { t } from "@/modules/site/strings";
 import { checkUploads, confirmStoredUploads, emailLimitKey, storeApplication, uploadsIn } from "./applications";
 import { applicationFieldErrors, applicationInput, askedFields, buildApplicationSchema, DEFAULT_FIELDS, defaultFields, snapshotAnswers } from "./form-schema";
 import { dbApplyTarget } from "./forms";
+import { notifyApplication } from "./notify";
 import { getJob } from "./queries";
 import { deadlinePassed } from "./role-status";
 
@@ -22,7 +22,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /**
  * Apply for a published role. Order: honeypot, per-IP limit and Turnstile (guardSubmission),
  * then the form's own Zod schema, the per-email limit, the upload signatures, and storage.
- * The confirmation email goes out after the response.
+ * The confirmation and the admin alert go out after the response.
  */
 export async function submitApplication(slug: string, _prev: FormState, fd: FormData): Promise<FormState> {
   const guard = await guardSubmission("apply", fd);
@@ -67,22 +67,18 @@ export async function submitApplication(slug: string, _prev: FormState, fd: Form
     return { status: "success", ref };
   }
 
-  const { ref } = await storeApplication(getDb(), {
+  const snapshot = snapshotAnswers(fields, answers);
+  const stored = await storeApplication(getDb(), {
     jobId: target.jobId,
     jobTitle: target.title,
     formId: target.formId,
     name,
     email,
-    answers: snapshotAnswers(fields, answers),
+    answers: snapshot,
     files: uploadsIn(fields, answers).map(({ field, upload }) => ({ fieldKey: field.key, upload })),
   });
 
-  after(async () => {
-    try {
-      await sendEmail({ template: "application-received", to: email, props: { name: name.split(" ")[0] || name, role: target.title, reference: ref }, tags: { ref } });
-    } catch {
-      console.error(JSON.stringify({ event: "application.email_failed", ref }));
-    }
-  });
-  return { status: "success", ref };
+  // The applicant's confirmation and the admin alert, after the response; never throws.
+  after(() => notifyApplication({ id: stored.id, ref: stored.ref, role: target.title, general: false, name, email, answers: snapshot, files: stored.files }));
+  return { status: "success", ref: stored.ref };
 }
