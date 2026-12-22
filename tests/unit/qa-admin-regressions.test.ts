@@ -62,7 +62,7 @@ describe("applicant uploads are checked against what Cloudinary stored", async (
     expect(u.bytes).toBe(1000);
   });
   it("signatures can't overwrite an existing file", () => {
-    expect(signApplicantUpload(KEYS, "documents", "t".repeat(40)).fields).toMatchObject({ overwrite: "false" });
+    expect(signApplicantUpload(KEYS, ["pdf"], "t".repeat(40)).fields).toMatchObject({ overwrite: "false" });
   });
 });
 

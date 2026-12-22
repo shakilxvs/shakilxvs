@@ -21,19 +21,25 @@ export function EditorForm({
   children,
   className,
   "aria-label": label,
+  onState,
 }: {
   action: Action;
   children: React.ReactNode;
   className?: string;
   "aria-label"?: string;
+  /** Told about every result (e.g. to show the tab with the field that has an error). */
+  onState?: (state: ActionState) => void;
 }) {
   const [state, formAction, pending] = useActionState(action, IDLE);
   const router = useRouter();
   const banner = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (state.status !== "idle") onState?.(state);
     if (state.status === "ok" && state.redirectTo) router.replace(state.redirectTo);
     else if (state.status !== "idle") banner.current?.focus();
+    // onState is a callback prop; re-running for a new identity would repeat the effect.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state, router]);
 
   const errors = state.status === "error" ? (state.fieldErrors ?? {}) : {};

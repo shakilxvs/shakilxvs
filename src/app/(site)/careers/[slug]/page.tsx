@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/seo/json-ld";
 import { BackIcon } from "@/components/ui/icons";
+import { Markdown } from "@/components/ui/markdown";
+import { stripInline } from "@/lib/markdown";
 import { getShowPlaceholders } from "@/modules/settings";
 import { breadcrumbLd, jobPostingLd } from "@/lib/seo/jsonld";
 import { withEntitySeo } from "@/lib/seo/entity-seo";
@@ -37,7 +39,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /** Plain-text description for JobPosting structured data. */
 function postingText(job: Job) {
   const list = (title: string, items: string[]) => (items.length ? `${title}: ${items.join(" ")}` : "");
-  return [job.summary, list("The work", job.responsibilities), list("What we provide", job.offer ?? []), list("You bring", job.requirements), list("Nice to have", job.niceToHave)]
+  const about = (job.description ?? "")
+    .split("\n")
+    .map((line) => stripInline(line.replace(/^(#{2,3}|>|-|\d+\.)\s+/, "")))
+    .join("\n")
+    .trim();
+  return [job.summary, about, list("The work", job.responsibilities), list("What we provide", job.offer ?? []), list("You bring", job.requirements), list("Nice to have", job.niceToHave)]
     .filter(Boolean)
     .join("\n\n");
 }
@@ -133,6 +140,11 @@ export default async function JobPage({ params }: Props) {
               <p className="lead" style={{ margin: 0 }}>
                 {job.summary}
               </p>
+              {job.description ? (
+                <div className={s.prose}>
+                  <Markdown text={job.description} />
+                </div>
+              ) : null}
             </div>
             {sections.map((sec) => (
               <div key={sec.title}>

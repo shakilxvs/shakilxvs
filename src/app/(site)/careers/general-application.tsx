@@ -87,7 +87,7 @@ function ApplicationForm({ disciplines, sentNote, onReset }: { disciplines: Opti
 
   return (
     <form
-      className={s.fm}
+      className={`${s.fm} ${s.fmPlain}`}
       action={action}
       aria-label="General application"
       noValidate

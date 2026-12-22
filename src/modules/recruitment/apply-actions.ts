@@ -12,7 +12,7 @@ import { mediaConfig } from "@/modules/media/config";
 import { getStrings } from "@/modules/site/site-queries";
 import { t } from "@/modules/site/strings";
 import { checkUploads, confirmStoredUploads, emailLimitKey, storeApplication, uploadsIn } from "./applications";
-import { applicationFieldErrors, applicationInput, buildApplicationSchema, DEFAULT_FIELDS, snapshotAnswers } from "./form-schema";
+import { applicationFieldErrors, applicationInput, askedFields, buildApplicationSchema, DEFAULT_FIELDS, snapshotAnswers } from "./form-schema";
 import { dbApplyTarget } from "./forms";
 import { getJob } from "./queries";
 
@@ -37,7 +37,9 @@ export async function submitApplication(slug: string, _prev: FormState, fd: Form
 
   const cfg = mediaConfig();
   const keys = cfg.uploads ? { cloud: cfg.cloud, apiKey: cfg.apiKey!, apiSecret: cfg.apiSecret!, folder: cfg.folder } : null;
-  const parsed = buildApplicationSchema(target.fields, { uploads: Boolean(keys), copy }).safeParse(applicationInput(target.fields, fd));
+  // Only the questions this applicant was shown (conditions are checked again here); hidden answers are dropped.
+  const fields = askedFields(target.fields, fd);
+  const parsed = buildApplicationSchema(fields, { uploads: Boolean(keys), copy }).safeParse(applicationInput(fields, fd));
   if (!parsed.success) {
     return { status: "error", message: t(copy, "apply.err.fields"), fieldErrors: applicationFieldErrors(parsed.error) };
   }
@@ -47,12 +49,12 @@ export async function submitApplication(slug: string, _prev: FormState, fd: Form
   const perEmail = await limit(emailLimitKey(email, e.authSecret), 3, DAY_MS);
   if (!perEmail.ok) return { status: "error", message: t(copy, "apply.err.email_limit") };
 
-  const uploads = checkUploads(target.fields, answers, keys, e.authSecret);
+  const uploads = checkUploads(fields, answers, keys, e.authSecret);
   if (!uploads.ok) {
     return { status: "error", message: t(copy, "apply.err.upload"), fieldErrors: { [uploads.field]: t(copy, "apply.err.upload_again") } };
   }
   if (keys) {
-    const real = await confirmStoredUploads(target.fields, answers, keys, fetch, copy);
+    const real = await confirmStoredUploads(fields, answers, keys, fetch, copy);
     if (!real.ok) return { status: "error", message: t(copy, "apply.err.file_check"), fieldErrors: { [real.field]: real.message } };
   }
 
@@ -68,8 +70,8 @@ export async function submitApplication(slug: string, _prev: FormState, fd: Form
     formId: target.formId,
     name,
     email,
-    answers: snapshotAnswers(target.fields, answers),
-    files: uploadsIn(target.fields, answers).map(({ field, upload }) => ({ fieldKey: field.key, upload })),
+    answers: snapshotAnswers(fields, answers),
+    files: uploadsIn(fields, answers).map(({ field, upload }) => ({ fieldKey: field.key, upload })),
   });
 
   after(async () => {

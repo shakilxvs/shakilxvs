@@ -1,23 +1,25 @@
 import type { Metadata } from "next";
 import { PageHead } from "@/components/admin/ui";
-import { JOB_STATUSES } from "@/lib/db/schema";
 import { requireAdmin } from "@/modules/admin/context";
-import { adminFormOptions } from "@/modules/recruitment/applications-admin";
 import { DEPARTMENTS, HIRING_STEPS } from "@/modules/recruitment/content";
-import { JobForm } from "../job-form";
+import { RoleEditor } from "../role-editor";
+import "../careers.css";
 
 export const metadata: Metadata = { title: "New role" };
 
 export default async function Page() {
-  const { db } = await requireAdmin("/admin/jobs/new");
-  const formOptions = (await adminFormOptions(db)).map((f) => ({ value: f.id, label: f.name }));
+  await requireAdmin("/admin/jobs/new");
   return (
     <>
-      <PageHead title="New role" lead="Starts as a draft. Publish when it is ready to take applications." />
-      <JobForm
+      <PageHead title="New role" lead="Starts as a draft with the Standard application form. Open it when it is ready to take applications." />
+      <RoleEditor
+        initialTab="details"
         departments={DEPARTMENTS.map((d) => ({ value: d.slug, label: d.name }))}
-        statuses={JOB_STATUSES}
-        forms={formOptions}
+        form={{ fields: [], isDefault: true, sharedWith: [] }}
+        sources={[]}
+        applicants={{ total: 0, stages: {}, recent: [] }}
+        checklist={[]}
+        labels={{}}
         v={{
           id: "",
           title: "",
@@ -27,6 +29,7 @@ export default async function Page() {
           remote: "remote",
           employmentType: "FULL_TIME",
           summary: "",
+          description: "",
           responsibilities: [],
           requirements: [],
           niceToHave: [],
@@ -36,7 +39,6 @@ export default async function Page() {
           postedOn: "",
           validThrough: "",
           sample: false,
-          formId: "",
         }}
       />
     </>

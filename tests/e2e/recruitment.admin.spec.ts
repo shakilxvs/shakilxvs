@@ -1,7 +1,7 @@
 import { expect, test, type BrowserContext } from "@playwright/test";
 
 // Phase 6 end to end, on the local PGlite database:
-// build a form → attach it to a role → apply → move to Hired → team invite →
+// build the role's form in its editor (with a conditional question) → apply → move to Hired → team invite →
 // accept it → fill in the profile → approve → the profile is live on /team.
 // The e2e server has no Cloudinary keys, so nothing is uploaded and the CV question is
 // optional; signed private uploads are covered by the unit tests.
@@ -15,28 +15,44 @@ test.describe.configure({ mode: "serial" });
 let inviteUrl = "";
 let applicationUrl = "";
 
-test("build a form and attach it to a role", async ({ page }) => {
-  await page.goto("/admin/forms/new");
-  await page.getByLabel("Name", { exact: true }).fill("Motion roles");
-  // Starts from the default questions; add a required single choice.
-  await page.getByRole("button", { name: "Add a question" }).click();
-  const q = page.getByRole("listitem", { name: "Question 4" });
-  await q.getByLabel("Question", { exact: true }).fill("Main tool");
-  await q.getByLabel("Answer type", { exact: true }).selectOption("select");
-  await q.getByLabel("Choices", { exact: true }).fill("After Effects\nRive\nBlender");
-  await q.getByLabel("Required", { exact: true }).check();
-  await page.getByRole("button", { name: "Create form" }).click();
-  await expect(page).toHaveURL(/\/admin\/forms\/[0-9a-f-]{36}$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Motion roles");
-
+test("build the role's application form in its editor", async ({ page }) => {
   await page.goto("/admin/jobs");
-  await page.getByRole("link", { name: ROLE.title }).click();
-  await page.getByRole("combobox", { name: "Application form" }).selectOption({ label: "Motion roles" });
-  await page.getByRole("button", { name: "Save and update site" }).click();
-  await expect(async () => {
-    await page.reload();
-    await expect(page.getByRole("combobox", { name: "Application form" })).toHaveValue(/^[0-9a-f-]{36}$/, { timeout: 1000 });
-  }).toPass({ timeout: 15_000 });
+  await page.getByRole("link", { name: ROLE.title, exact: true }).click();
+  await page.getByRole("tab", { name: /^Application form/ }).click();
+  await expect(page).toHaveURL(/tab=form/);
+  const builder = page.locator(".fb-build");
+
+  // A required single choice.
+  await builder.getByRole("button", { name: "Add a field" }).click();
+  await builder.getByRole("group", { name: "Add a field" }).getByRole("button", { name: /^Single choice/ }).click();
+  await builder.getByLabel("Question", { exact: true }).fill("Main tool");
+  await builder.getByLabel("Choice 1", { exact: true }).fill("After Effects");
+  await builder.getByLabel("Choice 2", { exact: true }).fill("Rive");
+  await builder.getByLabel("Choice 2", { exact: true }).press("Enter");
+  await builder.getByLabel("Choice 3", { exact: true }).fill("Blender");
+  await builder.getByLabel("Required", { exact: true }).check();
+
+  // A short text shown only to people who pick Rive.
+  await builder.getByRole("button", { name: "Add a field" }).click();
+  await builder.getByRole("group", { name: "Add a field" }).getByRole("button", { name: /^Short text/ }).click();
+  await builder.getByLabel("Question", { exact: true }).fill("Which Rive features do you use?");
+  await builder.getByLabel("Show this question").selectOption("when");
+  await builder.getByLabel("When", { exact: true }).selectOption({ label: "Main tool" });
+  await builder.getByLabel("Value", { exact: true }).selectOption("Rive");
+  await expect(builder.getByText("Shows when “Main tool” is Rive")).toBeVisible();
+
+  // The live preview follows the condition.
+  const preview = page.getByRole("complementary", { name: "Preview" });
+  await expect(preview.getByText("Which Rive features do you use?")).toBeHidden();
+  await preview.getByRole("radio", { name: "Rive" }).check();
+  await expect(preview.getByText("Which Rive features do you use?")).toBeVisible();
+
+  await page.getByRole("button", { name: "Save form" }).click();
+  await expect(page.getByText("Form saved. The apply page shows these questions now.")).toBeVisible();
+  await expect(page.getByText("All changes saved")).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("tab", { name: /^Application form/ })).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator(".fb-card").filter({ hasText: "Which Rive features do you use?" })).toBeVisible();
 });
 
 test("apply with the role's questions", async ({ browser }) => {
@@ -53,7 +69,9 @@ test("apply with the role's questions", async ({ browser }) => {
   // Without upload keys the CV question is optional and shows no file input.
   await expect(form.locator('input[type="file"]')).toHaveCount(0);
   await form.getByLabel("Portfolio, GitHub or LinkedIn").fill("https://example.com/tanvir");
+  await expect(form.getByLabel(/Which Rive features do you use\?/)).toBeHidden();
   await form.getByRole("radio", { name: "Rive" }).check();
+  await form.getByLabel(/Which Rive features do you use\?/).fill("State machines and data binding");
   await form.getByRole("checkbox", { name: /I agree that shakilxvs may store my application/ }).check();
   await form.getByRole("button", { name: "Send application" }).click();
   await expect(page.getByText("Application received.")).toBeVisible();
@@ -66,7 +84,8 @@ test("review the application and move to Hired", async ({ page }) => {
   await page.getByRole("link", { name: APPLICANT.name }).click();
   await expect(page).toHaveURL(/\/admin\/applications\/[0-9a-f-]{36}$/);
   applicationUrl = page.url();
-  await expect(page.getByText("Rive")).toBeVisible();
+  await expect(page.getByText("Rive", { exact: true })).toBeVisible();
+  await expect(page.getByText("State machines and data binding")).toBeVisible();
 
   await expect(page.getByText("https://example.com/tanvir")).toBeVisible();
 

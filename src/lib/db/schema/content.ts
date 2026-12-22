@@ -258,6 +258,8 @@ export const jobs = pgTable(
     remote: remoteTypeEnum("remote").notNull().default("remote"),
     employmentType: employmentTypeEnum("employment_type").notNull().default("FULL_TIME"),
     summary: text("summary").notNull().default(""),
+    /** Longer description (Markdown), shown after the intro on the role page. */
+    description: text("description").notNull().default(""),
     responsibilities: text("responsibilities").array().notNull().default(sql`'{}'::text[]`),
     requirements: text("requirements").array().notNull().default(sql`'{}'::text[]`),
     niceToHave: text("nice_to_have").array().notNull().default(sql`'{}'::text[]`),

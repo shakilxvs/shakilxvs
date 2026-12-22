@@ -1,0 +1,511 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
+import { ApplicationForm } from "@/components/careers/application-form";
+import type { FieldType } from "@/lib/db/schema";
+import type { ActionState } from "@/modules/admin/state";
+import { CONDITION_SOURCES, MAX_FIELDS, describeCondition, fieldWidth, isChoice, keyFromLabel, type FormFieldDef } from "@/modules/recruitment/form-schema";
+import { FORM_TEMPLATES } from "@/modules/recruitment/form-templates";
+import { FieldSettings, type Row } from "./field-settings";
+import { ICONS, PALETTE, starter, typeLabel } from "./field-types";
+
+export type BuilderField = {
+  id?: string;
+  key: string;
+  type: FieldType;
+  label: string;
+  help: string;
+  required: boolean;
+  options: string[];
+  config: FormFieldDef["config"];
+};
+
+/** Another form to copy questions from (another role's, or one in the library). */
+export type CopySource = { id: string; label: string; fields: BuilderField[] };
+
+const uid = () => Math.random().toString(36).slice(2, 10);
+const RESERVED = new Set(["name", "email", "consent"]);
+
+function toRows(fields: BuilderField[], autoKey = false): Row[] {
+  return fields.map((f) => ({ ...f, config: { ...f.config }, options: [...f.options], uid: uid(), autoKey }));
+}
+
+/** A key from the label, unique in the form (the server applies the same rule). */
+function uniqueKey(label: string, rows: Row[], self: string) {
+  let base = keyFromLabel(label);
+  if (RESERVED.has(base)) base = `${base}-2`;
+  let key = base;
+  for (let n = 2; rows.some((r) => r.uid !== self && r.key === key); n++) key = `${base.slice(0, 36)}-${n}`;
+  return key;
+}
+
+/** The questions as saved (and as the preview shows them). */
+function serialize(rows: Row[]): BuilderField[] {
+  return rows.map((r) => ({
+    ...(r.id ? { id: r.id } : {}),
+    key: r.key,
+    type: r.type,
+    label: r.label.trim(),
+    help: r.help.trim(),
+    required: r.type === "section" ? false : r.required,
+    options: isChoice(r.type) ? r.options.map((o) => o.trim()).filter(Boolean) : [],
+    config: Object.fromEntries(Object.entries(r.config).filter(([, v]) => v !== undefined && v !== "" && !(typeof v === "number" && Number.isNaN(v)))),
+  }));
+}
+
+/** Problems that would stop a save, per question uid. */
+function problems(rows: Row[]): Map<string, string> {
+  const out = new Map<string, string>();
+  rows.forEach((r, i) => {
+    if (!r.label.trim()) out.set(r.uid, r.type === "section" ? "Add a heading." : "Add the question.");
+    else if (isChoice(r.type) && r.options.filter((o) => o.trim()).length < 2) out.set(r.uid, "Add at least two choices.");
+    else if (r.config.showIf) {
+      const j = rows.findIndex((x) => x.key === r.config.showIf!.field);
+      if (j < 0 || j >= i || !CONDITION_SOURCES.includes(rows[j].type)) out.set(r.uid, "Its condition points at a question below it, or one that is gone.");
+    }
+  });
+  return out;
+}
+
+/** Pointer drag on a handle: the card follows the pointer and the others make room. */
+function useDrag(listRef: React.RefObject<HTMLOListElement | null>, onDrop: (from: number, to: number) => void) {
+  type Drag = { from: number; over: number; dy: number; h: number };
+  const [drag, setDragState] = useState<Drag | null>(null);
+  const live = useRef<Drag | null>(null);
+  const setDrag = (d: Drag | null) => {
+    live.current = d;
+    setDragState(d);
+  };
+  const start = useRef<{ y: number; mids: number[]; from: number; h: number } | null>(null);
+
+  const onPointerDown = (e: React.PointerEvent<HTMLElement>, index: number) => {
+    if (e.button !== 0) return;
+    const items = Array.from(listRef.current?.children ?? []) as HTMLElement[];
+    const rects = items.map((el) => el.getBoundingClientRect());
+    const gap = rects.length > 1 ? rects[1].top - rects[0].bottom : 12;
+    start.current = { y: e.clientY, mids: rects.map((r) => r.top + r.height / 2), from: index, h: rects[index].height + gap };
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setDrag({ from: index, over: index, dy: 0, h: rects[index].height + gap });
+  };
+  const onPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    const s = start.current;
+    if (!s) return;
+    const dy = e.clientY - s.y;
+    const y = s.mids[s.from] + dy;
+    let over = s.from;
+    for (let i = 0; i < s.mids.length; i++) {
+      if (i < s.from && y < s.mids[i]) {
+        over = i;
+        break;
+      }
+      if (i > s.from && y > s.mids[i]) over = i;
+    }
+    setDrag({ from: s.from, over, dy, h: s.h });
+  };
+  const onPointerUp = () => {
+    const d = live.current;
+    start.current = null;
+    setDrag(null);
+    if (d && d.over !== d.from) onDrop(d.from, d.over);
+  };
+  /** Shift for each card while dragging. */
+  const offset = (i: number) => {
+    if (!drag) return 0;
+    if (i === drag.from) return drag.dy;
+    if (drag.from < drag.over && i > drag.from && i <= drag.over) return -drag.h;
+    if (drag.from > drag.over && i >= drag.over && i < drag.from) return drag.h;
+    return 0;
+  };
+  return { drag, offset, handle: (index: number) => ({ onPointerDown: (e: React.PointerEvent<HTMLElement>) => onPointerDown(e, index), onPointerMove, onPointerUp, onPointerCancel: onPointerUp }) };
+}
+
+function Icon({ d, className = "fb-i" }: { d: string; className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
+      <path d={d} />
+    </svg>
+  );
+}
+
+/**
+ * The application form builder: questions as cards you drag (or move with the keyboard) into
+ * order, each with its settings, a palette of field types, templates, copying from another
+ * role, and a live preview of exactly what applicants see. Saved as one payload; the server
+ * checks it again (formDefSchema).
+ */
+export function FormBuilder({
+  fields,
+  onSave,
+  sources = [],
+  role,
+  labels,
+  extraDirty = false,
+  onSaved,
+}: {
+  fields: BuilderField[];
+  onSave: (fields: BuilderField[]) => Promise<ActionState>;
+  sources?: CopySource[];
+  role: string;
+  labels?: Partial<Record<string, string>>;
+  /** Unsaved changes outside the questions (a library form's name). */
+  extraDirty?: boolean;
+  onSaved?: () => void;
+}) {
+  const router = useRouter();
+  const id = useId();
+  const [rows, setRows] = useState<Row[]>(() => toRows(fields));
+  const [open, setOpen] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [view, setView] = useState<"build" | "preview">("build");
+  const [phone, setPhone] = useState(false);
+  const [state, setState] = useState<ActionState>({ status: "idle" });
+  const [said, setSaid] = useState("");
+  const [pending, start] = useTransition();
+  const [saved, setSaved] = useState(() => JSON.stringify(serialize(rows)));
+  const listRef = useRef<HTMLOListElement>(null);
+  const labelRef = useRef<HTMLInputElement>(null);
+  const banner = useRef<HTMLDivElement>(null);
+
+  const current = useMemo(() => serialize(rows), [rows]);
+  const dirty = extraDirty || JSON.stringify(current) !== saved;
+  const issues = useMemo(() => problems(rows), [rows]);
+
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
+  const update = useCallback((uidOf: string, patch: Partial<Row>) => {
+    setRows((list) => {
+      const row = list.find((r) => r.uid === uidOf);
+      if (!row) return list;
+      const next = { ...row, ...patch };
+      if (next.autoKey && patch.label !== undefined) next.key = uniqueKey(next.label || "question", list, row.uid);
+      const renamed = next.key !== row.key ? [row.key, next.key] : null;
+      return list.map((r) => {
+        if (r.uid === uidOf) return next;
+        // Conditions follow a question whose key changed.
+        if (renamed && r.config.showIf?.field === renamed[0]) return { ...r, config: { ...r.config, showIf: { ...r.config.showIf, field: renamed[1] } } };
+        return r;
+      });
+    });
+  }, []);
+
+  const move = useCallback((from: number, to: number) => {
+    setRows((list) => {
+      if (to < 0 || to >= list.length || from === to) return list;
+      const next = [...list];
+      const [item] = next.splice(from, 1);
+      next.splice(to, 0, item);
+      return next;
+    });
+    setSaid(`Moved to position ${to + 1}.`);
+  }, []);
+  const { drag, offset, handle } = useDrag(listRef, move);
+
+  const add = (type: FieldType) => {
+    if (rows.length >= MAX_FIELDS) return;
+    const fresh = starter(type);
+    const row: Row = { uid: uid(), key: "", autoKey: true, type, label: fresh.label, help: "", required: false, options: fresh.options, config: fresh.config };
+    row.key = uniqueKey(typeLabel(type), rows, row.uid);
+    setRows((list) => [...list, row]);
+    setOpen(row.uid);
+    setAdding(false);
+    setSaid(`${typeLabel(type)} added at the end.`);
+    requestAnimationFrame(() => {
+      document.getElementById(`fb-card-${row.uid}`)?.scrollIntoView({ block: "center", behavior: "smooth" });
+      labelRef.current?.focus({ preventScroll: true });
+    });
+  };
+
+  const duplicate = (i: number) => {
+    const src = rows[i];
+    const copy: Row = { ...src, uid: uid(), id: undefined, autoKey: true, label: `${src.label} (copy)`, options: [...src.options], config: { ...src.config } };
+    copy.key = uniqueKey(copy.label, rows, copy.uid);
+    setRows((list) => [...list.slice(0, i + 1), copy, ...list.slice(i + 1)]);
+    setOpen(copy.uid);
+    setSaid(`${src.label || "Question"} duplicated.`);
+  };
+
+  const remove = (i: number) => {
+    const r = rows[i];
+    const dependents = rows.filter((x) => x.config.showIf?.field === r.key);
+    const ask = dependents.length
+      ? `Delete “${r.label || "this question"}”? ${dependents.map((d) => `“${d.label}”`).join(", ")} ${dependents.length === 1 ? "depends" : "depend"} on it and will always show.`
+      : `Delete “${r.label || "this question"}”?`;
+    if (!window.confirm(ask)) return;
+    setRows((list) =>
+      list
+        .filter((x) => x.uid !== r.uid)
+        .map((x) => (x.config.showIf?.field === r.key ? { ...x, config: { ...x.config, showIf: undefined } } : x)),
+    );
+    setSaid(`${r.label || "Question"} deleted.`);
+  };
+
+  const replaceWith = (next: BuilderField[], what: string) => {
+    if (rows.length && !window.confirm(`Replace the ${rows.length} question${rows.length === 1 ? "" : "s"} here with ${what}? Nothing is saved until you save.`)) return;
+    setRows(toRows(next.map((f) => ({ ...f, id: undefined }))));
+    setOpen(null);
+    setSaid(`Questions replaced with ${what}.`);
+  };
+
+  const save = () => {
+    if (issues.size) {
+      const first = rows.find((r) => issues.has(r.uid))!;
+      setOpen(first.uid);
+      setState({ status: "error", message: `${issues.size} question${issues.size === 1 ? " needs" : "s need"} a look before saving.` });
+      requestAnimationFrame(() => document.getElementById(`fb-card-${first.uid}`)?.scrollIntoView({ block: "center" }));
+      return;
+    }
+    start(async () => {
+      const res = await onSave(current);
+      setState(res);
+      if (res.status === "ok") {
+        setSaved(JSON.stringify(current));
+        setRows((list) => list.map((r) => ({ ...r, autoKey: false })));
+        onSaved?.();
+        router.refresh();
+      }
+      requestAnimationFrame(() => banner.current?.focus());
+    });
+  };
+
+  const discard = () => {
+    if (!window.confirm("Discard your changes to this form?")) return;
+    setRows(toRows(JSON.parse(saved) as BuilderField[]));
+    setOpen(null);
+    setState({ status: "idle" });
+  };
+
+  const previewFields: FormFieldDef[] = current.map((f) => ({ ...f, label: f.label || (f.type === "section" ? "Untitled heading" : "Untitled question") }));
+
+  return (
+    <div className="fb" data-view={view}>
+      <div className="seg fb-switch" role="tablist" aria-label="Builder view">
+        {(["build", "preview"] as const).map((v) => (
+          <button key={v} type="button" role="tab" className="sg" aria-selected={view === v} onClick={() => setView(v)}>
+            {v === "build" ? "Build" : "Preview"}
+          </button>
+        ))}
+      </div>
+
+      <div className="fb-build">
+        <div ref={banner} tabIndex={-1} role={state.status === "error" ? "alert" : "status"} className="fb-banner">
+          {state.status !== "idle" ? (
+            <p className="a-banner" data-tone={state.status === "ok" ? "ok" : "error"} style={{ margin: 0 }}>
+              {state.message}
+            </p>
+          ) : null}
+        </div>
+
+        <div className="fb-tools">
+          <label htmlFor={`${id}-start`} className="fb-tools-l">
+            Start from
+          </label>
+          <select
+            id={`${id}-start`}
+            className="input"
+            value=""
+            onChange={(e) => {
+              const v = e.target.value;
+              e.target.value = "";
+              const tpl = FORM_TEMPLATES.find((t) => `t:${t.id}` === v);
+              if (tpl) return replaceWith(tpl.fields, `the ${tpl.name} template`);
+              const src = sources.find((s) => `s:${s.id}` === v);
+              if (src) replaceWith(src.fields, `the questions from ${src.label}`);
+            }}
+          >
+            <option value="">A template or another role…</option>
+            <optgroup label="Templates">
+              {FORM_TEMPLATES.map((t) => (
+                <option key={t.id} value={`t:${t.id}`}>
+                  {t.name}: {t.description}
+                </option>
+              ))}
+            </optgroup>
+            {sources.length ? (
+              <optgroup label="Copy another role’s form">
+                {sources.map((s) => (
+                  <option key={s.id} value={`s:${s.id}`}>
+                    {s.label} ({s.fields.length} question{s.fields.length === 1 ? "" : "s"})
+                  </option>
+                ))}
+              </optgroup>
+            ) : null}
+          </select>
+        </div>
+
+        <div className="fb-fixed" aria-label="Always asked first">
+          <Icon d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0" />
+          <span>
+            <strong>Full name</strong> and <strong>Email</strong> are always asked first.
+          </span>
+        </div>
+
+        {rows.length ? (
+          <ol ref={listRef} className="fb-list" aria-label="Questions" data-dragging={drag ? "" : undefined}>
+            {rows.map((r, i) => {
+              const expanded = open === r.uid;
+              const issue = issues.get(r.uid);
+              const src = r.config.showIf ? rows.find((x) => x.key === r.config.showIf!.field) : undefined;
+              const meta = [
+                typeLabel(r.type),
+                r.type !== "section" && r.required ? "Required" : null,
+                r.type !== "section" && fieldWidth(r) === "half" ? "Half row" : null,
+                isChoice(r.type) ? `${r.options.filter((o) => o.trim()).length} choices` : null,
+              ].filter(Boolean);
+              return (
+                <li
+                  key={r.uid}
+                  id={`fb-card-${r.uid}`}
+                  className="fb-card"
+                  data-open={expanded || undefined}
+                  data-drag={drag?.from === i || undefined}
+                  data-invalid={issue ? "" : undefined}
+                  data-section={r.type === "section" || undefined}
+                  style={drag ? { transform: `translateY(${offset(i)}px)` } : undefined}
+                >
+                  <div className="fb-head">
+                    <button
+                      type="button"
+                      className="fb-handle"
+                      aria-label={`Reorder “${r.label || "Untitled question"}”, ${i + 1} of ${rows.length}. Drag, or use the arrow keys.`}
+                      {...handle(i)}
+                      onKeyDown={(e) => {
+                        if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                          e.preventDefault();
+                          const to = i + (e.key === "ArrowUp" ? -1 : 1);
+                          move(i, to);
+                          requestAnimationFrame(() => (listRef.current?.children[to]?.querySelector(".fb-handle") as HTMLElement | null)?.focus());
+                        }
+                      }}
+                    >
+                      <Icon d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" className="fb-i fb-dots" />
+                    </button>
+                    <button type="button" className="fb-sum" aria-expanded={expanded} aria-controls={`fb-set-${r.uid}`} onClick={() => setOpen(expanded ? null : r.uid)}>
+                      <span className="fb-type" aria-hidden="true">
+                        <Icon d={ICONS[r.type]} />
+                      </span>
+                      <span className="fb-text">
+                        <span className="fb-label">{r.label || (r.type === "section" ? "Untitled heading" : "Untitled question")}</span>
+                        <span className="fb-meta">
+                          {meta.join(" · ")}
+                          {r.config.showIf ? (
+                            <span className="fb-if">
+                              <Icon d="M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 9a9 9 0 0 1-9 9" className="fb-i fb-i-sm" />
+                              Shows when {describeCondition(r.config.showIf, src)}
+                            </span>
+                          ) : null}
+                        </span>
+                        {issue ? <span className="fb-issue">{issue}</span> : null}
+                      </span>
+                      <Icon d={expanded ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"} className="fb-i fb-chev" />
+                    </button>
+                    <div className="fb-acts">
+                      <button type="button" className="a-icon-btn" onClick={() => duplicate(i)} disabled={rows.length >= MAX_FIELDS} aria-label={`Duplicate “${r.label || "Untitled question"}”`} title="Duplicate">
+                        <Icon d="M8 8h12v12H8zM4 16V4h12" />
+                      </button>
+                      <button type="button" className="a-icon-btn fb-del" onClick={() => remove(i)} aria-label={`Delete “${r.label || "Untitled question"}”`} title="Delete">
+                        <Icon d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />
+                      </button>
+                    </div>
+                  </div>
+                  {expanded ? (
+                    <div id={`fb-set-${r.uid}`} className="fb-body">
+                      <FieldSettings row={r} earlier={rows.slice(0, i)} update={(p) => update(r.uid, p)} labelRef={labelRef} />
+                    </div>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ol>
+        ) : (
+          <div className="fb-empty">
+            <p>No questions yet. Applicants give their name and email and agree to the privacy notice.</p>
+            <p className="a-hint">Add a field below, or start from a template above.</p>
+          </div>
+        )}
+
+        <div className="fb-add">
+          {adding ? (
+            <div className="fb-palette" role="group" aria-label="Add a field">
+              <div className="fb-palette-h">
+                <strong>Add a field</strong>
+                <button type="button" className="btn bs a-btn a-btn-sm" onClick={() => setAdding(false)}>
+                  Cancel
+                </button>
+              </div>
+              <div className="fb-grid">
+                {PALETTE.map((p) => (
+                  <button key={p.type} type="button" className="fb-pick" onClick={() => add(p.type)}>
+                    <span className="fb-type" aria-hidden="true">
+                      <Icon d={p.icon} />
+                    </span>
+                    <span>
+                      <strong>{typeLabel(p.type)}</strong>
+                      <span className="a-hint">{p.use}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <button type="button" className="fb-add-btn" disabled={rows.length >= MAX_FIELDS} onClick={() => setAdding(true)}>
+              <Icon d="M12 5v14M5 12h14" />
+              {rows.length >= MAX_FIELDS ? `That's the most questions a form can have (${MAX_FIELDS}).` : "Add a field"}
+            </button>
+          )}
+        </div>
+
+        <div className="fb-fixed">
+          <Icon d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z" />
+          <span>
+            The <strong>privacy notice</strong> checkbox always comes last.
+          </span>
+        </div>
+      </div>
+
+      <aside className="fb-preview" aria-label="Preview">
+        <div className="fb-preview-h">
+          <div>
+            <strong>Preview</strong>
+            <span className="a-hint">What applicants see. Try the answers: conditions work here too.</span>
+          </div>
+          <div className="seg" role="group" aria-label="Preview width">
+            <button type="button" className="sg" aria-pressed={!phone} onClick={() => setPhone(false)}>
+              Wide
+            </button>
+            <button type="button" className="sg" aria-pressed={phone} onClick={() => setPhone(true)}>
+              Phone
+            </button>
+          </div>
+        </div>
+        <div className="fb-frame" data-phone={phone || undefined}>
+          <ApplicationForm preview fields={previewFields} role={role} uploads labels={labels} />
+        </div>
+      </aside>
+
+      <div className="fb-bar" data-dirty={dirty || undefined}>
+        <span className="fb-bar-t" aria-live="polite">
+          {pending ? "Saving…" : dirty ? "Unsaved changes" : "All changes saved"}
+          <span className="a-hint">
+            {" "}
+            · {rows.length} question{rows.length === 1 ? "" : "s"}
+          </span>
+        </span>
+        <span className="sr-only" aria-live="polite">
+          {said}
+        </span>
+        <button type="button" className="btn bs a-btn" disabled={!dirty || pending} onClick={discard}>
+          Discard
+        </button>
+        <button type="button" className="btn bp a-btn" disabled={!dirty || pending} onClick={save}>
+          Save form
+        </button>
+      </div>
+    </div>
+  );
+}

@@ -1,12 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useId, useRef, useState } from "react";
+import { useActionState, useCallback, useEffect, useId, useRef, useState } from "react";
 import { Honeypot } from "@/components/forms/honeypot";
 import { keepFieldsSubmit } from "@/components/forms/keep-fields";
 import { Turnstile } from "@/components/forms/turnstile";
 import { INITIAL_FORM_STATE, type FormState } from "@/modules/forms";
-import { FILE_KINDS, fieldName, fileKind, fileMaxMb, type FormFieldDef, type UploadRef } from "@/modules/recruitment/form-schema";
+import {
+  YES_NO,
+  fieldName,
+  fieldWidth,
+  fileAccept,
+  fileFormats,
+  fileMaxCount,
+  fileMaxMb,
+  fileTypesLabel,
+  ratingRange,
+  visibleFields,
+  type FormFieldDef,
+  type UploadRef,
+} from "@/modules/recruitment/form-schema";
 import { t } from "@/modules/site/strings";
 import s from "@/app/(site)/careers/careers.module.css";
 
@@ -15,12 +28,29 @@ type Action = (prev: FormState, fd: FormData) => Promise<FormState>;
 type Labels = Partial<Record<string, string>>;
 type L = (key: string, vars?: Record<string, string | number>) => string;
 
-const Optional = ({ l }: { l: L }) => <span style={{ color: "var(--ink3)", fontWeight: 500 }}> {l("apply.optional")}</span>;
+const Optional = ({ l }: { l: L }) => <span className={s.opt}> {l("apply.optional")}</span>;
+
+const noop: Action = async () => INITIAL_FORM_STATE;
+
+/** Picked values per question key, read from the live form (for "show only when..."). */
+function readAnswers(form: HTMLFormElement | null): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  if (!form) return out;
+  const fd = new FormData(form);
+  for (const [k, v] of fd.entries()) {
+    if (!k.startsWith("f_") || typeof v !== "string" || !v.trim()) continue;
+    (out[k.slice(2)] ??= []).push(v.trim());
+  }
+  return out;
+}
 
 /**
  * Role application form, rendered from the role's questions. Fixed name and email first,
- * the privacy consent last. Files go straight to Cloudinary as private uploads; only the
- * signed result is posted with the form. The server re-checks everything.
+ * the privacy consent last. Questions with a condition appear only when it is met (the
+ * server checks the same rule). Files go straight to Cloudinary as private uploads; only
+ * the signed result is posted with the form. The server re-checks everything.
+ *
+ * `preview` renders the same form for the admin builder: nothing is uploaded or sent.
  */
 export function ApplicationForm({
   action,
@@ -28,23 +58,31 @@ export function ApplicationForm({
   role,
   uploads,
   labels = {},
+  preview = false,
 }: {
-  action: Action;
+  action?: Action;
   fields: FormFieldDef[];
   role: string;
   uploads: boolean;
   labels?: Labels;
+  preview?: boolean;
 }) {
   const l: L = (key, vars) => t(labels, key, vars);
-  const [state, formAction, pending] = useActionState(action, INITIAL_FORM_STATE);
+  const [state, formAction, pending] = useActionState(action ?? noop, INITIAL_FORM_STATE);
   const [busy, setBusy] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, string[]>>({});
+  const formRef = useRef<HTMLFormElement>(null);
   const sentRef = useRef<HTMLHeadingElement>(null);
-  const sent = state.status === "success";
+  const sent = state.status === "success" && !preview;
   useEffect(() => {
     if (sent) sentRef.current?.focus();
   }, [sent]);
+  // Questions can change under the preview while it is open; re-read what is picked.
+  useEffect(() => setAnswers(readAnswers(formRef.current)), [fields]);
+  const onBusy = useCallback((d: number) => setBusy((n) => n + d), []);
 
-  const fe = state.fieldErrors ?? {};
+  const fe = preview ? {} : (state.fieldErrors ?? {});
+  const shown = new Set(visibleFields(fields, (k) => answers[k] ?? []).map((f) => f.key));
 
   if (sent) {
     return (
@@ -62,12 +100,19 @@ export function ApplicationForm({
   }
 
   return (
-    <form className={s.fm} onSubmit={keepFieldsSubmit(formAction, pending)} aria-label={l("apply.form_aria", { role })} noValidate>
-      <Honeypot />
+    <form
+      ref={formRef}
+      className={s.fm}
+      onSubmit={preview ? (e) => e.preventDefault() : keepFieldsSubmit(formAction, pending)}
+      onChange={() => setAnswers(readAnswers(formRef.current))}
+      aria-label={l("apply.form_aria", { role })}
+      noValidate
+    >
+      {preview ? null : <Honeypot />}
       <Text name="name" label={l("apply.name")} autoComplete="name" required error={fe.name} l={l} />
       <Text name="email" label={l("apply.email")} type="email" autoComplete="email" required error={fe.email} l={l} />
       {fields.map((f) => (
-        <Question key={f.key} f={f} error={fe[fieldName(f.key)]} uploads={uploads} onBusy={(d) => setBusy((n) => n + d)} l={l} />
+        <Question key={f.key} f={f} hidden={!shown.has(f.key)} error={fe[fieldName(f.key)]} uploads={uploads} preview={preview} onBusy={onBusy} l={l} />
       ))}
       <div className={s.full}>
         <label className={s.consent}>
@@ -82,18 +127,58 @@ export function ApplicationForm({
           </p>
         ) : null}
       </div>
-      <div className={s.full}>
-        <Turnstile />
-      </div>
+      {preview ? null : (
+        <div className={s.full}>
+          <Turnstile />
+        </div>
+      )}
       <div className={`${s.full} ${s.actions}`}>
-        <button type="submit" className="btn bp" aria-disabled={pending || busy > 0} disabled={pending || busy > 0}>
+        <button type="submit" className="btn bp" aria-disabled={preview || pending || busy > 0} disabled={preview || pending || busy > 0}>
           {pending ? l("apply.sending") : busy > 0 ? l("apply.uploading") : l("apply.submit")}
         </button>
         <span aria-live="polite" style={{ color: state.status === "error" ? "var(--danger)" : "var(--ink2)" }}>
-          {state.status === "error" && state.message ? state.message : ""}
+          {preview ? "Preview: nothing is sent." : state.status === "error" && state.message ? state.message : ""}
         </span>
       </div>
     </form>
+  );
+}
+
+/** Header (label and help), control and footer (error): three rows the grid lines up across a pair. */
+function Shell({
+  width,
+  hidden,
+  head,
+  children,
+  foot,
+  group,
+  labelledBy,
+  describedBy,
+  invalid,
+}: {
+  width: "full" | "half";
+  hidden?: boolean;
+  head: React.ReactNode;
+  children: React.ReactNode;
+  foot: React.ReactNode;
+  group?: "group" | "radiogroup";
+  labelledBy?: string;
+  describedBy?: string;
+  invalid?: boolean;
+}) {
+  return (
+    <div
+      className={`${s.q} ${width === "full" ? s.full : ""}`}
+      hidden={hidden}
+      role={group}
+      aria-labelledby={group ? labelledBy : undefined}
+      aria-describedby={group ? describedBy : undefined}
+      aria-invalid={group && invalid ? true : undefined}
+    >
+      <div className={s.qh}>{head}</div>
+      <div className={s.qc}>{children}</div>
+      <div className={s.qf}>{foot}</div>
+    </div>
   );
 }
 
@@ -104,8 +189,6 @@ function Text({
   required,
   error,
   autoComplete,
-  help,
-  full,
   l,
 }: {
   l: L;
@@ -115,21 +198,25 @@ function Text({
   required?: boolean;
   error?: string;
   autoComplete?: string;
-  help?: string;
-  full?: boolean;
 }) {
   const id = useId();
   return (
-    <div className={`field ${full ? s.full : ""}`}>
-      <label htmlFor={id}>
-        {label}
-        {required ? null : <Optional l={l} />}
-      </label>
-      {help ? (
-        <span id={`${id}-h`} className={s.help}>
-          {help}
-        </span>
-      ) : null}
+    <Shell
+      width="half"
+      head={
+        <label htmlFor={id} className={s.label}>
+          {label}
+          {required ? null : <Optional l={l} />}
+        </label>
+      }
+      foot={
+        error ? (
+          <p id={`${id}-e`} className={s.err}>
+            {error}
+          </p>
+        ) : null
+      }
+    >
       <input
         id={id}
         name={name}
@@ -138,23 +225,37 @@ function Text({
         autoComplete={autoComplete}
         aria-required={required || undefined}
         aria-invalid={error ? true : undefined}
-        aria-describedby={[help ? `${id}-h` : "", error ? `${id}-e` : ""].filter(Boolean).join(" ") || undefined}
-        inputMode={type === "url" ? "url" : type === "tel" ? "tel" : undefined}
-        placeholder={type === "url" ? "https://" : undefined}
+        aria-describedby={error ? `${id}-e` : undefined}
       />
-      {error ? (
-        <p id={`${id}-e`} className={s.err}>
-          {error}
-        </p>
-      ) : null}
-    </div>
+    </Shell>
   );
 }
 
-function Question({ f, error, uploads, onBusy, l }: { f: FormFieldDef; error?: string; uploads: boolean; onBusy: (d: number) => void; l: L }) {
-  const optional = <Optional l={l} />;
+const INPUT_TYPES = { text: "text", email: "email", phone: "tel", url: "url", number: "number", date: "date" } as const;
+const AUTOCOMPLETE: Partial<Record<FormFieldDef["type"], string>> = { phone: "tel", email: "email", url: "url" };
+
+function Question({
+  f,
+  hidden,
+  error,
+  uploads,
+  preview,
+  onBusy,
+  l,
+}: {
+  f: FormFieldDef;
+  hidden: boolean;
+  error?: string;
+  uploads: boolean;
+  preview: boolean;
+  onBusy: (d: number) => void;
+  l: L;
+}) {
   const id = useId();
   const name = fieldName(f.key);
+  const width = fieldWidth(f);
+  const c = f.config ?? {};
+  const optional = f.required ? null : <Optional l={l} />;
   const describedBy = [f.help ? `${id}-h` : "", error ? `${id}-e` : ""].filter(Boolean).join(" ") || undefined;
   const help = f.help ? (
     <span id={`${id}-h`} className={s.help}>
@@ -167,113 +268,203 @@ function Question({ f, error, uploads, onBusy, l }: { f: FormFieldDef; error?: s
     </p>
   ) : null;
   const common = { "aria-invalid": error ? true : undefined, "aria-describedby": describedBy, "aria-required": f.required || undefined };
+  const label = (
+    <label htmlFor={id} className={s.label}>
+      {f.label}
+      {optional}
+    </label>
+  );
+  const groupLabel = (
+    <span id={`${id}-l`} className={s.label}>
+      {f.label}
+      {optional}
+      {f.type === "multiselect" && c.maxChoices ? <span className={s.opt}> {l("apply.max_choices", { n: c.maxChoices })}</span> : null}
+    </span>
+  );
 
   switch (f.type) {
+    case "section":
+      return (
+        <div className={`${s.full} ${s.section}`} hidden={hidden}>
+          <h2 className={s.sectionH}>{f.label}</h2>
+          {f.help ? <p className={s.sectionP}>{f.help}</p> : null}
+        </div>
+      );
     case "text":
     case "email":
     case "phone":
     case "url":
     case "number":
-    case "date": {
-      const type = { text: "text", email: "email", phone: "tel", url: "url", number: "number", date: "date" }[f.type];
+    case "date":
       return (
-        <div className="field">
-          <label htmlFor={id}>
-            {f.label}
-            {f.required ? null : optional}
-          </label>
-          {help}
+        <Shell width={width} hidden={hidden} head={<>{label}{help}</>} foot={err}>
           <input
             id={id}
             name={name}
-            type={type}
+            type={INPUT_TYPES[f.type]}
             className={`input ${s.input}`}
-            maxLength={f.type === "text" ? (f.config.maxLength ?? 300) : undefined}
-            min={f.type === "number" ? f.config.min : undefined}
-            max={f.type === "number" ? f.config.max : undefined}
-            placeholder={f.type === "url" ? "https://" : undefined}
+            autoComplete={AUTOCOMPLETE[f.type]}
+            inputMode={f.type === "url" ? "url" : f.type === "phone" ? "tel" : f.type === "number" ? "decimal" : undefined}
+            maxLength={f.type === "text" ? (c.maxLength ?? 300) : undefined}
+            min={f.type === "number" ? c.min : undefined}
+            max={f.type === "number" ? c.max : undefined}
+            placeholder={c.placeholder || (f.type === "url" ? "https://" : undefined)}
             {...common}
           />
-          {err}
-        </div>
+        </Shell>
       );
-    }
     case "textarea":
       return (
-        <div className={`field ${s.full}`}>
-          <label htmlFor={id}>
-            {f.label}
-            {f.required ? null : optional}
-          </label>
-          {help}
-          <textarea id={id} name={name} className={`input ${s.input}`} maxLength={f.config.maxLength ?? 4000} {...common} />
-          {err}
-        </div>
+        <Shell width="full" hidden={hidden} head={<>{label}{help}</>} foot={err}>
+          <textarea id={id} name={name} className={`input ${s.input}`} maxLength={c.maxLength ?? 4000} placeholder={c.placeholder || undefined} {...common} />
+        </Shell>
+      );
+    case "dropdown":
+      return (
+        <Shell width={width} hidden={hidden} head={<>{label}{help}</>} foot={err}>
+          <select id={id} name={name} className={`input ${s.input} ${s.select}`} defaultValue="" {...common}>
+            <option value="">{c.placeholder || l("apply.choose")}</option>
+            {f.options.map((o) => (
+              <option key={o} value={o}>
+                {o}
+              </option>
+            ))}
+          </select>
+        </Shell>
       );
     case "select":
     case "multiselect":
+    case "yesno": {
+      const multi = f.type === "multiselect";
+      const choices = f.type === "yesno" ? YES_NO.map((v) => ({ value: v, text: l(v === "Yes" ? "apply.yes" : "apply.no") })) : f.options.map((o) => ({ value: o, text: o }));
       return (
-        <fieldset className={`${s.fieldset} ${s.full}`} aria-describedby={describedBy} aria-invalid={error ? true : undefined}>
-          <legend className={s.legend}>
-            {f.label}
-            {f.required ? null : optional}
-            {f.type === "multiselect" && f.config.maxChoices ? (
-              <span style={{ color: "var(--ink3)", fontWeight: 500 }}> {l("apply.max_choices", { n: f.config.maxChoices })}</span>
-            ) : null}
-          </legend>
-          {help}
+        <Shell
+          width={width}
+          hidden={hidden}
+          group={multi ? "group" : "radiogroup"}
+          labelledBy={`${id}-l`}
+          describedBy={describedBy}
+          invalid={Boolean(error)}
+          head={<>{groupLabel}{help}</>}
+          foot={err}
+        >
           <div className={s.chips}>
-            {f.options.map((o) => (
-              <label key={o} className={s.chip}>
-                <input type={f.type === "select" ? "radio" : "checkbox"} name={name} value={o} />
-                {o}
+            {choices.map((o) => (
+              <label key={o.value} className={s.chip}>
+                <input type={multi ? "checkbox" : "radio"} name={name} value={o.value} />
+                {o.text}
               </label>
             ))}
           </div>
-          {err}
-        </fieldset>
+        </Shell>
       );
+    }
+    case "rating": {
+      const { min, max } = ratingRange(c);
+      const steps = Array.from({ length: max - min + 1 }, (_, i) => min + i);
+      return (
+        <Shell
+          width={width}
+          hidden={hidden}
+          group="radiogroup"
+          labelledBy={`${id}-l`}
+          describedBy={describedBy}
+          invalid={Boolean(error)}
+          head={<>{groupLabel}{help}</>}
+          foot={err}
+        >
+          <div className={s.scale}>
+            <div className={s.steps} style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
+              {steps.map((n) => (
+                <label key={n} className={s.step}>
+                  <input type="radio" name={name} value={String(n)} aria-label={String(n)} />
+                  <span aria-hidden="true">{n}</span>
+                </label>
+              ))}
+            </div>
+            {c.lowLabel || c.highLabel ? (
+              <div className={s.ends} aria-hidden="true">
+                <span>{c.lowLabel}</span>
+                <span>{c.highLabel}</span>
+              </div>
+            ) : null}
+          </div>
+        </Shell>
+      );
+    }
     case "consent":
       return (
-        <div className={s.full}>
+        <Shell width={width} hidden={hidden} head={null} foot={<>{help}{err}</>}>
           <label className={s.consent}>
             <input type="checkbox" name={name} {...common} />
             <span>
               {f.label}
-              {f.required ? null : optional}
+              {optional}
             </span>
           </label>
-          {help}
-          {err}
-        </div>
+        </Shell>
       );
     case "file":
-      return <FileQuestion f={f} id={id} name={name} help={help} err={err} describedBy={describedBy} uploads={uploads} onBusy={onBusy} l={l} />;
+      return (
+        <Shell width="full" hidden={hidden} head={<>{label}{help}</>} foot={err}>
+          <FileDrop f={f} id={id} name={name} describedBy={describedBy} uploads={uploads} preview={preview} onBusy={onBusy} l={l} />
+        </Shell>
+      );
   }
 }
 
-/** Reads the first bytes to confirm the file is what its name says (PDF, Word, ZIP, images). */
+/** Reads the first bytes to confirm the file is what its name says. */
 async function sniff(file: File, ext: string): Promise<boolean> {
-  const b = new Uint8Array(await file.slice(0, 8).arrayBuffer());
-  const hex = Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
-  const ascii = String.fromCharCode(...b);
+  const head = new Uint8Array(await file.slice(0, 1024).arrayBuffer());
+  const hex = Array.from(head.slice(0, 8), (x) => x.toString(16).padStart(2, "0")).join("");
+  const ascii = String.fromCharCode(...head.slice(0, 8));
   if (ext === "pdf") return ascii.startsWith("%PDF");
-  if (ext === "docx" || ext === "zip") return hex.startsWith("504b0304");
-  if (ext === "doc") return hex.startsWith("d0cf11e0");
+  if (["docx", "pptx", "xlsx", "zip"].includes(ext)) return hex.startsWith("504b0304");
+  if (["doc", "ppt", "xls"].includes(ext)) return hex.startsWith("d0cf11e0");
   if (ext === "jpg" || ext === "jpeg") return hex.startsWith("ffd8ff");
   if (ext === "png") return hex.startsWith("89504e47");
   if (ext === "webp") return ascii.startsWith("RIFF");
+  if (ext === "csv" || ext === "txt") return !head.includes(0);
   return false;
 }
 
-function FileQuestion({
+const fmtSize = (bytes: number) => (bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
+
+type Item = { uid: string; name: string; size: number; state: "uploading" | "done" | "error"; progress: number; message?: string; ref?: UploadRef };
+
+/** Uploads one file to Cloudinary with progress. Resolves with Cloudinary's JSON reply. */
+function postWithProgress(url: string, body: FormData, onProgress: (p: number) => void) {
+  return new Promise<{ ok: boolean; json: Record<string, unknown> }>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", url);
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) onProgress(e.loaded / e.total);
+    };
+    xhr.onload = () => {
+      let json: Record<string, unknown> = {};
+      try {
+        json = JSON.parse(xhr.responseText) as Record<string, unknown>;
+      } catch {
+        // Non-JSON reply: treated as a failed upload below.
+      }
+      resolve({ ok: xhr.status >= 200 && xhr.status < 300, json });
+    };
+    xhr.onerror = () => reject(new Error("network"));
+    xhr.send(body);
+  });
+}
+
+/**
+ * Drop zone for a file question: drag files in or choose them, see each file's name, size and
+ * progress, and remove one. Only finished uploads are posted (as signed references).
+ */
+function FileDrop({
   f,
   id,
   name,
-  help,
-  err,
   describedBy,
   uploads,
+  preview,
   onBusy,
   l,
 }: {
@@ -281,94 +472,183 @@ function FileQuestion({
   f: FormFieldDef;
   id: string;
   name: string;
-  help: React.ReactNode;
-  err: React.ReactNode;
   describedBy?: string;
   uploads: boolean;
+  preview: boolean;
   onBusy: (d: number) => void;
 }) {
-  const kind = FILE_KINDS[fileKind(f.config)];
+  const formats = fileFormats(f.config);
+  const kinds = fileTypesLabel(f.config);
   const maxMb = fileMaxMb(f.config);
-  const [done, setDone] = useState<UploadRef | null>(null);
-  const [status, setStatus] = useState<{ tone: "ok" | "error" | "busy"; text: string } | null>(null);
+  const most = fileMaxCount(f.config);
+  const [items, setItems] = useState<Item[]>([]);
+  const [over, setOver] = useState(false);
+  const [note, setNote] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  const [said, setSaid] = useState("");
+  const patch = (uid: string, p: Partial<Item>) => {
+    setItems((list) =>
+      list.map((x) => {
+        if (x.uid !== uid) return x;
+        if (p.state === "done") setSaid(`${x.name}: ${l("apply.file.done")}`);
+        if (p.state === "error") setSaid(`${x.name}: ${p.message ?? l("apply.file.failed")}`);
+        return { ...x, ...p };
+      }),
+    );
+  };
 
-  async function upload(file: File) {
-    setDone(null);
+  async function upload(file: File, uid: string) {
     const ext = (file.name.split(".").pop() ?? "").toLowerCase();
-    if (!(kind.formats as readonly string[]).includes(ext)) return setStatus({ tone: "error", text: l("apply.file.wrong_type", { kinds: kind.label }) });
-    if (file.size > maxMb * 1024 * 1024) return setStatus({ tone: "error", text: l("apply.file.too_big", { mb: maxMb }) });
-    if (!(await sniff(file, ext))) return setStatus({ tone: "error", text: l("apply.file.mismatch") });
-    setStatus({ tone: "busy", text: l("apply.file.uploading", { name: file.name }) });
+    if (!formats.includes(ext)) return patch(uid, { state: "error", message: l("apply.file.wrong_type", { kinds }) });
+    if (file.size > maxMb * 1024 * 1024) return patch(uid, { state: "error", message: l("apply.file.too_big", { mb: maxMb }) });
+    if (!(await sniff(file, ext))) return patch(uid, { state: "error", message: l("apply.file.mismatch") });
+    if (preview) return patch(uid, { state: "done", progress: 1 });
     onBusy(1);
     try {
-      const sig = await fetch("/api/careers/upload", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind: fileKind(f.config) }),
-      });
+      const sig = await fetch("/api/careers/upload", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ formats }) });
       const signed = (await sig.json().catch(() => ({}))) as { uploadUrl?: string; fields?: Record<string, string>; ticket?: string; error?: string };
       if (!sig.ok || !signed.uploadUrl || !signed.fields || !signed.ticket) throw new Error(signed.error ?? l("apply.file.start_failed"));
       const body = new FormData();
       for (const [k, v] of Object.entries(signed.fields)) body.set(k, v);
       body.set("file", file);
-      const res = await fetch(signed.uploadUrl, { method: "POST", body });
-      const r = (await res.json().catch(() => ({}))) as {
-        public_id?: string;
-        version?: number;
-        signature?: string;
-        resource_type?: string;
-        format?: string;
-        bytes?: number;
-      };
+      const res = await postWithProgress(signed.uploadUrl, body, (p) => patch(uid, { progress: p })).catch(() => ({ ok: false, json: {} as Record<string, unknown> }));
+      const r = res.json as { public_id?: string; version?: number; signature?: string; resource_type?: string; format?: string; bytes?: number };
       if (!res.ok || !r.public_id || !r.version || !r.signature) throw new Error(l("apply.file.failed"));
-      setDone({
-        ticket: signed.ticket,
-        publicId: r.public_id,
-        version: r.version,
-        signature: r.signature,
-        resourceType: r.resource_type === "image" ? "image" : "raw",
-        format: (r.format ?? ext).toLowerCase(),
-        bytes: r.bytes ?? file.size,
-        name: file.name.slice(0, 200),
+      patch(uid, {
+        state: "done",
+        progress: 1,
+        ref: {
+          ticket: signed.ticket,
+          publicId: r.public_id,
+          version: r.version,
+          signature: r.signature,
+          resourceType: r.resource_type === "image" ? "image" : "raw",
+          format: (r.format ?? ext).toLowerCase(),
+          bytes: r.bytes ?? file.size,
+          name: file.name.slice(0, 200),
+        },
       });
-      setStatus({ tone: "ok", text: l("apply.file.done", { name: file.name }) });
     } catch (e) {
-      setStatus({ tone: "error", text: (e as Error).message });
+      patch(uid, { state: "error", message: (e as Error).message || l("apply.file.failed") });
     } finally {
       onBusy(-1);
     }
   }
 
+  function add(files: FileList | File[]) {
+    const list = Array.from(files);
+    if (!list.length) return;
+    const fresh = (file: File): Item => ({ uid: Math.random().toString(36).slice(2), name: file.name, size: file.size, state: "uploading", progress: 0 });
+    // One file per question: a new choice replaces the old one.
+    const kept = most === 1 ? [] : items.filter((x) => x.state !== "error");
+    const take = list.slice(0, Math.max(0, most - kept.length));
+    setNote(list.length > take.length ? l("apply.file.limit", { n: most }) : "");
+    const next = take.map(fresh);
+    setItems([...kept, ...next]);
+    next.forEach((x, i) => void upload(take[i], x.uid));
+  }
+
+  if (!uploads && !preview) return <p className={s.help}>{l("apply.file.unavailable")}</p>;
+
+  const done = items.flatMap((x) => (x.ref ? [x.ref] : []));
+  const full = most > 1 && items.filter((x) => x.state !== "error").length >= most;
+  const hint = most > 1 ? l("apply.file.hint_many", { n: most, kinds, mb: maxMb }) : l("apply.file.hint", { kinds, mb: maxMb });
+
   return (
-    <div className={`field ${s.full}`}>
-      <label htmlFor={id}>
-        {f.label}
-        {f.required && uploads ? null : <Optional l={l} />}
+    <div className={s.files}>
+      <label
+        className={s.drop}
+        data-over={over || undefined}
+        data-full={full || undefined}
+        onDragOver={(e) => {
+          if (full) return;
+          e.preventDefault();
+          setOver(true);
+        }}
+        onDragLeave={() => setOver(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setOver(false);
+          if (!full) add(e.dataTransfer.files);
+        }}
+      >
+        <input
+          ref={input}
+          id={id}
+          type="file"
+          className={s.fileInput}
+          accept={fileAccept(f.config)}
+          multiple={most > 1}
+          disabled={full}
+          aria-describedby={[describedBy, `${id}-hint`, note ? `${id}-st` : ""].filter(Boolean).join(" ")}
+          aria-required={f.required || undefined}
+          onChange={(e) => {
+            if (e.target.files) add(e.target.files);
+            e.target.value = "";
+          }}
+        />
+        <svg className={s.dropIcon} viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+        </svg>
+        <span className={s.dropText}>
+          {over ? (
+            l("apply.file.release")
+          ) : (
+            <>
+              {l(most > 1 ? "apply.file.drop_many" : "apply.file.drop")} <span className={s.pick}>{l(most > 1 ? "apply.file.choose_many" : "apply.file.choose")}</span>
+            </>
+          )}
+        </span>
+        <span id={`${id}-hint`} className={s.dropHint}>
+          {hint}
+        </span>
       </label>
-      {help}
-      {uploads ? (
-        <>
-          <input
-            id={id}
-            type="file"
-            accept={kind.mime}
-            className={`input ${s.input}`}
-            aria-describedby={[describedBy, `${id}-st`].filter(Boolean).join(" ")}
-            aria-required={f.required || undefined}
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) void upload(file);
-            }}
-          />
-          <input type="hidden" name={name} value={done ? JSON.stringify([done]) : "[]"} />
-          <span id={`${id}-st`} aria-live="polite" className={s.help} style={{ color: status?.tone === "error" ? "var(--danger)" : undefined }}>
-            {status?.text ?? l("apply.file.hint", { kinds: kind.label, mb: maxMb })}
-          </span>
-        </>
-      ) : (
-        <span className={s.help}>{l("apply.file.unavailable")}</span>
-      )}
-      {err}
+      {items.length ? (
+        <ul className={s.fileList}>
+          {items.map((x) => (
+            <li key={x.uid} className={s.fileRow} data-state={x.state}>
+              <svg className={s.fileIcon} viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 3h7l5 5v13H7zM14 3v5h5" />
+              </svg>
+              <span className={s.fileMeta}>
+                <span className={s.fileName}>{x.name}</span>
+                <span className={s.fileSub}>
+                  {fmtSize(x.size)}
+                  {" · "}
+                  {x.state === "uploading" ? `${l("apply.file.uploading")} ${Math.round(x.progress * 100)}%` : x.state === "done" ? l("apply.file.done") : x.message}
+                </span>
+                {x.state === "uploading" ? (
+                  <span className={s.bar} aria-hidden="true">
+                    <span style={{ transform: `scaleX(${Math.max(0.04, x.progress)})` }} />
+                  </span>
+                ) : null}
+              </span>
+              <button
+                type="button"
+                className={s.fileRemove}
+                disabled={x.state === "uploading"}
+                aria-label={`${l("apply.file.remove")} ${x.name}`}
+                onClick={() => {
+                  setItems((list) => list.filter((y) => y.uid !== x.uid));
+                  setNote("");
+                  input.current?.focus();
+                }}
+              >
+                {l("apply.file.remove")}
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <input type="hidden" name={name} value={JSON.stringify(done)} />
+      {note ? (
+        <p id={`${id}-st`} className={s.help}>
+          {note}
+        </p>
+      ) : null}
+      <span className="sr-only" aria-live="polite">
+        {said}
+      </span>
     </div>
   );
 }
