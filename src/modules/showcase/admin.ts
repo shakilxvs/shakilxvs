@@ -2,6 +2,7 @@ import "server-only";
 import { asc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/db";
 import { clientLogos, siteSettings, testimonials } from "@/lib/db/schema";
+import { reviewClients } from "@/modules/reviews/requests";
 
 export function adminListLogos(db: Db) {
   return db.select().from(clientLogos).orderBy(asc(clientLogos.sortOrder), asc(clientLogos.name));
@@ -24,7 +25,7 @@ export async function adminGetTestimonialLink(db: Db): Promise<string> {
 
 /** Rows for the testimonials manager: everything the owner edits, no audit columns. */
 export async function adminTestimonialRows(db: Db) {
-  const rows = await adminListTestimonials(db);
+  const [rows, fromClients] = await Promise.all([adminListTestimonials(db), reviewClients(db)]);
   return rows.map((r) => ({
     id: r.id,
     quote: r.quote,
@@ -41,6 +42,10 @@ export async function adminTestimonialRows(db: Db) {
     status: r.status,
     pending: r.pending,
     contactEmail: r.contactEmail ?? "",
+    /** False: a client sent it as private feedback; it can't be published. */
+    publicConsent: r.publicConsent,
+    /** The client record it came from (a review asked for from Admin → Clients, or left in the portal). */
+    client: fromClients.get(r.id) ?? null,
     givenAt: r.givenAt?.toISOString() ?? null,
   }));
 }

@@ -926,6 +926,92 @@ shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
 }
 `;
 
+exports[`email templates > review-alert renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "New review from Nadia Rahman (Waypoint Dentistry): 5 of 5",
+  "text": "shakilxvs
+
+Nadia Rahman (Waypoint Dentistry) sent a review
+
+It is waiting in Admin → Testimonials. Nothing goes on the site until you approve it. Reply to this email to answer them directly.
+
+Client
+
+Nadia Rahman (Waypoint Dentistry)
+
+Name on the review
+
+Nadia Rahman
+
+Rating
+
+5 of 5
+
+Show publicly
+
+Yes
+
+Sent from
+
+Their review link
+
+Clear plans, honest timelines and a booking flow our patients actually finish.
+
+Review in admin https://shakilxvs.com/admin/testimonials
+
+Admin alert. Approve or decline it in Admin → Testimonials.
+
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+}
+`;
+
+exports[`email templates > review-request renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "Shakil Ahmed would love your review of working with shakilxvs",
+  "text": "shakilxvs
+
+Nadia, how was it working with us?
+
+Thank you for working with shakilxvs. Would you share a few honest sentences about the work and what it was like? It helps the next client decide, and it helps us get better.
+
+Rate us, write a line or two, and choose whether we may show it on our website. Nothing goes public until we have approved it.
+
+Company
+
+Waypoint Dentistry
+
+Link works until
+
+21 Feb 2027
+
+Leave a review https://shakilxvs.com/review/preview-token
+
+If the button doesn't work, paste this link into your browser: https://shakilxvs.com/review/preview-token
+
+This link is just for you and works once. Signed in to your client portal? You can leave the review there too.
+
+You're getting this because you're a shakilxvs client and Shakil Ahmed asked for your review.
+
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+}
+`;
+
 exports[`email templates > security-alert renders on-brand HTML and a plain-text version 1`] = `
 {
   "subject": "Security alert: new sign-in | shakilxvs",

@@ -62,6 +62,8 @@ describe("email templates", () => {
         "profile-approved-alert",
         "profile-review-alert",
         "profile-submitted",
+        "review-alert",
+        "review-request",
         "security-alert",
         "shop-download-ready",
         "shop-order-alert",
