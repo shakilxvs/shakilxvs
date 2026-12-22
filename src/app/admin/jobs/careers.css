@@ -1101,10 +1101,26 @@
       border-width: 0;
       border-radius: var(--r4, 28px);
     }
+    /* One row on a phone: the status pill and the buttons; the "saved at" line waits for wider screens. */
     .re-bar,
     .fb-bar {
-      padding: 12px 14px;
-      margin-inline: -4px;
+      flex-wrap: nowrap;
+      padding: 10px;
+    }
+    .re-bar-t .a-hint,
+    .fb-bar-t .a-hint {
+      display: none;
+    }
+    .fb-bar-t {
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .re-bar > .btn,
+    .fb-bar > .btn {
+      flex: 1 1 auto;
+      padding-inline: 10px;
     }
     .re-pipe {
       grid-template-columns: repeat(2, minmax(0, 1fr));

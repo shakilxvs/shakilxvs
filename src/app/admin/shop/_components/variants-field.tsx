@@ -21,7 +21,7 @@ export function VariantsField({ defaultValue }: { defaultValue: VariantRow[] }) 
       <span className="a-hint">One row per kind you sell. Leave size and colour empty if there is only one kind. Stock goes down when you confirm an order.</span>
       <input type="hidden" name="variants" value={JSON.stringify(rows)} />
       <div className="a-tbl-wrap">
-        <table className="a-tbl">
+        <table className="a-tbl a-tbl-inputs">
           <thead>
             <tr>
               <th>Size</th>

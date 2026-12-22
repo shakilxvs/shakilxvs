@@ -386,7 +386,11 @@
   }
   .a-num-step {
     flex: none;
+    /* The glyph sits dead centre (the UA's button padding pushed it left). */
+    display: grid;
+    place-items: center;
     width: 34px;
+    padding: 0;
     border: 0;
     background: transparent;
     color: var(--ink2);
@@ -405,7 +409,7 @@
     color: var(--ink);
   }
   .a-num-step:disabled {
-    opacity: 0.35;
+    opacity: 0.45;
     cursor: default;
   }
 

@@ -15,7 +15,7 @@ const TABS = [
 export function EmailTabs() {
   const path = usePathname();
   return (
-    <nav className="seg e-tabs" aria-label="Email center">
+    <nav className="seg a-subnav e-tabs" aria-label="Email center">
       {TABS.map(([label, href]) => {
         const on = href === "/admin/email" ? path === href : path === href || path.startsWith(`${href}/`);
         return (

@@ -401,7 +401,8 @@
   /* Toolbar and inline panels. */
   .ec-tools {
     position: sticky;
-    top: 0;
+    /* Below the console's sticky top bar, not under it. */
+    top: var(--a-bar-h, 0px);
     z-index: 5;
     display: flex;
     flex-wrap: wrap;
@@ -705,6 +706,8 @@
     border-top: 1px solid var(--line);
     border-radius: 0 0 var(--r2) var(--r2);
     background: var(--surface);
+    /* It floats over the form while you write: a soft edge says so. */
+    box-shadow: 0 -10px 24px -18px color-mix(in srgb, var(--ink) 40%, transparent);
   }
   .ec-actions-main {
     display: flex;
@@ -719,7 +722,7 @@
   /* Preview column. */
   .ec-prev {
     position: sticky;
-    top: 24px;
+    top: calc(var(--a-bar-h, 0px) + 24px);
     min-width: 0;
     border: 1px solid var(--line);
     border-radius: var(--r2);

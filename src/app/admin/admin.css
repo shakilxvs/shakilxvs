@@ -557,6 +557,24 @@
   .a-tbl th:first-child {
     padding-left: 22px;
   }
+  /* A grid of inputs (variants): tight cells, inputs fill their column. */
+  .a-tbl-inputs :is(th, td),
+  .a-tbl-inputs :is(th, td):first-child {
+    padding: 6px 4px;
+  }
+  .a-tbl-inputs :is(th, td):first-child {
+    padding-left: 0;
+  }
+  .a-tbl-inputs :is(th, td):last-child {
+    padding-right: 0;
+  }
+  .a-tbl-inputs tbody tr:hover td {
+    background: none;
+  }
+  .a-tbl-inputs .input {
+    width: 100%;
+    min-width: 64px;
+  }
   /* Row headers (th scope="row") read like the other cells, not like column labels. */
   .a-tbl tbody th {
     padding: 13px 20px;
@@ -656,7 +674,8 @@
   }
   .a-bulk-bar {
     position: sticky;
-    top: 8px;
+    /* Clear of the sticky top bar. */
+    top: calc(var(--a-bar-h) + 8px);
     z-index: 5;
     padding: 8px 12px;
     border-radius: 12px;
@@ -721,6 +740,34 @@
   .a-shell .sg .a-hint {
     font-size: 12.5px;
   }
+  /* Section navigation (Shop, Email): underlined tabs on the page itself, so it never looks like
+     the status filter under it. */
+  .a-shell .seg.a-subnav {
+    display: flex;
+    gap: 2px;
+    padding: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    background:
+      linear-gradient(to right, var(--bg) 40%, transparent) left center / 24px 100% no-repeat local,
+      linear-gradient(to left, var(--bg) 40%, transparent) right center / 24px 100% no-repeat local,
+      linear-gradient(to right, color-mix(in srgb, var(--ink) 12%, transparent), transparent) left center / 10px 100% no-repeat scroll,
+      linear-gradient(to left, color-mix(in srgb, var(--ink) 12%, transparent), transparent) right center / 10px 100% no-repeat scroll;
+  }
+  .a-shell .seg.a-subnav .sg {
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 0;
+    color: var(--ink2);
+  }
+  .a-shell .seg.a-subnav .sg:hover {
+    color: var(--ink);
+  }
+  .a-shell .seg.a-subnav .sg[aria-current="page"] {
+    background: none;
+    color: var(--ink);
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
   .a-shell .sg:focus-visible {
     outline-offset: 0;
   }
@@ -753,6 +800,10 @@
     gap: 16px;
     /* A hint under one label must not push its control below its neighbour's. */
     align-items: end;
+  }
+  /* Text areas grow with their text, so a row of them lines up on its labels instead. */
+  .a-row2:has(textarea) {
+    align-items: start;
   }
   /* Group heading inside a long form (e.g. assistant text). */
   .a-sub-h {
@@ -820,7 +871,24 @@
   }
   .a-side-panel {
     position: sticky;
-    top: 92px;
+    top: calc(var(--a-bar-h) + 28px);
+  }
+  .a-savebar {
+    display: none;
+  }
+  /* The side panel's secondary actions: two even columns (an odd last one full width), not a lone
+     "Duplicate" wrapped onto its own line. */
+  @media (min-width: 1101px) {
+    .a-side-panel .a-actions-row:not([data-stack]) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .a-side-panel .a-actions-row:not([data-stack]) > * {
+      width: 100%;
+    }
+    .a-side-panel .a-actions-row:not([data-stack]) > :last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
   }
   .a-md {
     display: grid;
@@ -1055,8 +1123,45 @@
     .a-side-panel {
       position: static;
     }
+    .a-side-save {
+      display: none;
+    }
+    .a-savebar {
+      position: sticky;
+      bottom: 12px;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 10px 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--r2);
+      background: var(--surface);
+      box-shadow: 0 6px 24px color-mix(in srgb, var(--ink) 12%, transparent);
+    }
+    .a-savebar-btns {
+      display: flex;
+      gap: 8px;
+      margin-left: auto;
+    }
     .a-md {
       grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 480px) {
+    .a-savebar > :not(.a-savebar-btns) {
+      display: none;
+    }
+    .a-savebar {
+      padding: 8px;
+    }
+    .a-savebar-btns {
+      flex: 1;
+      margin-left: 0;
+    }
+    .a-savebar-btns > * {
+      flex: 1;
+      padding-inline: 10px;
     }
   }
   @media (max-width: 900px) {
@@ -1121,7 +1226,7 @@
     .a-tbl th {
       white-space: nowrap;
     }
-    .a-tbl
+    .a-tbl:not(.a-tbl-inputs)
       :is(
         td:first-child:not(.a-check-col, .a-num-col),
         td:is(.a-check-col, .a-num-col):first-child + td:not(.a-num-col),
