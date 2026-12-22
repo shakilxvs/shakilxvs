@@ -31,14 +31,12 @@ export type TeamDirectoryProps = {
   allLabel: string;
   founderTag: string;
   viewProfile: string;
-  portraitLabel: string;
-  memberPhotoLabel: string;
 };
 
 export const teamDirectory = defineSection<TeamDirectoryProps>({
   type: "team.directory",
   label: "Team directory",
-  description: "The founder card and member list (edit people under Team).",
+  description: "The founder card and member list.",
   pages: PAGES,
   fields: [
     { key: "title", label: "Heading", kind: "text", max: 120 },
@@ -47,8 +45,6 @@ export const teamDirectory = defineSection<TeamDirectoryProps>({
     { key: "allLabel", label: "“All” filter label", kind: "text", max: 40 },
     { key: "founderTag", label: "Founder tag", kind: "text", max: 40 },
     { key: "viewProfile", label: "Profile link text", kind: "text", max: 60 },
-    { key: "portraitLabel", label: "Missing portrait label", kind: "text", max: 80, hint: "{first} is replaced with the founder's first name." },
-    { key: "memberPhotoLabel", label: "Missing member photo label", kind: "text", max: 80 },
   ],
   defaults: {
     title: "Team",
@@ -57,8 +53,6 @@ export const teamDirectory = defineSection<TeamDirectoryProps>({
     allLabel: "All",
     founderTag: "Founder",
     viewProfile: "View profile",
-    portraitLabel: "Portrait of {first}",
-    memberPhotoLabel: "Photo slot",
   },
 });
 

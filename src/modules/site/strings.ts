@@ -4,7 +4,8 @@
  * falls back to the default, and an unknown key falls back to the key itself, so the site never
  * renders blank. `{name}` placeholders are filled by fmt(). Pure module.
  */
-export type StringDef = { group: string; default: string; hint?: string };
+/** `retired`: no longer shown anywhere; kept so a saved override still validates (lossless). */
+export type StringDef = { group: string; default: string; hint?: string; retired?: true };
 
 export const STRING_DEFS = {
   // Header and accessibility
@@ -220,7 +221,7 @@ export const STRING_DEFS = {
   "team.about_title": { group: "Team profile", default: "About" },
   "team.about_lead": { group: "Team profile", default: "{role} at shakilxvs, based in {city}." },
   "team.focus_title": { group: "Team profile", default: "Focus areas" },
-  "team.focus_draft": { group: "Team profile", default: "Draft, confirm before publishing", hint: "Only while the focus areas are a draft." },
+  "team.focus_draft": { group: "Team profile", default: "Draft, confirm before publishing", retired: true },
   "team.work_title": { group: "Team profile", default: "Selected work" },
   "team.work_lead": { group: "Team profile", default: "Projects {first} led or shipped." },
   "team.writing_title": { group: "Team profile", default: "Writing" },
@@ -457,6 +458,23 @@ export const STRING_DEFS = {
   },
   "shop.track.help_contact": { group: "Shop orders", default: "Can't find the email? Write to us and we'll look it up.", hint: "Shown above the contact email (Settings → Contact email)." },
   "shop.track.err.unavailable": { group: "Shop orders", default: "Order tracking is not available right now." },
+  // The private "ask a client for a testimonial" page (/testimonial/<link>)
+  "testimonial_request.title": { group: "Testimonial request page", default: "Share a few words" },
+  "testimonial_request.lead": {
+    group: "Testimonial request page",
+    default: "How was it to work with shakilxvs? A sentence or two is plenty. We read every one, and nothing goes on the site until we have checked it with you.",
+  },
+  "testimonial_request.quote": { group: "Testimonial request page", default: "Your words" },
+  "testimonial_request.consent": {
+    group: "Testimonial request page",
+    default: "shakilxvs may publish these words with my name, role and company on its website.",
+  },
+  "testimonial_request.send": { group: "Testimonial request page", default: "Send" },
+  "testimonial_request.thanks_title": { group: "Testimonial request page", default: "Thank you" },
+  "testimonial_request.thanks_text": {
+    group: "Testimonial request page",
+    default: "Your words are with us. We will check them with you before anything goes on the site.",
+  },
   "shop.track.err.not_found": {
     group: "Shop orders",
     default: "We couldn't find an order with those details. Check the number and the email or phone you used.",
@@ -571,6 +589,9 @@ export const STRING_DEFS = {
   "pay.copy_aria": { group: "Pay", default: "Copy {label}" },
   "pay.copy_prompt": { group: "Pay", default: "Copy {label}:", hint: "Shown when the browser can't copy by itself." },
   "pay.print": { group: "Pay", default: "Print or save PDF" },
+  "pay.pay_link": { group: "Pay", default: "Pay with {method}", hint: "The button for a method with a pay link (PayPal.me, a Wise request)." },
+  "pay.qr_alt": { group: "Pay", default: "QR code for {method}" },
+  "pay.qr_hint": { group: "Pay", default: "Scan with your wallet or banking app." },
   "pay.safe.title": { group: "Pay", default: "Paying safely" },
   "pay.safe.lead": { group: "Pay", default: "If anything looks off, email us before you pay." },
   "pay.safe.ref_title": { group: "Pay", default: "Match the reference" },

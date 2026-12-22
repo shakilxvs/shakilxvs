@@ -7,7 +7,7 @@ import { WorkCard } from "@/components/cards/work-card";
 import { HeroTabs } from "@/components/mocks/hero-tabs";
 import { OpsConsoleMock, ParcelAppMock, StoreBagMock, SupportInboxMock } from "@/components/mocks/mocks";
 import { CldImage } from "@/components/ui/cld-image";
-import { DraftTag, PhotoSlot } from "@/components/ui/placeholders";
+import { PhotoSlot } from "@/components/ui/placeholders";
 import { SectionHead } from "@/components/ui/section-head";
 import { ExplodedStack } from "@/components/tech/exploded-stack";
 import { ProcessSteps } from "@/components/tech/process-steps";
@@ -19,7 +19,8 @@ import { getFounder } from "@/modules/people";
 import { listFeaturedProjects } from "@/modules/projects";
 import { getServiceExtras, listPractices } from "@/modules/services";
 import type { LinkValue } from "../fields";
-import type { CountedHeadProps, HeadProps, HomeFounderProps, HomeHeroProps, HomeProcessProps } from "./home.defs";
+import { frameFor } from "@/lib/image-frame";
+import { HERO_SPEED_FACTOR, type CountedHeadProps, type FounderOverride, type HeadProps, type HomeFounderProps, type HomeHeroProps, type HomeProcessProps } from "./home.defs";
 import type { SectionComponent } from "./types";
 
 /** A section head's button, or none when its label or link is empty. */
@@ -69,7 +70,7 @@ const Hero: SectionComponent<HomeHeroProps> = ({ props: p, ctx }) => {
           </div>
           {layers.length ? (
             <div className="hstack">
-              <ExplodedStack layers={layers} alt={p.diagramAlt} pauseLabel={p.pauseLabel || "Pause"} playLabel={p.playLabel || "Play"} />
+              <ExplodedStack layers={layers} alt={p.diagramAlt} animate={p.animate} speed={HERO_SPEED_FACTOR[p.speed] ?? 1} />
             </div>
           ) : null}
         </div>
@@ -131,27 +132,44 @@ const Process: SectionComponent<HomeProcessProps> = async ({ props: p, ctx }) =>
 export const drawingsOf = (drawings: HomeProcessProps["drawings"] | undefined) =>
   (drawings ?? []).map((d) => ({ kind: d.kind, stack: stackKeys(d.stack) }));
 
+/**
+ * The founder the note shows: the Team profile, or the section's own photo, name and role when
+ * "Use the Team profile" is off (an empty field there still falls back to the profile).
+ */
+export async function founderFor(p: FounderOverride) {
+  const profile = await getFounder();
+  if (p.useProfile !== false) return { photo: profile.photo, name: profile.name, role: `${profile.role}, ${SITE.location.city}` };
+  return {
+    photo: p.photo ?? profile.photo,
+    name: p.name || profile.name,
+    role: p.role || `${profile.role}, ${SITE.location.city}`,
+  };
+}
+
+/** The founder portrait at 4:5, cut around the focus point when one is set. */
+export function FounderPhoto({ photo }: { photo: Awaited<ReturnType<typeof founderFor>>["photo"] }) {
+  if (!photo) return <PhotoSlot />;
+  return (
+    <CldImage
+      path={photo.path}
+      crop={frameFor(photo, "c_fill,g_face,ar_4:5")}
+      alt={photo.alt}
+      width={760}
+      height={950}
+      sizes="(max-width: 760px) 220px, (max-width: 1000px) 360px, 380px"
+      className="photo"
+      style={{ width: "100%", height: "auto", borderRadius: "var(--r3)", display: "block" }}
+    />
+  );
+}
+
 const Founder: SectionComponent<HomeFounderProps> = async ({ props: p, ctx }) => {
-  const founder = await getFounder();
+  const founder = await founderFor(p);
   return (
     <section className="sec" aria-labelledby={ctx.id("fd-h")} style={{ background: "var(--bg2)" }}>
       <div className="w fd">
-        {founder.photo ? (
-          <CldImage
-            path={founder.photo.path}
-            crop="c_fill,g_face,ar_4:5"
-            alt={founder.photo.alt}
-            width={760}
-            height={950}
-            sizes="(max-width: 760px) 220px, (max-width: 1000px) 360px, 380px"
-            className="photo"
-            style={{ width: "100%", height: "auto", borderRadius: "var(--r3)", display: "block" }}
-          />
-        ) : (
-          <PhotoSlot label="Founder photo, 4:5" />
-        )}
+        <FounderPhoto photo={founder.photo} />
         <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 28 }}>
-          {p.showDraftTag ? <DraftTag /> : null}
           <p
             id={ctx.id("fd-h")}
             className="d"
@@ -161,9 +179,7 @@ const Founder: SectionComponent<HomeFounderProps> = async ({ props: p, ctx }) =>
           </p>
           <p style={{ margin: 0 }}>
             <strong style={{ display: "block", fontSize: 18 }}>{founder.name}</strong>
-            <span style={{ color: "var(--ink2)" }}>
-              {founder.role}, {SITE.location.city}
-            </span>
+            <span style={{ color: "var(--ink2)" }}>{founder.role}</span>
           </p>
           {p.action.label && p.action.href ? (
             <Link href={p.action.href} className="btn bs">

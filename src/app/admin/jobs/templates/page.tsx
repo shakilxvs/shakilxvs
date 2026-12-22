@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EmptyState, PageHead, fmtDate } from "@/components/admin/ui";
+import { DeletedNote, EmptyState, PageHead, fmtDate } from "@/components/admin/ui";
 import { requireAdmin } from "@/modules/admin/context";
 import { adminListTemplates } from "@/modules/recruitment/applications-admin";
 import "../careers.css";
 
 export const metadata: Metadata = { title: "Form templates" };
 
-export default async function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = await searchParams;
   const { db } = await requireAdmin("/admin/jobs/templates");
   const rows = await adminListTemplates(db);
   return (
@@ -23,6 +24,7 @@ export default async function Page() {
           New template
         </Link>
       </PageHead>
+      <DeletedNote show={sp.deleted === "1"} />
       <section className="a-card" aria-label="Templates">
         {rows.length ? (
           <div className="a-tbl-wrap">

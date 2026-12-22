@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { fmtDate } from "@/components/admin/ui";
 import { SiteEditor, type EditorProps } from "@/components/site-editor/editor";
+import { siteUrl } from "@/lib/site-url";
 import { requireAdmin } from "@/modules/admin/context";
+import { adminGetTestimonialLink, adminTestimonialRows } from "@/modules/showcase/admin";
 import { DRAFT_KEYS, DRAFT_LABELS, isDraftKey } from "@/modules/site/drafts";
 import { editableGlobal, GLOBAL_KEYS } from "@/modules/site/globals";
 import { dbGetPage, dbGetPageBySlug, dbListPages, dbListRevisions } from "@/modules/site/pages-repo";
@@ -13,7 +15,7 @@ import "./site-editor.css";
 
 export const metadata: Metadata = { title: "Site editor" };
 
-const PANELS = ["page", "theme", "texts", "site"] as const;
+const PANELS = ["page", "theme", "texts", "site", "testimonials"] as const;
 
 /**
  * The visual site editor: every page, the header, footer, theme and site-wide texts in one place,
@@ -29,12 +31,14 @@ export default async function Page({ searchParams }: PageProps<"/admin/editor">)
   const byId = pageId ? await dbGetPage(db, pageId) : null;
   const slug = byId?.slug ?? (typeof sp.page === "string" ? sp.page : "home");
 
-  const [rows, page, stored, drafts, overrides] = await Promise.all([
+  const [rows, page, stored, drafts, overrides, testimonialRows, testimonialLink] = await Promise.all([
     dbListPages(db),
     dbGetPageBySlug(db, slug).then(async (p) => p ?? (await dbGetPageBySlug(db, "home"))),
     dbGetStoredGlobals(db),
     dbGetSiteDrafts(db),
     dbGetStringOverrides(db),
+    adminTestimonialRows(db),
+    adminGetTestimonialLink(db),
   ]);
 
   if (!page) {
@@ -81,8 +85,11 @@ export default async function Page({ searchParams }: PageProps<"/admin/editor">)
       theme={resolveTheme("theme" in drafts ? drafts.theme : stored.theme)}
       strings={("strings" in drafts ? drafts.strings : overrides) as Record<string, string>}
       pendingSite={Object.keys(drafts).filter(isDraftKey)}
-      stringDefs={Object.entries(STRING_DEFS).map(([key, d]) => ({ key, group: d.group, def: d.default, hint: "hint" in d ? (d.hint as string) : undefined }))}
+      stringDefs={Object.entries(STRING_DEFS)
+        .filter(([, d]) => !("retired" in d))
+        .map(([key, d]) => ({ key, group: d.group, def: d.default, hint: "hint" in d ? (d.hint as string) : undefined }))}
       history={history}
+      testimonials={{ rows: testimonialRows, link: testimonialLink, origin: siteUrl() }}
     />
   );
 }

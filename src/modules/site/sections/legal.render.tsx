@@ -1,9 +1,7 @@
 import s from "@/app/(site)/privacy/legal.module.css";
 import { Markdown } from "@/components/ui/markdown";
 import { PageHero } from "@/components/ui/page-hero";
-import { DraftTag } from "@/components/ui/placeholders";
 import { formatDate } from "@/lib/format";
-import { getShowPlaceholders } from "@/modules/settings";
 import type { LegalBodyProps, LegalHeroProps } from "./legal.defs";
 import type { SectionComponent } from "./types";
 
@@ -17,28 +15,25 @@ const Hero: SectionComponent<LegalHeroProps> = ({ props: p, ctx }) => {
   const date = /^\d{4}-\d{2}-\d{2}$/.test(p.updated) ? p.updated : "";
   return (
     <PageHero id={ctx.id("page-h")} kicker={p.kicker || undefined} title={p.title} lead={p.lead || undefined}>
-      {date || p.draftTag ? (
+      {date ? (
         <p className={s.meta}>
-          {date ? (
-            <span>
-              {p.updatedLabel} <time dateTime={date}>{formatDate(date)}</time>
-            </span>
-          ) : null}
-          {p.draftTag ? <DraftTag>{p.draftTag}</DraftTag> : null}
+          <span>
+            {p.updatedLabel} <time dateTime={date}>{formatDate(date)}</time>
+          </span>
         </p>
       ) : null}
     </PageHero>
   );
 };
 
-const Body: SectionComponent<LegalBodyProps> = async ({ props: p }) => {
-  const showPlaceholders = p.parts.some((part) => part.sampleOnly) ? await getShowPlaceholders() : false;
+/** The legal text. A part marked "Hide this part" stays in the editor but not on the page. */
+const Body: SectionComponent<LegalBodyProps> = ({ props: p }) => {
   return (
     <section className="bgp" aria-label={p.label}>
       <div className="w">
         <div className={s.prose}>
           {p.parts
-            .filter((part) => !part.sampleOnly || showPlaceholders)
+            .filter((part) => !part.sampleOnly)
             .flatMap((part, i) => [part.heading ? <Heading key={`h${i}`} text={part.heading} /> : null, <Markdown key={`b${i}`} text={part.body} />])}
         </div>
       </div>

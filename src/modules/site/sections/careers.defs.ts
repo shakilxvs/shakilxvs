@@ -88,8 +88,8 @@ export const CAREER_ICONS = [
 export type CareersWorkProps = {
   title: string;
   lead: string;
-  showDraftTag: boolean;
-  cards: { icon: string; title: string; text: string; sampleNote: string; sampleOnly: boolean }[];
+  /** `sampleOnly` (shown as "Hide this card"): kept out of the page. The key predates the label. */
+  cards: { icon: string; title: string; text: string; sampleOnly: boolean }[];
   toolsTitle: string;
   tools: StackValue;
 };
@@ -102,7 +102,6 @@ export const careersWork = defineSection<CareersWorkProps>({
   fields: [
     { key: "title", label: "Heading", kind: "text", max: 120 },
     { key: "lead", label: "Intro line", kind: "textarea", max: 300, rows: 2 },
-    { key: "showDraftTag", label: "Show the “draft” tag (only while sample content is on)", kind: "bool" },
     {
       key: "cards",
       label: "Cards",
@@ -113,8 +112,7 @@ export const careersWork = defineSection<CareersWorkProps>({
         { key: "icon", label: "Icon", kind: "select", options: CAREER_ICONS },
         { key: "title", label: "Title", kind: "text", max: 60 },
         { key: "text", label: "Text", kind: "textarea", max: 300, rows: 2 },
-        { key: "sampleNote", label: "Extra text while sample content is on", kind: "text", max: 120 },
-        { key: "sampleOnly", label: "Show only while sample content is on", kind: "bool" },
+        { key: "sampleOnly", label: "Hide this card", kind: "bool" },
       ],
     },
     { key: "toolsTitle", label: "Tools heading", kind: "text", max: 80, hint: "Shown above the tools. Leave the tools empty to hide both." },
@@ -123,12 +121,11 @@ export const careersWork = defineSection<CareersWorkProps>({
   defaults: {
     title: "How we work",
     lead: "Small teams, clear goals, real clients.",
-    showDraftTag: true,
     cards: [
-      { icon: "screen", title: "Real products", text: "Software clients run their business on.", sampleNote: "", sampleOnly: false },
-      { icon: "doc", title: "Written first", text: "Plans and decisions live in writing.", sampleNote: "", sampleOnly: false },
-      { icon: "globe", title: "Remote", text: "Work from where you are.", sampleNote: " [Overlap hours] with Dhaka.", sampleOnly: false },
-      { icon: "money", title: "Pay and benefits", text: "[Pay band] and [Benefits], set per role.", sampleNote: "", sampleOnly: true },
+      { icon: "screen", title: "Real products", text: "Software clients run their business on.", sampleOnly: false },
+      { icon: "doc", title: "Written first", text: "Plans and decisions live in writing.", sampleOnly: false },
+      { icon: "globe", title: "Remote", text: "Work from where you are.", sampleOnly: false },
+      { icon: "money", title: "Pay and benefits", text: "[Pay band] and [Benefits], set per role.", sampleOnly: true },
     ],
     toolsTitle: "Tools you'll use",
     tools: stackOf("github", "slack", "notion", "figma", "linear", "typescript", "nextdotjs", "postgresql", "vercel", "claude"),

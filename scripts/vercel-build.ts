@@ -9,6 +9,7 @@ import { MIGRATIONS_DIR } from "@/lib/db/migrate";
 import { setUpDatabase, shouldSetUpDatabase } from "@/lib/db/preview-setup";
 import { describeDbUrl, isPostgresUrl, normalizeDbUrl } from "@/lib/db/url";
 import { ensureSampleAssets, sampleAssetsGate } from "@/modules/media/sample-upload";
+import { importLegacyPaymentMethods } from "@/modules/payments/legacy-methods";
 
 // Vercel runs `npm run vercel-build` instead of `build` (D-014, D-023).
 // Preview with DATABASE_URL: migrate (Neon serverless driver, works on the -pooler URL), seed
@@ -39,6 +40,14 @@ if (shouldSetUpDatabase(process.env) || production) {
       adminEmails: e.ADMIN_EMAILS,
       migrate: () => migrate(drizzle({ client: pool }), { migrationsFolder: MIGRATIONS_DIR }),
     });
+    // Legacy /pay methods (banks, wallets, crypto): once per database, read-only from Firestore.
+    // Unreachable Firestore only warns; the next build tries again. LEGACY_PAYMENT_IMPORT=0 skips it.
+    if (process.env.LEGACY_PAYMENT_IMPORT !== "0") {
+      const pay = await importLegacyPaymentMethods(db);
+      if (pay.status === "imported") console.info(`${tag} legacy payment methods imported (+${pay.added}, kept ${pay.kept})`);
+      else if (pay.status === "unreachable") console.warn(`${tag} WARNING: legacy payment methods not imported (${pay.reason}); the next build retries`);
+      else console.info(`${tag} legacy payment methods: imported before`);
+    }
     await pool.end();
     const inserted = Object.entries(report.seed).map(([t, r]) => `${t}+${r.inserted}`).join(" ");
     const created = report.admins.filter((a) => a.created).length;

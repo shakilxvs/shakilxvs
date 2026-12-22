@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EmptyState, PageHead, fmtDate } from "@/components/admin/ui";
+import { DeletedNote, EmptyState, ListSearch, PageHead, fmtDate } from "@/components/admin/ui";
 import { requireAdmin } from "@/modules/admin/context";
+import { matchesQuery } from "@/modules/admin/records";
+import { AllCheck, BulkList, RowCheck } from "@/components/admin/records";
 import { adminListRoles } from "@/modules/recruitment/admin";
 import { DEPARTMENTS } from "@/modules/recruitment/content";
 import { ROLE_VIEW_LABELS, roleView, statusWords, type RoleView } from "@/modules/recruitment/role-status";
@@ -45,7 +47,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const counts: Record<string, number> = Object.fromEntries(VIEWS.map((v) => [v.id, rows.filter((r) => inView(r, v.id)).length]));
   counts["sample-hidden"] = rows.filter((r) => r.view === "sample-hidden").length;
   const current: View = VIEWS.some((v) => v.id === sp.view) ? (sp.view as View) : "all";
-  const shown = rows.filter((r) => inView(r, current));
+  const q = typeof sp.q === "string" ? sp.q.trim() : "";
+  const shown = rows.filter((r) => inView(r, current) && matchesQuery(q, r.title, r.slug, r.department));
   const live = counts.live ?? 0;
 
   return (
@@ -87,6 +90,16 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           </Link>
         ))}
       </nav>
+      <div className="a-filters">
+        <ListSearch base="/admin/jobs" q={q} view={current === "all" ? undefined : current} label="Search roles" placeholder="Title, team or slug" />
+        {shown.length ? (
+          <label className="a-hint" style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
+            <AllCheck kind="job" /> Select all
+          </label>
+        ) : null}
+      </div>
+      <DeletedNote show={sp.deleted === "1"} />
+      <BulkList kind="job" noun="role" nouns="roles" actions={["archive", "restore", "delete"]} />
 
       <section className="a-card" aria-label="Roles">
         {shown.length ? (
@@ -95,9 +108,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
               return (
                 <li key={r.id} className="cr-row">
                   <div className="cr-main">
-                    <Link href={`/admin/jobs/${r.id}`} className="cr-title">
-                      {r.title}
-                    </Link>
+                    <span style={{ display: "inline-flex", gap: 10, alignItems: "center" }}>
+                      <RowCheck kind="job" id={r.id} label={r.title} />
+                      <Link href={`/admin/jobs/${r.id}`} className="cr-title">
+                        {r.title}
+                      </Link>
+                    </span>
                     <span className="a-sub">
                       {deptName(r.department)} · /careers/{r.slug}
                     </span>
@@ -131,7 +147,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           </ul>
         ) : (
           <EmptyState href="/admin/jobs/new" cta="New role">
-            {current === "all" ? "No roles yet. Add the first one: it starts as a draft with a ready-made application form." : "No roles here."}
+            {q ? `Nothing matches “${q}”.` : current === "all" ? "No roles yet. Add the first one: it starts as a draft with a ready-made application form." : "No roles here."}
           </EmptyState>
         )}
       </section>

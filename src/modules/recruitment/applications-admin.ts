@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, count, desc, eq, ilike, inArray, isNull, or, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, inArray, isNotNull, isNull, or, type SQL } from "drizzle-orm";
 import type { Db } from "@/lib/db";
 import {
   APPLICATION_STAGES,
@@ -17,10 +17,10 @@ import {
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
-export type ApplicationFilter = { jobId?: string; stage?: ApplicationStage; q?: string; general?: boolean };
+export type ApplicationFilter = { jobId?: string; stage?: ApplicationStage; q?: string; general?: boolean; archived?: boolean };
 
 function where(f: ApplicationFilter): SQL | undefined {
-  const parts: SQL[] = [isNull(applications.archivedAt)];
+  const parts: SQL[] = [f.archived ? isNotNull(applications.archivedAt) : isNull(applications.archivedAt)];
   if (f.general) parts.push(isNull(applications.jobId));
   else if (f.jobId && UUID.test(f.jobId)) parts.push(eq(applications.jobId, f.jobId));
   if (f.stage && APPLICATION_STAGES.includes(f.stage)) parts.push(eq(applications.stage, f.stage));

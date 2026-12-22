@@ -86,7 +86,7 @@ export function ProjectForm({ v, practices }: { v: ProjectFormValues; practices:
           </section>
           <SeoFields v={v.seo} />
         </div>
-        <PublishPanel status={v.status} publicHref={v.slug ? `/work/${v.slug}` : null} updatedAt={v.updatedAt}>
+        <PublishPanel status={v.status} record={{ kind: "project", id: v.id, noun: "case study" }} publicHref={v.slug ? `/work/${v.slug}` : null} updatedAt={v.updatedAt}>
           <CheckboxField name="featured" label="Featured" hint="The first three featured, in order, show on the home page." defaultChecked={v.featured} />
           <CheckboxField name="needsReview" label="Needs review" hint="Copy written for the rebuild and not yet approved." defaultChecked={v.needsReview} />
         </PublishPanel>

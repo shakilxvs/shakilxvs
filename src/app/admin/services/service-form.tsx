@@ -80,7 +80,7 @@ export function ServiceForm({ v, projects }: { v: ServiceFormValues; projects: {
           </section>
           <SeoFields v={v.seo} />
         </div>
-        <PublishPanel status={v.status} publicHref={v.slug ? `/services/${v.slug}` : null} updatedAt={v.updatedAt} />
+        <PublishPanel status={v.status} record={{ kind: "service", id: v.id, noun: "service" }} publicHref={v.slug ? `/services/${v.slug}` : null} updatedAt={v.updatedAt} />
       </div>
     </EditorForm>
   );

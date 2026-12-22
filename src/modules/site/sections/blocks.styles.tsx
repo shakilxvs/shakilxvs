@@ -13,6 +13,10 @@ const CSS = {
   stats: ".cms-stats{display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:28px;list-style:none;margin:0;padding:0}.cms-stats li{padding-top:20px;border-top:2px solid var(--ink)}.cms-stats strong{display:block;font:700 clamp(44px, 5vw, 72px) / 1 var(--font-display);letter-spacing:-0.04em;color:var(--accent)}",
   logos: ".cms-logos{display:flex;flex-wrap:wrap;align-items:center;gap:28px 48px;list-style:none;margin:0;padding:0}.cms-logos img{height:40px;width:auto;display:block}",
   quotes: ".cms-quotes{display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:20px;list-style:none;margin:0;padding:0}.cms-quotes figure{margin:0;height:100%;padding:30px;border-radius:var(--r3);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);display:flex;flex-direction:column;gap:20px}.cms-quotes blockquote{margin:0;font-size:19px}.cms-who{display:flex;align-items:center;gap:12px;color:var(--ink2)}.cms-who img{border-radius:50%}",
+  carousel:
+    ".cms-car-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:0 0 28px}.cms-car-head .cms-title{margin:0}.cms-car-nav{display:flex;gap:8px;margin-left:auto}.cms-car-nav .btn{min-width:52px;padding:0 16px}.cms-car{display:grid;grid-auto-flow:column;grid-auto-columns:min(560px, 86%);gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;list-style:none;margin:0;padding:2px 2px 8px}.cms-car::-webkit-scrollbar{display:none}.cms-car > li{scroll-snap-align:start}.cms-car:focus-visible{outline:2px solid var(--accent);outline-offset:4px}",
+  quoteMeta:
+    ".cms-src{color:var(--ink2);font-size:15px;text-decoration:underline;text-underline-offset:3px}.cms-stars{color:var(--accent);letter-spacing:2px;font-size:15px}",
   frame: ".cms-frame{width:100%;border:0;border-radius:var(--r3);display:block;background:var(--bg2)}",
   space: ".cms-space-s{height:24px}.cms-space-m{height:64px}.cms-space-l{height:128px}",
 } as const;

@@ -7,7 +7,6 @@ import { GeneralApplication } from "@/app/(site)/careers/general-application";
 import { FilterBar } from "@/components/ui/filter-bar";
 import { ArrowCircle } from "@/components/ui/icons";
 import { pastel } from "@/components/ui/pastel";
-import { DraftTag } from "@/components/ui/placeholders";
 import { departmentName, employmentLabel, listDepartments, listJobs, remoteLabel } from "@/modules/recruitment";
 import { getShowPlaceholders, getSiteSettings } from "@/modules/settings";
 import type { CareersApplyProps, CareersHeroProps, CareersHireProps, CareersRolesProps, CareersWorkProps } from "./careers.defs";
@@ -119,8 +118,7 @@ const Hero: SectionComponent<CareersHeroProps> = ({ props: p, ctx }) => (
   </section>
 );
 
-const Work: SectionComponent<CareersWorkProps> = async ({ props: p, ctx }) => {
-  const showPlaceholders = await getShowPlaceholders();
+const Work: SectionComponent<CareersWorkProps> = ({ props: p, ctx }) => {
   const tools = stackKeys(p.tools);
   return (
     <section className="sec" aria-labelledby={ctx.id("hw-h")} style={{ background: "var(--bg2)" }}>
@@ -133,22 +131,18 @@ const Work: SectionComponent<CareersWorkProps> = async ({ props: p, ctx }) => {
             <p className="lead" style={{ margin: 0 }}>
               {p.lead}
             </p>
-            {p.showDraftTag ? <DraftTag /> : null}
           </div>
         </div>
         <ul className={s.cards} role="list">
           {p.cards
-            .filter((c) => showPlaceholders || !c.sampleOnly)
+            .filter((c) => !c.sampleOnly)
             .map((c, i) => (
               <li key={i} className={s.card}>
                 <Icon>{ICONS[c.icon] ?? ICONS.screen}</Icon>
                 <h3 className="h3" style={{ fontSize: 22 }}>
                   {c.title}
                 </h3>
-                <p>
-                  {c.text}
-                  {showPlaceholders && c.sampleNote ? c.sampleNote : null}
-                </p>
+                <p>{c.text}</p>
               </li>
             ))}
         </ul>

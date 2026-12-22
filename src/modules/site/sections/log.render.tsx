@@ -1,9 +1,7 @@
 import { CldImage } from "@/components/ui/cld-image";
 import { FilterBar } from "@/components/ui/filter-bar";
-import { CameraIcon } from "@/components/ui/icons";
 import { pastel } from "@/components/ui/pastel";
-import { DraftTag } from "@/components/ui/placeholders";
-import { getShowPlaceholders } from "@/modules/settings";
+import { cropStep } from "@/lib/image-frame";
 import { LOG_TYPES, countLogPosts, getLogProfile, listLogPosts, type LogType } from "@/modules/log";
 import { LogCard } from "@/app/(site)/log/_components/log-card";
 import styles from "@/app/(site)/log/log.module.css";
@@ -11,7 +9,6 @@ import type { LogFeedProps } from "./log.defs";
 import type { SectionComponent } from "./types";
 
 const Feed: SectionComponent<LogFeedProps> = async ({ props: p, ctx }) => {
-  const showPlaceholders = await getShowPlaceholders();
   const [profile, posts, counts] = await Promise.all([getLogProfile(), listLogPosts(), countLogPosts()]);
   const labels: Record<LogType, string> = { photo: p.photoLabel, video: p.videoLabel, text: p.textLabel, audio: p.audioLabel };
   const options = [
@@ -25,10 +22,18 @@ const Feed: SectionComponent<LogFeedProps> = async ({ props: p, ctx }) => {
   return (
     <section aria-labelledby={ctx.id("lg-h")} style={{ padding: "32px 0 clamp(88px, 10vw, 140px)" }}>
       <div className="w">
-        {showPlaceholders ? (
-          <div className={`ph ${styles.cov}`} role="img" aria-label={`Placeholder: ${p.coverPlaceholder}`}>
-            <CameraIcon size={36} />
-            <span>{p.coverPlaceholder}</span>
+        {p.cover ? (
+          <div className={styles.cov} style={{ overflow: "hidden", padding: 0 }}>
+            <CldImage
+              path={p.cover.path}
+              crop={cropStep(p.cover, 4)}
+              alt={p.cover.alt}
+              width={1600}
+              height={400}
+              sizes="(max-width: 1240px) 94vw, 1200px"
+              priority
+              style={{ display: "block", width: "100%", height: "100%", objectFit: "cover" }}
+            />
           </div>
         ) : (
           <div className={`pastel ${styles.cov}`} style={pastel(1)} aria-hidden="true" />
@@ -66,7 +71,6 @@ const Feed: SectionComponent<LogFeedProps> = async ({ props: p, ctx }) => {
 
         <div className={styles.bio}>
           <p className="lead">{profile.bio}</p>
-          {profile.bioIsDraft ? <DraftTag /> : null}
         </div>
 
         <div className={styles.fbar}>

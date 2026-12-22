@@ -576,6 +576,22 @@
     background: color-mix(in srgb, var(--danger) 14%, transparent);
     color: var(--danger);
   }
+  .a-btn.a-danger {
+    color: var(--danger);
+    border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+  }
+  .a-bulk-bar {
+    position: sticky;
+    top: 8px;
+    z-index: 5;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: var(--surface, var(--bg));
+    box-shadow: 0 2px 12px color-mix(in srgb, var(--ink) 12%, transparent);
+  }
+  .a-check-col {
+    width: 36px;
+  }
   .a-filters {
     display: flex;
     flex-wrap: wrap;

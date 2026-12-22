@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EmptyState, PageHead, StatusPill, fmtDate, statusLabel, ListCapNote } from "@/components/admin/ui";
+import { DeletedNote, EmptyState, PageHead, StatusPill, fmtDate, statusLabel, ListCapNote } from "@/components/admin/ui";
 import { INQUIRY_STATUSES, INQUIRY_TYPES } from "@/lib/db/schema";
 import { requireAdmin } from "@/modules/admin/context";
 import { adminCountInquiries, adminListInquiries, type InquiryStatus, type InquiryType } from "@/modules/inquiries/admin";
@@ -102,6 +102,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         </form>
       </div>
       <ListCapNote shown={rows.length} />
+      <DeletedNote show={one(sp.deleted) === "1"} />
       <section className="a-card" aria-label="Inquiries">
         {rows.length ? (
           <div className="a-tbl-wrap">

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { RecordActions } from "@/components/admin/records";
 import { useCallback, useId, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { EditorForm, SubmitButton } from "@/components/admin/form/editor-form";
@@ -469,7 +470,10 @@ function PublishPanel({ v, view, checklist }: { v: JobFormValues; view?: RoleVie
               <SubmitButton intent="archive" variant="bs" confirm="Archive this role? It is hidden everywhere but kept in history.">
                 Archive
               </SubmitButton>
-            ) : null}
+            ) : (
+              <SubmitButton intent="restore">Restore to drafts</SubmitButton>
+            )}
+            <RecordActions kind="job" id={v.id} status={v.status} noun="role" />
           </div>
         </section>
       ) : null}

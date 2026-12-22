@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNotNull, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { announcements } from "@/lib/db/schema";
@@ -41,4 +41,32 @@ export async function archiveAnnouncement(_prev: ActionState, fd: FormData): Pro
   revalidatePath("/admin/announcements");
   revalidatePath("/hub");
   return ok("Archived.");
+}
+
+/** Puts an archived announcement back on the hub. */
+export async function restoreAnnouncement(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const ctx = await requireAdmin("/admin/announcements");
+  const parsed = z.object({ id: z.uuid() }).safeParse(formObject(fd));
+  if (!parsed.success) return fail("This announcement no longer exists.");
+  const [row] = await ctx.db.update(announcements).set({ archivedAt: null }).where(eq(announcements.id, parsed.data.id)).returning({ id: announcements.id });
+  if (!row) return fail("This announcement no longer exists.");
+  await auditAdmin(ctx, "announcement.restore", "announcement", row.id);
+  revalidatePath("/admin/announcements");
+  revalidatePath("/hub");
+  return ok("Restored. It is back on the hub.");
+}
+
+/** Deletes an archived announcement for good. */
+export async function deleteAnnouncement(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const ctx = await requireAdmin("/admin/announcements");
+  const parsed = z.object({ id: z.uuid() }).safeParse(formObject(fd));
+  if (!parsed.success) return fail("This announcement no longer exists.");
+  const [row] = await ctx.db
+    .delete(announcements)
+    .where(and(eq(announcements.id, parsed.data.id), isNotNull(announcements.archivedAt)))
+    .returning({ id: announcements.id, title: announcements.title });
+  if (!row) return fail("Archive it first, then delete it.");
+  await auditAdmin(ctx, "announcement.delete", "announcement", row.id, { title: row.title });
+  revalidatePath("/admin/announcements");
+  return ok("Deleted for good.");
 }

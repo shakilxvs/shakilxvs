@@ -6,6 +6,8 @@ import { requireAdmin } from "@/modules/admin/context";
 import { PROJECT_TYPES, inquiryTypeLabel } from "@/modules/inquiries";
 import { adminGetInquiry, adminListInquiryNotes } from "@/modules/inquiries/admin";
 import { ArchiveControl, NoteForm, StatusControl } from "../inquiry-forms";
+import { DangerZone } from "@/components/admin/records";
+import { deleteInquiry } from "@/modules/inquiries/delete-actions";
 import "../inquiries.css";
 
 export const metadata: Metadata = { title: "Inquiry" };
@@ -157,6 +159,13 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               <dd>{r.source === "form" ? "Contact form" : statusLabel(r.source)}</dd>
             </dl>
           </aside>
+          {archived ? (
+            <DangerZone
+              action={deleteInquiry.bind(null, r.id)}
+              confirm={`Delete ${r.ref} from ${r.name} for good? Its notes go too. This can't be undone.`}
+              hint="For spam or anything you don't need to keep. The audit log keeps a record that it was deleted."
+            />
+          ) : null}
         </div>
       </div>
     </>

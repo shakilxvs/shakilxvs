@@ -1,24 +1,23 @@
 import { SAMPLE_PHOTOS, sampleImage } from "@/modules/media/samples";
 import type { Field, ImageValue, LinkValue } from "../fields";
-import { headFields, type HeadProps } from "./home.defs";
+import { founderFields, FOUNDER_DEFAULTS, headFields, type FounderOverride, type HeadProps } from "./home.defs";
 import { defineSection, type SectionDef, type SystemPageSeed } from "./types";
 
 const PAGES = ["about"] as const;
 
-export type AboutHeroProps = { lines: string[]; lead: string; primary: LinkValue; secondary: LinkValue; photo: ImageValue; photoLabel: string };
+export type AboutHeroProps = { lines: string[]; lead: string; primary: LinkValue; secondary: LinkValue; photo: ImageValue };
 
 export const aboutHero = defineSection<AboutHeroProps>({
   type: "about.hero",
   label: "Hero",
-  description: "Big headline, intro, two buttons and the studio photo slot.",
+  description: "Big headline, intro, two buttons and a wide studio photo.",
   pages: PAGES,
   fields: [
     { key: "lines", label: "Headline lines", kind: "lines", max: 5, hint: "One line per row. Each line slides in on load." },
     { key: "lead", label: "Intro", kind: "textarea", max: 300, rows: 2 },
     { key: "primary", label: "Main button", kind: "link" },
     { key: "secondary", label: "Second button", kind: "link" },
-    { key: "photo", label: "Studio photo (wide, 21:9)", kind: "image", hint: "Starts as a sample photo. Replace it with your own, or clear it to show the labelled slot." },
-    { key: "photoLabel", label: "Photo slot label", kind: "text", max: 80, hint: "Shown only when there is no photo." },
+    { key: "photo", label: "Studio photo (wide, 21:9)", kind: "image", hint: "Replace it with your own. Removed: a plain tinted panel keeps the layout." },
   ],
   defaults: {
     lines: ["A small studio", "for serious", "software."],
@@ -26,7 +25,6 @@ export const aboutHero = defineSection<AboutHeroProps>({
     primary: { label: "Start a project", href: "/contact" },
     secondary: { label: "Meet the team", href: "/team" },
     photo: sampleImage(SAMPLE_PHOTOS.studio),
-    photoLabel: "Studio photo, 21:9",
   },
 });
 
@@ -35,18 +33,25 @@ const itemFields: Field[] = [
   { key: "text", label: "Text", kind: "textarea", max: 300, rows: 2 },
 ];
 
-export type AboutStoryProps = { title: string; lead: string; yearLabel: string; items: { title: string; text: string }[] };
+export type AboutStoryProps = { title: string; lead: string; yearLabel: string; items: { year?: string; title: string; text: string }[] };
 
 export const aboutStory = defineSection<AboutStoryProps>({
   type: "about.story",
   label: "How it started",
-  description: "Timeline of draft story beats. Not shown on the site (its years are still to fill in).",
+  description: "The studio's story as a timeline. Starts hidden: fill in the years, then show it with the eye button.",
   pages: PAGES,
   fields: [
     { key: "title", label: "Heading", kind: "text", max: 120 },
     { key: "lead", label: "Intro line", kind: "textarea", max: 300, rows: 2 },
-    { key: "yearLabel", label: "Year label", kind: "text", max: 20 },
-    { key: "items", label: "Story beats", kind: "list", max: 8, itemLabel: "Beat", fields: itemFields },
+    { key: "yearLabel", label: "Year shown on beats without their own", kind: "text", max: 20, hint: "Empty: beats without a year show none." },
+    {
+      key: "items",
+      label: "Story beats",
+      kind: "list",
+      max: 8,
+      itemLabel: "Beat",
+      fields: [{ key: "year", label: "Year", kind: "text", max: 20, placeholder: "2019" }, ...itemFields],
+    },
   ],
   defaults: {
     title: "How it started",
@@ -101,24 +106,24 @@ export const aboutPractices = defineSection<HeadProps>({
   defaults: { title: "Six practices. One team.", lead: "Use one, or combine a few.", action: { label: "All services", href: "/services" } },
 });
 
-export type AboutFounderProps = { quote: string; profileLabel: string; secondary: LinkValue; showDraftTag: boolean };
+export type AboutFounderProps = FounderOverride & { quote: string; profileLabel: string; secondary: LinkValue };
 
 export const aboutFounder = defineSection<AboutFounderProps>({
   type: "about.founder",
   label: "Founder note",
-  description: "Founder photo, a quote and links (name and photo come from Team).",
+  description: "Founder photo, a quote and links.",
   pages: PAGES,
   fields: [
     { key: "quote", label: "Quote", kind: "textarea", max: 300, rows: 3 },
     { key: "profileLabel", label: "Profile button", kind: "text", max: 80, hint: "{first} is replaced with the founder's first name." },
     { key: "secondary", label: "Second button", kind: "link" },
-    { key: "showDraftTag", label: "Show the “draft” tag (only while sample content is on)", kind: "bool" },
+    ...founderFields,
   ],
   defaults: {
     quote: "We build what small teams use every day, and we stay after launch.",
     profileLabel: "Read {first}'s profile",
     secondary: { label: "Meet the team", href: "/team" },
-    showDraftTag: true,
+    ...FOUNDER_DEFAULTS,
   },
 });
 
@@ -131,28 +136,24 @@ export const aboutTeam = defineSection<HeadProps>({
   defaults: { title: "The team", lead: "The people who build and run your project.", action: { label: "Meet the team", href: "/team" } },
 });
 
-export type AboutRemoteProps = { title: string; lead: string; action: LinkValue; photo: ImageValue; photoLabel: string; showDraftTag: boolean };
+export type AboutRemoteProps = { title: string; lead: string; action: LinkValue; photo: ImageValue };
 
 export const aboutRemote = defineSection<AboutRemoteProps>({
   type: "about.remote",
   label: "Remote-first",
-  description: "Where the studio works, with a team photo slot.",
+  description: "Where the studio works, with a team photo.",
   pages: PAGES,
   fields: [
     { key: "title", label: "Heading", kind: "text", max: 120 },
     { key: "lead", label: "Text", kind: "textarea", max: 300, rows: 2 },
     { key: "action", label: "Button", kind: "link" },
-    { key: "photo", label: "Team photo (3:2)", kind: "image", hint: "Starts as a sample photo. Replace it with your own, or clear it to show the labelled slot." },
-    { key: "photoLabel", label: "Photo slot label", kind: "text", max: 80, hint: "Shown only when there is no photo." },
-    { key: "showDraftTag", label: "Show the “draft” tag (only while sample content is on)", kind: "bool" },
+    { key: "photo", label: "Team photo (3:2)", kind: "image", hint: "Replace it with your own. Removed: a plain tinted panel keeps the layout." },
   ],
   defaults: {
     title: "Remote-first, based in Dhaka",
     lead: "UTC+6. We agree overlap hours with every client at kickoff.",
     action: { label: "See open roles", href: "/careers" },
     photo: sampleImage(SAMPLE_PHOTOS.remote),
-    photoLabel: "Team photo, 3:2",
-    showDraftTag: true,
   },
 });
 
@@ -170,7 +171,7 @@ export const pages: SystemPageSeed[] = [
     },
     sections: [
       { type: "about.hero" },
-      { type: "about.story" },
+      { type: "about.story", visible: false },
       { type: "about.principles" },
       { type: "about.practices" },
       { type: "about.founder" },

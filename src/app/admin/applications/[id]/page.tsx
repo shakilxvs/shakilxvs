@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHead, fmtDate } from "@/components/admin/ui";
 import { requireAdmin } from "@/modules/admin/context";
+import { DangerZone, InlineAction as RestoreApplicationButton } from "@/components/admin/records";
+import { deleteApplication, restoreApplication } from "@/modules/recruitment/application-delete-actions";
 import { inviteState } from "@/modules/people/invite-token";
 import { adminGetApplication } from "@/modules/recruitment/applications-admin";
 import { answerText } from "@/modules/recruitment/applications-csv";
@@ -250,9 +252,25 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               ) : (
                 <span>{app.jobTitle}</span>
               )}
-              <ArchiveForm id={app.id} />
+              {app.archivedAt ? (
+                <>
+                  <p className="a-hint" style={{ margin: 0 }}>
+                    Archived {fmtDate(app.archivedAt, true)}. It is out of the pipeline.
+                  </p>
+                  <RestoreApplicationButton action={restoreApplication.bind(null, app.id)} label="Restore to the pipeline" />
+                </>
+              ) : (
+                <ArchiveForm id={app.id} />
+              )}
             </div>
           </aside>
+          {app.archivedAt ? (
+            <DangerZone
+              action={deleteApplication.bind(null, app.id)}
+              confirm={`Delete ${app.name}'s application (${app.ref}) for good? Answers, notes, history and uploaded files are removed. This can't be undone.`}
+              hint="Removes the answers, notes, history and uploaded files (CV, portfolio). The audit log keeps a record that it was deleted."
+            />
+          ) : null}
         </div>
       </div>
     </>

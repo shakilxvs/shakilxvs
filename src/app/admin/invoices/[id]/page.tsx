@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHead, StatusPill } from "@/components/admin/ui";
 import { requireAdmin } from "@/modules/admin/context";
+import { DangerZone, InlineAction } from "@/components/admin/records";
+import { deleteDraftInvoice, duplicateInvoice } from "@/modules/payments/record-actions";
 import { formatMinor, formatPercent } from "@/modules/payments/money";
 import { getInvoiceDetail } from "@/modules/payments/queries";
 import { activeClientOptions } from "@/modules/payments/service";
@@ -13,8 +15,9 @@ import "../../payments/payments.css";
 
 export const metadata: Metadata = { title: "Invoice" };
 
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+export default async function Page({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { id } = await params;
+  const copied = (await searchParams).copied === "1";
   const { db } = await requireAdmin(`/admin/invoices/${id}`);
   const d = await getInvoiceDetail(db, id);
   if (!d) notFound();
@@ -29,7 +32,13 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           <Link className="btn bs a-btn" href={`/admin/invoices/${inv.id}/print`}>
             Preview
           </Link>
+          <InlineAction action={duplicateInvoice.bind(null, inv.id)} label="Duplicate" />
         </PageHead>
+        {copied ? (
+          <p className="a-banner" role="status" data-tone="ok" style={{ margin: "0 0 16px" }}>
+            New draft copied, dated today. Check it, then issue it when ready.
+          </p>
+        ) : null}
         <InvoiceForm
           clients={clients}
           v={{
@@ -46,6 +55,12 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             items: d.items.map((it) => ({ description: it.description, quantity: String(it.quantity / 100), unit: formatMinor(it.unitMinor, inv.currency) })),
           }}
         />
+        <DangerZone
+          action={deleteDraftInvoice.bind(null, inv.id)}
+          label="Delete draft"
+          confirm={`Delete draft ${inv.number} for good? It was never sent. This can't be undone.`}
+          hint="Drafts were never sent, so they can be deleted. Issued invoices are kept and can only be voided."
+        />
       </>
     );
   }
@@ -56,6 +71,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         <Link className="btn bs a-btn" href={`/admin/invoices/${inv.id}/print`}>
           Print or save PDF
         </Link>
+        <InlineAction action={duplicateInvoice.bind(null, inv.id)} label="Duplicate as draft" />
         <Link className="btn bp a-btn" href={`/admin/payments?inv=${inv.id}`}>
           Payments
         </Link>

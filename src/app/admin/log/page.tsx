@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EmptyState, PageHead, StatusFilter, fmtDate } from "@/components/admin/ui";
+import { DeletedNote, EmptyState, ListSearch, PageHead, StatusFilter, fmtDate } from "@/components/admin/ui";
+import { AllCheck, BulkList, RowCheck } from "@/components/admin/records";
 import { CONTENT_STATUSES, type ContentStatus } from "@/lib/db/schema";
 import { requireAdmin } from "@/modules/admin/context";
+import { matchesQuery } from "@/modules/admin/records";
 import { getSampleSwitches } from "@/modules/samples/live";
 import { LiveStatusPill, ReplaceSampleLink, SampleTag } from "@/components/admin/samples";
 import { adminCountLogPosts, adminListLogPosts } from "@/modules/log/admin";
@@ -16,7 +18,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const { db } = await requireAdmin("/admin/log");
   const sp = await searchParams;
   const status = CONTENT_STATUSES.includes(sp.status as ContentStatus) ? (sp.status as ContentStatus) : undefined;
-  const [rows, counts, { showSamples }] = await Promise.all([adminListLogPosts(db, status), adminCountLogPosts(db), getSampleSwitches(db)]);
+  const q = typeof sp.q === "string" ? sp.q.trim() : "";
+  const [allRows, counts, { showSamples }] = await Promise.all([adminListLogPosts(db, status), adminCountLogPosts(db), getSampleSwitches(db)]);
+  const rows = allRows.filter((r) => matchesQuery(q, r.title, r.slug, r.caption));
   return (
     <>
       <PageHead title="LogBook" lead="Photos, clips, notes and voice memos on /log, newest first. Publishing updates the public pages.">
@@ -26,13 +30,19 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       </PageHead>
       <div className="a-filters">
         <StatusFilter base="/admin/log" current={status ?? "all"} options={CONTENT_STATUSES} counts={counts} />
+        <ListSearch base="/admin/log" q={q} status={status} label="Search LogBook entries" placeholder="Title, caption or slug" />
       </div>
+      <DeletedNote show={sp.deleted === "1"} />
+      <BulkList kind="log" noun="LogBook entry" nouns="LogBook entries" />
       <section className="a-card" aria-label="LogBook posts">
         {rows.length ? (
           <div className="a-tbl-wrap">
             <table className="a-tbl">
               <thead>
                 <tr>
+                  <th className="a-check-col">
+                    <AllCheck kind="log" />
+                  </th>
                   <th>Post</th>
                   <th>Type</th>
                   <th>Posted</th>
@@ -42,6 +52,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id}>
+                    <td className="a-check-col">
+                      <RowCheck kind="log" id={r.id} label={r.title || r.slug} />
+                    </td>
                     <td>
                       <Link href={`/admin/log/${r.id}`}>{r.title || excerpt(r.caption) || "Untitled"}</Link>
                       {r.sample ? (
@@ -67,7 +80,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           </div>
         ) : (
           <EmptyState href="/admin/log/new" cta="New post">
-            No posts{status ? ` with status “${status}”` : ""} yet.
+            {q ? `Nothing matches “${q}”.` : <>No posts{status ? ` with status “${status}”` : ""} yet.</>}
           </EmptyState>
         )}
       </section>

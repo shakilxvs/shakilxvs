@@ -2,7 +2,7 @@
 
 import { EditorForm, SubmitButton } from "@/components/admin/form/editor-form";
 import { TextArea, TextField } from "@/components/admin/form/fields";
-import { archiveAnnouncement, postAnnouncement } from "@/modules/people/announcement-actions";
+import { archiveAnnouncement, deleteAnnouncement, postAnnouncement, restoreAnnouncement } from "@/modules/people/announcement-actions";
 
 export function AnnouncementForm() {
   return (
@@ -26,5 +26,24 @@ export function ArchiveAnnouncement({ id }: { id: string }) {
         Archive
       </SubmitButton>
     </EditorForm>
+  );
+}
+
+export function ArchivedAnnouncementActions({ id }: { id: string }) {
+  return (
+    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+      <EditorForm action={restoreAnnouncement} aria-label="Restore announcement">
+        <input type="hidden" name="id" value={id} />
+        <SubmitButton intent="restore" variant="bs">
+          Restore
+        </SubmitButton>
+      </EditorForm>
+      <EditorForm action={deleteAnnouncement} aria-label="Delete announcement">
+        <input type="hidden" name="id" value={id} />
+        <SubmitButton intent="delete" variant="bs" confirm="Delete this announcement for good? This can't be undone.">
+          Delete
+        </SubmitButton>
+      </EditorForm>
+    </div>
   );
 }

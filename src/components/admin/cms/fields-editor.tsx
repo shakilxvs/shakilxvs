@@ -2,9 +2,11 @@
 
 import { useId, useState } from "react";
 import { CLOUD_BASE } from "@/lib/cloudinary-cloud";
+import { cropStep } from "@/lib/image-frame";
 import { emptyValues, type Field, type ImageValue, type LinkValue } from "@/modules/site/fields";
 import type { MediaItem } from "@/modules/media/actions";
 import { MediaPicker } from "../media-picker";
+import { ImageAdjust } from "./image-adjust";
 
 /**
  * Controlled editor for a Field[] spec (page sections, site globals). The same spec builds the
@@ -202,8 +204,20 @@ function FieldInput({
       return (
         <Shell id={id} field={f} error={error}>
           <span style={{ display: "flex", gap: 8, alignItems: "center" }}>
-            <input type="color" aria-label={`${f.label} picker`} value={String(value ?? "#000000")} onChange={(e) => onChange(e.target.value)} />
-            <input {...common} className="input" value={String(value ?? "")} maxLength={7} onChange={(e) => onChange(e.target.value)} />
+            <input type="color" aria-label={`${f.label} picker`} value={String(value || "#000000")} onChange={(e) => onChange(e.target.value)} />
+            <input
+              {...common}
+              className="input"
+              value={String(value ?? "")}
+              maxLength={7}
+              placeholder={f.optional ? "Not set" : undefined}
+              onChange={(e) => onChange(e.target.value)}
+            />
+            {f.optional && value ? (
+              <button type="button" className="btn bs a-btn a-btn-sm" onClick={() => onChange("")}>
+                Clear<span className="sr-only"> {f.label}</span>
+              </button>
+            ) : null}
           </span>
         </Shell>
       );
@@ -224,7 +238,10 @@ function ImageInput({
   error?: string;
 }) {
   const [open, setOpen] = useState(false);
-  const thumb = value?.path ? `${CLOUD_BASE}/c_fill,w_240,h_168,f_auto,q_auto/${value.path}` : "";
+  const [adjust, setAdjust] = useState(false);
+  const crop = value ? cropStep(value, 240 / 168) : undefined;
+  const thumb = value?.path ? `${CLOUD_BASE}/${crop ? `${crop}/` : ""}c_fill,w_240,h_168,f_auto,q_auto/${value.path}` : "";
+  const adjusted = Boolean(value?.crop || value?.focus);
   return (
     <fieldset className="field" style={{ border: 0, padding: 0, margin: 0 }}>
       <legend style={{ padding: 0, marginBottom: 8 }}>{field.label}</legend>
@@ -239,18 +256,25 @@ function ImageInput({
         <div style={{ display: "flex", flexDirection: "column", gap: 8, flex: 1, minWidth: 0 }}>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <button type="button" className="btn bs a-btn a-btn-sm" onClick={() => setOpen(true)}>
-              {value ? "Change image" : "Choose image"}
+              {value ? "Replace" : "Choose or upload"}
+              <span className="sr-only"> {field.label}</span>
             </button>
             {value ? (
+              <button type="button" className="btn bs a-btn a-btn-sm" onClick={() => setAdjust(true)}>
+                {adjusted ? "Crop and focus (set)" : "Crop and focus"}
+                <span className="sr-only"> {field.label}</span>
+              </button>
+            ) : null}
+            {value ? (
               <button type="button" className="btn bs a-btn a-btn-sm" onClick={() => onChange(null)}>
-                Remove
+                Remove<span className="sr-only"> {field.label}</span>
               </button>
             ) : null}
           </div>
           {value ? (
             <label className="field" style={{ fontSize: 14 }}>
               Alt text
-              <input className="input" value={value.alt} maxLength={300} onChange={(e) => onChange({ ...value, alt: e.target.value })} />
+              <input className="input" value={value.alt} maxLength={300} placeholder="What the image shows" onChange={(e) => onChange({ ...value, alt: e.target.value })} />
             </label>
           ) : null}
         </div>
@@ -259,8 +283,10 @@ function ImageInput({
       <MediaPicker
         open={open}
         onClose={() => setOpen(false)}
-        onPick={(it: MediaItem) => onChange({ path: it.path, alt: value?.alt || it.alt, width: it.width ?? 1600, height: it.height ?? 1000 })}
+        // A new file starts uncropped: the old crop belonged to the old picture.
+        onPick={(it: MediaItem) => onChange({ path: it.path, alt: it.alt || value?.alt || "", width: it.width ?? 1600, height: it.height ?? 1000 })}
       />
+      {value && adjust ? <ImageAdjust image={value} onClose={() => setAdjust(false)} onChange={onChange} /> : null}
     </fieldset>
   );
 }

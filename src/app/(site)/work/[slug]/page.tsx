@@ -8,7 +8,7 @@ import { CldImage } from "@/components/ui/cld-image";
 import { CtaPanel } from "@/components/ui/cta-panel";
 import { ArrowIcon, BackIcon, ExternalIcon } from "@/components/ui/icons";
 import { InlineText } from "@/components/ui/inline-text";
-import { DraftTag, TestimonialSlot } from "@/components/ui/placeholders";
+import { TestimonialSlot } from "@/components/ui/placeholders";
 import { SectionHead } from "@/components/ui/section-head";
 import { breadcrumbLd } from "@/lib/seo/jsonld";
 import { withEntitySeo } from "@/lib/seo/entity-seo";
@@ -101,7 +101,6 @@ export default async function CaseStudyPage({ params }: Props) {
             <span className="tag">{practice}</span>
             {project.industry ? <span className="tag">{project.industry}</span> : null}
             {state ? <span className="tag">{state}</span> : null}
-            {project.draft ? <DraftTag>Draft, awaiting owner copy</DraftTag> : null}
           </div>
           <h1 id="cs-h" className="h1" style={{ fontSize: "clamp(38px, 7.4vw, 108px)", maxWidth: "13ch" }}>
             <span className="lnw">
@@ -196,7 +195,6 @@ export default async function CaseStudyPage({ params }: Props) {
           </div>
           {hasBody ? (
             <div className={s.body}>
-              {project.draft ? <DraftTag /> : null}
               {project.body.map((para, i) => (
                 <p key={i}>
                   <InlineText text={para} />

@@ -66,7 +66,7 @@ export function PostForm({ v, practices }: { v: PostFormValues; practices: { val
           </section>
           <SeoFields v={v.seo} />
         </div>
-        <PublishPanel status={v.status} publicHref={v.slug ? `/insights/${v.slug}` : null} updatedAt={v.updatedAt} />
+        <PublishPanel status={v.status} record={{ kind: "post", id: v.id, noun: "insight" }} publicHref={v.slug ? `/insights/${v.slug}` : null} updatedAt={v.updatedAt} />
       </div>
     </EditorForm>
   );

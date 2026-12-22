@@ -5,9 +5,10 @@ import { errorMap, FieldsEditor, type Errors } from "@/components/admin/cms/fiel
 import type { PageSnapshot, SectionDoc } from "@/lib/db/schema";
 import type { SectionProblem } from "@/modules/site/admin-schema";
 import { deletePage, discardPageDraft, unpublishPage } from "@/modules/site/admin-actions";
-import type { Field } from "@/modules/site/fields";
+import { EMPTY_STYLE, isEmptyStyle, STYLE_FIELDS, STYLE_KEY, type Field } from "@/modules/site/fields";
 import { GLOBALS } from "@/modules/site/globals";
 import { sectionDef } from "@/modules/site/sections/registry";
+import { SECTION_SOURCES, TESTIMONIAL_SECTIONS } from "@/modules/site/sections/sources";
 import { contrastIssues, DEFAULT_THEME, FONT_OPTIONS, PALETTE_KEYS, type FontKey, type PaletteKey, type Theme } from "@/modules/site/theme";
 import type { EditorProps } from "./editor";
 import { moveItem } from "./history";
@@ -35,6 +36,7 @@ type Props = {
   go: (href: string) => Promise<void>;
   reload: () => void;
   notify: (n: { tone: "ok" | "error"; text: string }) => void;
+  openTestimonials: () => void;
 };
 
 export function Inspector(p: Props) {
@@ -102,6 +104,8 @@ function SectionInspector(p: Props & { id: string; back: () => void }) {
   const def = sectionDef(s.type);
   const setSections = (next: SectionDoc[], group: string | null = null) => p.commit({ ...p.doc, page: { ...p.doc.page, sections: next } }, group);
   const problem = p.problems.find((x) => x.id === s.id);
+  const errors = errorMap(problem?.errors);
+  const style = { ...EMPTY_STYLE, ...((s.props[STYLE_KEY] as object | undefined) ?? {}) };
   const label = def?.label ?? s.type;
   return (
     <>
@@ -157,12 +161,62 @@ function SectionInspector(p: Props & { id: string; back: () => void }) {
       {!s.visible ? <p className="se-insp-note">Hidden: this section is kept but doesn&apos;t show on the page.</p> : null}
       <div className="se-insp-body">
         {def ? (
-          <FieldsEditor
-            fields={def.fields}
-            value={{ ...def.defaults, ...s.props }}
-            onChange={(v) => setSections(sections.map((x) => (x.id === s.id ? { ...x, props: v } : x)), `sec:${s.id}`)}
-            errors={errorMap(problem?.errors)}
-          />
+          <>
+            {TESTIMONIAL_SECTIONS.has(s.type) ? (
+              <div className="se-insp-source">
+                <p>Shows your testimonials: add, edit, reorder, hide or approve them, and share the link that asks a client for one.</p>
+                <button type="button" className="btn bs a-btn a-btn-sm" onClick={p.openTestimonials}>
+                  Manage testimonials
+                </button>
+              </div>
+            ) : null}
+            <FieldsEditor
+              fields={def.fields}
+              value={{ ...def.defaults, ...s.props }}
+              onChange={(v) => setSections(sections.map((x) => (x.id === s.id ? { ...x, props: v } : x)), `sec:${s.id}`)}
+              errors={errors}
+            />
+            {(SECTION_SOURCES[s.type] ?? []).map((src) => (
+              <div key={src.href} className="se-insp-source">
+                <p>
+                  This section also shows {src.what}. Edit those in {src.label}; changes there go live straight away.
+                </p>
+                <a className="btn bs a-btn a-btn-sm" href={src.href} target="_blank" rel="noopener">
+                  Open {src.label}
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </div>
+            ))}
+            <h3 className="se-insp-sub">Style</h3>
+            <p className="a-hint" style={{ marginTop: -6 }}>
+              Background, text colour, spacing and which screens show this section.
+            </p>
+            <FieldsEditor
+              fields={STYLE_FIELDS}
+              value={style}
+              onChange={(v) => setSections(sections.map((x) => (x.id === s.id ? { ...x, props: { ...x.props, [STYLE_KEY]: v } } : x)), `sec:${s.id}:style`)}
+              errors={errors}
+              path={STYLE_KEY}
+            />
+            {!isEmptyStyle(style) ? (
+              <button
+                type="button"
+                className="btn bs a-btn a-btn-sm"
+                onClick={() =>
+                  setSections(
+                    sections.map((x) => {
+                      if (x.id !== s.id) return x;
+                      const { [STYLE_KEY]: _drop, ...rest } = x.props;
+                      void _drop;
+                      return { ...x, props: rest };
+                    }),
+                  )
+                }
+              >
+                Back to the designed look
+              </button>
+            ) : null}
+          </>
         ) : (
           <p className="a-err">This section type no longer exists. Remove it, or restore an older version from History.</p>
         )}
