@@ -42,6 +42,7 @@ describe("email templates", () => {
         "announcement",
         "application-received",
         "application-status",
+        "compose",
         "inquiry-alert",
         "inquiry-received",
         "interview-invite",
@@ -157,7 +158,7 @@ describe("sendEmail with a key", () => {
     expect(result).toEqual({ status: "sent", id: "re_1" });
     expect(sent[0]).toMatchObject({
       from: FROM,
-      to: "member@example.com",
+      to: ["member@example.com"],
       replyTo: "hey@shakilxvs.com",
       subject: "Your shakilxvs sign-in link",
     });
@@ -274,7 +275,7 @@ describe("resendTransport", () => {
     const send = resendTransport("re_key", fetchImpl as unknown as typeof fetch);
     const email: OutgoingEmail = {
       from: FROM,
-      to: "a@example.com",
+      to: ["a@example.com"],
       replyTo: "b@example.com",
       subject: "s",
       html: "<p>h</p>",

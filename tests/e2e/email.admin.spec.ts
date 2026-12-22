@@ -34,30 +34,164 @@ test("template gallery previews light and dark, and test send goes only to me", 
   await expect(page.getByText("Test sent to")).toBeVisible();
 });
 
-test("compose sends to a seeded record", async ({ page }) => {
+test("compose: typed address, contact suggestion, Cc, live preview, send", async ({ page }) => {
   const stamp = Date.now().toString(36);
   page.on("dialog", (d) => void d.accept());
 
+  // A client, so the To field can suggest it while typing.
   await page.goto("/admin/clients/new");
   await page.getByLabel("Name").fill(`Mira ${stamp}`);
-  // Its own domain, so the log row below is this test's email (the log keeps only the domain).
   const domain = `mira-${stamp}.example.com`;
   await page.getByLabel("Billing email").fill(`mira@${domain}`);
   await page.getByRole("button", { name: "Create client" }).click();
   await expect(page).toHaveURL(/\/admin\/clients\/[0-9a-f-]{36}$/);
 
   await page.goto("/admin/email/compose");
-  await page.getByLabel("Send to").selectOption("client");
-  await page.getByLabel("Recipient").selectOption({ label: `Mira ${stamp}` });
-  await page.getByLabel("Subject").fill(`Kickoff notes ${stamp}`);
-  await page.getByLabel("Message").fill("Thanks for the call.\n\n- Scope agreed\n- **Next:** wireframes");
-  await page.getByRole("button", { name: "Send email" }).click();
-  await expect(page.getByText(/Sent to Mira/)).toBeVisible();
+  const to = page.getByRole("combobox", { name: "To" });
+  // Any typed address becomes a chip…
+  const typed = `someone-${stamp}@typed.example.net`;
+  await to.fill(typed);
+  await to.press("Enter");
+  await expect(page.locator(".ec-chip", { hasText: typed })).toBeVisible();
+  // …and contacts are suggested by name.
+  await to.fill(`Mira ${stamp}`);
+  await page.getByRole("option", { name: new RegExp(`Mira ${stamp}`) }).click();
+  await expect(page.locator(".ec-chip", { hasText: `mira@${domain}` })).toBeVisible();
 
-  await page.goto("/admin/email?template=announcement");
-  const sent = page.getByRole("row").filter({ has: page.getByRole("cell", { name: `•••@${domain}`, exact: true }) });
-  await expect(sent).toHaveCount(1);
-  await expect(sent).toContainText("Sent");
+  await page.getByRole("button", { name: "Cc", exact: true }).click();
+  const cc = page.getByRole("combobox", { name: "Cc" });
+  await cc.fill(`copy-${stamp}@example.org`);
+  await cc.press("Enter");
+
+  await page.getByLabel("Subject").fill(`Kickoff notes ${stamp}`);
+  await page.getByLabel("Preview", { exact: true }).fill("Scope, timeline and next steps");
+  const body = page.getByRole("textbox", { name: "Message" });
+  await body.click();
+  await body.pressSequentially("Thanks for the call today.");
+  await page.getByRole("button", { name: "Bold" }).click();
+  await body.pressSequentially(" Next: wireframes.");
+
+  // The live preview renders the real email: branded layout, the message and the inbox line.
+  const frame = page.frameLocator("iframe[title='Email preview, desktop, light']");
+  await expect(frame.locator("body")).toContainText("Thanks for the call today.");
+  await expect(frame.locator("body")).toContainText("shakilxvs");
+  await expect(page.getByLabel("How it looks in an inbox")).toContainText(`Kickoff notes ${stamp}`);
+  await page.getByRole("group", { name: "Screen size" }).getByRole("button", { name: "Phone" }).click();
+  await expect(page.frameLocator("iframe[title='Email preview, phone, light']").locator("body")).toContainText("Thanks for the call today.");
+
+  await page.getByRole("button", { name: "Send to 3" }).click();
+  await expect(page).toHaveURL(/sent=3/);
+  await expect(page.getByText("Sent to 3 people.")).toBeVisible();
+
+  await page.goto("/admin/email?template=compose");
+  const sent = page.getByRole("row").filter({ has: page.getByRole("cell", { name: "•••@typed.example.net", exact: true }) });
+  await expect(sent.first()).toContainText("Sent");
+});
+
+test("compose: save a draft, schedule it, then cancel", async ({ page }) => {
+  const stamp = Date.now().toString(36);
+  page.on("dialog", (d) => void d.accept());
+  await page.goto("/admin/email/compose");
+  const to = page.getByRole("combobox", { name: "To" });
+  await to.fill(`later-${stamp}@example.com`);
+  await to.press("Enter");
+  await page.getByLabel("Subject").fill(`Later ${stamp}`);
+  await page.getByRole("textbox", { name: "Message" }).fill("A note for tomorrow.");
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await expect(page).toHaveURL(/draft=[0-9a-f-]{36}/);
+  await expect(page.getByRole("region", { name: "Drafts" }).getByRole("link", { name: new RegExp(`Later ${stamp}`) })).toBeVisible();
+  await expect(page.locator(".ec-chip", { hasText: `later-${stamp}@example.com` })).toBeVisible();
+
+  await page.getByRole("button", { name: "Schedule…" }).click();
+  const when = new Date(Date.now() + 26 * 3600_000);
+  const p = (n: number) => String(n).padStart(2, "0");
+  await page.getByLabel("Send on").fill(`${when.getFullYear()}-${p(when.getMonth() + 1)}-${p(when.getDate())}T${p(when.getHours())}:${p(when.getMinutes())}`);
+  await page.getByRole("button", { name: "Schedule email" }).click();
+  await expect(page).toHaveURL(/scheduled=/);
+  const scheduled = page.getByRole("region", { name: "Scheduled" });
+  const row = scheduled.getByRole("listitem").filter({ hasText: `Later ${stamp}` });
+  await expect(row).toBeVisible();
+  await row.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByText("Cancelled. It won't be sent.")).toBeVisible();
+  await page.reload();
+  await expect(scheduled.getByText(`Later ${stamp}`)).toHaveCount(0);
+});
+
+test("signatures: create one and sign an email with it", async ({ page }) => {
+  const stamp = Date.now().toString(36);
+  page.on("dialog", (d) => void d.accept());
+  await page.goto("/admin/email/signatures?s=new");
+  await page.getByLabel("Name of this signature").fill(`Studio ${stamp}`);
+  await page.getByLabel("Sign with").fill(`Sam Rivera ${stamp}`);
+  await page.getByLabel("Title").fill("Founder");
+  await page.getByLabel("Phone").fill("+880 1700 000000");
+  await page.getByRole("button", { name: "Add a link" }).click();
+  await page.getByLabel("Links 1 label").fill("Book a call");
+  await page.getByLabel("Links 1 link").fill("https://shakilxvs.com/contact");
+  const preview = page.frameLocator("iframe[title='Email preview, desktop, light']");
+  await expect(preview.locator("body")).toContainText(`Sam Rivera ${stamp}`);
+  await page.getByRole("button", { name: "Save signature" }).click();
+  await expect(page).toHaveURL(/s=[0-9a-f-]{36}/);
+  await expect(page.getByRole("navigation", { name: "Signatures" }).getByRole("link", { name: new RegExp(`Studio ${stamp}`) })).toBeVisible();
+
+  await page.goto("/admin/email/compose");
+  const option = await page.locator("#ec-sig option", { hasText: `Studio ${stamp}` }).getAttribute("value");
+  await page.getByLabel("Signature").selectOption(option!);
+  await page.getByLabel("Subject").fill(`Signed ${stamp}`);
+  await page.getByRole("textbox", { name: "Message" }).fill("Hello there.");
+  const frame = page.frameLocator("iframe[title='Email preview, desktop, light']");
+  await expect(frame.locator("body")).toContainText(`Sam Rivera ${stamp}`);
+  await expect(frame.locator("body")).toContainText("Book a call");
+});
+
+test("saved template: create it, then start an email from it", async ({ page }) => {
+  const stamp = Date.now().toString(36);
+  await page.goto("/admin/email/templates?mine=new");
+  await page.getByLabel("Name", { exact: true }).fill(`Kickoff ${stamp}`);
+  await page.getByLabel("Subject").fill(`Welcome aboard ${stamp}`);
+  await page.getByRole("textbox", { name: "Message" }).fill("Here is how we work together.");
+  await page.getByRole("button", { name: "Save template" }).click();
+  await expect(page).toHaveURL(/mine=[0-9a-f-]{36}/);
+  await page.getByRole("link", { name: "Write an email from it" }).click();
+  await expect(page).toHaveURL(/compose\?template=/);
+  await expect(page.getByLabel("Subject")).toHaveValue(`Welcome aboard ${stamp}`);
+  await expect(page.getByRole("textbox", { name: "Message" })).toContainText("Here is how we work together.");
+});
+
+test("invoice: email the pay link to any address with a Cc", async ({ page }) => {
+  const stamp = Date.now().toString(36);
+  page.on("dialog", (d) => void d.accept());
+  await page.goto("/admin/clients/new");
+  await page.getByLabel("Name").fill(`Noor ${stamp}`);
+  await page.getByLabel("Billing email").fill(`noor-${stamp}@example.com`);
+  await page.getByRole("button", { name: "Create client" }).click();
+  await expect(page).toHaveURL(/\/admin\/clients\/[0-9a-f-]{36}$/);
+  await page.getByRole("link", { name: "New invoice" }).click();
+  await page.getByLabel("Line 1 description").fill("Brand refresh");
+  await page.getByLabel("Line 1 unit price").fill("800");
+  await page.getByRole("button", { name: "Save and issue" }).click();
+  await expect(page).toHaveURL(/\/admin\/invoices\/[0-9a-f-]{36}$/);
+  const invoiceId = page.url().split("/").pop()!;
+
+  await page.goto(`/admin/payments?inv=${invoiceId}`);
+  const panel = page.getByRole("region", { name: /^SX-\d{4}$/ });
+  await panel.getByText("Email invoice…").click();
+  const form = panel.getByRole("form", { name: "Email invoice" });
+  await expect(form.getByLabel("To")).toHaveValue(`noor-${stamp}@example.com`);
+  const finance = `finance-${stamp}@accounts.example.net`;
+  await form.getByLabel("To").fill(finance);
+  await form.getByLabel("Cc (optional)").fill(`noor-${stamp}@example.com`);
+  await form.getByLabel(/Just the pay link/).check();
+  await form.getByLabel("Note (optional)").fill("For the April retainer.");
+  await form.getByRole("button", { name: "Send email" }).click();
+  await expect(panel.getByText("Pay link sent to 2 addresses.")).toBeVisible();
+  // It never changes the invoice: still waiting for payment.
+  await page.reload();
+  await expect(panel.getByText("No proof yet.")).toBeVisible();
+  await expect(panel.getByText(/Pay link emailed to 2 addresses/)).toBeVisible();
+
+  await page.goto("/admin/email?template=invoice-issued");
+  await expect(page.getByRole("row").filter({ has: page.getByRole("cell", { name: "•••@accounts.example.net", exact: true }) }).first()).toBeVisible();
 });
 
 test("broadcast to opted-in subscribers runs through the queue", async ({ page }) => {

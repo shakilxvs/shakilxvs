@@ -96,7 +96,7 @@ describe("broadcasts", () => {
       hashKey: KEY,
       store: createDbEmailStore(db),
       transport: async (e) => {
-        sent.push(e.to);
+        sent.push(...e.to);
         return { id: `re_${sent.length}` };
       },
       logger: { info: () => {}, warn: () => {} },

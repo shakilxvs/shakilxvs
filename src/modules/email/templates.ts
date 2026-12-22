@@ -1,6 +1,7 @@
 import { render, toPlainText } from "@react-email/render";
 import { createElement, type FunctionComponent, type ReactElement } from "react";
 import Announcement from "../../../emails/announcement";
+import Compose from "../../../emails/compose";
 import ApplicationReceived from "../../../emails/application-received";
 import ApplicationStatusUpdate from "../../../emails/application-status";
 import InquiryAlert from "../../../emails/inquiry-alert";
@@ -40,7 +41,8 @@ export type EmailCategory =
   | "shop"
   | "announcement"
   | "subscription"
-  | "work";
+  | "work"
+  | "direct";
 
 // Props come from the component's parameter only; PreviewProps and subject() must not narrow them.
 type TemplateComponent<P> = ((props: P) => ReactElement) & { PreviewProps: NoInfer<P> };
@@ -179,6 +181,11 @@ export const TEMPLATES = {
     subject: (p) => `Your download for ${p.orderRef} | shakilxvs shop`,
     category: "shop",
   }),
+  compose: define({
+    component: Compose,
+    subject: (p) => p.subject,
+    category: "direct",
+  }),
   announcement: define({
     component: Announcement,
     subject: (p) => p.heading,
@@ -245,7 +252,11 @@ export async function renderTemplate<N extends TemplateName>(name: N, props: Tem
   const component = def.component as unknown as FunctionComponent<Record<string, unknown>>;
   const element = createElement(component, props as Record<string, unknown>);
   const html = await render(element);
-  return { subject: def.subject(props), html, text: toPlainText(html, { selectors: KEEP_HEADING_CASE }) };
+  const text = toPlainText(html, { selectors: KEEP_HEADING_CASE })
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+  return { subject: def.subject(props), html, text };
 }
 
 export function templateMeta(name: TemplateName): { category: EmailCategory; critical: boolean } {

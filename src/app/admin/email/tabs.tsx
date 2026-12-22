@@ -7,6 +7,7 @@ const TABS = [
   ["Activity", "/admin/email"],
   ["Templates", "/admin/email/templates"],
   ["Compose", "/admin/email/compose"],
+  ["Signatures", "/admin/email/signatures"],
   ["Broadcasts", "/admin/email/broadcasts"],
   ["Suppressions", "/admin/email/suppressions"],
 ] as const;

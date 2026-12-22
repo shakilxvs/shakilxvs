@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { deriveIdempotencyKey, hashRecipient, recipientDomain } from "./privacy";
-import type { SuppressionReason } from "./schema";
+import type { EmailBrand } from "../../../emails/_components/brand";
+import { setEmailBrand } from "../../../emails/_components/brand";
+import type { EmailAttachment, SuppressionReason } from "./schema";
 import type { EmailStore } from "./store";
 import { renderTemplate, templateMeta, type TemplateName, type TemplateProps } from "./templates";
 
@@ -15,6 +17,12 @@ export const CRITICAL_RESERVE = 10;
  * for the day's transactional mail (briefs, invoices) as well as the critical reserve.
  */
 export const BROADCAST_DAILY_LIMIT = 60;
+/** Resend accepts at most 50 addresses per field; the composer keeps all fields together under this. */
+export const MAX_RECIPIENTS = 50;
+/** Resend schedules up to 30 days ahead. */
+export const MAX_SCHEDULE_DAYS = 30;
+/** Resend's limit is 40 MB after base64; files are fetched by URL, so keep the raw total well under. */
+export const MAX_ATTACHMENT_BYTES = 25 * 1024 * 1024;
 /** A queued message is dropped from the drain after this many failed tries (it stays visible in the table). */
 export const MAX_QUEUE_ATTEMPTS = 5;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -22,7 +30,13 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export type SendEmailInput = {
   [N in TemplateName]: {
     template: N;
-    to: string;
+    /** One address, or several (all visible to each other, like a normal email). */
+    to: string | string[];
+    cc?: string[];
+    bcc?: string[];
+    attachments?: EmailAttachment[];
+    /** Hand it to Resend now with a send time (up to 30 days ahead). Not with attachments. */
+    scheduledAt?: Date;
     props: TemplateProps<N>;
     replyTo?: string;
     /** Extra Resend tags (letters, numbers, _ and - only; other characters become _). */
@@ -35,15 +49,20 @@ export type SendEmailInput = {
 }[TemplateName];
 
 export type SendResult =
-  | { status: "sent"; id: string }
-  | { status: "queued" }
+  | { status: "sent"; id: string; skippedRecipients?: number }
+  | { status: "scheduled"; id: string; skippedRecipients?: number }
+  | { status: "queued"; skippedRecipients?: number }
   | { status: "skipped"; reason: "no-api-key" }
   | { status: "suppressed"; reason: SuppressionReason }
   | { status: "duplicate"; id: string | null };
 
 export type OutgoingEmail = {
   from: string;
-  to: string;
+  to: string[];
+  cc?: string[];
+  bcc?: string[];
+  attachments?: EmailAttachment[];
+  scheduledAt?: Date;
   replyTo?: string;
   subject: string;
   html: string;
@@ -91,7 +110,11 @@ export function resendTransport(apiKey: string, fetchImpl: typeof fetch = fetch)
       },
       body: JSON.stringify({
         from: email.from,
-        to: [email.to],
+        to: email.to,
+        cc: email.cc?.length ? email.cc : undefined,
+        bcc: email.bcc?.length ? email.bcc : undefined,
+        attachments: email.attachments?.length ? email.attachments.map((a) => ({ filename: a.filename, path: a.url })) : undefined,
+        scheduled_at: email.scheduledAt?.toISOString(),
         reply_to: email.replyTo,
         subject: email.subject,
         html: email.html,
@@ -130,6 +153,8 @@ export type SenderConfig = {
   devLinks?: boolean;
   /** Pause before the single retry after a per-second rate limit. */
   retryDelayMs?: number;
+  /** Company details for the shared footer (site settings). Errors fall back to the defaults. */
+  brand?: () => Promise<EmailBrand>;
 };
 
 const emailSchema = z.email();
@@ -201,12 +226,26 @@ export function createEmailSender(config: SenderConfig) {
   const capFor = (critical: boolean, broadcast = false) => (critical ? limit : broadcast ? broadcastLimit : limit - reserve);
 
   /** Daily and monthly room for one more message of this kind. */
-  async function hasRoom(at: Date, critical: boolean, broadcast: boolean, sentToday?: number): Promise<boolean> {
-    const today = sentToday ?? (await safe("count", () => store.countSentSince(new Date(at.getTime() - DAY_MS)), 0));
-    if (today >= capFor(critical, broadcast)) return false;
+  async function hasRoom(at: Date, critical: boolean, broadcast: boolean, needed = 1): Promise<boolean> {
+    const today = await safe("count", () => store.countSentSince(new Date(at.getTime() - DAY_MS)), 0);
+    if (today + needed > capFor(critical, broadcast)) return false;
     if (critical) return true;
     const month = await safe("count", () => store.countSentSince(monthStart(at)), 0);
-    return month < monthly;
+    return month + needed <= monthly;
+  }
+
+  /** Refreshes the footer facts before a render; a settings problem never stops an email. */
+  async function loadBrand() {
+    if (!config.brand) return;
+    try {
+      setEmailBrand(await config.brand());
+    } catch (err) {
+      if (!warned.has("brand")) {
+        warned.add("brand");
+        logger.warn(`[email] footer settings unavailable (${err instanceof Error ? err.name : "error"})`);
+      }
+      setEmailBrand(undefined);
+    }
   }
 
   /** null = may send. Lookup errors fail closed for non-critical mail. */
@@ -241,8 +280,9 @@ export function createEmailSender(config: SenderConfig) {
 
   /** Validation, rendering and the log row fields shared by send() and enqueue(). */
   async function prepare(input: SendEmailInput) {
-    const to = input.to.trim();
-    if (!emailSchema.safeParse(to).success) throw new EmailInputError("recipient");
+    const lists = normalizeRecipients(input.to, input.cc, input.bcc);
+    const to = lists.to[0]!;
+    if (input.attachments?.length && input.scheduledAt) throw new EmailInputError("schedule (attachments can't be scheduled)");
     if (input.replyTo !== undefined && !emailSchema.safeParse(input.replyTo).success) {
       throw new EmailInputError("reply-to");
     }
@@ -250,8 +290,9 @@ export function createEmailSender(config: SenderConfig) {
     const props = input.props as Record<string, unknown>;
     const { category, critical } = templateMeta(template);
     // Render first: a broken template fails loudly in dev and tests, with or without a key.
+    await loadBrand();
     const rendered = await renderTemplate(template, input.props as never);
-    const idempotencyKey = input.idempotencyKey ?? deriveIdempotencyKey(template, to, props);
+    const idempotencyKey = input.idempotencyKey ?? deriveIdempotencyKey(template, [...lists.to, ...lists.cc, ...lists.bcc].join(","), props);
     const base = {
       template,
       category,
@@ -259,13 +300,56 @@ export function createEmailSender(config: SenderConfig) {
       toDomain: recipientDomain(to),
       idempotencyKey,
       tags: input.tags ?? {},
+      recipientCount: lists.to.length + lists.cc.length + lists.bcc.length,
     };
-    return { to, template, props, category, critical, rendered, idempotencyKey, base, broadcast: isBroadcast(input.tags) };
+    return { to, lists, template, props, category, critical, rendered, idempotencyKey, base, broadcast: isBroadcast(input.tags) };
+  }
+
+  /**
+   * Drops suppressed addresses from a multi-recipient message. Returns null when the first "To"
+   * (or every address) is suppressed: then the whole message is suppressed, as before.
+   */
+  async function filterSuppressed(
+    lists: Recipients,
+    critical: boolean,
+    broadcast: boolean,
+  ): Promise<{ reason: SuppressionReason } | { lists: Recipients; skipped: number }> {
+    const all = [...lists.to, ...lists.cc, ...lists.bcc];
+    if (all.length === 1) {
+      const reason = await suppressedBy(hashRecipient(all[0]!, config.hashKey), critical, broadcast);
+      return reason ? { reason } : { lists, skipped: 0 };
+    }
+    const blocked = new Set<string>();
+    let firstReason: SuppressionReason | null = null;
+    for (const address of all) {
+      const reason = await suppressedBy(hashRecipient(address, config.hashKey), critical, broadcast);
+      if (reason) {
+        blocked.add(address);
+        firstReason ??= reason;
+      }
+    }
+    const keep = (l: string[]) => l.filter((a) => !blocked.has(a));
+    const next = { to: keep(lists.to), cc: keep(lists.cc), bcc: keep(lists.bcc) };
+    if (next.to.length + next.cc.length + next.bcc.length === 0) return { reason: firstReason ?? "manual" };
+    // Resend needs a "To". Promote a Cc (already visible to everyone), or a lone Bcc; never show one
+    // Bcc address to the other Bcc recipients.
+    if (!next.to.length) {
+      if (next.cc.length) next.to.push(next.cc.shift()!);
+      else if (next.bcc.length === 1) next.to.push(next.bcc.shift()!);
+      else return { reason: firstReason ?? "manual" };
+    }
+    return { lists: next, skipped: blocked.size };
   }
 
   async function send(input: SendEmailInput): Promise<SendResult> {
-    const { to, template, props, category, critical, rendered, idempotencyKey, base, broadcast } = await prepare(input);
+    const prepared = await prepare(input);
+    const { template, props, category, critical, rendered, idempotencyKey, broadcast } = prepared;
+    let { base } = prepared;
     const at = now();
+    if (input.scheduledAt) {
+      const ahead = input.scheduledAt.getTime() - at.getTime();
+      if (ahead < 60_000 || ahead > MAX_SCHEDULE_DAYS * DAY_MS) throw new EmailInputError("schedule time");
+    }
 
     const existing = await safe(
       "find",
@@ -274,11 +358,15 @@ export function createEmailSender(config: SenderConfig) {
     );
     if (existing) return { status: "duplicate", id: existing.providerMessageId };
 
-    const suppressed = await suppressedBy(base.toHash, critical, broadcast);
-    if (suppressed) {
-      await safe("log", () => store.insertLog({ ...base, status: "suppressed", error: suppressed }), "");
-      return { status: "suppressed", reason: suppressed };
+    const filtered = await filterSuppressed(prepared.lists, critical, broadcast);
+    if ("reason" in filtered) {
+      await safe("log", () => store.insertLog({ ...base, status: "suppressed", error: filtered.reason }), "");
+      return { status: "suppressed", reason: filtered.reason };
     }
+    const lists = filtered.lists;
+    const skipped = filtered.skipped ? { skippedRecipients: filtered.skipped } : {};
+    const to = lists.to[0]!;
+    base = { ...base, toHash: hashRecipient(to, config.hashKey), toDomain: recipientDomain(to), recipientCount: lists.to.length + lists.cc.length + lists.bcc.length };
 
     if (!transport) {
       logger.info(`[email] not sent (RESEND_API_KEY unset): template=${template} to=*@${base.toDomain}`);
@@ -290,21 +378,35 @@ export function createEmailSender(config: SenderConfig) {
     const queue = async (): Promise<SendResult | undefined> => {
       const logId = await safe("log", () => store.insertLog({ ...base, status: "queued" }), "");
       if (!logId) return undefined;
-      const payload = { props, replyTo: input.replyTo, tags: input.tags, headers: input.headers };
+      const payload = {
+        props,
+        replyTo: input.replyTo,
+        tags: input.tags,
+        headers: input.headers,
+        ...(lists.to.length > 1 ? { to: lists.to.slice(1) } : {}),
+        ...(lists.cc.length ? { cc: lists.cc } : {}),
+        ...(lists.bcc.length ? { bcc: lists.bcc } : {}),
+        ...(input.attachments?.length ? { attachments: input.attachments } : {}),
+      };
       const ok = await safe("queue", () => store.enqueue({ logId, template, toAddress: to, payload }).then(() => true), false);
       if (!ok) return undefined;
       logger.info(`[email] queued (daily cap): template=${template}`);
-      return { status: "queued" };
+      return { status: "queued", ...skipped };
     };
 
-    if (!(await hasRoom(at, critical, broadcast))) {
+    // A scheduled email counts on the day it goes out, so only today's sends check the daily room.
+    if (!input.scheduledAt && !(await hasRoom(at, critical, broadcast, base.recipientCount))) {
       const queued = await queue();
       if (queued) return queued;
     }
 
     const outgoing: OutgoingEmail = {
       from: config.from,
-      to,
+      to: lists.to,
+      cc: lists.cc,
+      bcc: lists.bcc,
+      attachments: input.attachments,
+      scheduledAt: input.scheduledAt,
       replyTo: input.replyTo,
       subject: rendered.subject,
       html: rendered.html,
@@ -316,8 +418,13 @@ export function createEmailSender(config: SenderConfig) {
 
     try {
       const { id } = await deliver(outgoing);
+      if (input.scheduledAt) {
+        const when = input.scheduledAt;
+        await safe("log", () => store.insertLog({ ...base, status: "scheduled", providerMessageId: id, sentAt: when }), "");
+        return { status: "scheduled", id, ...skipped };
+      }
       await safe("log", () => store.insertLog({ ...base, status: "sent", providerMessageId: id, sentAt: now() }), "");
-      return { status: "sent", id };
+      return { status: "sent", id, ...skipped };
     } catch (err) {
       if (err instanceof EmailSendError && err.isQuota) {
         const queued = await queue();
@@ -336,6 +443,7 @@ export function createEmailSender(config: SenderConfig) {
   async function enqueue(input: SendEmailInput): Promise<"queued" | "duplicate" | "suppressed"> {
     const { to, template, props, critical, idempotencyKey, base, broadcast } = await prepare(input);
     const at = now();
+    if (base.recipientCount > 1 || input.scheduledAt) throw new EmailInputError("queue input (one recipient, no schedule)");
     const existing = await store.findActive(idempotencyKey, new Date(at.getTime() - DAY_MS));
     if (existing) return "duplicate";
     const suppressed = await suppressedBy(base.toHash, critical, broadcast);
@@ -364,6 +472,7 @@ export function createEmailSender(config: SenderConfig) {
     let sentToday = await store.countSentSince(new Date(at.getTime() - DAY_MS));
     let sentMonth = await store.countSentSince(monthStart(at));
     const items = await store.listQueued(max, MAX_QUEUE_ATTEMPTS);
+    if (items.length) await loadBrand();
 
     for (const item of items) {
       const name = item.template as TemplateName;
@@ -376,7 +485,9 @@ export function createEmailSender(config: SenderConfig) {
         continue;
       }
       const broadcast = isBroadcast(item.payload.tags);
-      if (sentToday >= capFor(meta.critical, broadcast) || (!meta.critical && sentMonth >= monthly)) {
+      const p = item.payload;
+      const count = 1 + (p.to?.length ?? 0) + (p.cc?.length ?? 0) + (p.bcc?.length ?? 0);
+      if (sentToday + count > capFor(meta.critical, broadcast) || (!meta.critical && sentMonth + count > monthly)) {
         result.waiting++;
         continue;
       }
@@ -393,7 +504,10 @@ export function createEmailSender(config: SenderConfig) {
         const idempotencyKey = `queue/${item.id}`;
         const { id } = await deliver({
           from: config.from,
-          to: item.toAddress,
+          to: [item.toAddress, ...(p.to ?? [])],
+          cc: p.cc,
+          bcc: p.bcc,
+          attachments: p.attachments,
           replyTo: item.payload.replyTo,
           subject: rendered.subject,
           html: rendered.html,
@@ -404,8 +518,8 @@ export function createEmailSender(config: SenderConfig) {
         });
         await store.markSent(item.logId, id, now());
         await store.removeQueued(item.id); // drops the address and props
-        sentToday++;
-        sentMonth++;
+        sentToday += count;
+        sentMonth += count;
         result.sent++;
       } catch (err) {
         if (err instanceof EmailSendError && err.isQuota) {
@@ -424,3 +538,28 @@ export function createEmailSender(config: SenderConfig) {
 }
 
 export type EmailSender = ReturnType<typeof createEmailSender>;
+
+export type Recipients = { to: string[]; cc: string[]; bcc: string[] };
+
+/**
+ * Trims, lowercases the domain, drops repeats (an address in "To" isn't copied again) and checks
+ * every address. Throws EmailInputError for a bad address, an empty "To" or too many people.
+ */
+export function normalizeRecipients(to: string | string[], cc: string[] = [], bcc: string[] = []): Recipients {
+  const seen = new Set<string>();
+  const clean = (list: string[], field: string) =>
+    list
+      .map((a) => a.trim())
+      .filter(Boolean)
+      .filter((a) => {
+        if (!emailSchema.safeParse(a).success) throw new EmailInputError(field);
+        const key = a.toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+  const out = { to: clean(Array.isArray(to) ? to : [to], "recipient"), cc: clean(cc, "cc"), bcc: clean(bcc, "bcc") };
+  if (!out.to.length) throw new EmailInputError("recipient");
+  if (out.to.length + out.cc.length + out.bcc.length > MAX_RECIPIENTS) throw new EmailInputError("recipient count");
+  return out;
+}

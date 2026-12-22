@@ -51,6 +51,8 @@ export const EVENT_STATUS: Record<string, EmailStatus> = {
 /** Higher wins, so a late "delivered" never overwrites "opened", and a complaint always shows. */
 const RANK: Record<EmailStatus, number> = {
   queued: 0,
+  scheduled: 0,
+  cancelled: 0,
   skipped: 0,
   suppressed: 0,
   sent: 1,

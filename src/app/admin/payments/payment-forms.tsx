@@ -3,7 +3,7 @@
 import { useId, useRef, useState } from "react";
 import { EditorForm, useFieldError, useFormPending } from "@/components/admin/form/editor-form";
 import { TextArea, TextField } from "@/components/admin/form/fields";
-import { issueDraft, recordPaymentAction, rejectProof, sendReminder, verifyProof, voidInvoiceAction } from "@/modules/payments/admin-actions";
+import { emailInvoiceAction, issueDraft, recordPaymentAction, rejectProof, sendReminder, verifyProof, voidInvoiceAction } from "@/modules/payments/admin-actions";
 import { REJECT_MESSAGES, REJECT_REASONS } from "@/modules/payments/status";
 
 function Submit({ children, variant = "bp", confirm }: { children: React.ReactNode; variant?: "bp" | "bs"; confirm?: string }) {
@@ -233,6 +233,46 @@ export function ReminderForm({ id, disabled }: { id: string; disabled?: string |
         </Submit>
       )}
     </EditorForm>
+  );
+}
+
+/** Email the invoice, or only its pay link, to any address (with optional Cc and a note). Sending again is fine. */
+export function EmailInvoiceForm({ id, clientEmail, sentBefore }: { id: string; clientEmail: string; sentBefore: boolean }) {
+  const [mode, setMode] = useState<"invoice" | "link">("invoice");
+  return (
+    <details>
+      <summary className="btn bs a-btn" style={{ width: "100%", justifyContent: "center", listStyle: "none", cursor: "pointer" }}>
+        {sentBefore ? "Email again…" : "Email invoice…"}
+      </summary>
+      <div style={{ marginTop: 14 }}>
+        <EditorForm action={emailInvoiceAction} aria-label="Email invoice">
+          <input type="hidden" name="id" value={id} />
+          <TextField
+            name="to"
+            label="To"
+            defaultValue={clientEmail}
+            maxLength={2000}
+            hint="Any address, not only the client's. Separate several with commas."
+          />
+          <TextField name="cc" label="Cc (optional)" maxLength={2000} />
+          <fieldset className="p-mode" style={{ border: 0, padding: 0, margin: "4px 0 12px" }}>
+            <legend style={{ fontWeight: 600, marginBottom: 8 }}>What to send</legend>
+            <label style={{ display: "flex", gap: 8, alignItems: "flex-start", marginBottom: 6 }}>
+              <input type="radio" name="mode" value="invoice" checked={mode === "invoice"} onChange={() => setMode("invoice")} />
+              <span>The invoice: amount, due date, every line and a Pay invoice button</span>
+            </label>
+            <label style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
+              <input type="radio" name="mode" value="link" checked={mode === "link"} onChange={() => setMode("link")} />
+              <span>Just the pay link: amount, due date and the button</span>
+            </label>
+          </fieldset>
+          <TextArea name="message" label="Note (optional)" rows={3} maxLength={2000} hint="Shown above the summary, e.g. who it's for or what it covers." />
+          <div style={{ marginTop: 12 }}>
+            <Submit confirm="Send this invoice email now? It doesn't change the invoice's status.">Send email</Submit>
+          </div>
+        </EditorForm>
+      </div>
+    </details>
   );
 }
 

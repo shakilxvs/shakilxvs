@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { and, asc, count, eq, gte, isNotNull, lt, notInArray, sql } from "drizzle-orm";
+import { and, asc, eq, gte, isNotNull, lt, lte, notInArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/db/client";
 import { emailLog, emailQueue, type EmailLogEvent, type EmailQueuePayload, type EmailStatus } from "./schema";
 
@@ -14,6 +14,8 @@ export type NewLogEntry = {
   providerMessageId?: string;
   sentAt?: Date;
   error?: string;
+  /** To + cc + bcc of this one message. Defaults to 1. */
+  recipientCount?: number;
 };
 
 export type LogRow = {
@@ -76,9 +78,9 @@ export function createDbEmailStore(db: Db): EmailStore {
     },
     async countSentSince(since) {
       const [row] = await db
-        .select({ n: count() })
+        .select({ n: sql<number>`coalesce(sum(${emailLog.recipientCount}), 0)::int` })
         .from(emailLog)
-        .where(and(isNotNull(emailLog.sentAt), gte(emailLog.sentAt, since)));
+        .where(and(isNotNull(emailLog.sentAt), gte(emailLog.sentAt, since), lte(emailLog.sentAt, sql`now()`)));
       return Number(row?.n ?? 0);
     },
     async insertLog(entry) {
@@ -168,7 +170,8 @@ export function createMemoryEmailStore(now: () => Date = () => new Date()) {
       return hit && toRow(hit);
     },
     async countSentSince(since) {
-      return logs.filter((l) => l.sentAt && l.sentAt >= since).length;
+      const at = now();
+      return logs.filter((l) => l.sentAt && l.sentAt >= since && l.sentAt <= at).reduce((n, l) => n + (l.recipientCount ?? 1), 0);
     },
     async insertLog(entry) {
       const id = randomUUID();

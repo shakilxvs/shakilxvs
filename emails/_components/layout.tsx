@@ -15,12 +15,13 @@ import {
   Text,
 } from "@react-email/components";
 import { Fragment, type ReactNode } from "react";
-import { brand, DARK_CSS, fontStack, logoUrl, siteOrigin } from "./brand";
+import { brand, DARK_CSS, emailBrand, MOBILE_CSS, fontStack, logoUrl, siteOrigin } from "./brand";
 
 type LayoutProps = {
-  /** Inbox preview line (shown after the subject). */
+  /** Inbox preview line (the preheader, shown after the subject). Empty hides it. */
   preview: string;
-  heading: string;
+  /** Big title inside the card. Letters written in the composer have none. */
+  heading?: string;
   children: ReactNode;
   /** Optional extra line in the footer, e.g. why the reader got this email. */
   footerNote?: string;
@@ -28,70 +29,123 @@ type LayoutProps = {
   unsubscribeUrl?: string;
 };
 
-/** Shared frame for every shakilxvs email: logo, white card on paper, quiet footer. */
+const footerLink = { color: brand.muted, textDecoration: "underline" } as const;
+
+/**
+ * Shared frame for every shakilxvs email: the logo lock-up, a white card on paper, and a footer
+ * with the company's details and social links (from the site settings, see setEmailBrand).
+ * Tables only, inline styles, 600px column: Gmail, Outlook and Apple Mail all keep it intact.
+ */
 export function EmailLayout({ preview, heading, children, footerNote, unsubscribeUrl }: LayoutProps) {
   const origin = siteOrigin();
+  const b = emailBrand();
+  const host = origin.replace(/^https?:\/\//, "");
   return (
     <Html lang="en" dir="ltr">
       <Head>
         <meta name="color-scheme" content="light dark" />
         <meta name="supported-color-schemes" content="light dark" />
-        <style dangerouslySetInnerHTML={{ __html: DARK_CSS }} />
+        <meta name="x-apple-disable-message-reformatting" />
+        <style dangerouslySetInnerHTML={{ __html: DARK_CSS + MOBILE_CSS }} />
       </Head>
       <Body className="sx-body" style={{ backgroundColor: brand.paper, margin: 0, padding: "32px 0", fontFamily: fontStack }}>
-        <Preview>{preview}</Preview>
-        <Container style={{ maxWidth: "560px", padding: "0 16px" }}>
-          <Section style={{ paddingBottom: "20px" }}>
+        {preview ? <Preview>{preview}</Preview> : null}
+        <Container className="sx-wrap" style={{ maxWidth: "600px", padding: "0 16px" }}>
+          <Section style={{ paddingBottom: "18px" }}>
             <Row>
-              <Column style={{ width: "40px", verticalAlign: "middle" }}>
+              <Column style={{ width: "44px", verticalAlign: "middle" }}>
                 <Link href={origin} data-skip-in-text="true">
-                  <Img src={logoUrl()} width="36" height="36" alt="shakilxvs home" style={{ borderRadius: "8px" }} />
+                  <Img src={logoUrl()} width="36" height="36" alt={`${b.company} home`} style={{ borderRadius: "9px", display: "block" }} />
                 </Link>
               </Column>
-              <Column style={{ verticalAlign: "middle", paddingLeft: "10px" }}>
-                <Text className="sx-ink" style={{ margin: 0, color: brand.ink, fontSize: "17px", fontWeight: 600, letterSpacing: "-0.01em" }}>
-                  shakilxvs
+              <Column style={{ verticalAlign: "middle" }}>
+                <Text className="sx-ink" style={{ margin: 0, color: brand.ink, fontSize: "18px", lineHeight: "22px", fontWeight: 700, letterSpacing: "-0.02em" }}>
+                  {b.company}
                 </Text>
+              </Column>
+              <Column style={{ verticalAlign: "middle", textAlign: "right" }}>
+                <Link href={origin} className="sx-muted" data-skip-in-text="true" style={{ color: brand.muted, fontSize: "13px", textDecoration: "none" }}>
+                  {host}
+                </Link>
               </Column>
             </Row>
           </Section>
           <Section
-            className="sx-card"
+            className="sx-card sx-pad"
             style={{
               backgroundColor: brand.white,
               border: `1px solid ${brand.line}`,
-              borderRadius: "14px",
-              padding: "32px 28px",
+              borderRadius: "16px",
+              padding: "36px 36px 32px",
             }}
           >
-            <Hr
-              data-skip-in-text="true"
-              style={{ border: "none", borderTop: `3px solid ${brand.violet}`, width: "40px", margin: "0 0 20px" }}
-            />
-            <Heading
-              as="h1"
-              className="sx-ink"
-              style={{ margin: "0 0 16px", color: brand.ink, fontSize: "22px", lineHeight: "30px", fontWeight: 600 }}
-            >
-              {heading}
-            </Heading>
+            {heading ? (
+              <>
+                <Hr
+                  data-skip-in-text="true"
+                  style={{ border: "none", borderTop: `3px solid ${brand.violet}`, width: "40px", margin: "0 0 20px" }}
+                />
+                <Heading
+                  as="h1"
+                  className="sx-ink"
+                  style={{ margin: "0 0 18px", color: brand.ink, fontSize: "24px", lineHeight: "31px", fontWeight: 700, letterSpacing: "-0.01em" }}
+                >
+                  {heading}
+                </Heading>
+              </>
+            ) : null}
             {children}
           </Section>
-          <Section style={{ padding: "20px 4px 0" }}>
+          <Section style={{ padding: "24px 8px 0" }}>
             {footerNote ? <Small>{footerNote}</Small> : null}
             {unsubscribeUrl ? (
               <Small>
                 Don&apos;t want these?{" "}
-                <Link href={unsubscribeUrl} className="sx-muted" style={{ color: brand.muted, textDecoration: "underline" }}>
+                <Link href={unsubscribeUrl} className="sx-muted" style={footerLink}>
                   Unsubscribe
                 </Link>
                 . It takes one click.
               </Small>
             ) : null}
+            <Text className="sx-ink" style={{ margin: "10px 0 2px", color: brand.ink, fontSize: "13px", lineHeight: "20px", fontWeight: 600 }}>
+              {b.company}
+              {b.tagline ? <span className="sx-muted" style={{ color: brand.muted, fontWeight: 400 }}>{` · ${b.tagline}`}</span> : null}
+            </Text>
+            {b.addressLines.length ? <Small>{lines(b.addressLines)}</Small> : null}
+            {b.phone || b.email ? (
+              <Small>
+                {b.phone ? (
+                  <Link href={`tel:${b.phone.replace(/[^0-9+]/g, "")}`} className="sx-muted" style={{ color: brand.muted, textDecoration: "none" }}>
+                    {b.phone}
+                  </Link>
+                ) : null}
+                {b.phone && b.email ? "   " : null}
+                {b.email ? (
+                  <Link href={`mailto:${b.email}`} className="sx-muted" style={{ color: brand.muted, textDecoration: "none" }}>
+                    {b.email}
+                  </Link>
+                ) : null}
+              </Small>
+            ) : null}
+            {b.socials.length ? (
+              <Text style={{ margin: "8px 0 8px", fontSize: "13px", lineHeight: "20px" }}>
+                {b.socials.map((s, i) => (
+                  <Fragment key={s.href}>
+                    {i > 0 ? <span style={{ color: brand.line }}>{"   "}</span> : null}
+                    <Link href={s.href} className="sx-link" style={{ color: brand.violet, textDecoration: "none", fontWeight: 600 }}>
+                      {s.label}
+                    </Link>
+                  </Fragment>
+                ))}
+              </Text>
+            ) : null}
             <Small>
-              shakilxvs · A product and technology studio ·{" "}
-              <Link href={origin} className="sx-muted" style={{ color: brand.muted, textDecoration: "underline" }}>
-                {origin.replace(/^https?:\/\//, "")}
+              <Link href={origin} className="sx-muted" style={footerLink}>
+                {host}
+              </Link>
+              {"   "}
+              <Link href={`${origin}/privacy`} className="sx-muted" style={footerLink}>
+                Privacy
               </Link>
             </Small>
           </Section>
@@ -99,6 +153,15 @@ export function EmailLayout({ preview, heading, children, footerNote, unsubscrib
       </Body>
     </Html>
   );
+}
+
+function lines(items: readonly string[]) {
+  return items.map((line, i) => (
+    <Fragment key={i}>
+      {i > 0 ? <br /> : null}
+      {line}
+    </Fragment>
+  ));
 }
 
 export function P({ children }: { children: ReactNode }) {

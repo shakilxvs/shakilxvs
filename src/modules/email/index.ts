@@ -5,6 +5,8 @@ import { getDb } from "@/lib/db";
 import { createEmailSender, type EmailSender, type SendEmailInput, type SendResult, type Transport } from "./send";
 import { createDbEmailStore, type EmailStore } from "./store";
 import { lookupSuppression } from "./suppressions";
+import { DEFAULT_EMAIL_BRAND, setEmailBrand, type EmailBrand } from "../../../emails/_components/brand";
+import { renderTemplate, type RenderedEmail, type TemplateName, type TemplateProps } from "./templates";
 
 /**
  * email module: transactional email over Resend, React Email templates (emails/), the
@@ -47,6 +49,7 @@ export function getEmailSender(): EmailSender {
     hashKey: e.authSecret,
     store: emailStore(),
     suppression: (hash) => lookupSuppression(getDb(), hash),
+    brand: loadEmailBrand,
     // Local dev, or a Preview deployment that opted in to bootstrap the first admin password
     // without Resend (D-017). Links only, never addresses; never in production.
     devLinks: (e.NODE_ENV === "development" && !e.VERCEL) || (e.VERCEL_ENV === "preview" && e.EMAIL_PREVIEW_LINKS === "1"),
@@ -68,4 +71,53 @@ export function drainEmailQueue(opts?: { max?: number }) {
 export function replyToAddress(): string {
   const from = env().EMAIL_FROM;
   return from.match(/<([^>]+)>/)?.[1]?.trim() ?? from.trim();
+}
+
+/**
+ * The footer facts every email shows, from Admin → Settings (socials, contact email) and
+ * Admin → Site → Contact (city, country, address, phone). Cached with the site content.
+ */
+export async function loadEmailBrand(): Promise<EmailBrand> {
+  const [{ getSiteSettings }, { getSiteGlobals }] = await Promise.all([import("@/modules/settings"), import("@/modules/site/site-queries")]);
+  const [settings, globals] = await Promise.all([getSiteSettings(), getSiteGlobals()]);
+  const contact = globals.contact;
+  const place = [contact.city, contact.country].filter(Boolean).join(", ");
+  const address = contact.address.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const placeShown = Boolean(contact.city) && address.some((l) => l.toLowerCase().includes(contact.city.toLowerCase()));
+  const addressLines = placeShown || !place ? address : [...address, place];
+  return {
+    ...DEFAULT_EMAIL_BRAND,
+    tagline: globals.footer.tagline || DEFAULT_EMAIL_BRAND.tagline,
+    addressLines,
+    phone: contact.phone,
+    email: settings.contactEmail || DEFAULT_EMAIL_BRAND.email,
+    socials: settings.socials.filter((s) => s.label && /^https:\/\//.test(s.href)).slice(0, 6),
+  };
+}
+
+/** Renders a template with the live footer settings (admin previews). */
+export async function renderEmail<N extends TemplateName>(name: N, props: TemplateProps<N>): Promise<RenderedEmail> {
+  setEmailBrand(await loadEmailBrand().catch(() => DEFAULT_EMAIL_BRAND));
+  return renderTemplate(name, props);
+}
+
+/**
+ * Cancels an email Resend is holding for later (composer "Schedule"). Returns false when Resend
+ * says it can't (already sent, or unknown). The log row moves to "cancelled".
+ */
+export async function cancelScheduledEmail(providerMessageId: string): Promise<boolean> {
+  const e = env();
+  const sinkId = e.EMAIL_SINK === "1" && !e.VERCEL && providerMessageId.startsWith("sink_");
+  if (!sinkId) {
+    if (!e.RESEND_API_KEY) return false;
+    const res = await fetch(`https://api.resend.com/emails/${encodeURIComponent(providerMessageId)}/cancel`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${e.RESEND_API_KEY}` },
+    });
+    if (!res.ok) return false;
+  }
+  const store = emailStore();
+  const row = await store.findByProviderId(providerMessageId).catch(() => undefined);
+  if (row) await store.setStatus(row.id, "cancelled").catch(() => undefined);
+  return true;
 }
