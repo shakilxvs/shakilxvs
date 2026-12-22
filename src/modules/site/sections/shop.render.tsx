@@ -1,40 +1,71 @@
+import { DropCover } from "@/app/shop/_components/drop-cover";
 import { ProductCard } from "@/app/shop/_components/product-card";
-import { ShopFilter, type ShopFilterGroup } from "@/app/shop/_components/shop-filter";
+import { FilterReset, ShopFilter, type ShopFilterGroup } from "@/app/shop/_components/shop-filter";
+import { ShopStackDrawing } from "@/app/shop/_components/shop-drawings";
 import { ShopLink } from "@/app/shop/_components/shop-link";
 import s from "@/app/shop/shop.module.css";
+import { siteUrl } from "@/lib/site-url";
 import { dropDate, dropNumber, typeLabel } from "@/modules/shop/display";
 import { getShopConfig, listShopDrops, listShopProducts } from "@/modules/shop/queries";
 import { getStrings } from "@/modules/site/site-queries";
+import { fmt } from "@/modules/site/strings";
 import type { ShopGridProps, ShopIntroProps, ShopLatestProps } from "./shop.defs";
 import type { SectionComponent } from "./types";
 
+/** The grid's anchor, for the intro's button. */
+const GRID_ANCHOR = "everything";
+
 const Intro: SectionComponent<ShopIntroProps> = ({ props: p, ctx }) => (
-  <section className={`w ${s.intro}`} aria-labelledby={ctx.id("shop-h")}>
-    <h1 id={ctx.id("shop-h")} className={s.title}>
-      {p.title}
-    </h1>
-    {p.lead ? <p className="lead">{p.lead}</p> : null}
+  <section className={`w ${s.hero}`} aria-labelledby={ctx.id("shop-h")}>
+    <div className={s.heroCopy}>
+      <h1 id={ctx.id("shop-h")} className={`h1 ${s.heroTitle}`}>
+        {p.title}
+      </h1>
+      {p.lead ? <p className="lead">{p.lead}</p> : null}
+      {p.ctaLabel ? (
+        <a href={`#${GRID_ANCHOR}`} className="btn bp">
+          {p.ctaLabel}
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 5v14M6 13l6 6 6-6" />
+          </svg>
+        </a>
+      ) : null}
+    </div>
+    <div className={s.heroArt} aria-hidden="true">
+      <ShopStackDrawing className={s.heroSvg} layer={s.heroLayer} />
+    </div>
   </section>
 );
 
+/** The newest Drop as a cover: its number large on a plate, then name, date, size and story. */
 const Latest: SectionComponent<ShopLatestProps> = async ({ props: p, ctx }) => {
-  const [drops, t] = await Promise.all([listShopDrops(), getStrings()]);
+  const [drops, products, t] = await Promise.all([listShopDrops(), listShopProducts(), getStrings()]);
   const latest = drops.reduce<(typeof drops)[number] | null>((a, d) => (!a || d.number > a.number ? d : a), null);
   if (!latest) return null;
+  const pieces = products.filter((pr) => pr.drop?.slug === latest.slug).length;
   return (
-    <section className={`w ${s.issue}`} aria-labelledby={ctx.id("drop-h")}>
-      <p className={s.issueMeta}>
-        <span>{dropNumber(latest.number, t)}</span>
-        {latest.releasedOn ? <span>{dropDate(latest.releasedOn)}</span> : null}
-      </p>
-      <div className={s.issueBody}>
-        <h2 id={ctx.id("drop-h")} className="h3">
-          {latest.name}
-        </h2>
-        {latest.story ? <p className={s.story}>{latest.story.split(/\n+/)[0]}</p> : null}
-        <ShopLink href={`/shop/drops/${latest.slug}`} className={s.more}>
-          {p.readLabel}
-        </ShopLink>
+    <section className={`w ${s.latestSec}`} aria-labelledby={ctx.id("drop-h")}>
+      <div className={s.latest}>
+        <DropCover number={latest.number} />
+        <div className={s.latestBody}>
+          <p className={s.issueMeta}>
+            <span>{dropNumber(latest.number, t)}</span>
+            {latest.releasedOn ? <span>{dropDate(latest.releasedOn)}</span> : null}
+            <span>{fmt(t[pieces === 1 ? "shop.drop.pieces_one" : "shop.drop.pieces_many"], { count: pieces })}</span>
+          </p>
+          <h2 id={ctx.id("drop-h")} className={`h2 ${s.latestTitle}`}>
+            {latest.name}
+          </h2>
+          {latest.story ? <p className={s.story}>{latest.story.split(/\n+/)[0]}</p> : null}
+          {p.readLabel ? (
+            <ShopLink href={`/shop/drops/${latest.slug}`} className="btn bs">
+              {p.readLabel}
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </ShopLink>
+          ) : null}
+        </div>
       </div>
     </section>
   );
@@ -42,20 +73,26 @@ const Latest: SectionComponent<ShopLatestProps> = async ({ props: p, ctx }) => {
 
 const Grid: SectionComponent<ShopGridProps> = async ({ props: p, ctx }) => {
   const [products, drops, config, t] = await Promise.all([listShopProducts(), listShopDrops(), getShopConfig(), getStrings()]);
-  const types = (["physical", "digital"] as const).filter((t) => products.some((pr) => pr.type === t));
+  const types = (["physical", "digital"] as const).filter((ty) => products.some((pr) => pr.type === ty));
   const groups: ShopFilterGroup[] = [
-    { param: "drop", label: p.dropFilterLabel, options: drops.map((d) => ({ value: d.slug, label: dropNumber(d.number, t) })) },
+    { param: "drop", label: p.dropFilterLabel, options: drops.filter((d) => products.some((pr) => pr.drop?.slug === d.slug)).map((d) => ({ value: d.slug, label: dropNumber(d.number, t) })) },
     { param: "type", label: p.typeFilterLabel, options: types.map((ty) => ({ value: ty, label: typeLabel(ty, t) })) },
   ];
   const gridId = ctx.id("shop-grid");
   const emptyId = ctx.id("shop-empty");
   return (
-    <section className={`w ${s.gridSec}`} aria-labelledby={ctx.id("all-h")}>
+    <section id={GRID_ANCHOR} className={`w ${s.gridSec}`} aria-labelledby={ctx.id("all-h")}>
       <div className={s.gridHead}>
         <h2 id={ctx.id("all-h")} className={s.gridTitle}>
           {p.title} <span>{products.length}</span>
         </h2>
-        <ShopFilter groups={groups} target={`#${gridId}`} empty={`#${emptyId}`} allLabel={t["shop.filter.all"]} />
+        <ShopFilter
+          groups={groups}
+          items={products.map((pr) => ({ drop: pr.drop?.slug ?? "", type: pr.type }))}
+          target={`#${gridId}`}
+          empty={`#${emptyId}`}
+          allLabel={t["shop.filter.all"]}
+        />
       </div>
       {products.length ? (
         <>
@@ -66,12 +103,18 @@ const Grid: SectionComponent<ShopGridProps> = async ({ props: p, ctx }) => {
               </li>
             ))}
           </ul>
-          <p id={emptyId} className={s.empty} hidden>
-            {p.emptyFiltered}
-          </p>
+          <div id={emptyId} className={s.empty} hidden>
+            <p>{p.emptyFiltered}</p>
+            {p.resetLabel ? <FilterReset params={groups.map((g) => g.param)} label={p.resetLabel} /> : null}
+          </div>
         </>
       ) : (
-        <p className={s.empty}>{p.emptyNone}</p>
+        <div className={s.empty}>
+          <p>{p.emptyNone}</p>
+          <a href={siteUrl()} className="btn bs">
+            {t["shop.soon.cta"]}
+          </a>
+        </div>
       )}
     </section>
   );

@@ -29,6 +29,7 @@ const CART_COMMON_KEYS = [
   "shop.closed",
   "shop.free",
   "shop.cart.empty",
+  "shop.cart.empty_hint",
   "shop.cart.back",
   "shop.cart.checking",
   "shop.summary.aria",

@@ -121,7 +121,7 @@ export function BuyBox({
       <div className={s.addRow}>
         {!digital && !out ? (
           <label className={s.qty}>
-            <span className="sr-only">{L["shop.buy.quantity"]}</span>
+            {L["shop.buy.quantity"]}
             <select value={qty} onChange={(e) => setQty(Number(e.target.value))} className="input">
               {Array.from({ length: Math.max(maxQty, 1) }, (_, i) => i + 1).map((n) => (
                 <option key={n} value={n}>

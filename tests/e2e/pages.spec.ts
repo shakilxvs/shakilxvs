@@ -215,7 +215,7 @@ test("the assistant index links team profiles", async ({ request }) => {
 });
 
 // Accessibility: no serious or critical axe violations, in light and dark.
-for (const route of ["/", "/services", "/work", "/contact", "/contact/partnership", "/contact/project-support", "/careers", "/log", "/insights"]) {
+for (const route of ["/", "/services", "/work", "/contact", "/contact/partnership", "/contact/project-support", "/careers", "/log", "/insights", "/shop", "/shop/orders"]) {
   for (const scheme of ["light", "dark"] as const) {
     test(`${route} passes axe in ${scheme}`, async ({ page, isMobile }) => {
       test.skip(isMobile, "desktop is enough for axe");

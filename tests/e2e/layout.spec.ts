@@ -21,6 +21,10 @@ const PAGES = [
   "/contact",
   "/pay",
   "/privacy",
+  // The shop lays out cleanly open or closed (the shop spec switches it on and off).
+  "/shop",
+  "/shop/cart",
+  "/shop/orders",
   "/this-page-does-not-exist",
 ];
 const WIDTHS = [360, 390, 768, 1024, 1440, 1920];
