@@ -47,7 +47,7 @@ export default function ReviewAlert({ clientName, company, name, rating, quote, 
   const t = copyFor("review-alert", TEXT);
   const v = { client: company ? `${clientName} (${company})` : clientName, name, rating };
   return (
-    <EmailLayout preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
+    <EmailLayout signoff={false} preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
       {paragraphs(t("intro", v)).map((p, i) => (
         <P key={i}>{p}</P>
       ))}
