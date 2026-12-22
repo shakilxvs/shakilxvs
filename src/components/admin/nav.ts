@@ -90,6 +90,28 @@ export const ADMIN_NAV: AdminNavItem[] = [
     newHref: "/admin/shop/products/new",
   },
   {
+    label: "Applications",
+    href: "/admin/applications",
+    icon: "M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h4",
+    group: "Studio",
+    keywords: "applicants candidates pipeline hiring recruitment cv",
+  },
+  {
+    label: "Forms",
+    href: "/admin/forms",
+    icon: "M5 4h14v16H5zM8 8h8M8 12h8M8 16h5",
+    group: "Studio",
+    keywords: "application forms questions builder",
+    newHref: "/admin/forms/new",
+  },
+  {
+    label: "Announcements",
+    href: "/admin/announcements",
+    icon: "M4 10v4h3l6 4V6L7 10zM17 9a3 3 0 0 1 0 6",
+    group: "Studio",
+    keywords: "team hub news notes",
+  },
+  {
     label: "Media",
     href: "/admin/media",
     icon: "M3 5h18v14H3zM3 15l5-5 4 4 3-3 6 6M15.5 9.5h.01",

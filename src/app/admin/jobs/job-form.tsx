@@ -27,6 +27,8 @@ export type JobFormValues = {
   postedOn: string;
   validThrough: string;
   sample: boolean;
+  /** Application form id ("" = default questions). */
+  formId: string;
 };
 
 type Option = { value: string; label: string };
@@ -55,7 +57,17 @@ const STATUS_HELP: Record<string, string> = {
   archived: "Hidden everywhere, kept in history.",
 };
 
-export function JobForm({ v, departments, statuses }: { v: JobFormValues; departments: Option[]; statuses: readonly string[] }) {
+export function JobForm({
+  v,
+  departments,
+  statuses,
+  forms,
+}: {
+  v: JobFormValues;
+  departments: Option[];
+  statuses: readonly string[];
+  forms: Option[];
+}) {
   return (
     <EditorForm action={saveJob} aria-label={v.id ? `Edit ${v.title}` : "New role"}>
       <input type="hidden" name="id" value={v.id} />
@@ -82,6 +94,17 @@ export function JobForm({ v, departments, statuses }: { v: JobFormValues; depart
               <LinesField name="requirements" label="What we look for" defaultValue={v.requirements} />
               <LinesField name="niceToHave" label="Nice to have" defaultValue={v.niceToHave} />
               <PairsField name="process" label="Hiring steps" hint="Shown on the role page. New roles start with the standard process." defaultValue={v.process} titleLabel="Step" textLabel="What happens" max={10} />
+            </div>
+          </section>
+          <section className="a-card" aria-label="Application form">
+            <div className="a-fields">
+              <SelectField
+                name="formId"
+                label="Application form"
+                hint="The questions on /careers/…/apply. The default asks for a CV, a link and a short note. Build forms under Forms."
+                defaultValue={v.formId}
+                options={[{ value: "", label: "Default questions" }, ...forms]}
+              />
             </div>
           </section>
           <section className="a-card" aria-label="Pay and dates">

@@ -2,7 +2,7 @@
 
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { jobs } from "@/lib/db/schema";
+import { forms, jobs } from "@/lib/db/schema";
 import { slugify } from "@/lib/markdown";
 import { CONTENT_TAGS } from "@/modules/content/source";
 import { requireAdmin } from "@/modules/admin/context";
@@ -21,7 +21,7 @@ function nextJobStatus(intent: JobIntent, selected: JobStatus | undefined, curre
   return selected ?? current ?? "draft";
 }
 
-/** Create or update a role. Audited; revalidated when it is or was published. `form_id` is never touched. */
+/** Create or update a role. Audited; revalidated when it is or was published. */
 export async function saveJob(_prev: ActionState, fd: FormData): Promise<ActionState> {
   const ctx = await requireAdmin("/admin/jobs");
   const parsed = jobSchema.safeParse(formObject(fd));
@@ -34,6 +34,11 @@ export async function saveJob(_prev: ActionState, fd: FormData): Promise<ActionS
 
   const before = id ? (await ctx.db.select().from(jobs).where(eq(jobs.id, id)).limit(1))[0] : undefined;
   if (id && !before) return fail("This role no longer exists.");
+
+  if (v.formId) {
+    const [form] = await ctx.db.select({ id: forms.id }).from(forms).where(eq(forms.id, v.formId)).limit(1);
+    if (!form) return fail("Some fields need a look.", { formId: "That form no longer exists." });
+  }
 
   const finalSlug = v.slug || slugify(v.title);
   if (!finalSlug) return fail("Some fields need a look.", { slug: "Add a slug." });

@@ -76,7 +76,7 @@ export default async function ProfilePage({ params }: Props) {
               <BackIcon />
               Team
             </Link>
-            <span className="tag">{p.isFounder ? "Founder" : disciplineName(p.discipline)}</span>
+            <span className="tag">{p.alumni ? "Alumni" : p.isFounder ? "Founder" : disciplineName(p.discipline)}</span>
             <h1 id="hero-h" className="h1" aria-label={p.name}>
               <span className="lnw" aria-hidden="true">
                 <span className="ln">{first}</span>
@@ -88,7 +88,7 @@ export default async function ProfilePage({ params }: Props) {
               ) : null}
             </h1>
             <p className="lead" style={{ fontSize: "clamp(19px, 1.6vw, 23px)", margin: 0 }}>
-              {p.role}
+              {p.alumni ? `Former ${p.role.toLowerCase()} at ${SITE.name}` : p.role}
             </p>
             <div className={s.who}>
               <span>@{p.handle}</span>
@@ -96,7 +96,7 @@ export default async function ProfilePage({ params }: Props) {
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 8 }}>
               <Link href="/contact" className="btn bp">
-                Work with {first}
+                {p.alumni ? "Start a project" : `Work with ${first}`}
               </Link>
               <a href={`mailto:${SITE.email}`} className="btn bs">
                 {SITE.email}

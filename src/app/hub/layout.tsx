@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AppShell } from "@/components/app/app-shell";
 import { requireRole } from "@/lib/auth/guard";
+import "./hub.css";
 
 export const metadata: Metadata = { title: "Team hub", robots: { index: false, follow: false } };
 

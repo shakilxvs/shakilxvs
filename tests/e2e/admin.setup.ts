@@ -4,6 +4,8 @@ import { ADMIN_STATE, E2E_ADMIN, totp } from "./support/admin";
 // Signs the seeded test admin in, enrols TOTP like a person with an authenticator app would,
 // signs in again through the two-factor challenge, and saves the session for admin.spec.ts.
 setup("admin signs in with password + TOTP", async ({ page, context }) => {
+  // The test waits up to 30 s for a fresh TOTP step below, so the default 30 s budget is too tight.
+  setup.setTimeout(90_000);
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/sign-in\?next=%2Fadmin/);
   await page.getByLabel("Email").fill(E2E_ADMIN.email);

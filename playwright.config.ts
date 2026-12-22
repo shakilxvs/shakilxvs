@@ -1,7 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 import { ADMIN_STATE, E2E_ADMIN } from "./tests/e2e/support/admin";
 
-const PORT = 3100;
+// E2E_PORT lets parallel checkouts run their own server side by side.
+const PORT = Number(process.env.E2E_PORT ?? 3100);
 const BASE = `http://localhost:${PORT}`;
 
 // Runs against a production build (`npm run build` first; the build itself needs no database).

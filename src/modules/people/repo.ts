@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq, inArray, or } from "drizzle-orm";
 import type { Db } from "@/lib/db";
 import { people } from "@/lib/db/schema";
 import type { Person } from "./types";
@@ -24,8 +24,9 @@ export function rowToPerson(r: PersonRow): PublicPerson {
     socials: r.socials ?? [],
     ...(r.isFounder ? { isFounder: true } : {}),
     ...(r.placeholder ? { placeholder: true } : {}),
+    ...(r.status === "former" ? { alumni: true } : {}),
     order: r.sortOrder,
-    listed: r.visibility === "public",
+    listed: r.status === "active" && r.visibility === "public",
   };
 }
 
@@ -51,14 +52,21 @@ export function personToRow(p: Person): PersonInsert {
 }
 
 /**
- * Active people who may appear on the site: `public` (listed and with a profile page) and
- * `unlisted` (profile page only). Former and hidden people never appear.
+ * People who may appear on the site:
+ * - active and `public` (listed, with a profile page) or `unlisted` (profile page only);
+ * - former members marked alumni, whose profile page stays up with an Alumni marker (never listed).
+ * Pending (not yet approved), `team` (hub only), `hidden` and other former people never appear.
  */
 export async function dbListPeople(db: Db): Promise<PublicPerson[]> {
   const rows = await db
     .select()
     .from(people)
-    .where(eq(people.status, "active"))
+    .where(
+      and(
+        inArray(people.visibility, ["public", "unlisted"]),
+        or(eq(people.status, "active"), and(eq(people.status, "former"), eq(people.alumni, true))),
+      ),
+    )
     .orderBy(asc(people.sortOrder), asc(people.name));
-  return rows.filter((r) => r.visibility !== "hidden").map(rowToPerson);
+  return rows.map(rowToPerson);
 }

@@ -22,10 +22,13 @@ test("desktop nav lists every section and the start button", async ({ page, isMo
   test.skip(isMobile, "desktop only");
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Main" });
-  for (const label of ["Services", "Work", "About", "Team", "Careers", "Insights", "Log"]) {
+  for (const label of ["Services", "Work", "About", "Team", "Insights", "Log"]) {
     await expect(nav.getByRole("link", { name: label })).toBeVisible();
   }
   await expect(page.getByRole("banner").getByRole("link", { name: "Start a project" })).toBeVisible();
+  // Careers moved from the header to the footer.
+  await expect(nav.getByRole("link", { name: "Careers" })).toHaveCount(0);
+  await expect(page.locator("footer").getByRole("link", { name: "Careers" })).toHaveAttribute("href", "/careers");
 });
 
 test("phone menu opens and closes", async ({ page, isMobile }) => {
@@ -33,7 +36,8 @@ test("phone menu opens and closes", async ({ page, isMobile }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Open menu" }).click();
   const menu = page.locator("#site-menu");
-  await expect(menu.getByRole("link", { name: "Careers" })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Insights" })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Careers" })).toHaveCount(0);
   await page.getByRole("button", { name: "Close menu" }).click();
   await expect(menu).toHaveCount(0);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
@@ -63,9 +67,9 @@ test("theme toggle switches, persists and applies before paint", async ({ page }
 });
 
 test("system mode follows the OS dark preference", async ({ browser }) => {
-  const ctx = await browser.newContext({ colorScheme: "dark" });
+  const ctx = await browser.newContext({ colorScheme: "dark", baseURL: test.info().project.use.baseURL });
   const page = await ctx.newPage();
-  await page.goto("http://localhost:3100/");
+  await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await ctx.close();
 });

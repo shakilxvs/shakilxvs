@@ -1,9 +1,9 @@
+/** Header navigation. Careers lives in the footer (Studio column), by the owner's request. */
 export const MAIN_NAV = [
   { label: "Services", href: "/services" },
   { label: "Work", href: "/work" },
   { label: "About", href: "/about" },
   { label: "Team", href: "/team" },
-  { label: "Careers", href: "/careers" },
   { label: "Insights", href: "/insights" },
   { label: "Log", href: "/log" },
 ] as const;

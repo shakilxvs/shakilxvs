@@ -170,10 +170,25 @@ export const logPosts = pgTable(
 
 // ---------------------------------------------------------------- people (team profiles)
 
-export const PEOPLE_VISIBILITY = ["public", "unlisted", "hidden"] as const;
+/** public: listed with a profile page; unlisted: profile page only; team: team hub only; hidden: nowhere. */
+export const PEOPLE_VISIBILITY = ["public", "unlisted", "hidden", "team"] as const;
 export const peopleVisibilityEnum = pgEnum("people_visibility", PEOPLE_VISIBILITY);
-export const PEOPLE_STATUSES = ["active", "former"] as const;
+/** pending: joined through an invite, waiting for the owner to approve the profile. */
+export const PEOPLE_STATUSES = ["active", "former", "pending"] as const;
 export const peopleStatusEnum = pgEnum("people_status", PEOPLE_STATUSES);
+
+/** The fields a member may change from the team hub. Applied to the row on approval. */
+export type PendingProfile = {
+  name: string;
+  handle: string;
+  role: string;
+  location: string;
+  bio: string;
+  focus: string[];
+  socials: { label: string; href: string }[];
+  photo: ImageRef | null;
+  visibility: "public" | "team" | "hidden";
+};
 
 export const people = pgTable(
   "people",
@@ -196,9 +211,17 @@ export const people = pgTable(
     isFounder: boolean("is_founder").notNull().default(false),
     /** Labelled placeholder slot, shown only while showPlaceholders is on. */
     placeholder: boolean("placeholder").notNull().default(false),
-    /** public: listed with a profile page; unlisted: profile page only; hidden: nowhere. */
+    /** public: listed with a profile page; unlisted: profile page only; team: team hub only; hidden: nowhere. */
     visibility: peopleVisibilityEnum("visibility").notNull().default("public"),
     status: peopleStatusEnum("status").notNull().default("active"),
+    /** Former member whose profile page stays up, marked as alumni (never listed). */
+    alumni: boolean("alumni").notNull().default(false),
+    /** Profile edits from the member (team hub), live only after the owner approves them. */
+    pendingProfile: jsonb("pending_profile").$type<PendingProfile>(),
+    pendingAt: timestamp("pending_at", { withTimezone: true }),
+    /** The owner's note when sending a submission back for changes. */
+    reviewNote: text("review_note"),
+    approvedAt: timestamp("approved_at", { withTimezone: true }),
     sortOrder: integer("sort_order").notNull().default(0),
     joinedOn: date("joined_on", { mode: "string" }),
     leftOn: date("left_on", { mode: "string" }),
@@ -238,7 +261,7 @@ export const jobs = pgTable(
     validThrough: date("valid_through", { mode: "string" }),
     /** Prototype sample listing: shown only while showPlaceholders is on, never indexed. */
     sample: boolean("sample").notNull().default(false),
-    /** Application form (form builder arrives in Phase 6; no FK until the table exists). */
+    /** Application form (forms.id; no FK, see src/modules/recruitment/db-schema.ts). Null = default questions. */
     formId: uuid("form_id"),
     sortOrder: integer("sort_order").notNull().default(0),
     status: jobStatusEnum("status").notNull().default("draft"),

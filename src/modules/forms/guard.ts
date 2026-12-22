@@ -14,7 +14,7 @@ const WINDOW_MS = 10 * 60 * 1000;
 
 export type GuardResult = { ok: true; bot?: boolean } | { ok: false; message: string };
 
-async function clientIp() {
+export async function clientIp() {
   const h = await headers();
   return h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
 }
@@ -23,10 +23,10 @@ async function clientIp() {
  * The shared Postgres limiter when the database is the source, else (or on any database error)
  * the in-memory one, so a database hiccup never blocks a form.
  */
-async function limit(key: string): Promise<RateLimitResult> {
+export async function limit(key: string, max = LIMIT, windowMs = WINDOW_MS): Promise<RateLimitResult> {
   if (contentFromDb()) {
     try {
-      return await rateLimitDb(getDb(), key, LIMIT, WINDOW_MS);
+      return await rateLimitDb(getDb(), key, max, windowMs);
     } catch (err) {
       // No error message: driver errors echo the query params, which include the IP.
       const code = (err as { code?: string; cause?: { code?: string } })?.cause?.code ?? (err as { code?: string })?.code;
@@ -39,7 +39,7 @@ async function limit(key: string): Promise<RateLimitResult> {
       );
     }
   }
-  return rateLimit(key, LIMIT, WINDOW_MS);
+  return rateLimit(key, max, windowMs);
 }
 
 /**

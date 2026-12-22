@@ -30,6 +30,7 @@ export type PersonFormValues = {
   placeholder: boolean;
   visibility: string;
   status: string;
+  alumni: boolean;
   joinedOn: string;
   leftOn: string;
 };
@@ -39,12 +40,13 @@ type Option = { value: string; label: string };
 const VISIBILITY: Option[] = [
   { value: "public", label: "Public: listed on /team" },
   { value: "unlisted", label: "Unlisted: profile page only" },
+  { value: "team", label: "Team only: the team hub, not the site" },
   { value: "hidden", label: "Hidden: nowhere on the site" },
 ];
 
 const STATUS: Option[] = [
   { value: "active", label: "Active" },
-  { value: "former", label: "Former" },
+  { value: "former", label: "Former: signs them out, keeps history" },
 ];
 
 export function PersonForm({ v, disciplines }: { v: PersonFormValues; disciplines: Option[] }) {
@@ -108,7 +110,12 @@ export function PersonForm({ v, disciplines }: { v: PersonFormValues; discipline
 /** Right-hand panel: visibility, status and one Save button (people have no draft/publish). */
 function PersonPanel({ v }: { v: PersonFormValues }) {
   const isNew = !v.savedStatus;
-  const onSite = v.savedStatus === "active" && v.savedVisibility !== "hidden" && !v.placeholder && Boolean(v.handle);
+  const onSite =
+    (v.savedStatus === "active" || (v.savedStatus === "former" && v.alumni)) &&
+    (v.savedVisibility === "public" || v.savedVisibility === "unlisted") &&
+    !v.placeholder &&
+    Boolean(v.handle);
+  const status = v.status === "pending" ? [{ value: "pending", label: "Pending approval" }, ...STATUS] : STATUS;
   return (
     <aside className="a-card a-side-panel" aria-label="Visibility">
       <div className="a-card-h">
@@ -117,7 +124,13 @@ function PersonPanel({ v }: { v: PersonFormValues }) {
       </div>
       <div className="a-fields" style={{ gap: 12 }}>
         <SelectField name="visibility" label="Who can see this profile" defaultValue={v.visibility} options={VISIBILITY} />
-        <SelectField name="status" label="Status" defaultValue={v.status} options={STATUS} />
+        <SelectField name="status" label="Status" defaultValue={v.status} options={status} />
+        <CheckboxField
+          name="alumni"
+          label="Keep the profile page as alumni"
+          hint="For Former members: the page stays up with an Alumni marker, never listed."
+          defaultChecked={v.alumni}
+        />
         <SubmitButton intent="save">{onSite ? "Save and update site" : "Save"}</SubmitButton>
         {onSite ? (
           <Link href={`/team/${v.handle}`} target="_blank" className="a-hint" style={{ textDecoration: "underline" }}>

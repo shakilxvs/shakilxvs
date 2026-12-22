@@ -3,7 +3,7 @@ import { DEPARTMENTS } from "./content";
 
 const departmentSlugs = DEPARTMENTS.map((d) => d.slug) as [string, ...string[]];
 
-/** http(s) link with a real host. File upload arrives in Phase 6; until then the CV is a link. */
+/** http(s) link with a real host. The general application takes a CV link; role applications upload the file privately. */
 const httpUrl = (error: string) => z.url({ protocol: /^https?$/, hostname: z.regexes.domain, error }).max(500, { error });
 
 /** Server-side schema for the general application (Careers page). */
