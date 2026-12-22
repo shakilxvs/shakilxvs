@@ -4,6 +4,7 @@ import { copyFor, type CopyEntry, type EmailTextDefs } from "../../../emails/_co
 import { LAYOUT_COPY } from "../../../emails/_components/layout";
 import Announcement from "../../../emails/announcement";
 import Compose from "../../../emails/compose";
+import ApplicationAlert, { TEXT as ApplicationAlertText } from "../../../emails/application-alert";
 import ApplicationReceived, { TEXT as ApplicationReceivedText } from "../../../emails/application-received";
 import ApplicationStatusUpdate, { TEXT as ApplicationStatusText } from "../../../emails/application-status";
 import ContactAlert, { TEXT as ContactAlertText } from "../../../emails/contact-alert";
@@ -171,6 +172,13 @@ export const TEMPLATES = {
     text: ApplicationReceivedText,
     subject: (p, t) => t(p.reference ? "subject" : "subject_no_reference", { name: p.name, role: p.role, reference: p.reference ?? "" }),
     category: "recruitment",
+  }),
+  "application-alert": define({
+    component: ApplicationAlert,
+    text: ApplicationAlertText,
+    subject: (p, t) => t(p.general ? "subject_general" : "subject", { name: p.name, role: p.role, reference: p.reference }),
+    category: "recruitment",
+    critical: true,
   }),
   "application-status": define({
     component: ApplicationStatusUpdate,

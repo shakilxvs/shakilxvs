@@ -1,5 +1,6 @@
 import { expect as base, test, type Page } from "@playwright/test";
 import { autoConfirm } from "./support/confirm";
+import { alertLogged } from "./support/email-log";
 
 // Whole lifecycles in one test, run beside the rest of the suite: allow for a busy server.
 const expect = base.configure({ timeout: 20_000 });
@@ -176,6 +177,8 @@ test("application: arrives, archive, restore, archive and delete", async ({ page
   await form.getByRole("button", { name: "Send application" }).click();
   await expect(pub.getByText(/Reference AP-/)).toBeVisible();
   await visitor.close();
+  // The admin inbox is alerted (the local sink records it; nothing is sent).
+  await alertLogged(page, "application-alert");
 
   await page.goto(`/admin/applications?q=${s}`);
   await page.getByRole("link", { name: `Applicant ${s}` }).first().click();

@@ -77,8 +77,11 @@ export type NewApplication = {
   files: { fieldKey: string; upload: UploadRef }[];
 };
 
+/** A stored upload, for linking it (through admin) from the alert email. */
+export type StoredFile = { id: string; fieldKey: string; name: string };
+
 /** Stores an application with its files and the first timeline event, in one transaction. */
-export async function storeApplication(db: Db, a: NewApplication): Promise<{ id: string; ref: string }> {
+export async function storeApplication(db: Db, a: NewApplication): Promise<{ id: string; ref: string; files: StoredFile[] }> {
   const ref = newApplicationRef();
   return db.transaction(async (tx) => {
     const [row] = await tx
@@ -94,20 +97,24 @@ export async function storeApplication(db: Db, a: NewApplication): Promise<{ id:
         consentAt: new Date(),
       })
       .returning({ id: applications.id });
+    let files: StoredFile[] = [];
     if (a.files.length) {
-      await tx.insert(applicationFiles).values(
-        a.files.map(({ fieldKey, upload }) => ({
-          applicationId: row.id,
-          fieldKey,
-          publicId: upload.publicId,
-          resourceType: upload.resourceType,
-          format: upload.format,
-          bytes: upload.bytes,
-          originalName: upload.name.slice(0, 200),
-        })),
-      );
+      files = await tx
+        .insert(applicationFiles)
+        .values(
+          a.files.map(({ fieldKey, upload }) => ({
+            applicationId: row.id,
+            fieldKey,
+            publicId: upload.publicId,
+            resourceType: upload.resourceType,
+            format: upload.format,
+            bytes: upload.bytes,
+            originalName: upload.name.slice(0, 200),
+          })),
+        )
+        .returning({ id: applicationFiles.id, fieldKey: applicationFiles.fieldKey, name: applicationFiles.originalName });
     }
     await tx.insert(applicationEvents).values({ applicationId: row.id, type: "applied", toStage: "applied", data: { via: a.jobId ? "role" : "general" } });
-    return { id: row.id, ref };
+    return { id: row.id, ref, files };
   });
 }

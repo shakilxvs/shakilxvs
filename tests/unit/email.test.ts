@@ -40,6 +40,7 @@ describe("email templates", () => {
     expect(TEMPLATE_NAMES.sort()).toEqual(
       [
         "announcement",
+        "application-alert",
         "application-received",
         "application-status",
         "compose",
