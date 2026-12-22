@@ -15,6 +15,16 @@ test.describe.configure({ mode: "serial" });
 let inviteUrl = "";
 let applicationUrl = "";
 
+test("the sample role starts as a draft, and the owner opens it", async ({ page }) => {
+  await page.goto("/admin/jobs");
+  await page.getByRole("link", { name: ROLE.title, exact: true }).click();
+  await expect(page.locator(".re-status")).toHaveText("Draft");
+  await page.getByRole("tab", { name: "Publish" }).click();
+  await page.getByRole("radiogroup", { name: "Status" }).getByRole("radio", { name: /^Open/ }).check();
+  await page.getByRole("button", { name: /^Save/ }).first().click();
+  await expect(page.locator(".re-status")).toHaveText("Open");
+});
+
 test("build the role's application form in its editor", async ({ page }) => {
   await page.goto("/admin/jobs");
   await page.getByRole("link", { name: ROLE.title, exact: true }).click();

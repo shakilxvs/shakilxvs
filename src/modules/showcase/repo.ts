@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import type { Db } from "@/lib/db";
 import { clientLogos, siteSettings, testimonials } from "@/lib/db/schema";
 import type { ClientMark, Testimonial } from "./types";
@@ -7,14 +7,20 @@ export function markToRow(m: ClientMark, i: number) {
   return { name: m.name, logo: m.logo, href: m.href, visible: true, sortOrder: i + 1 };
 }
 
-/** Visible marks in order, or [] when the strip is switched off in Settings. */
+/**
+ * A mark the owner added: not one of the fictional sample logos (stored under samples/ in
+ * Cloudinary, see src/modules/media/samples.ts). Those never reach the wall, even if shown.
+ */
+export const ownerMark = sql`coalesce(${clientLogos.logo} ->> 'path', '') !~ '^(v[0-9]+/)?samples/'`;
+
+/** Visible marks the owner added, in order, or [] when the strip is switched off in Settings. */
 export async function dbListClientMarks(db: Db): Promise<ClientMark[]> {
   const [s] = await db.select({ on: siteSettings.showClientLogos }).from(siteSettings).where(eq(siteSettings.id, 1)).limit(1);
   if (s && !s.on) return [];
   const rows = await db
     .select()
     .from(clientLogos)
-    .where(eq(clientLogos.visible, true))
+    .where(and(eq(clientLogos.visible, true), ownerMark))
     .orderBy(asc(clientLogos.sortOrder), asc(clientLogos.name));
   return rows.map((r) => ({ name: r.name, logo: r.logo ?? null, href: r.href }));
 }

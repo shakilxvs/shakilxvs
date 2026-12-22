@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-// Home content: the logo wall, the six studio explorations, the About photos. Samples and
+// Home content: no logo wall until the owner adds real logos, the six studio explorations, the About photos. Samples and
 // concepts carry no public mark (both flags are admin-only); an exploration says it is studio
 // work in its copy, and its slug is plain.
 // Images point at Cloudinary (not reachable here), so these check the markup, labels and a11y.
@@ -15,12 +15,11 @@ const EXPLORATIONS = [
   "lifecycle-growth-program",
 ];
 
-test("home shows the logo wall and six studio explorations, with no sample or concept mark", async ({ page }) => {
+test("home shows six studio explorations and no invented logo wall, with no sample or concept mark", async ({ page }) => {
   await page.goto("/");
-  const wall = page.locator("section", { has: page.locator("#cl-h") });
-  await expect(wall.getByText(/sample/i)).toHaveCount(0);
-  await expect(wall.locator("li img")).toHaveCount(12);
-  await expect(wall.getByRole("img", { name: "Kestrel & Vale" })).toBeAttached();
+  // The wall is off until the owner adds real client logos (0034); the sample brands never show.
+  await expect(page.locator("#cl-h")).toHaveCount(0);
+  await expect(page.getByRole("img", { name: "Kestrel & Vale" })).toHaveCount(0);
 
   const work = page.locator("section", { has: page.locator("#wk-h") });
   for (const slug of EXPLORATIONS) await expect(work.locator(`a[href='/work/${slug}']`)).not.toHaveCount(0);
@@ -28,7 +27,7 @@ test("home shows the logo wall and six studio explorations, with no sample or co
   await expect(work.locator("a[href*='concept']")).toHaveCount(0);
   await expect(work.locator("a[href='/work/waypoint-dentistry-website']")).toHaveCount(0);
 
-  const axe = await new AxeBuilder({ page }).include("#cl-h").analyze();
+  const axe = await new AxeBuilder({ page }).include("#wk-h").analyze();
   expect(axe.violations).toEqual([]);
 });
 

@@ -35,7 +35,7 @@ export type Job = {
   /** ISO date. */
   postedAt: string;
   validThrough?: string;
-  /** Prototype sample listing: shown only while `showPlaceholders` is on, never indexed. */
+  /** Fictional sample listing: seeded as a draft; once the owner publishes it, shown while sample content is on, never indexed. */
   sample?: boolean;
   /** Own search fields (admin); empty = the built-in title and description. */
   seo?: SeoFields | null;

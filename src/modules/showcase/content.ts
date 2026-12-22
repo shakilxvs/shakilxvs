@@ -1,9 +1,9 @@
 /**
- * Seed for the "Worked with" wall: sample brand marks (fictional brands, see
- * src/modules/media/samples.ts), flagged as samples in /admin/logos only, never on the wall.
- * The owner replaces them with real client logos there.
+ * Seed for the "Worked with" wall: empty. The wall shows only marks the owner adds in
+ * Admin → Logos (a real client's logo, uploaded there, or the client's name as a text mark).
+ * The fictional sample brand marks (src/modules/media/samples.ts) are never seeded or shown:
+ * an unlabelled wall of invented brands would read as a false client claim.
  */
-import { SAMPLE_LOGOS, sampleImage } from "@/modules/media/samples";
 import type { ClientMark } from "./types";
 
-export const CLIENT_MARKS: ClientMark[] = SAMPLE_LOGOS.map((l) => ({ name: l.name, logo: sampleImage(l), href: "" }));
+export const CLIENT_MARKS: ClientMark[] = [];

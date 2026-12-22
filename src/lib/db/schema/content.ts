@@ -342,7 +342,7 @@ export const jobs = pgTable(
     pay: text("pay"),
     postedOn: date("posted_on", { mode: "string" }),
     validThrough: date("valid_through", { mode: "string" }),
-    /** Sample listing: published like any other, Sample badge in the admin only, shown while sample content is on, never indexed. */
+    /** Sample listing: seeded as a draft; once published, Sample badge in the admin only, shown while sample content is on, never indexed. */
     sample: boolean("sample").notNull().default(false),
     /** Application form (forms.id; no FK, see src/modules/recruitment/db-schema.ts). Null = default questions. */
     formId: uuid("form_id"),
@@ -489,7 +489,8 @@ export const siteSettings = pgTable(
     /** Shop on/off (Phase 7b). Off: the shop link appears nowhere and the shop shows "opening soon". */
     shopEnabled: boolean("shop_enabled").notNull().default(false),
     /** "Worked with" strip on the home and about pages (client_logos). Off: the strip is hidden. */
-    showClientLogos: boolean("show_client_logos").notNull().default(true),
+    /** The "Worked with" wall. Off by default: it shows only marks the owner adds in Admin → Logos. */
+    showClientLogos: boolean("show_client_logos").notNull().default(false),
     /** Heading above the "Worked with" strip (D-022: public copy is editable in admin). */
     clientLogosTitle: text("client_logos_title").notNull().default("Worked with"),
     /** Phase 5c site CMS globals. Null = the built-in defaults (src/modules/site/globals.ts, theme.ts). */
@@ -568,7 +569,8 @@ export const testimonials = pgTable(
 
 /**
  * The "Worked with" strip. A mark is a logo image when one is in our Cloudinary, else the name
- * set as a monochrome wordmark. Seeded from real case-study clients only.
+ * set as a monochrome wordmark. Only marks the owner adds: nothing is seeded, and rows holding a
+ * sample logo (samples/ in Cloudinary) are never shown (src/modules/showcase/repo.ts).
  */
 export const clientLogos = pgTable(
   "client_logos",

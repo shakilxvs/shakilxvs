@@ -80,6 +80,14 @@ describe("admin counts equal the live site", () => {
     setDb(db);
     await seedContent(db);
     await db.update(siteSettings).set({ shopEnabled: true }).where(eq(siteSettings.id, 1));
+    // Sample roles are seeded as drafts (0034); the owner publishes one, as in Admin → Roles.
+    await db.update(jobs).set({ status: "published", publishedAt: new Date() }).where(eq(jobs.slug, "motion-designer"));
+  });
+
+  it("seeds the sample roles as drafts", async () => {
+    const seeded = await db.select().from(jobs).where(eq(jobs.sample, true));
+    expect(seeded).toHaveLength(6);
+    expect(seeded.filter((j) => j.status === "draft")).toHaveLength(5);
   });
 
   it("seeds five published sample team members, on by default", async () => {
