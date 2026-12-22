@@ -1,6 +1,6 @@
 // Generated from the next/font output for these families (self-hosted Google Fonts, OFL).
 // They load only when a theme picks them: SiteTheme writes the matching @font-face rules into
-// its <style>, so pages on the default theme (Sora + Inter) carry none of this CSS.
+// its <style>, so pages on the default theme (Mona Sans) carry none of this CSS.
 import type { FontKey } from "./theme";
 
 export const THEME_FONT_FACES: Partial<Record<FontKey, string>> = {

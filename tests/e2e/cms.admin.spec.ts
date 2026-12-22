@@ -110,7 +110,7 @@ test("change the accent colour and see it on the site, then reset", async ({ pag
   await expect(page.getByText("Back to the default.")).toBeVisible();
   await expect(async () => {
     await page.goto("/about");
-    expect(await accent()).toBe("#5b4bc8");
+    expect(await accent()).toBe("#4f3fd8");
   }).toPass({ timeout: 20_000 });
 });
 

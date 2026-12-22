@@ -45,7 +45,7 @@ export function Logo({ className, size = "md" }: LogoProps) {
     <span className={`inline-flex items-center gap-2.5 ${className ?? ""}`}>
       <Mark size={mark} className="block flex-none" />
       <span
-        className={`font-display font-bold leading-none tracking-[-0.04em] ${
+        className={`font-brand font-bold leading-none tracking-[-0.04em] ${
           size === "sm" ? "text-[20px]" : "text-[23px]"
         }`}
       >
