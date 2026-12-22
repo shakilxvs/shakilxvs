@@ -155,7 +155,7 @@ export function ThemeToggle({ className, labels }: { className?: string; labels?
         data-theme-button={mode}
         onClick={() => (open ? close(false) : show("current"))}
         onKeyDown={onButtonKey}
-        className="inline-flex size-11 cursor-pointer items-center justify-center rounded-[10px] border-0 bg-transparent text-ink2 shadow-[inset_0_0_0_1.5px_var(--line)] transition-colors hover:text-ink aria-expanded:bg-ink aria-expanded:text-bg max-[560px]:size-10"
+        className="inline-flex size-11 flex-none cursor-pointer items-center justify-center rounded-[10px] border-0 bg-transparent text-[var(--hd-ink2,var(--ink2))] shadow-[inset_0_0_0_1.5px_var(--rim,var(--line))] transition-colors hover:text-[var(--hd-ink,var(--ink))] aria-expanded:bg-ink aria-expanded:text-bg"
       >
         <Icon>{current.icon}</Icon>
       </button>

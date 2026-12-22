@@ -39,6 +39,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       path: `/careers/${job.slug}`,
       // Sample roles stay out of search until real hiring opens; closed roles leave it.
       noindex: job.sample || Boolean(notice),
+      // The role's own share card (opengraph-image.tsx), not the site card.
+      fileImage: true,
     }),
   );
 }

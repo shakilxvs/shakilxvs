@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { getSiteGlobals, getStrings, getThemeCss } from "@/modules/site/site-queries";
+import { stalledSvg } from "@/components/tech/glyphs";
+import { getSiteSettings } from "@/modules/settings/queries";
 
 /**
  * Theme overrides from Admin → Theme, as CSS variables. Renders nothing while the theme is the
@@ -47,7 +49,9 @@ export async function AnnouncementBar() {
 
 /** The 500 page's copy, handed to the client error boundary without an extra request. */
 export async function ErrorCopy() {
-  const { errorPages } = await getSiteGlobals();
-  const json = JSON.stringify(errorPages.serverError).replace(/</g, "\\u003c");
+  const [{ errorPages }, t, settings] = await Promise.all([getSiteGlobals(), getStrings(), getSiteSettings()]);
+  // The drawing rides along as markup, so the client error page needs no drawing code.
+  const copy = { ...errorPages.serverError, art: stalledSvg("artd"), contact: t["error.contact"], email: settings.contactEmail };
+  const json = JSON.stringify(copy).replace(/</g, "\\u003c");
   return <script type="application/json" id="site-error-copy" dangerouslySetInnerHTML={{ __html: json }} />;
 }

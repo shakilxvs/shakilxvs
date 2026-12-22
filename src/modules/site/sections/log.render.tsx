@@ -80,7 +80,7 @@ const Feed: SectionComponent<LogFeedProps> = async ({ props: p, ctx }) => {
             </li>
           ))}
         </ul>
-        <p id={empty} className={styles.empty} hidden>
+        <p id={empty} className={styles.empty} hidden={posts.length > 0}>
           {p.empty}
         </p>
       </div>
