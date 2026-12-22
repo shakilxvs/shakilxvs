@@ -207,8 +207,8 @@
     padding: 14px 20px;
     border: 1px solid var(--line);
     border-radius: var(--r2);
-    background: color-mix(in oklab, var(--surface) 92%, transparent);
-    backdrop-filter: blur(10px);
+    /* Solid: a backdrop blur fades at its edges under fractional browser zoom. */
+    background: var(--surface);
     box-shadow: var(--sh1);
   }
   .re-bar[hidden] {
@@ -982,8 +982,8 @@
     padding: 14px 20px;
     border: 1px solid var(--line);
     border-radius: var(--r2);
-    background: color-mix(in oklab, var(--surface) 92%, transparent);
-    backdrop-filter: blur(10px);
+    /* Solid: a backdrop blur fades at its edges under fractional browser zoom. */
+    background: var(--surface);
     box-shadow: var(--sh1);
   }
   .fb-bar[data-dirty] {

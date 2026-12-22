@@ -35,7 +35,7 @@ export function AdminShell({ email, counts, children }: { email: string; counts:
       <aside className="a-side a-side-desk">
         <SidebarBody email={email} counts={counts} />
       </aside>
-      <div className="a-col">
+      <div className="a-shell-col">
         <header className="a-top">
           <MobileNav>
             <SidebarBody email={email} counts={counts} />
