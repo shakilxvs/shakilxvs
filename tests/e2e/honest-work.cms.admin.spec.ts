@@ -105,7 +105,7 @@ test("the /payment drawing is shown or hidden under Texts", async ({ page, brows
 });
 
 test("the logo wall stays off until switched on, then shows only the marks the owner adds", async ({ page, browser }) => {
-  page.on("dialog", (d) => d.accept());
+  await autoConfirm(page);
   const name = `Honest Client ${Date.now().toString(36)}`;
   await page.goto("/admin/logos/new");
   await page.getByLabel("Client name").fill(name);
@@ -113,16 +113,19 @@ test("the logo wall stays off until switched on, then shows only the marks the o
   await expect(page).toHaveURL(/\/admin\/logos$/);
   await expect(page.locator("body")).toContainText("The whole strip is off");
 
-  // Saves the "Worked with" switch; waits for the save itself, then reloads to check it stuck.
+  // Saves the "Worked with" switch (a role="switch" toggle); waits for the save itself, then
+  // reloads to check it stuck. Each step has its own timeout, so a changed control fails here
+  // with its own message instead of running into the test timeout.
+  const wallSwitch = () => page.getByRole("switch", { name: "Show the “Worked with” strip" });
   const setWall = async (on: boolean) => {
     await page.goto("/admin/settings");
-    await page.getByRole("checkbox", { name: "Show the “Worked with” strip" }).setChecked(on);
-    const done = page.waitForResponse((r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/admin/settings");
-    await page.getByRole("button", { name: "Save settings" }).click();
+    await wallSwitch().setChecked(on, { timeout: 20_000 });
+    const done = page.waitForResponse((r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/admin/settings", { timeout: 20_000 });
+    await page.getByRole("button", { name: "Save settings" }).click({ timeout: 20_000 });
     expect((await done).ok()).toBe(true);
     await page.waitForLoadState("networkidle");
     await page.goto("/admin/settings");
-    await expect(page.getByRole("checkbox", { name: "Show the “Worked with” strip" })).toBeChecked({ checked: on });
+    await expect(wallSwitch()).toBeChecked({ checked: on });
   };
 
   const visitor = await (await browser.newContext({ storageState: { cookies: [], origins: [] } })).newPage();
@@ -138,7 +141,8 @@ test("the logo wall stays off until switched on, then shows only the marks the o
     }).toPass({ timeout: 20_000 });
     await expect(wall.locator("img[src*='samples']")).toHaveCount(0);
   } finally {
-    await setWall(false);
+    // Put the wall back off. Skipped if the test already ended, so this never hides the real error.
+    if (!page.isClosed()) await setWall(false);
   }
   await expect(async () => {
     await visitor.goto("/");
@@ -149,9 +153,9 @@ test("the logo wall stays off until switched on, then shows only the marks the o
   // Clean up: a shown mark is hidden before it can be deleted.
   await page.goto("/admin/logos");
   const row = page.getByRole("row").filter({ hasText: name });
-  await row.getByRole("button", { name: /^Hide/ }).click();
+  await row.getByRole("button", { name: /^Hide/ }).click({ timeout: 20_000 });
   await expect(row).toContainText("Hidden");
-  await page.getByRole("link", { name, exact: true }).click();
-  await page.getByRole("button", { name: "Delete permanently" }).click();
+  await page.getByRole("link", { name, exact: true }).click({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Delete permanently" }).click({ timeout: 20_000 });
   await expect(page).toHaveURL(/\/admin\/logos\?deleted=1$/);
 });
