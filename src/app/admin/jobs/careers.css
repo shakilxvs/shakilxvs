@@ -371,7 +371,7 @@
   /* ------------------------------------------------------------------ form builder */
   .fb {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(360px, 0.85fr);
+    grid-template-columns: minmax(0, 1fr) minmax(400px, 1fr);
     grid-template-areas:
       "build preview"
       "bar bar";
@@ -859,24 +859,23 @@
     padding: 0 14px;
     font-size: 14px;
   }
+  /* Wide: the form's own card is the frame. Phone: a 375px device outline around it. */
   .fb-frame {
     overflow: auto;
     overscroll-behavior: contain;
-    padding: 28px 24px;
-    border: 1px solid var(--line);
-    border-radius: var(--r3, 20px);
-    background: var(--bg);
+    min-height: 0;
+    border-radius: var(--r4, 28px);
     font-size: 16px;
     line-height: 1.5;
   }
   .fb-frame[data-phone] {
-    width: 375px;
+    width: 391px;
     max-width: 100%;
     margin-inline: auto;
-    padding: 20px 16px;
-    border-width: 8px;
-    border-color: var(--bg2);
-    border-radius: 36px;
+    padding: 0;
+    border: 8px solid var(--bg2);
+    border-radius: 40px;
+    background: var(--bg);
   }
   .fb-bar {
     grid-area: bar;
@@ -978,6 +977,16 @@
   }
 
   @media (max-width: 640px) {
+    /* Phone: a long question wraps to two lines rather than being cut short. */
+    .fb-label {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      white-space: normal;
+    }
+    .re-tab {
+      padding: 0 12px;
+    }
     .fb-body {
       padding: 4px 14px 16px;
     }
@@ -989,12 +998,9 @@
       align-items: stretch;
       gap: 6px;
     }
-    .fb-frame {
-      padding: 20px 14px;
-    }
     .fb-frame[data-phone] {
       border-width: 0;
-      border-radius: var(--r2);
+      border-radius: var(--r4, 28px);
     }
     .re-bar,
     .fb-bar {
