@@ -7,8 +7,7 @@ import { siteUrl } from "@/lib/site-url";
 import { requireAdmin, type AdminContext } from "@/modules/admin/context";
 import { fail, ok, zodFail, type ActionState } from "@/modules/admin/state";
 import { auditAdmin } from "@/modules/admin/write";
-import { composeSchema, broadcastSchema, idSchema, suppressSchema, testSchema } from "./admin-schema";
-import { RECIPIENT_LABELS, resolveRecipient } from "./audiences";
+import { broadcastSchema, idSchema, suppressSchema, testSchema } from "./admin-schema";
 import { BroadcastError, cancelBroadcast, queueBroadcast, saveBroadcastDraft, type Actor } from "./broadcasts";
 import { drainEmailQueue, getEmailSender, replyToAddress, sendEmail, type SendEmailInput, type SendResult } from "./index";
 import { getSuppression, removeSuppression, suppressAddress } from "./suppressions";
@@ -30,6 +29,8 @@ function describe(r: SendResult): string {
   switch (r.status) {
     case "sent":
       return "Sent.";
+    case "scheduled":
+      return "Scheduled.";
     case "queued":
       return "Queued: today's limit is reached, so it goes out with the next queue run.";
     case "skipped":
@@ -77,40 +78,6 @@ export async function drainQueueNow(): Promise<ActionState> {
   if (r.suppressed) parts.push(`${r.suppressed} dropped (suppressed)`);
   if (r.failed) parts.push(`${r.failed} failed`);
   return ok(`Queue run: ${parts.join(", ")}.`);
-}
-
-/** One email to one existing record (client, inquiry contact, applicant, team member). */
-export async function composeSend(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  const ctx = await requireAdmin("/admin/email/compose");
-  const parsed = composeSchema.safeParse({
-    kind: fd.get("kind"),
-    recipientId: fd.get("recipientId"),
-    subject: fd.get("subject"),
-    body: fd.get("body"),
-    ctaLabel: fd.get("ctaLabel") ?? "",
-    ctaUrl: fd.get("ctaUrl") ?? "",
-  });
-  if (!parsed.success) return zodFail(parsed.error);
-  const v = parsed.data;
-  const who = await resolveRecipient(ctx.db, v.kind, v.recipientId);
-  if (!who) return fail("That record no longer exists.", { recipientId: "Choose a recipient." });
-  const firstLine = v.body.split("\n").find((l) => l.trim())?.replace(/[*_`#>[\]]/g, "").trim() ?? v.subject;
-  const r = await sendEmail({
-    template: "announcement",
-    to: who.email,
-    props: {
-      heading: v.subject,
-      preview: firstLine.slice(0, 140),
-      markdown: v.body,
-      cta: v.ctaLabel && v.ctaUrl ? { label: v.ctaLabel, url: v.ctaUrl } : undefined,
-    },
-    replyTo: replyToAddress(),
-    tags: { kind: "direct", recipient: v.kind },
-  });
-  await auditAdmin(ctx, "email.compose", v.kind, v.recipientId, { subject: v.subject, status: sendStatus(r) });
-  refresh();
-  if (r.status === "sent") return ok(`Sent to ${who.name} (${RECIPIENT_LABELS[v.kind].toLowerCase()}). Replies go to ${replyToAddress()}.`);
-  return r.status === "suppressed" ? fail(describe(r)) : ok(describe(r));
 }
 
 // ---------------------------------------------------------------- broadcasts

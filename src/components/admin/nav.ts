@@ -9,6 +9,8 @@ export type AdminNavItem = {
   keywords?: string;
   /** "New" shortcut for the command palette. */
   newHref?: string;
+  /** Its label, e.g. "New case study". */
+  newLabel?: string;
   /** Breadcrumb labels for sub-pages that aren't "new" or an edit (e.g. tabs). */
   sections?: Record<string, string>;
 };
@@ -27,6 +29,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
     icon: "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3",
     keywords: "invoices billing proofs receipts bkash nagad wise payoneer bank",
     newHref: "/admin/invoices/new",
+    newLabel: "New invoice",
   },
   {
     label: "Clients",
@@ -34,6 +37,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
     icon: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1M16 4a3.5 3.5 0 0 1 0 7M19 14a4 4 0 0 1 3 4v2",
     keywords: "customers billing accounts",
     newHref: "/admin/clients/new",
+    newLabel: "New client",
   },
   {
     label: "Email",
@@ -41,14 +45,16 @@ export const ADMIN_NAV: AdminNavItem[] = [
     icon: "M3 6h18v12H3zM3 7l9 6 9-6",
     keywords: "email center resend templates broadcasts newsletter subscribers suppressions unsubscribe compose quota",
     newHref: "/admin/email/broadcasts/new",
+    newLabel: "New broadcast",
     sections: { templates: "Templates", compose: "Compose", broadcasts: "Broadcasts", suppressions: "Suppressions" },
   },
   {
     label: "Tasks",
     href: "/admin/work",
     icon: "M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2",
-    keywords: "work xvstask taskxvs businesses deadlines calendar members assignees",
+    keywords: "work xvstask taskxvs businesses deadlines calendar members assignees to-do todo",
     newHref: "/admin/work?new=1",
+    newLabel: "New task",
   },
   {
     label: "Pages",
@@ -85,14 +91,16 @@ export const ADMIN_NAV: AdminNavItem[] = [
     group: "Content",
     keywords: "practices",
     newHref: "/admin/services/new",
+    newLabel: "New service",
   },
   {
-    label: "Work",
+    label: "Case studies",
     href: "/admin/projects",
     icon: "M4 6h16v12H4zM4 10h16M8 6V4h8v2",
     group: "Content",
-    keywords: "projects case studies portfolio",
+    keywords: "work projects case studies portfolio",
     newHref: "/admin/projects/new",
+    newLabel: "New case study",
   },
   {
     label: "Insights",
@@ -101,6 +109,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
     group: "Content",
     keywords: "posts articles blog",
     newHref: "/admin/posts/new",
+    newLabel: "New insight",
   },
   {
     label: "LogBook",
@@ -109,6 +118,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
     group: "Content",
     keywords: "log photos notes",
     newHref: "/admin/log/new",
+    newLabel: "New LogBook entry",
   },
   {
     label: "Testimonials",
@@ -124,6 +134,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
     group: "Content",
     keywords: "worked with clients brands strip trusted by",
     newHref: "/admin/logos/new",
+    newLabel: "New logo",
   },
   {
     label: "Team",
@@ -132,6 +143,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
     group: "Studio",
     keywords: "people profiles members",
     newHref: "/admin/people/new",
+    newLabel: "New team member",
   },
   {
     label: "Careers",
@@ -140,6 +152,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
     group: "Studio",
     keywords: "jobs roles recruitment hiring post a job application form builder questions applicants",
     newHref: "/admin/jobs/new",
+    newLabel: "New role",
   },
   {
     label: "Shop",
@@ -148,6 +161,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
     group: "Studio",
     keywords: "store orders products drops stock cash on delivery",
     newHref: "/admin/shop/products/new",
+    newLabel: "New product",
   },
   {
     label: "Applications",
@@ -163,6 +177,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
     group: "Studio",
     keywords: "application forms questions builder",
     newHref: "/admin/forms/new",
+    newLabel: "New form",
   },
   {
     label: "Announcements",

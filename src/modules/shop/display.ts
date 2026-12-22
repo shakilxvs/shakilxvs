@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo/metadata";
+import { t } from "@/modules/site/strings";
 import { formatMoney } from "./money";
 import type { StockState } from "./repo";
 import { shopUrl } from "./urls";
@@ -14,9 +15,25 @@ export const STOCK_LABEL: Record<StockState, string> = {
 
 export const TYPE_LABEL = { physical: "Goods", digital: "Digital" } as const;
 
+/**
+ * Public pages pass the site's microcopy (Admin → Texts) as `strings`; without it (admin,
+ * tests) these return the built-in words above.
+ */
+type Copy = Partial<Record<string, string>>;
+
+/** A stock state in public words. */
+export function stockLabel(state: StockState, strings: Copy = {}) {
+  return t(strings, `shop.stock.${state}`);
+}
+
+/** A product type in public words (the type filter). */
+export function typeLabel(type: keyof typeof TYPE_LABEL, strings: Copy = {}) {
+  return t(strings, `shop.type.${type}`);
+}
+
 /** "Free" for free products, otherwise the formatted price. */
-export function priceLabel(p: { pricing: "free" | "paid"; price: number }, currency: string) {
-  return p.pricing === "free" || p.price === 0 ? "Free" : formatMoney(p.price, currency);
+export function priceLabel(p: { pricing: "free" | "paid"; price: number }, currency: string, strings: Copy = {}) {
+  return p.pricing === "free" || p.price === 0 ? t(strings, "shop.free") : formatMoney(p.price, currency);
 }
 
 /** Metadata for an open shop page: canonical on the shop's own address. */
@@ -25,11 +42,15 @@ export function shopMetadata(m: { title: string; description: string; path: stri
 }
 
 /** Every shop page while the switch is off: quiet, and out of search results. */
-export const CLOSED_METADATA: Metadata = {
-  title: "Opening soon",
-  description: "The shakilxvs shop is opening soon.",
-  robots: { index: false, follow: false },
-};
+export function closedMetadata(strings: Copy = {}): Metadata {
+  return {
+    title: t(strings, "shop.meta.closed_title"),
+    description: t(strings, "shop.meta.closed_description"),
+    robots: { index: false, follow: false },
+  };
+}
+
+export const CLOSED_METADATA: Metadata = closedMetadata();
 
 /** Long date for Drops, e.g. "22 December 2026". */
 export function dropDate(iso: string | null) {
@@ -39,6 +60,6 @@ export function dropDate(iso: string | null) {
 }
 
 /** "Drop 01". */
-export function dropNumber(n: number) {
-  return `Drop ${String(n).padStart(2, "0")}`;
+export function dropNumber(n: number, strings: Copy = {}) {
+  return t(strings, "shop.drop_number", { n: String(n).padStart(2, "0") });
 }

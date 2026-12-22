@@ -1,4 +1,5 @@
 import { signParams } from "@/modules/media/cloudinary";
+import { t } from "@/modules/site/strings";
 
 /**
  * Payment-proof files: checked by size and magic bytes (never by the browser's MIME type or
@@ -24,12 +25,13 @@ export function sniffProof(bytes: Uint8Array): ProofKind | null {
 
 export type ProofCheck = { ok: true; kind: ProofKind; bytes: Uint8Array } | { ok: false; message: string };
 
-export async function checkProofFile(file: File | null): Promise<ProofCheck> {
-  if (!file || file.size === 0) return { ok: false, message: "Add a screenshot or PDF of the payment." };
-  if (file.size > MAX_PROOF_BYTES) return { ok: false, message: "That file is over 4 MB. Try a smaller screenshot." };
+/** `strings`: the payer-facing messages (Admin → Texts); defaults when omitted. */
+export async function checkProofFile(file: File | null, strings: Partial<Record<string, string>> = {}): Promise<ProofCheck> {
+  if (!file || file.size === 0) return { ok: false, message: t(strings, "pay.proof.err.file_missing") };
+  if (file.size > MAX_PROOF_BYTES) return { ok: false, message: t(strings, "pay.proof.err.file_large") };
   const bytes = new Uint8Array(await file.arrayBuffer());
   const kind = sniffProof(bytes);
-  if (!kind) return { ok: false, message: "Use a PNG, JPG, WebP or PDF file." };
+  if (!kind) return { ok: false, message: t(strings, "pay.proof.err.file_type") };
   return { ok: true, kind, bytes };
 }
 

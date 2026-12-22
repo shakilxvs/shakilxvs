@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { safeHref } from "@/lib/markdown";
-import { AUDIENCE_KEYS, RECIPIENT_KINDS } from "./audiences";
+import { AUDIENCE_KEYS } from "./audiences";
 
 /** Zod schemas for the email center forms. Only named fields are read. */
 
@@ -20,16 +20,6 @@ const ctaPair = <T extends { ctaLabel: string; ctaUrl: string }>(v: T, ctx: z.Re
     ctx.addIssue({ code: "custom", path: [v.ctaLabel ? "ctaUrl" : "ctaLabel"], message: "Add both the button text and its link, or neither." });
   }
 };
-
-export const composeSchema = z
-  .object({
-    kind: z.enum(RECIPIENT_KINDS, { error: "Choose who it's for." }),
-    recipientId: z.uuid({ error: "Choose a recipient." }),
-    subject: text("a subject", 150),
-    body: text("a message", 10_000),
-    ...ctaFields,
-  })
-  .superRefine(ctaPair);
 
 export const broadcastSchema = z
   .object({

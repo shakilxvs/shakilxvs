@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { ImageRef } from "@/lib/db/schema/content";
+import { t } from "@/modules/site/strings";
 import type { ProductType } from "./schema";
 
 /** Most of one variant per order, and most lines per cart (keeps abuse and mistakes small). */
@@ -60,7 +61,12 @@ export type PricedCart = {
  * sold-out ones drop out, quantities above stock are cut down, duplicate lines merge, and
  * every price comes from the server. `issues` says what changed, for the cart page.
  */
-export function priceCart(input: readonly CartLine[], catalogue: ReadonlyMap<string, SellableVariant>): PricedCart {
+export function priceCart(
+  input: readonly CartLine[],
+  catalogue: ReadonlyMap<string, SellableVariant>,
+  /** Microcopy for the issue messages (Admin → Texts); defaults when omitted. */
+  strings: Partial<Record<string, string>> = {},
+): PricedCart {
   const merged = new Map<string, number>();
   for (const l of input.slice(0, MAX_LINES)) merged.set(l.variantId, Math.min(MAX_QTY, (merged.get(l.variantId) ?? 0) + l.qty));
 
@@ -69,19 +75,19 @@ export function priceCart(input: readonly CartLine[], catalogue: ReadonlyMap<str
   for (const [variantId, wanted] of merged) {
     const v = catalogue.get(variantId);
     if (!v || !v.available) {
-      issues.push({ variantId, kind: "gone", message: "An item is no longer available and was removed." });
+      issues.push({ variantId, kind: "gone", message: t(strings, "shop.cart.issue.gone") });
       continue;
     }
     const name = v.variantLabel ? `${v.productName} (${v.variantLabel})` : v.productName;
     if (v.stock !== null && v.stock <= 0) {
-      issues.push({ variantId, kind: "sold_out", message: `${name} sold out and was removed.` });
+      issues.push({ variantId, kind: "sold_out", message: t(strings, "shop.cart.issue.sold_out", { name }) });
       continue;
     }
     // A digital file is one per order: more copies would just be the same download.
     let qty = v.type === "digital" ? 1 : wanted;
     if (v.stock !== null && qty > v.stock) {
       qty = v.stock;
-      issues.push({ variantId, kind: "reduced", message: `Only ${v.stock} of ${name} left, so the quantity was lowered.` });
+      issues.push({ variantId, kind: "reduced", message: t(strings, "shop.cart.issue.reduced", { stock: v.stock, name }) });
     }
     lines.push({
       variantId,

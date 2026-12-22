@@ -10,7 +10,10 @@ import { fail, ok, zodFail, type ActionState } from "@/modules/admin/state";
 import { auditAdmin, changes } from "@/modules/admin/write";
 import { clientSchema, idSchema, invoiceSchema, methodsFormSchema, recordSchema, rejectSchema, verifySchema, voidSchema } from "./admin-schema";
 import { parseAmount } from "./money";
-import { notifyInvoiceIssued, notifyPaymentVerified, notifyProofRejected, notifyReminder } from "./notify";
+import { invoiceEmailProps, notifyInvoiceIssued, notifyPaymentVerified, notifyProofRejected, notifyReminder } from "./notify";
+import { invoiceEmailSchema } from "@/modules/email/composer-schema";
+import { replyToAddress, sendEmail } from "@/modules/email";
+import { randomUUID } from "node:crypto";
 import { getPaymentMethods, getSubmission, savePaymentMethodsRow } from "./queries";
 import {
   createClient,
@@ -150,6 +153,47 @@ export async function sendReminder(_prev: ActionState, fd: FormData): Promise<Ac
     refresh();
     return ok("Reminder sent.");
   });
+}
+
+/**
+ * Emails an issued invoice (or just its pay link) to any addresses the admin types, with an
+ * optional copy and note. Also the "Resend" button: each press is a new email. Never changes the
+ * invoice itself, and never marks anything paid.
+ */
+export async function emailInvoiceAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const ctx = await requireAdmin("/admin/payments");
+  const parsed = invoiceEmailSchema.safeParse(formObject(fd));
+  if (!parsed.success) return zodFail(parsed.error);
+  const v = parsed.data;
+  const [row] = await ctx.db.select({ invoice: invoices, client: clients }).from(invoices).innerJoin(clients, eq(clients.id, invoices.clientId)).where(eq(invoices.id, v.id)).limit(1);
+  if (!row) return fail("That invoice no longer exists.");
+  if (row.invoice.status === "draft") return fail("Issue the invoice first. Drafts have no pay link yet.");
+  if (row.invoice.status === "void") return fail("This invoice is void, so it can't be sent.");
+  const items = await ctx.db.select().from(invoiceItems).where(eq(invoiceItems.invoiceId, v.id)).orderBy(invoiceItems.sortOrder);
+  const r = await sendEmail({
+    template: "invoice-issued",
+    to: v.to,
+    cc: v.cc,
+    props: { ...invoiceEmailProps(row.invoice, row.client, items), mode: v.mode, message: v.message || undefined },
+    replyTo: replyToAddress(),
+    tags: { invoice: row.invoice.number, kind: "invoice-send" },
+    idempotencyKey: `invoice-send/${v.id}/${randomUUID()}`,
+  });
+  await auditAdmin(ctx, "invoice.email", "invoice", v.id, { recipients: v.to.length + v.cc.length, mode: v.mode, status: r.status });
+  refresh();
+  const people = v.to.length + v.cc.length;
+  switch (r.status) {
+    case "sent":
+      return ok(`${v.mode === "link" ? "Pay link" : "Invoice"} sent to ${people} ${people === 1 ? "address" : "addresses"}.`);
+    case "queued":
+      return ok("Queued: today's email limit is reached, so it goes out with the next queue run.");
+    case "skipped":
+      return ok("Logged but not sent: RESEND_API_KEY isn't set on this deployment.");
+    case "suppressed":
+      return fail(`Not sent: that address is suppressed (${r.reason}).`);
+    default:
+      return ok("Sent.");
+  }
 }
 
 // ---------------------------------------------------------------- proofs and payments

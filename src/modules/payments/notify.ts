@@ -23,20 +23,34 @@ async function settle(event: string, number: string, jobs: Promise<unknown>[]) {
   return failed === 0;
 }
 
-export function notifyInvoiceIssued(inv: InvoiceLike, client: ClientLike, lines: { description: string; amountMinor: number }[]) {
+type InvoiceFull = InvoiceLike & { issueDate: string; subtotalMinor: number; discountMinor: number; taxMinor: number };
+
+/** The invoice email's props: inline summary (lines, totals, what's left) and the pay link. */
+export function invoiceEmailProps(inv: InvoiceFull, client: ClientLike, lines: { description: string; amountMinor: number }[]) {
+  const money = (n: number) => formatMoney(n, inv.currency);
+  const due = amountDue(inv.totalMinor, inv.paidMinor);
+  return {
+    clientName: client.name,
+    invoiceNumber: inv.number,
+    total: money(inv.totalMinor),
+    subtotal: money(inv.subtotalMinor),
+    discount: inv.discountMinor ? `- ${money(inv.discountMinor)}` : undefined,
+    tax: inv.taxMinor ? money(inv.taxMinor) : undefined,
+    amountDue: inv.paidMinor > 0 ? money(due) : undefined,
+    dueDate: fmtDay(inv.dueDate),
+    issueDate: fmtDay(inv.issueDate),
+    project: inv.title || undefined,
+    lines: lines.map((l) => ({ description: l.description, amount: money(l.amountMinor) })),
+    url: payUrl(inv.ref),
+  };
+}
+
+export function notifyInvoiceIssued(inv: InvoiceFull, client: ClientLike, lines: { description: string; amountMinor: number }[]) {
   return settle("invoice.email_failed", inv.number, [
     sendEmail({
       template: "invoice-issued",
       to: client.email,
-      props: {
-        clientName: client.name,
-        invoiceNumber: inv.number,
-        total: formatMoney(inv.totalMinor, inv.currency),
-        dueDate: fmtDay(inv.dueDate),
-        project: inv.title || undefined,
-        lines: lines.map((l) => ({ description: l.description, amount: formatMoney(l.amountMinor, inv.currency) })),
-        url: payUrl(inv.ref),
-      },
+      props: invoiceEmailProps(inv, client, lines),
       tags: { invoice: inv.number },
     }),
   ]);

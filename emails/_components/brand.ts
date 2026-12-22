@@ -42,6 +42,10 @@ export const DARK_CSS = `${DARK_MEDIA}{
 .sx-rule{border-color:${dark.line}!important}
 }`;
 
+/** Narrow screens: less card padding so the text column stays wide on a phone. */
+export const MOBILE_MEDIA = "@media only screen and (max-width:480px)";
+export const MOBILE_CSS = `${MOBILE_MEDIA}{.sx-pad{padding:24px 20px!important}.sx-wrap{padding:0 10px!important}}`;
+
 export const fontStack =
   "-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif";
 
@@ -59,4 +63,44 @@ export function siteOrigin(): string {
 /** The logo mark (ink square with the white mark), PNG for email client support. */
 export function logoUrl(): string {
   return `${siteOrigin()}/icons/icon-192.png`;
+}
+
+/** Company facts the shared footer shows. Loaded from Admin → Settings and Admin → Site (contact). */
+export type EmailBrand = {
+  company: string;
+  tagline: string;
+  /** Address lines, city and country, in reading order. Empty lines are dropped. */
+  addressLines: string[];
+  phone: string;
+  email: string;
+  socials: { label: string; href: string }[];
+};
+
+export const DEFAULT_EMAIL_BRAND: EmailBrand = {
+  company: "shakilxvs",
+  tagline: "A product and technology studio.",
+  addressLines: ["Dhaka, Bangladesh"],
+  phone: "",
+  email: "hey@shakilxvs.com",
+  socials: [
+    { label: "LinkedIn", href: "https://linkedin.com/in/shakilxvs" },
+    { label: "Instagram", href: "https://instagram.com/shakilxvs" },
+    { label: "X", href: "https://x.com/shakilxvs" },
+    { label: "GitHub", href: "https://github.com/shakilxvs" },
+  ],
+};
+
+/**
+ * The footer facts used by every render. Site-wide data, so one value serves every email: the
+ * sender refreshes it from the settings before each render (setEmailBrand). React context would
+ * need createContext, which the server-component build of React doesn't have.
+ */
+let currentBrand: EmailBrand = DEFAULT_EMAIL_BRAND;
+
+export function setEmailBrand(next: EmailBrand | undefined): void {
+  currentBrand = next ?? DEFAULT_EMAIL_BRAND;
+}
+
+export function emailBrand(): EmailBrand {
+  return currentBrand;
 }

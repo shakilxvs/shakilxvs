@@ -154,9 +154,10 @@ export default async function Page() {
                     Edit profile
                   </Link>
                   {live ? (
-                    <Link className="btn bs" href={`/team/${me.handle}`}>
+                    // A full load: the public profile has its own CSP, not the hub's nonce policy.
+                    <a className="btn bs" href={`/team/${me.handle}`}>
                       View live
-                    </Link>
+                    </a>
                   ) : null}
                 </div>
               </>

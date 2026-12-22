@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { requireRole } from "@/lib/auth/guard";
 import { getDb } from "@/lib/db";
 import { fmtDay } from "@/lib/format";
@@ -56,9 +55,11 @@ export default async function Page() {
                       <td className="py-3 pr-4 whitespace-nowrap">{STATUS_LABELS[i.status]}</td>
                       <td className="py-3 text-right whitespace-nowrap">
                         {i.status === "void" ? null : (
-                          <Link href={`/pay/${i.ref}`} className={`btn ${isOpen(i.status) ? "bp" : "bs"}`}>
+                          // Plain links to public pages: a full load gives them their own CSP (the
+                          // portal's nonce policy would block their styles and embeds).
+                          <a href={`/pay/${i.ref}`} className={`btn ${isOpen(i.status) ? "bp" : "bs"}`}>
                             {isOpen(i.status) ? `Pay ${i.number}` : `View ${i.number}`}
-                          </Link>
+                          </a>
                         )}
                       </td>
                     </tr>
@@ -81,9 +82,9 @@ export default async function Page() {
             {view.projects.map((p) => (
               <li key={p.id} className="flex flex-col gap-1">
                 {p.status === "published" ? (
-                  <Link href={`/work/${p.slug}`} className="font-semibold underline underline-offset-2">
+                  <a href={`/work/${p.slug}`} className="font-semibold underline underline-offset-2">
                     {p.title}
-                  </Link>
+                  </a>
                 ) : (
                   <span className="font-semibold">{p.title}</span>
                 )}

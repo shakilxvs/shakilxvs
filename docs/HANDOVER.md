@@ -62,12 +62,12 @@ src/
   proxy.ts             route guard, nonce CSP, shop host rewrite
   instrumentation-client.ts   BotID client (production only)
 emails/                React Email templates
-drizzle/               SQL migrations 0000–0017 + meta/
+drizzle/               SQL migrations 0000–0018 + meta/
 scripts/               vercel-build, db-migrate, db-seed, db-local, grant-admin, legacy-import, xvstask-migrate, e2e-db
 tests/                 unit/ (Vitest, incl. PGlite integration), e2e/ (Playwright), fixtures/
 ```
 
-Main admin areas (sidebar in `src/components/admin/nav.ts`): Inquiries, Payments (+ invoices), Clients, Email, **Tasks** (`/admin/work`, the XVSTask replacement), Pages, Site, Texts, Theme, Services, **Work** (`/admin/projects`, case studies), Insights (`/admin/posts`), LogBook, Testimonials, Logos, Team (`/admin/people`), Careers (`/admin/jobs`), Shop, Applications, Forms, Announcements, Assistant, Media, Audit log, Settings.
+Main admin areas (sidebar in `src/components/admin/nav.ts`): Inquiries, Payments (+ invoices), Clients, Email, **Tasks** (`/admin/work`, the XVSTask replacement), Pages, Site, Texts, Theme, Services, **Case studies** (`/admin/projects`), Insights (`/admin/posts`), LogBook, Testimonials, Logos, Team (`/admin/people`), Careers (`/admin/jobs`), Shop, Applications, Forms, Announcements, Assistant, Media, Audit log, Settings.
 
 ---
 
@@ -141,7 +141,7 @@ New admins get no password: they set one at `/forgot-password` (D-017), then set
 ## 5. Database: migrations and seeding
 
 - Schema: `src/lib/db/schema/*`. Work tables live in their own `work` schema.
-- Migrations: `drizzle/0000_init` … `0015_job_offer_social_media` (adds `jobs.offer`, then inserts the Social Media & Marketing role and its form: a forward, idempotent data migration), `0016_home_content` (home content refresh: concept projects featured, picked testimonial, sample logo marks; data only), `0017_careers_builder` (form field types dropdown, yes/no, rating and heading; `jobs.description`; CV help no longer repeats the file types; idempotent). Make a new one with `npm run db:generate` and review the SQL in the PR.
+- Migrations: `drizzle/0000_init` … `0015_job_offer_social_media` (adds `jobs.offer`, then inserts the Social Media & Marketing role and its form: a forward, idempotent data migration), `0016_home_content` (home content refresh: concept projects featured, picked testimonial, sample logo marks; data only), `0017_email_composer` (email signatures, drafts and saved templates, `scheduled`/`cancelled` log statuses, `email_log.recipient_count`; idempotent), `0018_careers_builder` (form field types dropdown, yes/no, rating and heading; `jobs.description`; CV help no longer repeats the file types; idempotent). Make a new one with `npm run db:generate` and review the SQL in the PR.
 - **Migration numbering trap:** Drizzle orders by the journal timestamp. If a PR preview applied a migration to a shared or per-branch DB and the migration is later renumbered on rebase, that preview DB breaks. Fix by resetting that Neon preview branch from its parent. Don't let a PR deploy a preview until its migration number is final.
 - Seed: `npm run db:seed` inserts missing rows only. `--force` resets seeded rows to the seed values. A remote DB needs `--confirm`.
 - By hand against a remote DB: `npm run db:migrate -- --confirm`, `npm run db:seed -- --confirm`, `npm run admin:grant -- <email>`. Not normally needed: the build does it.
@@ -162,6 +162,7 @@ CONTENT_SOURCE=db ADMIN_EMAILS=you@example.com npm run dev
 - No cloud services needed. Without `RESEND_API_KEY`, the dev server logs the template name and any sign-in link instead of sending.
 - PGlite allows one process per folder: stop `dev` before `db:local` or `admin:grant`.
 - `npm run email` previews the email templates on port 3001.
+- **Email composer** (`/admin/email/compose`, `_composer/`): To/Cc/Bcc to any address (max 50 in all), subject and preview text, a rich editor whose body is stored as JSON blocks (`src/modules/email/rich.ts`, validated and rendered on the server, pictures only from our Cloudinary library), signatures (`/admin/email/signatures`), saved templates (Templates → Your templates), attachments from the media library (≤10 files, ≤25 MB, public files only), drafts, send test to me, and scheduling up to 30 days ahead through Resend `scheduled_at` (cancel from the Scheduled list; not with attachments). Every recipient counts toward the 100/day cap. Every email uses the shared layout in `emails/_components/layout.tsx` (company details and socials from site settings). Invoices can be emailed from the Payments panel to any address with Cc, as the full invoice or just the pay link; this never changes the invoice status.
 - `EMAIL_SINK=1` (local/e2e only) accepts mail without sending, to test queues and broadcasts.
 - The shop: `http://shop.localhost:3000` or any page with `?shop=1`.
 

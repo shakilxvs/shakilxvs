@@ -7,7 +7,9 @@ import { keepFieldsSubmit } from "@/components/forms/keep-fields";
 import { Turnstile } from "@/components/forms/turnstile";
 import { unlockInvoice, type UnlockState } from "@/modules/payments/public-actions";
 import type { ProofResponse } from "@/modules/payments/public-schema";
+import { fmt } from "@/modules/site/strings";
 import s from "../pay.module.css";
+import { PAY_LABEL_DEFAULTS, type PayLabels } from "./pay-labels";
 
 export type ShownMethod = {
   key: string;
@@ -19,37 +21,37 @@ export type ShownMethod = {
   txLabel: string;
 };
 
-function CopyButton({ value, label }: { value: string; label: string }) {
+function CopyButton({ value, label, L }: { value: string; label: string; L: PayLabels }) {
   const [done, setDone] = useState(false);
   return (
     <button
       type="button"
       className={s.copy}
-      aria-label={`Copy ${label}`}
+      aria-label={fmt(L["pay.copy_aria"], { label })}
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(value);
           setDone(true);
           setTimeout(() => setDone(false), 2000);
         } catch {
-          window.prompt(`Copy ${label}:`, value);
+          window.prompt(fmt(L["pay.copy_prompt"], { label }), value);
         }
       }}
     >
-      <span aria-live="polite">{done ? "Copied" : "Copy"}</span>
+      <span aria-live="polite">{done ? L["pay.copied"] : L["pay.copy"]}</span>
     </button>
   );
 }
 
-/** Method tabs: steps, copyable details and notes for the picked method. */
-export function MethodTabs({ methods }: { methods: ShownMethod[] }) {
+/** Method tabs: steps, copyable details and notes for the picked method. Labels from Admin → Texts. */
+export function MethodTabs({ methods, labels: L = PAY_LABEL_DEFAULTS }: { methods: ShownMethod[]; labels?: PayLabels }) {
   const [on, setOn] = useState(methods[0]?.key ?? "");
   const base = useId();
   const m = methods.find((x) => x.key === on) ?? methods[0];
   if (!m) return null;
   return (
     <div>
-      <div className={`seg ${s.tabs}`} role="tablist" aria-label="Payment methods">
+      <div className={`seg ${s.tabs}`} role="tablist" aria-label={L["pay.methods_aria"]}>
         {methods.map((x) => (
           <button
             key={x.key}
@@ -75,13 +77,13 @@ export function MethodTabs({ methods }: { methods: ShownMethod[] }) {
           </ol>
         ) : null}
         {m.fields.length ? (
-          <dl className={s.details} aria-label="Payment details">
+          <dl className={s.details} aria-label={L["pay.details_aria"]}>
             {m.fields.map((f, i) => (
               <div key={i} className={s.detail}>
                 <dt>{f.label}</dt>
                 <dd>
                   <span>{f.value}</span>
-                  <CopyButton value={f.value} label={f.label} />
+                  <CopyButton value={f.value} label={f.label} L={L} />
                 </dd>
               </div>
             ))}
@@ -101,8 +103,22 @@ function FieldError({ id, msg }: { id: string; msg?: string }) {
   ) : null;
 }
 
-/** The proof form. Posts multipart to /api/pay/<ref>/proof and refreshes the page on success. */
-export function ProofForm({ refCode, methods, amount, currency, today }: { refCode: string; methods: ShownMethod[]; amount: string; currency: string; today: string }) {
+/** The proof form. Posts multipart to /api/pay/<ref>/proof and refreshes the page on success. Labels from Admin → Texts. */
+export function ProofForm({
+  refCode,
+  methods,
+  amount,
+  currency,
+  today,
+  labels: L = PAY_LABEL_DEFAULTS,
+}: {
+  refCode: string;
+  methods: ShownMethod[];
+  amount: string;
+  currency: string;
+  today: string;
+  labels?: PayLabels;
+}) {
   const router = useRouter();
   const id = useId();
   const [method, setMethod] = useState(methods[0]?.key ?? "");
@@ -126,10 +142,10 @@ export function ProofForm({ refCode, methods, amount, currency, today }: { refCo
         router.refresh();
         return;
       }
-      setMessage(body?.message ?? "Something went wrong. Please try again.");
+      setMessage(body?.message ?? L["form.common.err.generic"]);
       setErrors(body && !body.ok ? (body.fieldErrors ?? {}) : {});
     } catch {
-      setMessage("We couldn't reach the server. Check your connection and try again.");
+      setMessage(L["pay.proof.err.network"]);
     } finally {
       setPending(false);
       requestAnimationFrame(() => banner.current?.focus());
@@ -144,12 +160,12 @@ export function ProofForm({ refCode, methods, amount, currency, today }: { refCo
   });
 
   return (
-    <form className={s.form} onSubmit={onSubmit} noValidate encType="multipart/form-data" aria-label="Upload payment proof">
+    <form className={s.form} onSubmit={onSubmit} noValidate encType="multipart/form-data" aria-label={L["pay.proof.aria"]}>
       <div ref={banner} tabIndex={-1} role="alert" style={{ outline: "none" }}>
         {message ? <p className={s.error}>{message}</p> : null}
       </div>
       <div className="field">
-        <label htmlFor={`${id}-method`}>Sent with</label>
+        <label htmlFor={`${id}-method`}>{L["pay.proof.method"]}</label>
         <select {...attrs("method")} className="input" value={method} onChange={(e) => setMethod(e.target.value)}>
           {methods.map((x) => (
             <option key={x.key} value={x.key}>
@@ -161,38 +177,38 @@ export function ProofForm({ refCode, methods, amount, currency, today }: { refCo
       </div>
       <div className={s.row}>
         <div className="field">
-          <label htmlFor={`${id}-amount`}>Amount sent ({currency})</label>
+          <label htmlFor={`${id}-amount`}>{fmt(L["pay.proof.amount"], { currency })}</label>
           <input {...attrs("amount")} className="input" inputMode="decimal" defaultValue={amount} maxLength={20} required />
           <FieldError id={`${id}-amount-err`} msg={errors.amount} />
         </div>
         <div className="field">
-          <label htmlFor={`${id}-sentOn`}>Date sent</label>
+          <label htmlFor={`${id}-sentOn`}>{L["pay.proof.sent_on"]}</label>
           <input {...attrs("sentOn")} className="input" type="date" defaultValue={today} max={today} required />
           <FieldError id={`${id}-sentOn-err`} msg={errors.sentOn} />
         </div>
       </div>
       <div className="field">
-        <label htmlFor={`${id}-transactionId`}>{m?.txLabel || "Transaction ID"}</label>
+        <label htmlFor={`${id}-transactionId`}>{m?.txLabel || L["pay.proof.tx"]}</label>
         <input {...attrs("transactionId")} className="input" maxLength={120} autoComplete="off" required />
-        <span className={s.hint}>From your receipt or confirmation screen.</span>
+        <span className={s.hint}>{L["pay.proof.tx_hint"]}</span>
         <FieldError id={`${id}-transactionId-err`} msg={errors.transactionId} />
       </div>
       <div className="field">
         <label htmlFor={`${id}-payerName`}>
-          Paid by <span className={s.hint}>(optional, if not you)</span>
+          {L["pay.proof.payer"]} <span className={s.hint}>{L["pay.proof.payer_hint"]}</span>
         </label>
         <input {...attrs("payerName")} className="input" maxLength={120} autoComplete="name" />
       </div>
       <div className={`field ${s.file}`}>
-        <label htmlFor={`${id}-file`}>Receipt or screenshot</label>
-        <span className={s.hint}>PNG, JPG, WebP or PDF, up to 4 MB. Only we can see it.</span>
+        <label htmlFor={`${id}-file`}>{L["pay.proof.file"]}</label>
+        <span className={s.hint}>{L["pay.proof.file_hint"]}</span>
         <input {...attrs("file")} type="file" accept="image/png,image/jpeg,image/webp,application/pdf" required onChange={(e) => setFileName(e.target.files?.[0]?.name ?? "")} />
-        {fileName ? <span className={s.hint}>Selected: {fileName}</span> : null}
+        {fileName ? <span className={s.hint}>{fmt(L["pay.proof.file_selected"], { name: fileName })}</span> : null}
         <FieldError id={`${id}-file-err`} msg={errors.file} />
       </div>
       <div className="field">
         <label htmlFor={`${id}-note`}>
-          Note <span className={s.hint}>(optional)</span>
+          {L["pay.proof.note"]} <span className={s.hint}>{L["pay.proof.optional"]}</span>
         </label>
         <textarea {...attrs("note")} className="input" rows={3} maxLength={1000} style={{ paddingTop: 12, minHeight: 96 }} />
         <FieldError id={`${id}-note-err`} msg={errors.note} />
@@ -200,10 +216,10 @@ export function ProofForm({ refCode, methods, amount, currency, today }: { refCo
       <Honeypot />
       <Turnstile />
       <button type="submit" className="btn bp" disabled={pending}>
-        {pending ? "Sending…" : "Send proof"}
+        {pending ? L["form.common.sending"] : L["pay.proof.submit"]}
       </button>
       <p className={s.hint} style={{ margin: 0 }}>
-        We check it against our account, then email you. Sending proof doesn&apos;t mark the invoice paid.
+        {L["pay.proof.footer"]}
       </p>
     </form>
   );
@@ -211,15 +227,15 @@ export function ProofForm({ refCode, methods, amount, currency, today }: { refCo
 
 const IDLE: UnlockState = { status: "idle" };
 
-/** Email check for invoices that ask for it. */
-export function UnlockForm({ refCode }: { refCode: string }) {
+/** Email check for invoices that ask for it. Labels from Admin → Texts. */
+export function UnlockForm({ refCode, labels: L = PAY_LABEL_DEFAULTS }: { refCode: string; labels?: PayLabels }) {
   const [state, action, pending] = useActionState(unlockInvoice, IDLE);
   const id = useId();
   return (
-    <form onSubmit={keepFieldsSubmit(action, pending)} className={s.form} aria-label="Confirm billing email">
+    <form onSubmit={keepFieldsSubmit(action, pending)} className={s.form} aria-label={L["pay.unlock.aria"]}>
       <input type="hidden" name="ref" value={refCode} />
       <div className="field">
-        <label htmlFor={id}>Billing email</label>
+        <label htmlFor={id}>{L["pay.unlock.email"]}</label>
         <input
           id={id}
           className="input"
@@ -240,16 +256,16 @@ export function UnlockForm({ refCode }: { refCode: string }) {
       <Honeypot />
       <Turnstile />
       <button type="submit" className="btn bp" disabled={pending}>
-        {pending ? "Checking…" : "Show invoice"}
+        {pending ? L["pay.unlock.checking"] : L["pay.unlock.submit"]}
       </button>
     </form>
   );
 }
 
-export function PrintButton() {
+export function PrintButton({ label = PAY_LABEL_DEFAULTS["pay.print"] }: { label?: string }) {
   return (
     <button type="button" className="btn bs" onClick={() => window.print()}>
-      Print or save PDF
+      {label}
     </button>
   );
 }

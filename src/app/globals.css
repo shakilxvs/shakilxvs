@@ -195,6 +195,8 @@
     font-family: var(--font-display);
     font-weight: 700;
     margin: 0;
+    /* A single long word (a client name) wraps instead of running off a phone screen. */
+    overflow-wrap: break-word;
   }
   .h1 {
     font-size: calc(clamp(46px, 8.2vw, 120px) * var(--type-scale, 1));
@@ -496,7 +498,6 @@
   }
   .wt {
     position: relative;
-    aspect-ratio: 5 / 4;
     border-radius: var(--r3);
     padding: 28px;
     display: flex;
@@ -508,6 +509,37 @@
     width: 100%;
     box-shadow: var(--sh1);
     font-size: 13.5px;
+  }
+  /* Work card frame: compact bar, then the screenshot in its own 4:3 box (fills edge to edge). */
+  .wkf .bar {
+    gap: 6px;
+    padding: 9px 12px;
+  }
+  .wkf .dot {
+    width: 8px;
+    height: 8px;
+  }
+  .wkf .url {
+    flex: 0 1 220px;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    line-height: 1.4;
+  }
+  .wki {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--bg2);
+  }
+  .wki img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
   }
   .wm {
     display: flex;
@@ -1012,9 +1044,10 @@
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
-    margin: 0 -20px;
-    padding: 0 20px 4px;
+    margin: -8px -20px 0;
+    padding: 8px 20px 12px;
     scroll-padding: 0 20px;
+    overscroll-behavior-x: contain;
   }
   .sw > * {
     scroll-snap-align: start;
@@ -1071,7 +1104,7 @@
     font-size: 72px;
   }
   .wt {
-    padding: 16px;
+    padding: 14px;
   }
   .hide-s,
   .side-c,
@@ -1098,8 +1131,12 @@
   .lt {
     min-height: 240px;
   }
-  .wt {
-    aspect-ratio: auto;
+}
+/* Touch screens: no hover lift (a tap would leave the card stuck raised and clipped). */
+@media (hover: none) {
+  .lift:hover {
+    transform: none;
+    box-shadow: none;
   }
 }
 

@@ -8,8 +8,9 @@ import { contentFromDb } from "@/modules/content/source";
 import { guardSubmission } from "@/modules/forms/guard";
 import { zodFieldErrors } from "@/modules/forms/zod";
 import { getShowPlaceholders } from "@/modules/settings";
+import { getStrings } from "@/modules/site/site-queries";
 import { cartSchema, priceCart, type CartIssue, type PricedLine } from "./cart";
-import { checkoutSchema, trackSchema } from "./checkout-schema";
+import { makeCheckoutSchema, makeTrackSchema } from "./checkout-schema";
 import { notifyOrderPlaced } from "./notify";
 import { findOrderForCustomer, orderWithDetails, placeOrder } from "./orders";
 import { getShopConfig, getShopEnabled } from "./queries";
@@ -31,9 +32,9 @@ export async function priceCartAction(raw: unknown): Promise<PricedCartView | { 
   if (!contentFromDb() || !(await getShopEnabled())) return { closed: true };
   const parsed = cartSchema.safeParse(raw);
   const lines = parsed.success ? parsed.data : [];
-  const [includeSamples, config] = await Promise.all([getShowPlaceholders(), getShopConfig()]);
+  const [includeSamples, config, strings] = await Promise.all([getShowPlaceholders(), getShopConfig(), getStrings()]);
   const catalogue = await dbCatalogueFor(getDb(), lines.map((l) => l.variantId), { includeSamples });
-  const cart = priceCart(lines, catalogue);
+  const cart = priceCart(lines, catalogue, strings);
   return { ...cart, currency: config.currency, zones: config.zones, codNote: config.codNote };
 }
 
@@ -47,16 +48,20 @@ export type CheckoutState = {
 /** Order tracker links after checkout skip the lookup form for 2 hours. */
 const CONFIRM_TTL = 2 * 3600 * 1000;
 
-/** Checkout: honeypot, rate limit, Turnstile, then a server-priced COD order. Emails go out after the response. */
+/**
+ * Checkout: honeypot, rate limit, Turnstile, then a server-priced COD order. Emails go out after the response.
+ * Messages come from Admin → Texts (defaults: today's copy).
+ */
 export async function placeOrderAction(_prev: CheckoutState, fd: FormData): Promise<CheckoutState> {
-  if (!contentFromDb() || !(await getShopEnabled())) return { status: "error", message: "The shop is closed right now." };
+  const s = await getStrings();
+  if (!contentFromDb() || !(await getShopEnabled())) return { status: "error", message: s["shop.closed"] };
   const guard = await guardSubmission("shop-checkout", fd);
   if (!guard.ok) return { status: "error", message: guard.message };
-  if (guard.bot) return { status: "error", message: "Something went wrong. Please try again." };
+  if (guard.bot) return { status: "error", message: s["form.common.err.generic"] };
 
   const raw = Object.fromEntries([...fd.entries()].filter(([, v]) => typeof v === "string")) as Record<string, string>;
-  const parsed = checkoutSchema.safeParse(raw);
-  if (!parsed.success) return { status: "error", message: "Some details need a look.", fieldErrors: zodFieldErrors(parsed.error) };
+  const parsed = makeCheckoutSchema(s).safeParse(raw);
+  if (!parsed.success) return { status: "error", message: s["shop.err.fields"], fieldErrors: zodFieldErrors(parsed.error) };
   const v = parsed.data;
 
   const db = getDb();
@@ -75,13 +80,13 @@ export async function placeOrderAction(_prev: CheckoutState, fd: FormData): Prom
         note: v.note,
       },
     },
-    { includeSamples, config, expectedTotal: v.expectedTotal },
+    { includeSamples, config, expectedTotal: v.expectedTotal, strings: s },
   );
   if (!result.ok) {
     const fieldErrors: Record<string, string> = {};
     if (result.field === "line1") {
-      if (!v.line1) fieldErrors.line1 = "Add the street address.";
-      if (!v.city) fieldErrors.city = "Add the city.";
+      if (!v.line1) fieldErrors.line1 = s["shop.checkout.err.street"];
+      if (!v.city) fieldErrors.city = s["shop.checkout.err.city"];
     } else if (result.field) fieldErrors[result.field] = result.message;
     return { status: "error", message: result.message, issues: result.issues, fieldErrors };
   }
@@ -101,13 +106,14 @@ export type TrackState = { status: "idle" | "error"; message?: string; fieldErro
  * A match redirects to the order with a short-lived signed token (nothing is stored in a cookie).
  */
 export async function trackOrderAction(_prev: TrackState, fd: FormData): Promise<TrackState> {
-  if (!contentFromDb()) return { status: "error", message: "Order tracking is not available right now." };
+  const s = await getStrings();
+  if (!contentFromDb()) return { status: "error", message: s["shop.track.err.unavailable"] };
   const guard = await guardSubmission("shop-track", fd);
   if (!guard.ok) return { status: "error", message: guard.message };
-  const parsed = trackSchema.safeParse({ ref: fd.get("ref"), contact: fd.get("contact") });
-  if (!parsed.success) return { status: "error", message: "Some details need a look.", fieldErrors: zodFieldErrors(parsed.error) };
+  const parsed = makeTrackSchema(s).safeParse({ ref: fd.get("ref"), contact: fd.get("contact") });
+  if (!parsed.success) return { status: "error", message: s["shop.err.fields"], fieldErrors: zodFieldErrors(parsed.error) };
   const found = guard.bot ? null : await findOrderForCustomer(getDb(), parsed.data.ref, parsed.data.contact);
-  if (!found) return { status: "error", message: "We couldn't find an order with those details. Check the number and the email or phone you used." };
+  if (!found) return { status: "error", message: s["shop.track.err.not_found"] };
   const t = signToken(env().authSecret, "order", found.order.ref, Date.now() + CONFIRM_TTL);
   redirect(`/shop/orders/${found.order.ref}?t=${encodeURIComponent(t)}`);
 }

@@ -2,8 +2,9 @@ import { ProductCard } from "@/app/shop/_components/product-card";
 import { ShopFilter, type ShopFilterGroup } from "@/app/shop/_components/shop-filter";
 import { ShopLink } from "@/app/shop/_components/shop-link";
 import s from "@/app/shop/shop.module.css";
-import { dropDate, dropNumber, TYPE_LABEL } from "@/modules/shop/display";
+import { dropDate, dropNumber, typeLabel } from "@/modules/shop/display";
 import { getShopConfig, listShopDrops, listShopProducts } from "@/modules/shop/queries";
+import { getStrings } from "@/modules/site/site-queries";
 import type { ShopGridProps, ShopIntroProps, ShopLatestProps } from "./shop.defs";
 import type { SectionComponent } from "./types";
 
@@ -17,13 +18,13 @@ const Intro: SectionComponent<ShopIntroProps> = ({ props: p, ctx }) => (
 );
 
 const Latest: SectionComponent<ShopLatestProps> = async ({ props: p, ctx }) => {
-  const drops = await listShopDrops();
+  const [drops, t] = await Promise.all([listShopDrops(), getStrings()]);
   const latest = drops.reduce<(typeof drops)[number] | null>((a, d) => (!a || d.number > a.number ? d : a), null);
   if (!latest) return null;
   return (
     <section className={`w ${s.issue}`} aria-labelledby={ctx.id("drop-h")}>
       <p className={s.issueMeta}>
-        <span>{dropNumber(latest.number)}</span>
+        <span>{dropNumber(latest.number, t)}</span>
         {latest.releasedOn ? <span>{dropDate(latest.releasedOn)}</span> : null}
         {latest.sample ? <span className="tag">{p.sampleLabel}</span> : null}
       </p>
@@ -41,11 +42,11 @@ const Latest: SectionComponent<ShopLatestProps> = async ({ props: p, ctx }) => {
 };
 
 const Grid: SectionComponent<ShopGridProps> = async ({ props: p, ctx }) => {
-  const [products, drops, config] = await Promise.all([listShopProducts(), listShopDrops(), getShopConfig()]);
+  const [products, drops, config, t] = await Promise.all([listShopProducts(), listShopDrops(), getShopConfig(), getStrings()]);
   const types = (["physical", "digital"] as const).filter((t) => products.some((pr) => pr.type === t));
   const groups: ShopFilterGroup[] = [
-    { param: "drop", label: p.dropFilterLabel, options: drops.map((d) => ({ value: d.slug, label: dropNumber(d.number) })) },
-    { param: "type", label: p.typeFilterLabel, options: types.map((t) => ({ value: t, label: TYPE_LABEL[t] })) },
+    { param: "drop", label: p.dropFilterLabel, options: drops.map((d) => ({ value: d.slug, label: dropNumber(d.number, t) })) },
+    { param: "type", label: p.typeFilterLabel, options: types.map((ty) => ({ value: ty, label: typeLabel(ty, t) })) },
   ];
   const gridId = ctx.id("shop-grid");
   const emptyId = ctx.id("shop-empty");
@@ -55,7 +56,7 @@ const Grid: SectionComponent<ShopGridProps> = async ({ props: p, ctx }) => {
         <h2 id={ctx.id("all-h")} className={s.gridTitle}>
           {p.title} <span>{products.length}</span>
         </h2>
-        <ShopFilter groups={groups} target={`#${gridId}`} empty={`#${emptyId}`} />
+        <ShopFilter groups={groups} target={`#${gridId}`} empty={`#${emptyId}`} allLabel={t["shop.filter.all"]} />
       </div>
       {products.length ? (
         <>
