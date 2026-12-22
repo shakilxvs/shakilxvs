@@ -21,6 +21,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-height: 44px;
   color: var(--ink2) !important;
   font-weight: 600;
   text-decoration: none;
@@ -46,7 +47,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 40px;
+  height: 44px;
   padding: 0 16px;
   border-radius: 999px;
   background: var(--surface);

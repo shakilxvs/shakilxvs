@@ -5,7 +5,7 @@ export function AuthCard({ title, lead, children }: { title: string; lead?: stri
   return (
     <main id="main" className="grid min-h-dvh place-items-center bg-bg2 px-5 py-16">
       <div className="flex w-full max-w-[440px] flex-col gap-8">
-        <Link href="/" aria-label="shakilxvs home" className="self-start text-ink! no-underline">
+        <Link href="/" aria-label="shakilxvs home" className="inline-flex min-h-[44px] items-center self-start text-ink! no-underline">
           <Logo size="sm" />
         </Link>
         <div className="flex flex-col gap-6 rounded-r3 border border-line bg-surface p-8 max-[560px]:p-6">
