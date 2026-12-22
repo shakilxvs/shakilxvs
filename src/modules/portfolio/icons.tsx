@@ -32,12 +32,14 @@ const HOSTS: [RegExp, Platform][] = [
   [/(^|\.)(soundcloud\.com|music\.apple\.com)$/, { key: "music", name: "Music" }],
   [/(^|\.)(notion\.so|notion\.site)$/, { key: "doc", name: "Notion" }],
   [/(^|\.)(docs\.google\.com|drive\.google\.com)$/, { key: "doc", name: "Google Drive" }],
-  [/(^|\.)shakilxvs\.com$/, { key: "studio", name: "shakilxvs" }],
+  // The studio's own pages are websites: the globe, like any other site.
+  [/(^|\.)shakilxvs\.com$/, { key: "link", name: "shakilxvs" }],
 ];
 
 export function detectPlatform(url: string): Platform {
   if (url.startsWith("mailto:")) return { key: "mail", name: "Email" };
   if (url.startsWith("tel:")) return { key: "phone", name: "Phone" };
+  if (url.startsWith("sms:")) return { key: "chat", name: "Message" };
   let host = "";
   try {
     host = new URL(url).hostname.toLowerCase().replace(/^www\./, "");
@@ -154,12 +156,7 @@ const D: Record<string, React.ReactNode> = {
     </>
   ),
   phone: <path d="M6.5 3.5h3l1.5 4-2 1.5a10 10 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16.5 16.5 0 0 1 4.5 5.5a2 2 0 0 1 2-2z" />,
-  studio: (
-    <>
-      <circle cx="12" cy="12" r="8.5" />
-      <path d="M8.5 12h7M12 8.5v7" />
-    </>
-  ),
+  // A website (and the fallback for any address without its own icon): a globe.
   link: (
     <>
       <circle cx="12" cy="12" r="8.5" />
@@ -167,6 +164,9 @@ const D: Record<string, React.ReactNode> = {
     </>
   ),
 };
+
+/** Whether a key has its own drawing; anything else falls back to the globe. */
+export const hasIcon = (k: string) => k in D;
 
 export function PlatformIcon({ k, size = 22 }: { k: string; size?: number }) {
   return (
