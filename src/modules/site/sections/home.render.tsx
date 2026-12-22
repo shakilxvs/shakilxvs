@@ -10,7 +10,7 @@ import { CldImage } from "@/components/ui/cld-image";
 import { DraftTag, PhotoSlot } from "@/components/ui/placeholders";
 import { SectionHead } from "@/components/ui/section-head";
 import { ExplodedStack } from "@/components/tech/exploded-stack";
-import { ProcessStation } from "@/components/tech/glyphs";
+import { ProcessSteps } from "@/components/tech/process-steps";
 import { stackKeys } from "@/modules/tech/fields";
 import { SITE } from "@/lib/site";
 import { listLatestPosts } from "@/modules/blog";
@@ -117,32 +117,19 @@ const Work: SectionComponent<CountedHeadProps> = async ({ props: p, ctx }) => {
 
 const Process: SectionComponent<HomeProcessProps> = async ({ props: p, ctx }) => {
   const extras = await getServiceExtras();
-  const drawings = p.drawings ?? [];
   return (
     <section className="bgp sec" aria-labelledby={ctx.id("hw-h")} style={{ paddingTop: 0 }}>
       <div className="w">
         <SectionHead id={ctx.id("hw-h")} title={p.title} lead={p.lead || undefined} action={action(p.action)} />
-        <ol className="sq">
-          {extras.process.map((s, i) => {
-            const d = drawings[i];
-            return (
-              <li key={s.title}>
-                {d ? <ProcessStation kind={d.kind} stack={stackKeys(d.stack)} className="sqd" /> : null}
-                <h3 className="h3 sqt">
-                  <span className="sn" aria-hidden="true">
-                    {i + 1}
-                  </span>
-                  {s.title}
-                </h3>
-                <p style={{ margin: 0, color: "var(--ink2)" }}>{s.text}</p>
-              </li>
-            );
-          })}
-        </ol>
+        <ProcessSteps steps={extras.process} drawings={drawingsOf(p.drawings)} />
       </div>
     </section>
   );
 };
+
+/** CMS drawings (stack fields) as plain logo keys. */
+export const drawingsOf = (drawings: HomeProcessProps["drawings"] | undefined) =>
+  (drawings ?? []).map((d) => ({ kind: d.kind, stack: stackKeys(d.stack) }));
 
 const Founder: SectionComponent<HomeFounderProps> = async ({ props: p, ctx }) => {
   const founder = await getFounder();

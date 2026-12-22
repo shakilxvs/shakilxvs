@@ -3,16 +3,29 @@ import { PracticeGlyph, glyphFor } from "@/components/tech/glyphs";
 import { StackStrip } from "@/components/tech/stack-strip";
 import type { Practice } from "@/modules/services";
 
-/** Whole-card link to a practice: its isometric glyph, name, one line and the tools it uses. */
-export function PracticeCard({ practice, index = 0 }: { practice: Practice; index?: number }) {
+/**
+ * Whole-card link to a practice: its isometric glyph, name, one line and the tools it uses.
+ * `large` (Services index) sets the glyph on a dotted plate and shows more tools.
+ */
+export function PracticeCard({ practice, index = 0, large = false }: { practice: Practice; index?: number; large?: boolean }) {
+  const glyph = glyphFor(practice.slug, index);
   return (
-    <Link href={`/services/${practice.slug}`} className="pc">
-      <PracticeGlyph kind={glyphFor(practice.slug, index)} size={64} className="pcg" />
+    <Link href={`/services/${practice.slug}`} className={large ? "pc pcl" : "pc"}>
+      {large ? (
+        <span className="pcp">
+          <PracticeGlyph kind={glyph} size={112} />
+        </span>
+      ) : (
+        <PracticeGlyph kind={glyph} size={64} className="pcg" />
+      )}
       <span className="pcb">
+        {large && practice.category ? <span className="tag pck">{practice.category}</span> : null}
         <span className="pcn">{practice.name}</span>
         <span className="pcd">{practice.short}</span>
       </span>
-      <StackStrip items={practice.tools.slice(0, 4)} size="sm" className="pcs" />
+      <span className="pcs">
+        <StackStrip items={practice.tools.slice(0, large ? 6 : 4)} size="sm" />
+      </span>
     </Link>
   );
 }

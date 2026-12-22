@@ -567,6 +567,36 @@
   .pcg {
     margin: -6px 0 0 -8px;
   }
+  /* Large practice card (Services index): glyph on a dotted plate band. */
+  .pcl {
+    padding: 0;
+    gap: 0;
+    overflow: hidden;
+  }
+  .pcp {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    height: 168px;
+    background:
+      radial-gradient(circle, var(--grid) 1.1px, transparent 1.4px) 0 0 / 14px 14px,
+      var(--tint);
+    border-bottom: 1px solid var(--line);
+  }
+  .pcl .pcb {
+    padding: 24px 26px 18px;
+  }
+  .pcl .pcs {
+    padding: 0 26px 26px;
+  }
+  .pck {
+    margin-bottom: 12px;
+  }
+  .pcs {
+    display: block;
+    align-self: stretch;
+  }
   .pcb {
     display: block;
     flex: 1;
@@ -836,6 +866,10 @@
   }
   .sqt .sn {
     margin-top: 0.05em;
+  }
+  .sqp {
+    margin: 0;
+    color: var(--ink2);
   }
   /* The pipe from one plate to the next, at plate height (desktop, four across). */
   @media (min-width: 1001px) {

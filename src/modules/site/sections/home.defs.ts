@@ -125,38 +125,41 @@ export const homeWork = defineSection<CountedHeadProps>({
   },
 });
 
-export type HomeProcessProps = HeadProps & { drawings: { kind: StationKind; stack: StackValue }[] };
+export type StepDrawing = { kind: StationKind; stack: StackValue };
+export type HomeProcessProps = HeadProps & { drawings: StepDrawing[] };
+
+/** "Step drawings": one isometric drawing per process step, with the logos on it. */
+export const drawingsField: Field = {
+  key: "drawings",
+  label: "Step drawings",
+  kind: "list",
+  max: 6,
+  itemLabel: "Drawing",
+  hint: "One per step, in order. A step without a drawing shows text only.",
+  fields: [
+    { key: "kind", label: "Drawing", kind: "select", options: STATION_KINDS },
+    stackField("stack", "Logos in the drawing", { max: 3 }),
+  ],
+};
+
+export const DEFAULT_DRAWINGS: StepDrawing[] = [
+  { kind: "talk", stack: stackOf("whatsapp") },
+  { kind: "scope", stack: stackOf("figma") },
+  { kind: "build", stack: stackOf("typescript", "nextdotjs", "postgresql") },
+  { kind: "grow", stack: stackOf("googleanalytics", "meta") },
+];
 
 export const homeProcess = defineSection<HomeProcessProps>({
   type: "home.process",
   label: "How we work",
   description: "The process steps, each with a small drawing (edit the steps themselves under Services).",
   pages: PAGES,
-  fields: [
-    ...headFields,
-    {
-      key: "drawings",
-      label: "Step drawings",
-      kind: "list",
-      max: 6,
-      itemLabel: "Drawing",
-      hint: "One per step, in order. A step without a drawing shows text only.",
-      fields: [
-        { key: "kind", label: "Drawing", kind: "select", options: STATION_KINDS },
-        stackField("stack", "Logos in the drawing", { max: 3 }),
-      ],
-    },
-  ],
+  fields: [...headFields, drawingsField],
   defaults: {
     title: "How we work",
     lead: "Four steps, for a two-week fix or a year-long build.",
     action: { label: "", href: "" },
-    drawings: [
-      { kind: "talk", stack: stackOf("whatsapp") },
-      { kind: "scope", stack: stackOf("figma") },
-      { kind: "build", stack: stackOf("typescript", "nextdotjs", "postgresql") },
-      { kind: "grow", stack: stackOf("googleanalytics", "meta") },
-    ],
+    drawings: DEFAULT_DRAWINGS,
   },
 });
 
