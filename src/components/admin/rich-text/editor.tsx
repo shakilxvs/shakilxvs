@@ -72,7 +72,6 @@ export default function RichTextEditor({ initialValue, onChange, labelId, descri
     const doc = toDoc(initialValue);
     return doc.content.length ? doc : { type: "doc", content: [{ type: "paragraph" }] };
   });
-  const [ready, setReady] = useState(false);
   const [picking, setPicking] = useState(false);
   const [linkOpen, setLinkOpen] = useState(false);
   const [notice, setNotice] = useState("");
@@ -110,23 +109,21 @@ export default function RichTextEditor({ initialValue, onChange, labelId, descri
     onUpdate: ({ editor: e }) => changeRef.current(e.isEmpty ? "" : JSON.stringify(e.getJSON())),
   });
 
-  // Ready once mounted (EditorContent, a child, attaches the view in its own effect first).
-  // Not onCreate: with immediatelyRender that fires during render, before this component mounts.
-  useEffect(() => setReady(true), []);
-
+  // These run after EditorContent (a child) has attached the view in its own effect, so the DOM
+  // is there. Not onCreate: with immediatelyRender that fires during render, before mounting.
   // Description and error state change with the form; set them on the text itself.
   useEffect(() => {
-    if (!ready) return;
+    if (editor.isDestroyed) return;
     const dom = editor.view.dom;
     if (describedBy) dom.setAttribute("aria-describedby", describedBy);
     else dom.removeAttribute("aria-describedby");
     if (invalid) dom.setAttribute("aria-invalid", "true");
     else dom.removeAttribute("aria-invalid");
-  }, [editor, ready, describedBy, invalid]);
+  }, [editor, describedBy, invalid]);
 
   useEffect(() => {
-    if (ready) onReady?.(() => editor.commands.focus());
-  }, [editor, ready, onReady]);
+    onReady?.(() => editor.commands.focus());
+  }, [editor, onReady]);
 
   // Storage is gone while an editor is being torn down (React's dev double-mount, field remounts).
   const chars = useEditorState({
