@@ -1,7 +1,6 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { setFlash, takeFlash } from "@/components/admin/cms/flash";
 import { useState, useTransition } from "react";
 import { errorMap, FieldsEditor } from "@/components/admin/cms/fields-editor";
 import { resetGlobal, restoreGlobalRevision, saveGlobal, type GlobalSaveResult } from "@/modules/site/admin-actions";
@@ -34,24 +33,28 @@ export function SiteEditor({ globals }: { globals: G[] }) {
           </button>
         ))}
       </div>
-      <GlobalForm key={`${g.key}-${JSON.stringify(g.value).length}-${g.revisions[0]?.id ?? ""}`} g={g} />
+      <GlobalForm key={g.key} g={g} version={`${JSON.stringify(g.value).length}-${g.revisions[0]?.id ?? ""}`} />
     </>
   );
 }
 
-function GlobalForm({ g }: { g: G }) {
+function GlobalForm({ g, version }: { g: G; version: string }) {
   const router = useRouter();
   const [value, setValue] = useState(g.value);
-  const [result, setResult] = useState<GlobalSaveResult | null>(() => takeFlash<GlobalSaveResult>(g.key));
+  const [result, setResult] = useState<GlobalSaveResult | null>(null);
+  // Start again from the stored value when a save, reset or restore lands, in place: a remount
+  // on a new key could arrive before `run` resumes and drop the result message.
+  const [synced, setSynced] = useState(version);
+  if (synced !== version) {
+    setSynced(version);
+    setValue(g.value);
+  }
   const [pending, start] = useTransition();
   const run = (fn: () => Promise<GlobalSaveResult>) =>
     start(async () => {
       const r = await fn();
       setResult(r);
-      if (r.status === "ok") {
-        setFlash(g.key, r);
-        router.refresh();
-      }
+      if (r.status === "ok") router.refresh();
     });
   const errors = result?.status === "error" ? errorMap(result.errors) : {};
   return (

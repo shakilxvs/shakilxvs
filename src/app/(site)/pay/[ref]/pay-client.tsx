@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useActionState, useId, useRef, useState, type FormEvent } from "react";
 import { Honeypot } from "@/components/forms/honeypot";
+import { keepFieldsSubmit } from "@/components/forms/keep-fields";
 import { Turnstile } from "@/components/forms/turnstile";
 import { unlockInvoice, type UnlockState } from "@/modules/payments/public-actions";
 import type { ProofResponse } from "@/modules/payments/public-schema";
@@ -77,11 +78,11 @@ export function MethodTabs({ methods }: { methods: ShownMethod[] }) {
           <dl className={s.details} aria-label="Payment details">
             {m.fields.map((f, i) => (
               <div key={i} className={s.detail}>
-                <div>
-                  <dt>{f.label}</dt>
-                  <dd>{f.value}</dd>
-                </div>
-                <CopyButton value={f.value} label={f.label} />
+                <dt>{f.label}</dt>
+                <dd>
+                  <span>{f.value}</span>
+                  <CopyButton value={f.value} label={f.label} />
+                </dd>
               </div>
             ))}
           </dl>
@@ -215,7 +216,7 @@ export function UnlockForm({ refCode }: { refCode: string }) {
   const [state, action, pending] = useActionState(unlockInvoice, IDLE);
   const id = useId();
   return (
-    <form action={action} className={s.form} aria-label="Confirm billing email">
+    <form onSubmit={keepFieldsSubmit(action, pending)} className={s.form} aria-label="Confirm billing email">
       <input type="hidden" name="ref" value={refCode} />
       <div className="field">
         <label htmlFor={id}>Billing email</label>

@@ -281,11 +281,20 @@ export function navRules(nav: NavGlobal | null, footer: FooterGlobal | null): st
 }
 
 /** Footer columns as shown: shop links dropped while the shop is off, else pointed at the shop's home. */
-export function visibleFooterColumns(footer: FooterGlobal, shopOn: boolean, shopHome: string) {
+export function visibleFooterColumns(footer: FooterGlobal, shopOn: boolean, shopHome: string, portalOpen = true) {
   return footer.columns.map((c) => ({
     title: c.title,
-    links: c.links.filter((l) => shopOn || !isShop(l.href)).map((l) => (isShop(l.href) && pathOf(l.href) === SHOP_HREF ? { ...l, href: shopHome } : l)),
+    links: withoutClosedPortal(c.links, portalOpen)
+      .filter((l) => shopOn || !isShop(l.href))
+      .map((l) => (isShop(l.href) && pathOf(l.href) === SHOP_HREF ? { ...l, href: shopHome } : l)),
   }));
+}
+
+export const PORTAL_HREF = "/portal";
+
+/** Drops links into the client portal while no client account exists (it would be a dead end). */
+export function withoutClosedPortal<L extends { href: string }>(links: L[], portalOpen: boolean): L[] {
+  return portalOpen ? links : links.filter((l) => pathOf(l.href) !== PORTAL_HREF && !pathOf(l.href).startsWith(`${PORTAL_HREF}/`));
 }
 
 export function copyrightLine(text: string, year = new Date().getFullYear()) {

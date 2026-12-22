@@ -5,14 +5,17 @@ import s from "@/app/(site)/contact/contact.module.css";
 import { ArrowIcon } from "@/components/ui/icons";
 import { pastel } from "@/components/ui/pastel";
 import { SITE } from "@/lib/site";
+import { getClientPortalOpen } from "@/modules/people/client-portal";
 import { getSiteSettings } from "@/modules/settings";
+import { withoutClosedPortal } from "@/modules/site/globals";
 import { getStrings } from "@/modules/site/site-queries";
 import { pick } from "@/modules/site/strings";
 import type { ContactMainProps } from "./contact.defs";
 import type { SectionComponent } from "./types";
 
 const Main: SectionComponent<ContactMainProps> = async ({ props: p, ctx }) => {
-  const [settings, strings] = await Promise.all([getSiteSettings(), getStrings()]);
+  const [settings, strings, portalOpen] = await Promise.all([getSiteSettings(), getStrings(), getClientPortalOpen().catch(() => false)]);
+  const routes = withoutClosedPortal(p.routes, portalOpen);
   return (
     <section className="bgp hero" aria-labelledby={ctx.id("ct-h")}>
       <div className="w">
@@ -45,9 +48,9 @@ const Main: SectionComponent<ContactMainProps> = async ({ props: p, ctx }) => {
                 {SITE.email}
               </a>
             </div>
-            {p.routes.length ? (
+            {routes.length ? (
               <nav aria-label={p.routesLabel} className={s.routes} style={{ padding: "0 8px" }}>
-                {p.routes.map((r) => (
+                {routes.map((r) => (
                   <Link key={r.href} href={r.href}>
                     {r.label}
                     <ArrowIcon size={20} />

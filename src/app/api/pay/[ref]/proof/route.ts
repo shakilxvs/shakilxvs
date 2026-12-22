@@ -115,7 +115,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ ref
   const file = await checkProofFile(raw instanceof File ? raw : null);
   if (!file.ok) fieldErrors.file = file.message;
   if (!parsed.success || !method || !amountMinor || !file.ok || Object.keys(fieldErrors).length) {
-    return fail("Some fields need a look.", 400, fieldErrors);
+    // Field errors are shown inline; answer 200 so the browser logs no failed request.
+    return fail("Some fields need a look.", 200, fieldErrors);
   }
 
   const cfg = mediaConfig();

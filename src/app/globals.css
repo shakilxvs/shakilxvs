@@ -166,6 +166,12 @@
   a:hover {
     color: var(--ink);
   }
+  /* Links inside running text need more than colour to stand out (WCAG 1.4.1). */
+  :where(main) :where(p, li) > a:not([class]) {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
   :focus-visible {
     outline: 3px solid var(--accent);
     outline-offset: 3px;
@@ -554,11 +560,11 @@
     white-space: nowrap;
   }
   .p-ok {
-    background: rgba(31, 122, 77, 0.1);
+    background: color-mix(in srgb, var(--ok) 12%, var(--surface));
     color: var(--ok);
   }
   .p-w {
-    background: rgba(180, 110, 0, 0.14);
+    background: color-mix(in srgb, var(--warn) 14%, var(--surface));
     color: var(--warn);
   }
   .p-a {

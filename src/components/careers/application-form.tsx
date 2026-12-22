@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { Honeypot } from "@/components/forms/honeypot";
+import { keepFieldsSubmit } from "@/components/forms/keep-fields";
 import { Turnstile } from "@/components/forms/turnstile";
 import { INITIAL_FORM_STATE, type FormState } from "@/modules/forms";
 import { FILE_KINDS, fieldName, fileKind, fileMaxMb, type FormFieldDef, type UploadRef } from "@/modules/recruitment/form-schema";
@@ -44,7 +45,7 @@ export function ApplicationForm({ action, fields, role, uploads }: { action: Act
   }
 
   return (
-    <form className={s.fm} action={formAction} aria-label={`Apply for ${role}`} noValidate>
+    <form className={s.fm} onSubmit={keepFieldsSubmit(formAction, pending)} aria-label={`Apply for ${role}`} noValidate>
       <Honeypot />
       <Text name="name" label="Full name" autoComplete="name" required error={fe.name} />
       <Text name="email" label="Email" type="email" autoComplete="email" required error={fe.email} />

@@ -154,129 +154,146 @@ const RichText: SectionComponent<RichTextProps> = ({ props: p, ctx }) => (
   </section>
 );
 
-const ImageText: SectionComponent<ImageTextProps> = ({ props: p, ctx }) => (
-  <section className="bgp sec" aria-labelledby={p.title ? ctx.id("it-h") : undefined}>
-    <div className={`w ${s.split}`} data-side={p.side}>
-      <div>
+// Empty library blocks render nothing (like Embed without a URL), so a half-filled page
+// never shows an orphan heading over blank space.
+const ImageText: SectionComponent<ImageTextProps> = ({ props: p, ctx }) => {
+  if (!p.image && !p.body.trim() && !linked(p.action)) return null;
+  return (
+    <section className="bgp sec" aria-labelledby={p.title ? ctx.id("it-h") : undefined}>
+      <div className={p.image ? `w ${s.split}` : "w"} data-side={p.side}>
         {p.image ? (
-          <CldImage path={p.image.path} alt={p.image.alt} width={p.image.width} height={p.image.height} sizes="(max-width: 760px) 100vw, 600px" className={s.img} />
+          <div>
+            <CldImage path={p.image.path} alt={p.image.alt} width={p.image.width} height={p.image.height} sizes="(max-width: 760px) 100vw, 600px" className={s.img} />
+          </div>
         ) : null}
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 20 }}>
+          {p.title ? (
+            <h2 id={ctx.id("it-h")} className="h2">
+              {p.title}
+            </h2>
+          ) : null}
+          <div className={s.prose}>
+            <Markdown text={p.body} />
+          </div>
+          {linked(p.action) ? (
+            <Link href={p.action.href} className="btn bs">
+              {p.action.label}
+            </Link>
+          ) : null}
+        </div>
       </div>
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 20 }}>
+    </section>
+  );
+};
+
+const Gallery: SectionComponent<GalleryProps> = ({ props: p, ctx }) => {
+  if (!p.images.some((g) => g.image)) return null;
+  return (
+    <section className="bgp" aria-labelledby={p.title ? ctx.id("gl-h") : undefined} style={{ padding: "clamp(40px, 5vw, 72px) 0" }}>
+      <div className="w">
         {p.title ? (
-          <h2 id={ctx.id("it-h")} className="h2">
+          <h2 id={ctx.id("gl-h")} className={`h2 ${s.title}`}>
             {p.title}
           </h2>
         ) : null}
-        <div className={s.prose}>
-          <Markdown text={p.body} />
-        </div>
-        {linked(p.action) ? (
-          <Link href={p.action.href} className="btn bs">
-            {p.action.label}
-          </Link>
-        ) : null}
+        <ul className={s.grid} style={{ "--cols": p.columns } as CSSProperties}>
+          {p.images
+            .filter((g) => g.image)
+            .map((g, i) => (
+              <li key={i}>
+                <figure>
+                  <CldImage
+                    path={g.image!.path}
+                    alt={g.image!.alt}
+                    width={g.image!.width}
+                    height={g.image!.height}
+                    sizes={`(max-width: 760px) 50vw, ${Math.round(1200 / p.columns)}px`}
+                    className={s.img}
+                  />
+                  {g.caption ? <figcaption>{g.caption}</figcaption> : null}
+                </figure>
+              </li>
+            ))}
+        </ul>
       </div>
-    </div>
-  </section>
-);
+    </section>
+  );
+};
 
-const Gallery: SectionComponent<GalleryProps> = ({ props: p, ctx }) => (
-  <section className="bgp" aria-labelledby={p.title ? ctx.id("gl-h") : undefined} style={{ padding: "clamp(40px, 5vw, 72px) 0" }}>
-    <div className="w">
-      {p.title ? (
-        <h2 id={ctx.id("gl-h")} className={`h2 ${s.title}`}>
+const Faq: SectionComponent<FaqProps> = ({ props: p, ctx }) => {
+  if (!p.items.length) return null;
+  return (
+    <section className="bgp sec" aria-labelledby={ctx.id("faq-h")}>
+      <div className="w">
+        <h2 id={ctx.id("faq-h")} className={`h2 ${s.title}`}>
           {p.title}
         </h2>
-      ) : null}
-      <ul className={s.grid} style={{ "--cols": p.columns } as CSSProperties}>
-        {p.images
-          .filter((g) => g.image)
-          .map((g, i) => (
+        <div className={s.faq}>
+          {p.items.map((it, i) => (
+            <details key={i}>
+              <summary>{it.q}</summary>
+              <div className={s.prose}>
+                <Markdown text={it.a} />
+              </div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const Stats: SectionComponent<StatsProps> = ({ props: p, ctx }) => {
+  if (!p.items.length) return null;
+  return (
+    <section className="bgp sec" aria-labelledby={p.title ? ctx.id("st-h") : undefined} aria-label={p.title ? undefined : "Figures"}>
+      <div className="w">
+        {p.title ? (
+          <h2 id={ctx.id("st-h")} className={`h2 ${s.title}`}>
+            {p.title}
+          </h2>
+        ) : null}
+        <ul className={s.stats}>
+          {p.items.map((it, i) => (
+            <li key={i}>
+              <strong>{it.value}</strong>
+              <span style={{ color: "var(--ink2)" }}>{it.label}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+};
+
+const Testimonials: SectionComponent<TestimonialsProps> = ({ props: p, ctx }) => {
+  if (!p.items.length) return null;
+  return (
+    <section className="bgp sec" aria-labelledby={ctx.id("tq-h")}>
+      <div className="w">
+        <h2 id={ctx.id("tq-h")} className={`h2 ${s.title}`}>
+          {p.title}
+        </h2>
+        <ul className={s.quotes}>
+          {p.items.map((it, i) => (
             <li key={i}>
               <figure>
-                <CldImage
-                  path={g.image!.path}
-                  alt={g.image!.alt}
-                  width={g.image!.width}
-                  height={g.image!.height}
-                  sizes={`(max-width: 760px) 50vw, ${Math.round(1200 / p.columns)}px`}
-                  className={s.img}
-                />
-                {g.caption ? <figcaption>{g.caption}</figcaption> : null}
+                <blockquote>{it.quote}</blockquote>
+                <figcaption className={s.who}>
+                  {it.photo ? <CldImage path={it.photo.path} crop="c_fill,g_face,ar_1:1" alt="" width={96} height={96} style={{ width: 48, height: 48 }} /> : null}
+                  <span>
+                    <strong style={{ display: "block", color: "var(--ink)" }}>{it.name}</strong>
+                    {it.role}
+                  </span>
+                </figcaption>
               </figure>
             </li>
           ))}
-      </ul>
-    </div>
-  </section>
-);
-
-const Faq: SectionComponent<FaqProps> = ({ props: p, ctx }) => (
-  <section className="bgp sec" aria-labelledby={ctx.id("faq-h")}>
-    <div className="w">
-      <h2 id={ctx.id("faq-h")} className={`h2 ${s.title}`}>
-        {p.title}
-      </h2>
-      <div className={s.faq}>
-        {p.items.map((it, i) => (
-          <details key={i}>
-            <summary>{it.q}</summary>
-            <div className={s.prose}>
-              <Markdown text={it.a} />
-            </div>
-          </details>
-        ))}
+        </ul>
       </div>
-    </div>
-  </section>
-);
-
-const Stats: SectionComponent<StatsProps> = ({ props: p, ctx }) => (
-  <section className="bgp sec" aria-labelledby={p.title ? ctx.id("st-h") : undefined} aria-label={p.title ? undefined : "Figures"}>
-    <div className="w">
-      {p.title ? (
-        <h2 id={ctx.id("st-h")} className={`h2 ${s.title}`}>
-          {p.title}
-        </h2>
-      ) : null}
-      <ul className={s.stats}>
-        {p.items.map((it, i) => (
-          <li key={i}>
-            <strong>{it.value}</strong>
-            <span style={{ color: "var(--ink2)" }}>{it.label}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-);
-
-const Testimonials: SectionComponent<TestimonialsProps> = ({ props: p, ctx }) => (
-  <section className="bgp sec" aria-labelledby={ctx.id("tq-h")}>
-    <div className="w">
-      <h2 id={ctx.id("tq-h")} className={`h2 ${s.title}`}>
-        {p.title}
-      </h2>
-      <ul className={s.quotes}>
-        {p.items.map((it, i) => (
-          <li key={i}>
-            <figure>
-              <blockquote>{it.quote}</blockquote>
-              <figcaption className={s.who}>
-                {it.photo ? <CldImage path={it.photo.path} crop="c_fill,g_face,ar_1:1" alt="" width={96} height={96} style={{ width: 48, height: 48 }} /> : null}
-                <span>
-                  <strong style={{ display: "block", color: "var(--ink)" }}>{it.name}</strong>
-                  {it.role}
-                </span>
-              </figcaption>
-            </figure>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-);
+    </section>
+  );
+};
 
 const Embed: SectionComponent<EmbedProps> = ({ props: p }) => {
   const src = toEmbedUrl(p.url);

@@ -47,6 +47,12 @@ describe("pageMetadata", () => {
     expect(m.robots).toBeUndefined();
   });
 
+  it("gives every page the default social image unless it brings its own", () => {
+    const images = (m: ReturnType<typeof pageMetadata>) => (m.openGraph as { images?: { url: string }[] }).images;
+    expect(images(pageMetadata({ title: "T", description: "d", path: "/t" }))?.[0]).toMatchObject({ url: "/og.png", width: 1200, height: 630 });
+    expect(images(pageMetadata({ title: "T", description: "d", path: "/t", image: "/x.png" }))?.[0]).toMatchObject({ url: "/x.png" });
+  });
+
   it("can keep a page out of search", () => {
     expect(pageMetadata({ title: "S", description: "d", path: "/s", noindex: true }).robots).toMatchObject({ index: false });
   });

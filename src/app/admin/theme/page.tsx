@@ -19,7 +19,7 @@ export default async function Page() {
       <style nonce={(await headers()).get("x-nonce") ?? undefined} dangerouslySetInnerHTML={{ __html: Object.values(THEME_FONT_FACES).join("") }} />
       <PageHead title="Theme" lead="Colours, fonts, heading sizes and corner radius for the public site. Saving updates every page." />
       <ThemeEditor
-        key={revs[0]?.id ?? "default"}
+        version={revs[0]?.id ?? "default"}
         initial={resolveTheme(stored.theme)}
         custom={stored.theme != null}
         revisions={revs.map((r) => ({ id: r.id, note: r.note, at: fmtDate(r.createdAt, true) }))}

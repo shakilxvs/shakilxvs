@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useId } from "react";
 import { Honeypot } from "@/components/forms/honeypot";
+import { keepFieldsSubmit } from "@/components/forms/keep-fields";
 import { subscribe } from "@/modules/email/public-actions";
 import { INITIAL_FORM_STATE } from "@/modules/forms/types";
 
@@ -39,7 +40,7 @@ export function NewsletterForm({ labels = DEFAULT_LABELS }: { labels?: Newslette
   }
   const err = state.status === "error" ? state : null;
   return (
-    <form action={action} aria-label={labels.aria} className="flex w-full max-w-[460px] flex-col gap-3" noValidate>
+    <form onSubmit={keepFieldsSubmit(action, pending)} aria-label={labels.aria} className="flex w-full max-w-[460px] flex-col gap-3" noValidate>
       <label htmlFor={`${id}-email`} className="text-[15px] font-bold text-on-deep">
         {labels.label}
       </label>
@@ -71,7 +72,7 @@ export function NewsletterForm({ labels = DEFAULT_LABELS }: { labels?: Newslette
       </label>
       <Honeypot />
       {err ? (
-        <p role="alert" className="m-0 text-sm font-semibold text-[#FFB4AB]">
+        <p role="alert" className="m-0 text-sm font-semibold text-[color-mix(in_srgb,var(--danger)_40%,var(--on-deep))]">
           {err.message}
         </p>
       ) : null}
