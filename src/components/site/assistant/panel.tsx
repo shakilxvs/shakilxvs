@@ -26,6 +26,7 @@ const KIND_LABEL: Record<string, string> = {
   project: "Work",
   insight: "Insight",
   job: "Careers",
+  person: "Team",
   product: "Shop",
   faq: "FAQ",
   page: "Page",

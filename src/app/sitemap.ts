@@ -7,7 +7,7 @@ import { listPersonHandles } from "@/modules/people";
 import { listProjects } from "@/modules/projects";
 import { listJobs } from "@/modules/recruitment";
 import { listPractices } from "@/modules/services";
-import { getShopEnabled, listShopDrops, listShopProducts } from "@/modules/shop/queries";
+import { getShopVisible, listShopDrops, listShopProducts } from "@/modules/shop/queries";
 import { shopUrl } from "@/modules/shop/urls";
 import { listLiveCustomPages } from "@/modules/site/queries";
 
@@ -38,12 +38,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     listLogPosts({ includeSamples: false }),
     listPersonHandles({ includeSamples: false }),
     listJobs(),
-    getShopEnabled(),
+    getShopVisible({ includeSamples: false }),
     listShopProducts(),
     listShopDrops(),
     listLiveCustomPages(),
   ]);
-  // The shop is listed only while it is open; samples never are.
+  // The shop is listed only while it is visible with a real product; samples never are.
   const shop = shopOn
     ? [
         { url: shopUrl("/"), priority: 0.6 },

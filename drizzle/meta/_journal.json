@@ -155,6 +155,13 @@
       "when": 1797937359890,
       "tag": "0021_team_lifecycle",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797937797162,
+      "tag": "0022_directive_small",
+      "breakpoints": true
     }
   ]
 }

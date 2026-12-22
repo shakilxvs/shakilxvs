@@ -3,7 +3,7 @@
  * time and again on publish) and serialised as plain JSON. Pure: no I/O, no Node APIs.
  */
 
-export const DOC_KINDS = ["service", "project", "insight", "job", "product", "faq", "page"] as const;
+export const DOC_KINDS = ["service", "project", "insight", "job", "person", "product", "faq", "page"] as const;
 export type DocKind = (typeof DOC_KINDS)[number];
 
 /** One searchable public page (or FAQ answer, which links to the page it lives on). */
@@ -11,7 +11,7 @@ export type AssistantDoc = {
   id: string;
   kind: DocKind;
   title: string;
-  /** Site path ("/work/x") or an absolute URL (the shop subdomain). Always a real public page. */
+  /** Site path ("/work/x") or an absolute URL (the shop subdomain, only while the shop is visible). Always a real public page. */
   url: string;
   /** One line shown under the link. */
   summary: string;

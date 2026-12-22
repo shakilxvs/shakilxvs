@@ -7,7 +7,7 @@ import { cld } from "@/lib/cloudinary-loader";
 import { PostBody } from "@/app/(site)/insights/_components/post-body";
 import { closedMetadata, dropNumber, priceLabel, shopMetadata } from "@/modules/shop/display";
 import { formatMoney } from "@/modules/shop/money";
-import { getShopConfig, getShopEnabled, getShopProduct } from "@/modules/shop/queries";
+import { getShopConfig, getShopVisible, getShopProduct } from "@/modules/shop/queries";
 import { getStrings } from "@/modules/site/site-queries";
 import { fmt, pick } from "@/modules/site/strings";
 import { BuyBox } from "../_components/buy-box";
@@ -24,7 +24,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/shop/[slug]">): Promise<Metadata> {
   const t = await getStrings();
-  if (!(await getShopEnabled())) return closedMetadata(t);
+  if (!(await getShopVisible())) return closedMetadata(t);
   const { slug } = await params;
   const p = await getShopProduct(slug);
   if (!p) return { title: t["shop.meta.not_found"], robots: { index: false } };
@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: PageProps<"/shop/[slug]">): P
 }
 
 export default async function ProductPage({ params }: PageProps<"/shop/[slug]">) {
-  if (!(await getShopEnabled())) return <OpeningSoon />;
+  if (!(await getShopVisible())) return <OpeningSoon />;
   const { slug } = await params;
   const [p, config, t] = await Promise.all([getShopProduct(slug), getShopConfig(), getStrings()]);
   if (!p) notFound();

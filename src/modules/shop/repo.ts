@@ -28,6 +28,20 @@ export async function dbShopEnabled(db: Db): Promise<boolean> {
   return row?.on ?? false;
 }
 
+/**
+ * True when at least one published product would be listed: real ones always, labelled
+ * samples only while "Show sample content" is on (never on Vercel production).
+ */
+export async function dbHasListedProducts(db: Db, opts: { includeSamples: boolean }): Promise<boolean> {
+  const published = eq(products.status, "published");
+  const [row] = await db
+    .select({ id: products.id })
+    .from(products)
+    .where(opts.includeSamples ? published : and(published, eq(products.sample, false)))
+    .limit(1);
+  return Boolean(row);
+}
+
 export async function dbShopConfig(db: Db): Promise<ShopConfig> {
   const [[s], zones] = await Promise.all([
     db.select().from(shopSettings).where(eq(shopSettings.id, 1)).limit(1),

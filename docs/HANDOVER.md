@@ -62,7 +62,7 @@ src/
   proxy.ts             route guard, nonce CSP, shop host rewrite
   instrumentation-client.ts   BotID client (production only)
 emails/                React Email templates
-drizzle/               SQL migrations 0000–0020 + meta/
+drizzle/               SQL migrations 0000–0022 + meta/
 scripts/               vercel-build, db-migrate, db-seed, db-local, grant-admin, legacy-import, e2e-db
 tests/                 unit/ (Vitest, incl. PGlite integration), e2e/ (Playwright), fixtures/
 ```
@@ -141,7 +141,7 @@ New admins get no password: they set one at `/forgot-password` (D-017), then set
 ## 5. Database: migrations and seeding
 
 - Schema: `src/lib/db/schema/*`. Work tables live in their own `work` schema.
-- Migrations: `drizzle/0000_init` … `0015_job_offer_social_media` (adds `jobs.offer`, then inserts the Social Media & Marketing role and its form: a forward, idempotent data migration), `0016_home_content` (home content refresh: concept projects featured, picked testimonial, sample logo marks; data only), `0017_email_composer` (email signatures, drafts and saved templates, `scheduled`/`cancelled` log statuses, `email_log.recipient_count`; idempotent), `0018_sample_parity` (adds `people.sample`, hides the retired `[Team member]` slots, turns Show sample content on, adds the About team and Work testimonials sections, fixes the careers hub greeting; forward, idempotent), `0019_content_models` (project fields `role`, `challenges`, `solutions`, `gallery`, `repo_url`, `project_state`, `related_services`; service fields `category`, `image`, `faqs`, `related_projects`; then archives the published legacy "… Shopify Store" case studies, rule shared with `src/modules/projects/retired.ts`; idempotent, nothing deleted), `0020_contact_social` (inquiry types `client_support` and `project_support`, plus the Social presence block appended to the contact page; idempotent data step). Make a new one with `npm run db:generate` and review the SQL in the PR.
+- Migrations: `drizzle/0000_init` … `0015_job_offer_social_media` (adds `jobs.offer`, then inserts the Social Media & Marketing role and its form: a forward, idempotent data migration), `0016_home_content` (home content refresh: concept projects featured, picked testimonial, sample logo marks; data only), `0017_email_composer` (email signatures, drafts and saved templates, `scheduled`/`cancelled` log statuses, `email_log.recipient_count`; idempotent), `0018_sample_parity` (adds `people.sample`, hides the retired `[Team member]` slots, turns Show sample content on, adds the About team and Work testimonials sections, fixes the careers hub greeting; forward, idempotent), `0019_content_models` (project fields `role`, `challenges`, `solutions`, `gallery`, `repo_url`, `project_state`, `related_services`; service fields `category`, `image`, `faqs`, `related_projects`; then archives the published legacy "… Shopify Store" case studies, rule shared with `src/modules/projects/retired.ts`; idempotent, nothing deleted), `0020_contact_social` (inquiry types `client_support` and `project_support`, plus the Social presence block appended to the contact page; idempotent data step), `0022_directive_small` (data only: "ShakilXVS" → "shakilxvs" in LogBook and media alt texts; idempotent). Make a new one with `npm run db:generate` and review the SQL in the PR.
 - **Migration numbering trap:** Drizzle orders by the journal timestamp. If a PR preview applied a migration to a shared or per-branch DB and the migration is later renumbered on rebase, that preview DB breaks. Fix by resetting that Neon preview branch from its parent. Don't let a PR deploy a preview until its migration number is final.
 - Seed: `npm run db:seed` inserts missing rows only. `--force` resets seeded rows to the seed values. A remote DB needs `--confirm`.
 - By hand against a remote DB: `npm run db:migrate -- --confirm`, `npm run db:seed -- --confirm`, `npm run admin:grant -- <email>`. Not normally needed: the build does it.
@@ -203,7 +203,7 @@ Emergency only: the legacy site's deployment `shakilxvs-xguvrjn4l` can still be 
 
 ## 9. Opening the shop (`shop.` subdomain)
 
-The shop is built and off (`site_settings.shop_enabled`). When the owner wants it open:
+The shop is built and off (`site_settings.shop_enabled`). It is public only while it is **visible** (`getShopVisible()` in `src/modules/shop/queries.ts`): switched on **and** at least one published product (labelled samples count only while Show sample content is on; the sitemap, `llms.txt` and the assistant index count real products only). Until then the footer link, sitemap, `llms.txt`, the assistant index and the shop pages all behave as if it were off. When the owner wants it open:
 
 1. Vercel → shakilxvs → Domains → add `shop.shakilxvs.com`.
 2. Cloudflare → `shakilxvs.com` → DNS → add **one** record: `CNAME shop → cname.vercel-dns.com`, **DNS only (grey cloud)**. Edit nothing else. Dais records stay exactly as they are.
@@ -211,7 +211,7 @@ The shop is built and off (`site_settings.shop_enabled`). When the owner wants i
 4. Set `NEXT_PUBLIC_SHOP_URL=https://shop.shakilxvs.com` on Production, redeploy.
 5. Owner presses **Open the shop** in `/admin/shop`.
 
-Check: `shop.shakilxvs.com` shows the shop, `shakilxvs.com/shop` 308s there, and the sitemap lists shop URLs. Rollback: close the shop, remove the variable, redeploy, delete only that CNAME.
+Check (after the first product is published): `shop.shakilxvs.com` shows the shop, `shakilxvs.com/shop` 308s there, and the sitemap lists shop URLs. Rollback: close the shop, remove the variable, redeploy, delete only that CNAME.
 
 ---
 

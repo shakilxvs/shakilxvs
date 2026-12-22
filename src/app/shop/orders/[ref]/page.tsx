@@ -5,7 +5,7 @@ import { contentFromDb } from "@/modules/content/source";
 import { downloadsFor } from "@/modules/shop/notify";
 import { formatMoney } from "@/modules/shop/money";
 import { orderWithDetails } from "@/modules/shop/orders";
-import { getShopEnabled } from "@/modules/shop/queries";
+import { getShopVisible } from "@/modules/shop/queries";
 import type { OrderStatus } from "@/modules/shop/schema";
 import { stepsFor } from "@/modules/shop/status";
 import { verifyToken } from "@/modules/shop/tokens";
@@ -44,7 +44,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/sh
   const price = (n: number, currency: string) => (n ? formatMoney(n, currency) : L["shop.free"]);
 
   if (!details) {
-    if (!(await getShopEnabled())) return <OpeningSoon />;
+    if (!(await getShopVisible())) return <OpeningSoon />;
     return (
       <section className={`w ${s.page} ${s.narrow}`} aria-labelledby="tr-h">
         <h1 id="tr-h" className={s.title}>
