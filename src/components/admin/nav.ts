@@ -138,6 +138,13 @@ export const ADMIN_NAV: AdminNavItem[] = [
     newLabel: "New team member",
   },
   {
+    label: "Portfolios",
+    href: "/admin/portfolios",
+    icon: "M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 7h6M12 11a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM9 18h6",
+    group: "Studio",
+    keywords: "member pages link in bio subdomain username moderation",
+  },
+  {
     label: "Careers",
     href: "/admin/jobs",
     icon: "M15 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM19 8v6M16 11h6",
