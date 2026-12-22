@@ -36,7 +36,7 @@ export const TEXT = defineCopy(
     label_via: { label: "Label: sent from", default: "Sent from" },
     via_link: { label: "Sent from: link", default: "Their review link" },
     via_portal: { label: "Sent from: portal", default: "The client portal" },
-    button: { label: "Button", default: "Review in admin" },
+    button: { label: "Button", default: "Open in Testimonials" },
     footer_note: { label: "Footer note", default: "Admin alert. Approve or decline it in Admin → Testimonials." },
   },
   ["client", "name", "rating"],
