@@ -27,7 +27,7 @@ export type PersonFormValues = {
   photo: ImageRef | null;
   socials: SocialLink[];
   isFounder: boolean;
-  placeholder: boolean;
+  sample: boolean;
   visibility: string;
   status: string;
   alumni: boolean;
@@ -93,10 +93,10 @@ export function PersonForm({ v, disciplines }: { v: PersonFormValues; discipline
               </div>
               <CheckboxField name="isFounder" label="Founder" hint="Shown with the founder's site-wide links." defaultChecked={v.isFounder} />
               <CheckboxField
-                name="placeholder"
-                label="Placeholder slot"
-                hint="A labelled empty slot, shown only while placeholders are on. It has no profile page."
-                defaultChecked={v.placeholder}
+                name="sample"
+                label="Sample person"
+                hint="Stand-in content, marked Sample in the admin. Shown on the site while Settings → Show sample content is on. Untick it once this is a real person."
+                defaultChecked={v.sample}
               />
             </div>
           </section>
@@ -113,7 +113,6 @@ function PersonPanel({ v }: { v: PersonFormValues }) {
   const onSite =
     (v.savedStatus === "active" || (v.savedStatus === "former" && v.alumni)) &&
     (v.savedVisibility === "public" || v.savedVisibility === "unlisted") &&
-    !v.placeholder &&
     Boolean(v.handle);
   const status = v.status === "pending" ? [{ value: "pending", label: "Pending approval" }, ...STATUS] : STATUS;
   return (

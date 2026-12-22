@@ -1,5 +1,5 @@
 import { CONTENT_TAGS, readContent } from "@/modules/content/source";
-import { getShowPlaceholders } from "@/modules/settings/queries";
+import { getShowSamples } from "@/modules/settings/queries";
 import { DISCIPLINES, PEOPLE } from "./content";
 import { dbListPeople, type PublicPerson } from "./repo";
 import type { DisciplineCount, Person } from "./types";
@@ -19,24 +19,25 @@ function strip(p: PublicPerson): Person {
   return person;
 }
 
-/** Listed people in order. Placeholder slots follow the showPlaceholders switch unless overridden. */
-async function visible(includePlaceholders?: boolean): Promise<Person[]> {
-  const withPlaceholders = includePlaceholders ?? (await getShowPlaceholders());
+/** Listed people in order. Sample people follow the sample content switch unless overridden. */
+async function visible(includeSamples?: boolean): Promise<Person[]> {
+  const withSamples = includeSamples ?? (await getShowSamples());
   return (await source())
-    .filter((p) => p.listed && (withPlaceholders || !p.placeholder))
+    .filter((p) => p.listed && (withSamples || !p.sample))
     .sort((a, b) => a.order - b.order)
     .map(strip);
 }
 
 /** Read API for the team. */
-export async function listPeople(opts: { discipline?: string; includePlaceholders?: boolean } = {}): Promise<Person[]> {
-  return (await visible(opts.includePlaceholders)).filter((p) => !opts.discipline || p.discipline === opts.discipline);
+export async function listPeople(opts: { discipline?: string; includeSamples?: boolean } = {}): Promise<Person[]> {
+  return (await visible(opts.includeSamples)).filter((p) => !opts.discipline || p.discipline === opts.discipline);
 }
 
-/** A profile page: listed or unlisted people, never placeholder slots. */
+/** A profile page: listed or unlisted people. A sample person only while sample content is on. */
 export async function getPerson(handle: string): Promise<Person | null> {
-  const p = (await source()).find((x) => x.handle === handle && !x.placeholder);
-  return p ? strip(p) : null;
+  const p = (await source()).find((x) => x.handle === handle);
+  if (!p || (p.sample && !(await getShowSamples()))) return null;
+  return strip(p);
 }
 
 export async function getFounder(): Promise<Person> {
@@ -47,14 +48,18 @@ export async function getFounder(): Promise<Person> {
   return seeded;
 }
 
-/** Handles with a public profile page (placeholders have none). */
-export async function listPersonHandles(): Promise<string[]> {
-  return (await source()).filter((p) => !p.placeholder).map((p) => p.handle);
+/**
+ * Handles with a public profile page (sample people only while sample content is on).
+ * `includeSamples: false` leaves samples out, for the sitemap: sample profiles are never indexed.
+ */
+export async function listPersonHandles(opts: { includeSamples?: boolean } = {}): Promise<string[]> {
+  const withSamples = opts.includeSamples ?? (await getShowSamples());
+  return (await source()).filter((p) => withSamples || !p.sample).map((p) => p.handle);
 }
 
 /** Disciplines that have at least one visible person, with counts, for the Team filter. */
-export async function listDisciplines(opts: { includePlaceholders?: boolean } = {}): Promise<DisciplineCount[]> {
-  const people = await visible(opts.includePlaceholders);
+export async function listDisciplines(opts: { includeSamples?: boolean } = {}): Promise<DisciplineCount[]> {
+  const people = await visible(opts.includeSamples);
   return DISCIPLINES.map((d) => ({ ...d, count: people.filter((p) => p.discipline === d.slug).length })).filter((d) => d.count > 0);
 }
 

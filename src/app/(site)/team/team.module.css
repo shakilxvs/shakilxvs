@@ -69,6 +69,21 @@
   box-shadow: inset 0 0 0 1px var(--line);
 }
 
+a.member {
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.memberPhoto {
+  width: 100%;
+  height: auto;
+  display: block;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: var(--r2);
+}
+
 .member :global(.ph) {
   border-radius: var(--r2);
 }

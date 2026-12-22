@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Reorder } from "@/components/admin/reorder";
-import { EmptyState, PageHead, StatusFilter, StatusPill, fmtDate } from "@/components/admin/ui";
+import { EmptyState, PageHead, StatusFilter, fmtDate } from "@/components/admin/ui";
 import { JOB_STATUSES } from "@/lib/db/schema";
 import { requireAdmin } from "@/modules/admin/context";
+import { getSampleSwitches } from "@/modules/samples/live";
+import { LiveStatusPill, ReplaceSampleLink, SampleTag } from "@/components/admin/samples";
 import { adminCountJobs, adminListJobs, type JobStatus } from "@/modules/recruitment/admin";
 import { moveJob } from "@/modules/recruitment/admin-actions";
 import { DEPARTMENTS } from "@/modules/recruitment/content";
@@ -16,7 +18,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const { db } = await requireAdmin("/admin/jobs");
   const sp = await searchParams;
   const status = JOB_STATUSES.includes(sp.status as JobStatus) ? (sp.status as JobStatus) : undefined;
-  const [rows, counts] = await Promise.all([adminListJobs(db, status), adminCountJobs(db)]);
+  const [rows, counts, { showSamples }] = await Promise.all([adminListJobs(db, status), adminCountJobs(db), getSampleSwitches(db)]);
   return (
     <>
       <PageHead title="Careers" lead="Roles on /careers. Only published roles are listed there, newest first. Publishing updates the public pages.">
@@ -53,14 +55,17 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                     </td>
                     <td>
                       <Link href={`/admin/jobs/${r.id}`}>{r.title}</Link>
-                      <span className="a-sub">
-                        /careers/{r.slug}
-                        {r.sample ? " · Sample" : ""}
-                      </span>
+                      {r.sample ? (
+                        <>
+                          <SampleTag />
+                          <ReplaceSampleLink href={`/admin/jobs/${r.id}`} />
+                        </>
+                      ) : null}
+                      <span className="a-sub">/careers/{r.slug}</span>
                     </td>
                     <td>{deptName(r.department)}</td>
                     <td>
-                      <StatusPill status={r.status} />
+                      <LiveStatusPill status={r.status} sample={r.sample} showSamples={showSamples} />
                     </td>
                     <td>{fmtDate(r.postedOn)}</td>
                     <td>{fmtDate(r.updatedAt)}</td>

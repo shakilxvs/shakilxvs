@@ -1,5 +1,5 @@
 import { CONTENT_TAGS, readContent } from "@/modules/content/source";
-import { getShowPlaceholders } from "@/modules/settings/queries";
+import { getShowSamples } from "@/modules/settings/queries";
 import { LOG_POSTS } from "./content";
 import { LOG_PROFILE } from "./profile";
 import { dbListLogPosts } from "./repo";
@@ -11,12 +11,12 @@ const source = () =>
   readContent({ tag: CONTENT_TAGS.log, key: ["list"], db: dbListLogPosts, seed: () => [...LOG_POSTS, ...SAMPLE_POSTS] });
 
 async function all(includeSamples?: boolean): Promise<LogPost[]> {
-  const withSamples = includeSamples ?? (await getShowPlaceholders());
+  const withSamples = includeSamples ?? (await getShowSamples());
   const posts = (await source()).filter((p) => withSamples || !p.sample);
   return posts.sort((a, b) => b.postedAt.localeCompare(a.postedAt));
 }
 
-/** Read API for the LogBook. Samples follow the showPlaceholders switch unless overridden. */
+/** Read API for the LogBook. Samples follow the sample content switch unless overridden. */
 export async function listLogPosts(opts: { type?: LogType; includeSamples?: boolean } = {}): Promise<LogPost[]> {
   return (await all(opts.includeSamples)).filter((p) => !opts.type || p.type === opts.type);
 }
