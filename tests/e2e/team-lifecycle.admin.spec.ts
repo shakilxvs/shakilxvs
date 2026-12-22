@@ -4,7 +4,9 @@ import { expect, test, type Browser } from "@playwright/test";
 // from Admin → Team (no job application) → they open the link, set a password and send their
 // profile → the owner approves → the owner suspends (signed out, can't sign in) → reactivates.
 
-test.describe.configure({ mode: "serial" });
+// The suspend step signs in three times (password hashing) and waits for the public page:
+// give the group room on a slow runner; each assertion keeps its own timeout.
+test.describe.configure({ mode: "serial", timeout: 90_000 });
 
 // A fresh member for every run of the group, so a retry or --repeat-each starts clean instead of
 // meeting the person the last run invited ("already on the team").
