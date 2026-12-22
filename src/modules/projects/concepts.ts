@@ -5,7 +5,7 @@
  * Covers are sample photos (src/modules/media/samples.ts) until the owner adds real visuals.
  */
 import { SAMPLE_PHOTOS, sampleImage } from "@/modules/media/samples";
-import type { Project } from "./types";
+import { withProjectDefaults, type Project, type ProjectSeed } from "./types";
 
 export const CONCEPT_TAG = "Concept";
 
@@ -14,7 +14,7 @@ export function isConcept(p: Pick<Project, "tags">): boolean {
   return p.tags.some((t) => t.trim().toLowerCase() === CONCEPT_TAG.toLowerCase());
 }
 
-export const CONCEPT_PROJECTS: Project[] = [
+const CONCEPT_SEEDS: ProjectSeed[] = [
   {
     slug: "concept-warehouse-operations-platform",
     title: "Warehouse operations platform",
@@ -130,3 +130,5 @@ export const CONCEPT_PROJECTS: Project[] = [
     order: 106,
   },
 ];
+
+export const CONCEPT_PROJECTS: Project[] = CONCEPT_SEEDS.map(withProjectDefaults);

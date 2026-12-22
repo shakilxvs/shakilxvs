@@ -3,6 +3,7 @@ import { asc, count, eq } from "drizzle-orm";
 import type { Db } from "@/lib/db";
 import { projects, services, type ContentStatus } from "@/lib/db/schema";
 import { PRACTICES } from "@/modules/services/content";
+import { PUBLIC_SEED_PROJECTS } from "./content";
 
 /** Admin reads (all statuses). Public pages use ./queries instead. */
 export async function adminListProjects(db: Db, status?: ContentStatus) {
@@ -37,4 +38,17 @@ export async function adminPracticeOptions(db: Db, current?: string | null): Pro
     : [...PRACTICES].sort((a, b) => a.order - b.order).map((p) => ({ value: p.slug, label: p.name }));
   if (current && !opts.some((o) => o.value === current)) opts.push({ value: current, label: `${current} (not a service)` });
   return opts;
+}
+
+/**
+ * Project choices for the service editor's "related projects": every project row in order
+ * (unpublished ones labelled), or the public seed while the table is empty.
+ */
+export async function adminProjectOptions(db: Db): Promise<PracticeOption[]> {
+  const rows = await db
+    .select({ slug: projects.slug, title: projects.title, status: projects.status })
+    .from(projects)
+    .orderBy(asc(projects.sortOrder), asc(projects.title));
+  if (rows.length) return rows.map((r) => ({ value: r.slug, label: r.status === "published" ? r.title : `${r.title} (${r.status})` }));
+  return [...PUBLIC_SEED_PROJECTS].sort((a, b) => a.order - b.order).map((p) => ({ value: p.slug, label: p.title }));
 }

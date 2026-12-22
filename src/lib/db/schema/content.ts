@@ -43,6 +43,17 @@ export const contentStatusEnum = pgEnum("content_status", CONTENT_STATUSES);
 /** Cloudinary image reference: path after `/image/upload/`, plus intrinsic size and alt. */
 export type ImageRef = { path: string; alt: string; width: number; height: number };
 
+/**
+ * Where a project stands in its own life (E5), separate from the publication `status`.
+ * Empty (null) means "not stated": nothing is shown.
+ */
+export const PROJECT_STATES = ["concept", "in_progress", "live", "maintained", "archived"] as const;
+export type ProjectState = (typeof PROJECT_STATES)[number];
+export const projectStateEnum = pgEnum("project_state", PROJECT_STATES);
+
+/** One question and its answer (service FAQs). Same shape as the shared FAQ list in code. */
+export type FaqItem = { q: string; a: string };
+
 // ---------------------------------------------------------------- services (practices)
 
 export const services = pgTable(
@@ -59,6 +70,14 @@ export const services = pgTable(
     deliverables: text("deliverables").array().notNull().default(sql`'{}'::text[]`),
     tools: text("tools").array().notNull().default(sql`'{}'::text[]`),
     serviceTypes: text("service_types").array().notNull().default(sql`'{}'::text[]`),
+    /** Grouping above the service (D3), e.g. "Build". Empty = none. */
+    category: text("category").notNull().default(""),
+    /** Hero image or illustration (D3). */
+    image: jsonb("image").$type<ImageRef>(),
+    /** Questions specific to this service (D3). The shared FAQ list in code still applies. */
+    faqs: jsonb("faqs").$type<FaqItem[]>().notNull().default([]),
+    /** Project slugs to show with this service (D3), in this order. Unknown or unpublished slugs are skipped. */
+    relatedProjects: text("related_projects").array().notNull().default(sql`'{}'::text[]`),
     /** Per-entity search fields (Phase 5c). Empty values fall back to the built-in ones. */
     seo: jsonb("seo").$type<SeoFields>(),
     sortOrder: integer("sort_order").notNull().default(0),
@@ -93,6 +112,20 @@ export const projects = pgTable(
     tags: text("tags").array().notNull().default(sql`'{}'::text[]`),
     image: jsonb("image").$type<ImageRef>(),
     liveUrl: text("live_url"),
+    /** Our / my role on the project (E5). */
+    role: text("role").notNull().default(""),
+    /** The problem, markdown (E5). */
+    challenges: text("challenges").notNull().default(""),
+    /** What was built to solve it, markdown (E5). */
+    solutions: text("solutions").notNull().default(""),
+    /** More screenshots, in order (E5). `image` stays the cover. */
+    gallery: jsonb("gallery").$type<ImageRef[]>().notNull().default([]),
+    /** Public repository, https only (E5). */
+    repoUrl: text("repo_url"),
+    /** Concept, in progress, live… (E5). Null = not stated. Not the publication status. */
+    projectState: projectStateEnum("project_state"),
+    /** Service slugs this project relates to besides its practice (E5), in this order. */
+    relatedServices: text("related_services").array().notNull().default(sql`'{}'::text[]`),
     /** Per-entity search fields (Phase 5c). Empty values fall back to the built-in ones. */
     seo: jsonb("seo").$type<SeoFields>(),
     featured: boolean("featured").notNull().default(false),
