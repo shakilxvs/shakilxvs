@@ -9,6 +9,7 @@ import * as legal from "./legal.defs";
 import * as log from "./log.defs";
 import * as services from "./services.defs";
 import * as shop from "./shop.defs";
+import { defs as socialDefs } from "./social.defs";
 import * as team from "./team.defs";
 import * as work from "./work.defs";
 
@@ -18,7 +19,7 @@ import * as work from "./work.defs";
  */
 const GROUPS = [home, services, work, about, team, careers, insights, log, contact, legal, shop];
 
-export const SECTION_DEFS: readonly SectionDef[] = [...blockDefs, ...GROUPS.flatMap((g) => g.defs as SectionDef[])] as SectionDef[];
+export const SECTION_DEFS: readonly SectionDef[] = [...blockDefs, ...socialDefs, ...GROUPS.flatMap((g) => g.defs as SectionDef[])] as SectionDef[];
 
 const BY_TYPE = new Map(SECTION_DEFS.map((d) => [d.type, d]));
 

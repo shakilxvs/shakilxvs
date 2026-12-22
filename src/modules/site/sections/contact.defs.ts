@@ -62,6 +62,6 @@ export const pages: SystemPageSeed[] = [
     path: "/contact",
     title: "Contact",
     seo: { title: "Start a project", description: "Tell us what you're building. Five short steps, then we reply with clear next steps." },
-    sections: [{ type: "contact.main" }],
+    sections: [{ type: "contact.main" }, { type: "social_presence" }],
   },
 ];

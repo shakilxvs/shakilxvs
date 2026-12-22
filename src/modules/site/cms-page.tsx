@@ -8,6 +8,7 @@ import { SITE } from "@/lib/site";
 import { parseProps } from "./fields";
 import { getPublishedPage, loadPageForRender } from "./queries";
 import { renderers as blockRenderers } from "./sections/blocks.render";
+import { renderers as socialRenderers } from "./sections/social.render";
 import { sectionDef } from "./sections/registry";
 import type { SectionComponent, SectionCtx } from "./sections/types";
 
@@ -16,7 +17,7 @@ export type Renderers = Record<string, SectionComponent<never>>;
 /** Renders one stored section, or nothing when its type is unknown or its props are invalid. */
 function renderSection(s: SectionDoc, index: number, ctx: Omit<SectionCtx, "index" | "id">, renderers: Renderers, firsts: Map<string, number>) {
   const def = sectionDef(s.type);
-  const Component = renderers[s.type] ?? blockRenderers[s.type];
+  const Component = renderers[s.type] ?? blockRenderers[s.type] ?? socialRenderers[s.type];
   if (!def || !Component) return null;
   const parsed = parseProps(def.fields, def.defaults, s.props);
   if (!parsed.ok) {

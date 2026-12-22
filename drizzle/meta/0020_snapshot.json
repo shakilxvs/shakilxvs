@@ -1,5 +1,5 @@
 {
-  "id": "bc48b8c8-597a-4846-868e-035ff96ac9e9",
+  "id": "d9d51207-fb1e-45e4-a2d7-1c91d82aab12",
   "prevId": "ff1391fb-aa90-4c88-8d56-acd6c5d13757",
   "version": "7",
   "dialect": "postgresql",
@@ -1225,13 +1225,6 @@
         },
         "summary": {
           "name": "summary",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "''"
-        },
-        "description": {
-          "name": "description",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
@@ -9906,7 +9899,9 @@
         "partnership",
         "consultation",
         "support",
-        "general"
+        "general",
+        "client_support",
+        "project_support"
       ]
     },
     "public.job_status": {
@@ -10152,11 +10147,7 @@
         "number",
         "date",
         "file",
-        "consent",
-        "dropdown",
-        "yesno",
-        "rating",
-        "section"
+        "consent"
       ]
     },
     "public.form_status": {

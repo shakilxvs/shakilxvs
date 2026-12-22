@@ -7,7 +7,8 @@ const abs = (path: string) => (path.startsWith("http") ? path : `${siteUrl()}${p
 export const ORG_ID = () => `${siteUrl()}/#organization`;
 export const FOUNDER_ID = () => `${siteUrl()}/#founder`;
 
-export function organizationLd(): Json {
+/** `sameAs`: the profile links, from getSocialProfiles() (Settings); default: SITE.socials. */
+export function organizationLd(sameAs: readonly string[] = SITE.socials.map((s) => s.href)): Json {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -19,7 +20,7 @@ export function organizationLd(): Json {
     description: SITE.description,
     address: { "@type": "PostalAddress", addressLocality: SITE.location.city, addressCountry: SITE.location.countryCode },
     founder: { "@id": FOUNDER_ID() },
-    sameAs: SITE.socials.map((s) => s.href),
+    sameAs: [...sameAs],
   };
 }
 

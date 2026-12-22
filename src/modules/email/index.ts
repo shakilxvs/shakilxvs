@@ -78,8 +78,8 @@ export function replyToAddress(): string {
  * Admin → Site → Contact (city, country, address, phone). Cached with the site content.
  */
 export async function loadEmailBrand(): Promise<EmailBrand> {
-  const [{ getSiteSettings }, { getSiteGlobals }] = await Promise.all([import("@/modules/settings"), import("@/modules/site/site-queries")]);
-  const [settings, globals] = await Promise.all([getSiteSettings(), getSiteGlobals()]);
+  const [{ getSiteSettings, getSocialProfiles }, { getSiteGlobals }] = await Promise.all([import("@/modules/settings"), import("@/modules/site/site-queries")]);
+  const [settings, globals, profiles] = await Promise.all([getSiteSettings(), getSiteGlobals(), getSocialProfiles()]);
   const contact = globals.contact;
   const place = [contact.city, contact.country].filter(Boolean).join(", ");
   const address = contact.address.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
@@ -91,7 +91,7 @@ export async function loadEmailBrand(): Promise<EmailBrand> {
     addressLines,
     phone: contact.phone,
     email: settings.contactEmail || DEFAULT_EMAIL_BRAND.email,
-    socials: settings.socials.filter((s) => s.label && /^https:\/\//.test(s.href)).slice(0, 6),
+    socials: profiles.slice(0, 6).map((p) => ({ label: p.label, href: p.href })),
   };
 }
 
