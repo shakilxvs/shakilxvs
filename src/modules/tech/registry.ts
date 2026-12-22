@@ -110,7 +110,8 @@ export const TECH: readonly Tech[] = [
   t("wix", "Wix", "commerce"),
   t("salesforce", "Salesforce", "commerce", { icon: false }),
   // AI and automation
-  t("anthropic", "Anthropic", "ai", { aliases: ["claude"] }),
+  t("anthropic", "Anthropic", "ai"),
+  t("claude", "Claude", "ai", { aliases: ["claude ai", "claude api"] }),
   t("openai", "OpenAI", "ai", { icon: false, aliases: ["chatgpt", "gpt"] }),
   t("googlegemini", "Gemini", "ai", { aliases: ["google gemini"] }),
   t("mistralai", "Mistral AI", "ai", { aliases: ["mistral"] }),

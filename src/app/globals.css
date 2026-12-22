@@ -489,25 +489,48 @@
   .shd > :only-child {
     grid-column: 1 / -1;
   }
-  /* Ink arrow circle; turns -45deg when its card is hovered. */
+  /* Arrow tile for whole-card links; fills and nudges right when its card is hovered. */
   .arr {
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--r1);
     display: flex;
     flex: none;
     align-items: center;
     justify-content: center;
     align-self: flex-end;
-    background: var(--ink);
-    color: var(--bg);
+    background: transparent;
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1.5px var(--line);
+    transition:
+      background-color var(--d2),
+      color var(--d2),
+      box-shadow var(--d2);
+  }
+  .arr svg {
     transition: transform var(--d2) var(--ease);
   }
   .pc:hover .arr,
   .wk:hover .arr,
   .ic:hover .arr,
+  a:hover > .arr,
   a:focus-visible .arr {
-    transform: rotate(-45deg);
+    background: var(--accent);
+    color: var(--accent-ink);
+    box-shadow: none;
+  }
+  .pc:hover .arr svg,
+  .wk:hover .arr svg,
+  .ic:hover .arr svg,
+  a:hover > .arr svg,
+  a:focus-visible .arr svg {
+    transform: translateX(3px);
+  }
+  /* "Plate" hover shared by whole-card links: the card lifts off a lilac base, like a layer of the hero drawing. */
+  .plate-hover {
+    transition:
+      transform var(--d2) var(--ease),
+      box-shadow var(--d2) var(--ease);
   }
   /* Practice cards (3x2 grid, whole-card links). */
   .pg {
@@ -521,32 +544,84 @@
   .pc {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 40px;
-    min-height: 290px;
+    align-items: flex-start;
+    gap: 18px;
     height: 100%;
-    padding: 32px;
-    border-radius: var(--r3);
+    padding: 28px;
+    border-radius: var(--r2);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
     text-decoration: none;
     color: var(--ink) !important;
+    transition:
+      transform var(--d2) var(--ease),
+      box-shadow var(--d2) var(--ease);
+  }
+  .pc:hover,
+  .pc:focus-visible {
+    transform: translate(-3px, -3px);
+    box-shadow:
+      inset 0 0 0 1px var(--ink),
+      6px 6px 0 0 var(--plate-r);
+  }
+  .pcg {
+    margin: -6px 0 0 -8px;
+  }
+  /* Large practice card (Services index): glyph on a dotted plate band. */
+  .pcl {
+    padding: 0;
+    gap: 0;
+    overflow: hidden;
+  }
+  .pcp {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    height: 168px;
+    background:
+      radial-gradient(circle, var(--grid) 1.1px, transparent 1.4px) 0 0 / 14px 14px,
+      var(--tint);
+    border-bottom: 1px solid var(--line);
+  }
+  .pcl .pcb {
+    padding: 24px 26px 18px;
+  }
+  .pcl .pcs {
+    padding: 0 26px 26px;
+  }
+  .pck {
+    margin-bottom: 12px;
+  }
+  .pcs {
+    display: block;
+    align-self: stretch;
+  }
+  .pcb {
+    display: block;
+    flex: 1;
   }
   .pcn {
     display: block;
-    font: 700 clamp(28px, 2.6vw, 38px) / 1.05 var(--font-display);
-    letter-spacing: -0.04em;
-    margin: 0 0 12px;
+    font-family: var(--font-display);
+    font-size: clamp(24px, 2.1vw, 30px);
+    font-weight: 720;
+    font-stretch: 110%;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    margin: 0 0 8px;
   }
   .pcd {
     display: block;
     margin: 0;
-    font-size: 17px;
+    font-size: 16.5px;
     color: var(--ink2);
   }
-  /* Work cards: pastel tile with a UI preview or screenshot, then tags and a title. */
+  /* Work cards: the screenshot in a browser frame on a dotted plate, then tags, title and stack. */
   .wg {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 24px;
+    gap: 40px 24px;
     list-style: none;
     margin: 0;
     padding: 0;
@@ -554,22 +629,46 @@
   .wk {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 18px;
     text-decoration: none;
     color: var(--ink) !important;
   }
   .wt {
     position: relative;
-    border-radius: var(--r3);
-    padding: 28px;
+    border-radius: var(--r2);
+    padding: 22px;
     display: flex;
     align-items: center;
     justify-content: center;
-    overflow: hidden;
+    background:
+      radial-gradient(circle, var(--grid) 1.1px, transparent 1.4px) 0 0 / 14px 14px,
+      var(--tint);
+  }
+  .wt .fr {
+    transition:
+      transform var(--d2) var(--ease),
+      box-shadow var(--d2) var(--ease);
+  }
+  .wk:hover .wt .fr,
+  .wk:focus-visible .wt .fr {
+    transform: translate(-3px, -3px);
+    box-shadow:
+      0 0 0 1px var(--ink),
+      6px 6px 0 0 var(--plate-r);
+  }
+  .wkt {
+    display: block;
+    font-size: clamp(22px, 1.9vw, 27px);
+  }
+  .wk:hover .wkt {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.16em;
   }
   .wt .fr {
     width: 100%;
-    box-shadow: var(--sh1);
+    border-radius: 10px;
+    box-shadow: 0 0 0 1px var(--line);
     font-size: 13.5px;
   }
   /* Work card frame: compact bar, then the screenshot in its own 4:3 box (fills edge to edge). */
@@ -605,9 +704,9 @@
   }
   .wm {
     display: flex;
+    flex-direction: column;
     align-items: flex-start;
-    justify-content: space-between;
-    gap: 16px;
+    gap: 12px;
   }
   .tags {
     display: flex;
@@ -716,14 +815,17 @@
     margin: 0;
   }
   .qm {
-    font: 700 140px/0.8 var(--font-display);
+    font: 760 120px/0.8 var(--font-display);
+    font-stretch: 120%;
     color: var(--accent);
   }
   .pastel .logoslot {
     color: var(--ink2);
   }
-  /* Numbered sequence (process steps). */
+  /* Process steps: each step is one plate of the exploded view, joined by a pipe. */
   .sq {
+    position: relative;
+    isolation: isolate;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 28px;
@@ -732,13 +834,57 @@
     padding: 0;
   }
   .sq > li {
-    padding-top: 24px;
-    border-top: 2px solid var(--ink);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .sqd {
+    display: block;
+    width: 100%;
+    max-width: 280px;
+    height: auto;
+    margin: 0 0 12px -6%;
   }
   .sn {
-    font: 700 88px/1 var(--font-display);
-    letter-spacing: -0.05em;
-    color: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font: 700 15px/1 var(--font-sans);
+    font-stretch: 100%;
+  }
+  .sqt {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin: 0 0 4px;
+  }
+  .sqt .sn {
+    margin-top: 0.05em;
+  }
+  .sqp {
+    margin: 0;
+    color: var(--ink2);
+  }
+  /* The pipe from one plate to the next, at plate height (desktop, four across). */
+  @media (min-width: 1001px) {
+    .sq > li {
+      container-type: inline-size;
+    }
+    .sq > li:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      top: calc(min(280px, 100cqw) * 0.36);
+      left: calc(min(280px, 100cqw) * 0.84);
+      right: -34px;
+      border-top: 1.5px dashed color-mix(in srgb, var(--accent) 60%, transparent);
+    }
   }
   /* Article cards. */
   .ig {
@@ -755,22 +901,84 @@
     gap: 14px;
     height: 100%;
     min-height: 240px;
-    padding: 30px;
-    border-radius: var(--r3);
+    padding: 28px;
+    border-radius: var(--r2);
     background: var(--surface);
     box-shadow: inset 0 0 0 1px var(--line);
     color: var(--ink) !important;
     text-decoration: none;
+    transition:
+      transform var(--d2) var(--ease),
+      box-shadow var(--d2) var(--ease);
+  }
+  .ic:hover,
+  .ic:focus-visible {
+    transform: translate(-3px, -3px);
+    box-shadow:
+      inset 0 0 0 1px var(--ink),
+      6px 6px 0 0 var(--plate-r);
   }
   /* Closing ink CTA panel. */
   .cta {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
     gap: 40px;
-    padding: clamp(40px, 6vw, 88px);
+    padding: clamp(36px, 5.5vw, 80px);
     border-radius: var(--r4);
+    overflow: hidden;
+  }
+  /* Closing panel with the hand-off drawing (CtaPanel). */
+  .ctag {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+  }
+  .ctac {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+  }
+  .ctah {
+    font-size: clamp(44px, 6.2vw, 92px);
+    max-width: 11ch;
+  }
+  .ctab {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .ctad {
+    display: none;
+    width: 100%;
+    height: auto;
+    --ink: var(--on-deep);
+    --ink2: var(--on-deep2);
+    --plate: #262062;
+    --plate-l: #4b40b4;
+    --plate-r: #3a3192;
+    --plate-side: #2e2777;
+    --tint: #322a7a;
+    --accent: var(--lilac);
+    --grid: #2c2668;
+  }
+  @media (min-width: 1001px) {
+    .ctag {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 500px);
+      gap: 24px;
+    }
+    .ctad {
+      display: block;
+    }
+  }
+  .cta.dk {
+    background:
+      radial-gradient(circle, color-mix(in srgb, var(--on-deep) 14%, transparent) 1.1px, transparent 1.4px) 0 0 / 18px 18px,
+      var(--deep);
   }
   .play {
     width: 56px;
@@ -1115,6 +1323,7 @@
   .m3,
   .fd {
     grid-template-columns: 1fr;
+    gap: 36px;
   }
   .side,
   .cx {
@@ -1160,27 +1369,28 @@
   .pg {
     grid-template-columns: 1fr;
   }
+  /* Phone: glyph beside the name, tools underneath. */
   .pc {
-    flex-direction: row;
-    align-items: center;
-    gap: 16px;
-    min-height: 0;
-    padding: 26px;
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    align-items: start;
+    gap: 14px 16px;
+    padding: 22px;
+  }
+  .pcg {
+    width: 56px;
+    height: 56px;
+    margin: -4px 0 0 -6px;
+  }
+  .pcs {
+    grid-column: 1 / -1;
   }
   .pcn {
-    font-size: 24px;
+    font-size: 23px;
     margin-bottom: 6px;
   }
-  .pc .arr {
-    width: 44px;
-    height: 44px;
-    align-self: center;
-  }
   .sq {
-    gap: 28px 16px;
-  }
-  .sn {
-    font-size: 64px;
+    gap: 32px 16px;
   }
   .ic {
     min-height: 200px;
@@ -1235,6 +1445,11 @@
   .lift:hover {
     transform: none;
     box-shadow: none;
+  }
+  .pc:hover,
+  .ic:hover,
+  .wk:hover .wt .fr {
+    transform: none;
   }
 }
 

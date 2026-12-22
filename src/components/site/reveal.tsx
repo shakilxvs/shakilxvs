@@ -67,6 +67,12 @@ export function Reveal() {
       mo.disconnect();
       io.disconnect();
       cancelAnimationFrame(frame);
+      // Unhide anything still waiting, so a remount (or React's dev double-mount) rescans it
+      // instead of leaving it hidden with no observer.
+      document.querySelectorAll<HTMLElement>(".rv.rv-wait").forEach((el) => {
+        el.classList.remove("rv-wait");
+        delete el.dataset.rv;
+      });
     };
   }, []);
   return null;

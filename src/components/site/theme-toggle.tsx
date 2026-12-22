@@ -155,7 +155,7 @@ export function ThemeToggle({ className, labels }: { className?: string; labels?
         data-theme-button={mode}
         onClick={() => (open ? close(false) : show("current"))}
         onKeyDown={onButtonKey}
-        className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-ink2 shadow-[inset_0_0_0_1.5px_var(--line)] transition-colors hover:text-ink aria-expanded:bg-ink aria-expanded:text-bg max-[560px]:size-10"
+        className="inline-flex size-11 cursor-pointer items-center justify-center rounded-[10px] border-0 bg-transparent text-ink2 shadow-[inset_0_0_0_1.5px_var(--line)] transition-colors hover:text-ink aria-expanded:bg-ink aria-expanded:text-bg max-[560px]:size-10"
       >
         <Icon>{current.icon}</Icon>
       </button>
@@ -165,7 +165,7 @@ export function ThemeToggle({ className, labels }: { className?: string; labels?
           role="menu"
           aria-label={group}
           onKeyDown={onMenuKey}
-          className={`theme-menu absolute right-0 z-50 flex w-max min-w-[220px] flex-col gap-0.5 rounded-[16px] bg-surface p-1.5 shadow-[0_14px_36px_-10px_rgb(20_17_43/0.28),0_0_0_1px_var(--line)] ${
+          className={`theme-menu absolute right-0 z-50 flex w-max min-w-[220px] flex-col gap-0.5 rounded-[12px] bg-surface p-1.5 shadow-[0_14px_36px_-10px_rgb(23_19_61/0.28),0_0_0_1px_var(--line)] ${
             up ? "bottom-[calc(100%+8px)] origin-bottom-right" : "top-[calc(100%+8px)] origin-top-right"
           }`}
         >
@@ -184,7 +184,7 @@ export function ThemeToggle({ className, labels }: { className?: string; labels?
                 setMode(m.mode);
                 close();
               }}
-              className="flex min-h-11 cursor-pointer items-center gap-3 rounded-[11px] border-0 bg-transparent px-3 text-left font-sans text-[15px] font-semibold text-ink2 outline-none hover:bg-bg2 hover:text-ink focus-visible:bg-bg2 focus-visible:text-ink focus-visible:shadow-[inset_0_0_0_2px_var(--accent)] aria-checked:text-ink"
+              className="flex min-h-11 cursor-pointer items-center gap-3 rounded-[8px] border-0 bg-transparent px-3 text-left font-sans text-[15px] font-semibold text-ink2 outline-none hover:bg-bg2 hover:text-ink focus-visible:bg-bg2 focus-visible:text-ink focus-visible:shadow-[inset_0_0_0_2px_var(--accent)] aria-checked:text-ink"
             >
               <Icon>{m.icon}</Icon>
               <span className="flex-1">{label(m.mode)}</span>
