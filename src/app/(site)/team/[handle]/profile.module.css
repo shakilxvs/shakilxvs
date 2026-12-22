@@ -139,43 +139,41 @@
 }
 
 .wrText {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.emp {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 16px;
-  padding: 40px;
-  border-radius: var(--r3);
-  border: 2px dashed var(--line);
+/* Titles fill the row (balance would stop the first line about halfway across). */
+.wrText :global(.h3) {
+  text-wrap: pretty;
 }
 
+/* Tablet: the portrait stays beside the copy (stacked, it sat half-width with the right side empty). */
 @media (max-width: 1000px) {
-  .pf,
+  .pf {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
   .ab {
     grid-template-columns: 1fr;
   }
-  .pf > :last-child {
-    max-width: 360px;
+}
+
+/* Phone: copy, then the portrait across the full width. */
+@media (max-width: 560px) {
+  .pf {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 760px) {
-  .pf > :last-child {
-    max-width: 240px;
-  }
   .wr {
     padding: 22px 0;
   }
   .wr :global(.arr) {
     width: 40px;
     height: 40px;
-  }
-  .emp {
-    padding: 28px;
   }
 }

@@ -122,7 +122,8 @@ export const aboutFounder = defineSection<AboutFounderProps>({
   defaults: {
     quote: "We build what small teams use every day, and we stay after launch.",
     profileLabel: "Read {first}'s profile",
-    secondary: { label: "Meet the team", href: "/team" },
+    // The Team section right below links to /team; a second "Meet the team" here repeated it.
+    secondary: { label: "", href: "" },
     ...FOUNDER_DEFAULTS,
   },
 });

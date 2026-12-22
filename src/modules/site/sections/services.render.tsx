@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { PracticeCard } from "@/components/cards/practice-card";
+import { PracticeCard, practiceItemClass } from "@/components/cards/practice-card";
 import { SectionHead } from "@/components/ui/section-head";
 import { getServiceExtras, listPractices } from "@/modules/services";
 import s from "@/app/(site)/services/services.module.css";
@@ -64,7 +64,7 @@ const Hero: SectionComponent<ServicesHeroProps> = async ({ props: p, ctx }) => {
 
         <ul className={`pg ${s.grid}`} aria-label={p.gridLabel}>
           {practices.map((pr, i) => (
-            <li key={pr.slug}>
+            <li key={pr.slug} className={practiceItemClass}>
               <PracticeCard practice={pr} index={i} large />
             </li>
           ))}

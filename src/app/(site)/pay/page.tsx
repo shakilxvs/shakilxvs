@@ -26,7 +26,7 @@ export default async function PayIndex() {
         <p className="lead" style={{ marginTop: 28 }}>
           {t["pay.index.lead"]}
         </p>
-        <div className={s.grid}>
+        <div className={`${s.grid} ${s.even}`}>
           <section className={s.card} aria-labelledby="pay-how">
             <h2 id="pay-how" className={s.cardTitle}>
               {t["pay.index.how_title"]}

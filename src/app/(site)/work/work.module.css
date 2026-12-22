@@ -204,8 +204,18 @@
 }
 
 @media (max-width: 1000px) {
+  /* Facts share one row evenly (however many the project has), the stack gets its own row. */
   .meta {
-    grid-template-columns: 1fr 1fr;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px 24px;
+  }
+  .meta > div {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+  .meta > .metaStack {
+    flex-basis: 100%;
   }
   .two {
     grid-template-columns: 1fr;
@@ -220,9 +230,6 @@
   }
 }
 @media (max-width: 760px) {
-  .metaStack {
-    grid-column: 1 / -1;
-  }
   .gallery {
     grid-template-columns: 1fr;
   }
@@ -233,9 +240,6 @@
     grid-template-columns: 1fr;
     gap: 40px;
   }
-  .meta {
-    gap: 18px;
-  }
   .pager {
     grid-template-columns: 1fr;
   }
@@ -244,5 +248,38 @@
   }
   .pagerLink {
     padding: 22px;
+  }
+}
+/* Phones: one fact per row, label left and value right, like a spec sheet. */
+@media (max-width: 560px) {
+  .meta {
+    display: block;
+    padding-top: 0;
+  }
+  .meta > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .meta dt {
+    margin: 0;
+    flex: none;
+  }
+  .meta dd {
+    min-width: 0;
+    text-align: right;
+  }
+  .meta > .metaStack {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+  .meta > .metaStack dd {
+    text-align: left;
   }
 }

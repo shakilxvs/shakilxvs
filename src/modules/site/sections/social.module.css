@@ -1,5 +1,10 @@
 /* "Social presence" block: profile links as cards or a plain list. */
 
+/* Straight after another section on the same background (the contact form), that section's own
+   bottom padding is the gap: adding this one's top padding doubled it. */
+:global(.bgp) + .root {
+  padding-top: 0;
+}
 .lead {
   margin: 12px 0 0;
   max-width: 56ch;
@@ -17,6 +22,11 @@
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 12px;
 }
+/* Each card sizes its own layout: logo, text and arrow in a row when it is wide, the address on
+   its own full-width line when it is narrow (see the @container rule below). */
+.grid > li {
+  container-type: inline-size;
+}
 .list {
   max-width: 720px;
   border-top: 1px solid var(--line);
@@ -24,7 +34,6 @@
 .item {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 16px;
   min-height: 64px;
   color: var(--ink) !important;
@@ -35,10 +44,13 @@
 }
 .logo {
   flex: none;
+  display: flex;
+  width: 22px;
+  height: 22px;
   color: var(--ink);
 }
-.item .logo + .text {
-  margin-right: auto;
+.arrow {
+  flex: none;
 }
 .grid .item {
   height: 100%;
@@ -59,6 +71,7 @@
 }
 .text {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
@@ -67,10 +80,27 @@
   font: 700 18px/1.25 var(--font-display);
   letter-spacing: -0.01em;
 }
+/* One line, never split mid-word; a handle too long for the card ends in an ellipsis (the link's
+   name still carries the whole address). */
 .url {
   color: var(--ink2);
   font-size: 14.5px;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@container (max-width: 299px) {
+  .grid .item {
+    flex-wrap: wrap;
+    row-gap: 14px;
+  }
+  .grid .text {
+    order: 1;
+    flex-basis: 100%;
+  }
+  .grid .arrow {
+    margin-left: auto;
+  }
 }
 .sr {
   position: absolute;

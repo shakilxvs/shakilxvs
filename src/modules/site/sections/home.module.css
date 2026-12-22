@@ -1,0 +1,25 @@
+/* Home sections: layout tweaks on top of the shared patterns in globals.css. */
+
+/* Hero drawing: centred under the copy until it gets its own column (1024px and up). */
+@media (max-width: 1023px) {
+  .stack {
+    justify-self: center;
+  }
+}
+
+/* A band on the page background drops its top padding only when the band above it is on the page
+   background too (the hero, say), so stacked bands don't double their gap and a band after a
+   tinted one keeps its own. */
+:global(.bgp) + .flush {
+  padding-top: 0;
+}
+
+/* Rows of article cards that are not full: two cards share the row, a lone card runs the width. */
+@media (min-width: 1001px) {
+  .two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .one {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

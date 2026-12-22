@@ -31,6 +31,7 @@ export async function SiteFooter() {
     <footer className="dk overflow-hidden border-t border-deep-line">
       <div className="w flex flex-col gap-16 pt-[96px] pb-9 max-[900px]:gap-14 max-[900px]:pt-[72px] max-[900px]:pb-8 max-[640px]:pb-[92px]">
         <div className="grid grid-cols-[1.1fr_1.25fr] gap-14 max-[900px]:grid-cols-1">
+          {/* `[&_form_a]`: the newsletter's "privacy notice" link stays on one line. */}
           <div className="flex flex-col items-start gap-6">
             <Link href="/" aria-label={s["nav.home_aria"]} className="text-on-deep! no-underline">
               <Logo />
@@ -75,7 +76,9 @@ export async function SiteFooter() {
               />
             ) : null}
           </div>
-          <div className="grid grid-cols-[.8fr_1.25fr_.9fr] gap-8 max-[640px]:grid-cols-2">
+          {/* Phones: two columns, the first only as wide as its links, so the longer service names
+              fit on one line and the rows of both columns line up. */}
+          <div className="grid grid-cols-[.8fr_1.25fr_.9fr] gap-8 max-[640px]:grid-cols-[fit-content(50%)_minmax(0,1fr)]">
             {columns.map((col, i) => (
               <div key={`${col.title}-${i}`}>
                 <p className="m-0 mb-3 text-[13px] leading-[1.3] font-semibold [font-stretch:88%] text-on-deep2">{col.title}</p>
@@ -95,7 +98,7 @@ export async function SiteFooter() {
             ))}
           </div>
         </div>
-        <div className="flex flex-wrap justify-between gap-3 border-t border-deep-line pt-6 text-sm text-on-deep2">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-deep-line pt-6 text-sm text-on-deep2">
           <span>{copyrightLine(footer.copyright)}</span>
           <span className="flex flex-wrap items-center gap-x-5 gap-y-2 max-[900px]:gap-y-0">
             {footer.legal.map((l) => (

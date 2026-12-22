@@ -94,17 +94,18 @@ function GrowthMock() {
     ["Email", "640", "22", "p-w", "Check"],
   ];
   return (
-    <div className="m3 mb" style={{ gridTemplateColumns: "1.3fr 1fr" }}>
-      <div style={{ padding: "22px 24px", display: "flex", flexDirection: "column", gap: 18 }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-          <div>
-            <strong style={{ ...display, fontSize: 22 }}>This month</strong> <span style={{ ...muted, marginLeft: 6 }}>All channels</span>
+    <div className={`m3 mb ${s.growth}`}>
+      <div className={s.mockMain}>
+        <div className={s.mockHead}>
+          <div className={s.mockTitle}>
+            <strong style={{ ...display, fontSize: 22 }}>This month</strong>
+            <span style={muted}>All channels</span>
           </div>
           <span className="pill p-a" style={{ height: 34, padding: "0 14px" }}>
             Export
           </span>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12 }}>
+        <div className={s.mockKpis}>
           <Kpi label="Visits" value="8,050" />
           <Kpi label="Leads" value="213" />
           <Kpi label="Cost per lead" value="$14" />
@@ -116,18 +117,18 @@ function GrowthMock() {
           </div>
         </div>
       </div>
-      <div style={{ padding: "22px 24px", borderLeft: "1px solid var(--line)" }}>
+      <div className={s.growthSide}>
         <strong style={{ ...display, fontSize: 20, lineHeight: 1, display: "block", marginBottom: 10 }}>By channel</strong>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 60px 44px 64px", gap: 10, fontSize: 12.5, fontWeight: 600, ...muted, padding: "8px 0" }}>
+        <div className={s.chRow} style={{ fontSize: 12.5, fontWeight: 600, ...muted, padding: "8px 0" }}>
           <span>Channel</span>
-          <span>Visits</span>
+          <span className={s.chWide}>Visits</span>
           <span>Leads</span>
           <span>Trend</span>
         </div>
         {channels.map(([name, visits, leads, pill, trend]) => (
-          <div key={name} className="row" style={{ display: "grid", gridTemplateColumns: "1fr 60px 44px 64px", gap: 10 }}>
-            <strong>{name}</strong>
-            <span>{visits}</span>
+          <div key={name} className={`row ${s.chRow}`}>
+            <strong className={s.chName}>{name}</strong>
+            <span className={s.chWide}>{visits}</span>
             <span>{leads}</span>
             <span>
               <span className={`pill ${pill}`}>{trend}</span>
@@ -213,14 +214,6 @@ function Bars({ heights }: { heights: number[] }) {
         <span key={i} style={{ flex: 1, height: `${h}%`, borderRadius: "6px 6px 2px 2px", background: "var(--accent)" }} />
       ))}
     </>
-  );
-}
-
-function Progress({ pct }: { pct: number }) {
-  return (
-    <div style={{ height: 5, borderRadius: 99, background: "var(--line)" }}>
-      <div style={{ width: `${pct}%`, height: "100%", borderRadius: 99, background: "var(--accent)" }} />
-    </div>
   );
 }
 
