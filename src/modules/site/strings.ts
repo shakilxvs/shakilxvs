@@ -4,8 +4,19 @@
  * falls back to the default, and an unknown key falls back to the key itself, so the site never
  * renders blank. `{name}` placeholders are filled by fmt(). Pure module.
  */
-/** `retired`: no longer shown anywhere; kept so a saved override still validates (lossless). */
-export type StringDef = { group: string; default: string; hint?: string; retired?: true };
+/**
+ * `retired`: no longer shown anywhere; kept so a saved override still validates (lossless).
+ * `options`: a choice, not a text (the editor shows a select, `label` names it); any other saved
+ * value reads as the default.
+ */
+export type StringDef = {
+  group: string;
+  default: string;
+  hint?: string;
+  retired?: true;
+  label?: string;
+  options?: readonly { value: string; label: string }[];
+};
 
 export const STRING_DEFS = {
   // Header and accessibility
@@ -255,7 +266,7 @@ export const STRING_DEFS = {
   "service.get_lead": { group: "Practice page", default: "Everything is yours from day one." },
   "service.tools_title": { group: "Practice page", default: "Tools we use" },
   "service.related_title": { group: "Practice page", default: "Related work" },
-  "service.related_lead": { group: "Practice page", default: "Live sites and stores, built for real clients." },
+  "service.related_lead": { group: "Practice page", default: "Client launches and studio builds in this practice." },
   "service.related_all": { group: "Practice page", default: "See all work" },
   "service.faq_title": { group: "Practice page", default: "Questions" },
   "service.faq_lead": { group: "Practice page", default: "Not here? Ask us directly." },
@@ -384,6 +395,18 @@ export const STRING_DEFS = {
   "shop.buy.digital": { group: "Shop product", default: "Digital download, sent by email" },
   "shop.buy.unavailable": { group: "Shop product", default: "Not available in this combination" },
   "shop.buy.quantity": { group: "Shop product", default: "Quantity" },
+  "shop.buy.in_cart": { group: "Shop product", default: "All {count} left are in your cart.", hint: "When the cart already holds every one in stock." },
+  "shop.qty.less": { group: "Shop product", default: "One less", hint: "Screen-reader label of the − button (product page and cart)." },
+  "shop.qty.more": { group: "Shop product", default: "One more", hint: "Screen-reader label of the + button (product page and cart)." },
+  "shop.qty.limit": { group: "Shop product", default: "{count} is the most you can order.", hint: "Shown when the + button stops (stock or the per-order cap)." },
+  "shop.gallery.aria": { group: "Shop product", default: "Photos of {name}" },
+  "shop.gallery.show": { group: "Shop product", default: "Show photo {n} of {total}", hint: "Screen-reader label of a thumbnail." },
+  "shop.gallery.zoom": { group: "Shop product", default: "Zoom in on photo {n}", hint: "Screen-reader label of a photo that opens the zoom view." },
+  "shop.gallery.prev": { group: "Shop product", default: "Previous photo" },
+  "shop.gallery.next": { group: "Shop product", default: "Next photo" },
+  "shop.gallery.close": { group: "Shop product", default: "Close" },
+  "shop.gallery.count": { group: "Shop product", default: "{n} of {total}", hint: "Photo counter on the product page and in the zoom view." },
+  "shop.gallery.zoom_hint": { group: "Shop product", default: "Tap or click the photo to zoom. Use the arrow keys for the next photo.", hint: "Screen-reader hint in the zoom view." },
   "shop.buy.add": { group: "Shop product", default: "Add to cart" },
   "shop.buy.added": { group: "Shop product", default: "{name} is in your cart." },
   "shop.buy.view_cart": { group: "Shop product", default: "View cart" },
@@ -681,6 +704,15 @@ export const STRING_DEFS = {
   // Private payment-methods page (/payment): shared by the owner, never linked or indexed.
   "payment.meta_title": { group: "Payment page", default: "Payment details", hint: "Tab title of the private /payment page." },
   "payment.hero": { group: "Payment page", default: "Payment details" },
+  "payment.art": {
+    group: "Payment page",
+    default: "show",
+    label: "Drawing beside the heading",
+    options: [
+      { value: "show", label: "Show the drawing" },
+      { value: "hide", label: "Hide the drawing" },
+    ],
+  },
   "payment.lead": {
     group: "Payment page",
     default: "Pay without an invoice. Pick a method, copy the details, then email us the confirmation.",
@@ -709,12 +741,18 @@ export function isStringKey(k: string): k is StringKey {
   return Object.hasOwn(STRING_DEFS, k);
 }
 
+/** Whether `v` may be stored for `k`: any text, or one of the choices of a choice string. */
+export function stringValueOk(k: StringKey, v: string): boolean {
+  const opts = (STRING_DEFS[k] as StringDef).options;
+  return !opts || opts.some((o) => o.value === v);
+}
+
 /** Defaults with any non-empty overrides on top. Unknown override keys are ignored. */
 export function resolveStrings(overrides: Record<string, string | null | undefined> = {}): Strings {
   const out = {} as Strings;
   for (const k of STRING_KEYS) {
     const v = overrides[k];
-    out[k] = typeof v === "string" && v.trim() ? v : STRING_DEFS[k].default;
+    out[k] = typeof v === "string" && v.trim() && stringValueOk(k, v.trim()) ? v : STRING_DEFS[k].default;
   }
   return out;
 }

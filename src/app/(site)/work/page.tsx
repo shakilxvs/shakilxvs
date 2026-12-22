@@ -7,7 +7,7 @@ import { renderers } from "@/modules/site/sections/work.render";
 export function generateMetadata(): Promise<Metadata> {
   return cmsMetadata("work", {
     title: "Work",
-    description: "Selected work: websites, Shopify stores and custom software, live for real clients.",
+    description: "Selected work: client launches and studio builds, from websites and Shopify stores to custom software.",
     path: "/work",
   });
 }

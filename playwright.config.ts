@@ -1,5 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 import { ADMIN_STATE, E2E_ADMIN } from "./tests/e2e/support/admin";
+import { PROXY_PORT } from "./tests/e2e/support/portfolio";
 
 // E2E_PORT lets parallel checkouts run their own server side by side.
 const PORT = Number(process.env.E2E_PORT ?? 3100);
@@ -37,25 +38,35 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"], storageState: ADMIN_STATE, viewport: { width: 1440, height: 900 } },
     },
   ],
-  webServer: {
-    command: `npx tsx scripts/e2e-db.ts && npx next start -p ${PORT}`,
-    url: BASE,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-    env: {
-      PGLITE_DIR: ".data/e2e",
-      CONTENT_SOURCE: "db",
-      DATABASE_URL: "",
-      ADMIN_EMAILS: E2E_ADMIN.email,
-      BETTER_AUTH_URL: BASE,
-      BETTER_AUTH_SECRET: "e2e".repeat(12),
-      E2E_ADMIN_EMAIL: E2E_ADMIN.email,
-      E2E_ADMIN_PASSWORD: E2E_ADMIN.password,
-      // Email goes to a local sink: never to Resend, even if a key is in the shell.
-      EMAIL_SINK: "1",
-      RESEND_API_KEY: "",
-      // The assistant runs on site search only: no model, never a provider call.
-      ASSISTANT_PROVIDER: "none",
+  webServer: [
+    {
+      command: `npx tsx scripts/e2e-db.ts && npx next start -p ${PORT}`,
+      url: BASE,
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+      env: {
+        PGLITE_DIR: ".data/e2e",
+        CONTENT_SOURCE: "db",
+        DATABASE_URL: "",
+        ADMIN_EMAILS: E2E_ADMIN.email,
+        BETTER_AUTH_URL: BASE,
+        BETTER_AUTH_SECRET: "e2e".repeat(12),
+        E2E_ADMIN_EMAIL: E2E_ADMIN.email,
+        E2E_ADMIN_PASSWORD: E2E_ADMIN.password,
+        // Email goes to a local sink: never to Resend, even if a key is in the shell.
+        EMAIL_SINK: "1",
+        RESEND_API_KEY: "",
+        // The assistant runs on site search only: no model, never a provider call.
+        ASSISTANT_PROVIDER: "none",
+      },
     },
-  },
+    // The portfolio Worker in front of the app, on <name>.localhost (tests/e2e/support/portfolio.ts).
+    {
+      command: "npx tsx scripts/e2e-portfolio-proxy.ts",
+      port: PROXY_PORT,
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+      env: { E2E_PROXY_PORT: String(PROXY_PORT), E2E_ORIGIN: BASE },
+    },
+  ],
 });

@@ -15,6 +15,7 @@ import { withEntitySeo } from "@/lib/seo/entity-seo";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { getShowPlaceholders } from "@/modules/settings";
 import { getAdjacentProjects, getProject, isConcept, listProjectSlugs, PROJECT_STATE_LABELS } from "@/modules/projects";
+import { studioTagOf } from "@/modules/projects/types";
 import { practiceName } from "@/modules/services";
 import { getStrings } from "@/modules/site/site-queries";
 import { fmt } from "@/modules/site/strings";
@@ -67,6 +68,8 @@ export default async function CaseStudyPage({ params }: Props) {
   const concept = isConcept(project);
   // The Concept tag stays an admin marker: the page frames a concept as studio work in its copy.
   const publicTags = project.tags.filter((t) => !isConcept({ tags: [t] }));
+  // A project without a client says so in a quiet tag ("Studio build" unless the owner reworded or hid it).
+  const studio = studioTagOf(project);
   // Screenshots taller than 4:3 scroll inside the frame instead of stretching the page.
   const tall = project.image.height / project.image.width > 0.75;
   const shot = (
@@ -101,6 +104,7 @@ export default async function CaseStudyPage({ params }: Props) {
             <span className="tag">{practice}</span>
             {project.industry ? <span className="tag">{project.industry}</span> : null}
             {state ? <span className="tag">{state}</span> : null}
+            {studio ? <span className="tag tq">{studio}</span> : null}
           </div>
           <h1 id="cs-h" className="h1" style={{ fontSize: "clamp(38px, 7.4vw, 108px)", maxWidth: "13ch" }}>
             <span className="lnw">

@@ -129,6 +129,10 @@ export const projects = pgTable(
     /** Per-entity search fields (Phase 5c). Empty values fall back to the built-in ones. */
     seo: jsonb("seo").$type<SeoFields>(),
     featured: boolean("featured").notNull().default(false),
+    /** The small neutral tag a project without a client shows on its card and case study. Empty = "Studio build". */
+    studioTag: text("studio_tag").notNull().default(""),
+    /** Off: no tag, even when the client is empty. */
+    showStudioTag: boolean("show_studio_tag").notNull().default(true),
     /** Copy written for the rebuild and not yet approved by the owner. */
     needsReview: boolean("needs_review").notNull().default(false),
     sortOrder: integer("sort_order").notNull().default(0),

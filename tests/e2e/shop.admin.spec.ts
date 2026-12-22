@@ -1,8 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 
 // The whole shop, end to end, as the signed-in admin plus a shopper (same browser, no cart cookie):
-// open the shop → browse → add to cart → COD checkout → admin confirms, packs, ships → the
-// tracker shows Shipped. Then close it again and check that no shop link is left anywhere.
+// open the shop → browse → pick a quantity → add to cart → COD checkout → admin confirms (stock
+// goes down), packs, ships, delivers, and the buyer is emailed at each step → the tracker shows
+// Delivered. Then close it again and check that no shop link is left anywhere.
 test.describe.configure({ mode: "serial" });
 
 const shopLinks = async (page: Page) =>
@@ -46,14 +47,36 @@ test("a shopper browses, adds to cart and checks out with cash on delivery", asy
 
   await page.getByRole("link", { name: /Studio Tee/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Studio Tee" })).toBeVisible();
+  // Sizes read in wearing order, whatever order they were added in.
+  await expect(page.getByRole("group", { name: "Size" }).getByRole("button")).toHaveText(["S", "M", "L", /XL/]);
   await page.getByRole("group", { name: "Size" }).getByRole("button", { name: "M", exact: true }).click();
-  await expect(page.getByText(/^(In stock|Only \d+ left)$/)).toBeVisible();
+  await expect(page.getByText("Only 3 left")).toBeVisible();
+
+  // The quantity stepper stops at the stock (3 of M), by button and by keyboard.
+  const qty = page.getByRole("spinbutton", { name: "Quantity" });
+  await expect(qty).toHaveValue("1");
+  await page.getByRole("button", { name: "One more" }).click();
+  await page.getByRole("button", { name: "One more" }).click();
+  await expect(qty).toHaveValue("3");
+  await expect(page.getByRole("button", { name: "One more" })).toHaveAttribute("aria-disabled", "true");
+  await expect(page.getByText("3 is the most you can order.")).toBeVisible();
+  await qty.press("ArrowDown");
+  await expect(qty).toHaveValue("2");
   await page.getByRole("button", { name: "Add to cart" }).click();
-  await expect(page.getByRole("link", { name: /Cart, 1 item/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Cart, 2 items/ })).toBeVisible();
 
   await page.getByRole("link", { name: "View cart" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Cart" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Studio Tee" })).toBeVisible();
+  // The cart stepper also stops at the stock, then goes back to 2 for the order.
+  const line = page.getByRole("spinbutton", { name: "Quantity of Studio Tee" });
+  await expect(line).toHaveValue("2");
+  await page.getByRole("button", { name: "One more" }).click();
+  await expect(line).toHaveValue("3");
+  await expect(page.getByRole("button", { name: "One more" })).toHaveAttribute("aria-disabled", "true");
+  await page.getByRole("button", { name: "One less" }).click();
+  await expect(line).toHaveValue("2");
+  await expect(page.getByText("৳2,400").first()).toBeVisible();
   await page.getByRole("link", { name: "Checkout" }).click();
 
   await expect(page.getByRole("heading", { level: 1, name: "Checkout" })).toBeVisible();
@@ -74,25 +97,44 @@ test("a shopper browses, adds to cart and checks out with cash on delivery", asy
   await expect(page.getByRole("link", { name: "Cart, empty" })).toBeVisible();
 });
 
-test("the admin confirms, packs and ships; the tracker shows Shipped", async ({ page }) => {
+test("the admin confirms (stock goes down), packs, ships and delivers; the buyer is emailed at each step", async ({ page }) => {
   expect(ref).not.toBe("");
   await page.goto("/admin/shop/orders");
   await page.getByRole("link", { name: ref }).click();
   await expect(page.getByRole("heading", { level: 1, name: `Order ${ref}` })).toBeVisible();
 
-  for (const [button, done] of [
-    ["Confirm order", "confirmed"],
-    ["Mark packed", "packed"],
-    ["Mark shipped", "shipped"],
-  ] as const) {
+  const step = async (button: string, done: string) => {
     await page.getByRole("button", { name: button }).click();
     await expect(page.getByText(`Order moved to ${done}.`)).toBeVisible();
-  }
-  await expect(page.getByRole("button", { name: "Mark delivered" })).toBeVisible();
+  };
+  await step("Confirm order", "confirmed");
+  // Confirming takes the 2 tees out of stock: 3 of M → 1.
+  await expect(async () => {
+    const shopper = await page.context().newPage();
+    await shopper.goto("/shop/studio-tee");
+    await shopper.getByRole("group", { name: "Size" }).getByRole("button", { name: "M", exact: true }).click();
+    await expect(shopper.getByText("Only 1 left")).toBeVisible({ timeout: 1000 });
+    await shopper.close();
+  }).toPass({ timeout: 20_000 });
 
+  await step("Mark packed", "packed");
+  await step("Mark shipped", "shipped");
   await page.goto(trackerUrl);
   await expect(page.getByRole("heading", { level: 1, name: "Shipped" })).toBeVisible();
   await expect(page.getByRole("list", { name: "Order progress" }).locator('[aria-current="step"]')).toHaveText("Shipped");
+
+  await page.goBack();
+  await step("Mark delivered", "delivered");
+  // The buyer was emailed when the order came in and at each step (sent after the response).
+  await expect(async () => {
+    await page.reload();
+    for (const line of ["Emailed the order confirmation.", "Emailed: confirmed.", "Emailed: shipped.", "Emailed: delivered."]) {
+      await expect(page.getByText(line).first()).toBeVisible({ timeout: 1000 });
+    }
+  }).toPass({ timeout: 20_000 });
+
+  await page.goto(trackerUrl);
+  await expect(page.getByRole("heading", { level: 1, name: "Delivered" })).toBeVisible();
 });
 
 test("closing the shop removes every link and quiets its pages", async ({ page }) => {

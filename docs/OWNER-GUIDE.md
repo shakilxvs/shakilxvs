@@ -53,6 +53,8 @@ How the site editor works (`/admin/editor`; the old Pages, Site, Texts and Theme
 
 The last 20 published versions of each page and area are kept. **History** puts any of them back into the draft.
 
+Drawings beside the headings: Services, Contact and Careers each open with a line drawing in the site's own style. In the site editor, click that page's first section and use **Drawing** (pick another one, or **No drawing** to hide it) and **Logos in the drawing** (the small tiles on it, in order). Careers can show its team hub card there instead. The private /payment page has the same drawing; show or hide it under **Texts** → **Payment page** → **Drawing beside the heading**.
+
 Light and dark: visitors choose **System, Light or Dark** with the switch on the site. The admin has its own switch in the sidebar.
 
 ---
@@ -72,6 +74,7 @@ Light and dark: visitors choose **System, Light or Dark** with the switch on the
 - Results figures stay hidden until a client confirms them. Add only numbers the client agreed to.
 - The old "… Shopify Store" case studies (18 of them) are **archived**: off /work, the sitemap, llms.txt and the assistant. Nothing was deleted. To bring one back, rewrite it around the outcome, then **Publish**.
 - A case study also has: **Our role**, **Public repository**, **Project state** (concept, in progress, live, maintained, archived; this is not the same as publishing, and the site never shows "concept"), **Challenges**, **Solutions**, a **Gallery** of extra screenshots and **Related services**. Leave any of them empty if you have nothing true to say.
+- **Studio build** tag: a case study with no **Client** shows a small "Studio build" tag on its card and its page, so nobody reads it as client work. Change the wording in **Tag when there is no client** (for example "Own product"), or untick **Show the tag**. It never shows once a client is filled in, and the site refuses the words sample, placeholder and concept there.
 - **Services** = the practices at /services. Each can have a **Category**, an **Image**, its own **Questions** (the shared questions still show) and **Related projects**.
 
 ---
@@ -245,8 +248,9 @@ Newsletter: people sign up in the site footer and must click a confirm link. Onl
 
 ## 16. Audit log
 
-- **Audit log** (sidebar) = every admin change, sign-in and export: who, what and when.
+- **Audit log** (sidebar) = every admin change and export: who, what and when.
 - Filter it, or download it as CSV. Entries can't be edited or removed.
+- **System** (sidebar) = is everything working? Database and migrations, which services are set up (shown as on or off, never the keys), the daily job's last run, email waiting to send, recent errors, owner accounts with two-factor, and who is signed in now.
 
 ---
 

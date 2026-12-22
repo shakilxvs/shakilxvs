@@ -6,7 +6,7 @@
  *   alice.shakilxvs.com/vcard     → https://shakilxvs.com/u/alice/vcard
  *   alice.shakilxvs.com/_next/... → https://shakilxvs.com/_next/... (shared assets, beacon API, fonts)
  */
-import { checkUsername } from "./username";
+import { checkUsername, RESERVED_USERNAMES } from "./username";
 
 export const APEX = "shakilxvs.com";
 
@@ -21,16 +21,22 @@ const PORTFOLIO_PATHS = new Set(["/", "/vcard", "/opengraph-image"]);
 export type ProxyTarget =
   | { kind: "portfolio"; username: string; url: string }
   | { kind: "asset"; url: string }
+  /** One of our own names (www, shop, mail, api…): never a portfolio, left to its own origin. */
+  | { kind: "pass"; label: string }
   | { kind: "not-found"; username: string | null; reason: "host" | "username" | "path" };
 
-export function mapPortfolioRequest(requestUrl: string, origin = `https://${APEX}`): ProxyTarget {
+/**
+ * `apex` is the zone (shakilxvs.com); the e2e suite runs the same Worker on `*.localhost`.
+ */
+export function mapPortfolioRequest(requestUrl: string, origin = `https://${APEX}`, apex = APEX): ProxyTarget {
   const u = new URL(requestUrl);
   const host = u.hostname.toLowerCase().replace(/\.$/, "");
-  const suffix = `.${APEX}`;
+  const suffix = `.${apex}`;
   if (!host.endsWith(suffix)) return { kind: "not-found", username: null, reason: "host" };
   const label = host.slice(0, -suffix.length);
   // One label only: a.b.shakilxvs.com is never a portfolio.
   if (!label || label.includes(".")) return { kind: "not-found", username: null, reason: "host" };
+  if (RESERVED_USERNAMES.has(label)) return { kind: "pass", label };
   if (!checkUsername(label).ok) return { kind: "not-found", username: label, reason: "username" };
 
   const path = u.pathname;

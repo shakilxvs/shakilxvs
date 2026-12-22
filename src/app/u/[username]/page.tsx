@@ -22,7 +22,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { username } = await params;
   const p = await getPublicPortfolio(username);
-  if (!p) return { title: "Not found", robots: { index: false } };
+  if (!p) return { title: { absolute: "Nothing here yet · shakilxvs" }, robots: { index: false } };
   const d = p.data;
   const title = d.seo.title || (d.title ? `${d.name}, ${d.title}` : d.name);
   const description = d.seo.description || d.bio || `${d.name} on shakilxvs.`;

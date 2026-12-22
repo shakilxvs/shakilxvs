@@ -9,7 +9,7 @@ import { mediaConfig } from "@/modules/media/config";
 import { imagePaths, portfolioDataSchema, type PortfolioData, type PortfolioImage } from "./data";
 import { portfolios } from "./db-schema";
 import { isOwnPortfolioPath, verifyUpload } from "./images";
-import { getMyPortfolio, getPersonForUser, usernameTaken } from "./queries";
+import { getMyPortfolio, getPersonForMember, usernameTaken } from "./queries";
 import { revalidatePortfolio } from "./revalidate";
 import { checkUsername, normalizeUsername } from "./username";
 
@@ -58,7 +58,8 @@ export async function savePortfolio(input: { username: string; data: unknown; in
   }
   const data: PortfolioData = parsed.data;
 
-  const [mine, person] = await Promise.all([getMyPortfolio(db, session.user.id), getPersonForUser(db, session.user.id)]);
+  const isAdmin = session.roles.includes("admin");
+  const [mine, person] = await Promise.all([getMyPortfolio(db, session.user.id), getPersonForMember(db, session.user.id, isAdmin)]);
   if (mine?.disabledAt) return { status: "error", message: "Your page was turned off by the studio. Ask the owner to turn it back on." };
 
   // Images: own uploads, the team photo, or already saved.
@@ -72,7 +73,10 @@ export async function savePortfolio(input: { username: string; data: unknown; in
 
   if (await usernameTaken(db, name, mine?.id)) return { status: "error", message: "That name is taken. Try another.", field: "username" };
 
-  const published = intent === "publish" ? true : intent === "unpublish" ? false : (mine?.published ?? false);
+  // The owner's page is live by default (it already is, from their team profile), so their first
+  // save keeps it live; everyone else's first save is a draft.
+  const staff = isAdmin || Boolean(person?.isFounder);
+  const published = intent === "publish" ? true : intent === "unpublish" ? false : (mine?.published ?? staff);
   const now = new Date();
   let row;
   try {
@@ -100,7 +104,8 @@ export async function savePortfolio(input: { username: string; data: unknown; in
     entityId: row.id,
     diff: { username: name, ...(mine && mine.username !== name ? { from: mine.username } : {}), published },
   });
-  revalidatePortfolio([name, mine?.username], person?.handle);
+  // The handle too: a default page there gives way to the saved one.
+  revalidatePortfolio([name, mine?.username, person?.handle], person?.handle);
   const message =
     intent === "publish" ? "Published. Your page is live." : intent === "unpublish" ? "Unpublished. Your page is offline." : published ? "Saved. Your live page is updated." : "Saved as a draft.";
   return { status: "ok", message, published, username: name };

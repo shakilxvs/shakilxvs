@@ -1,11 +1,11 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { MAX_QTY } from "@/modules/shop/cart";
 import { formatMoney } from "@/modules/shop/money";
 import { fmt } from "@/modules/site/strings";
 import { LineThumb, usePricedCart } from "../_components/cart-lines";
 import { setQty } from "../_components/cart-store";
+import { QtyStepper } from "../_components/qty-stepper";
 import { CART_VIEW_KEYS, defaultsFor, type CartViewLabels } from "../_components/labels";
 import { ShopLink } from "../_components/shop-link";
 import s from "../shop.module.css";
@@ -50,16 +50,18 @@ export function CartView({ labels: L = DEFAULTS, art }: { labels?: CartViewLabel
                 </div>
                 <div className={s.lineQty}>
                   {l.type === "digital" ? null : (
-                    <div className={s.stepper} role="group" aria-label={fmt(L["shop.cart.qty_aria"], { name: l.productName })}>
-                      <button type="button" onClick={() => setQty(l.variantId, l.qty - 1)} aria-label={L["shop.cart.less"]}>
-                        −
-                      </button>
-                      <span aria-live="polite">{l.qty}</span>
-                      <button type="button" onClick={() => setQty(l.variantId, l.qty + 1)} aria-label={L["shop.cart.more"]} disabled={l.qty >= MAX_QTY}>
-                        +
-                      </button>
-                    </div>
+                    <QtyStepper
+                      value={l.qty}
+                      max={l.maxQty}
+                      onChange={(n) => setQty(l.variantId, n)}
+                      label={fmt(L["shop.cart.qty_aria"], { name: l.productName })}
+                      less={L["shop.cart.less"]}
+                      more={L["shop.cart.more"]}
+                    />
                   )}
+                  {l.type !== "digital" && l.maxQty > 1 && l.qty >= l.maxQty ? (
+                    <span className={s.qtyNote}>{fmt(L["shop.qty.limit"], { count: l.maxQty })}</span>
+                  ) : null}
                   <button type="button" className={s.remove} onClick={() => setQty(l.variantId, 0)}>
                     {L["shop.cart.remove"]}
                     <span className="sr-only"> {l.productName}</span>

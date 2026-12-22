@@ -3,6 +3,7 @@ import { CldImage } from "@/components/ui/cld-image";
 import { StackStrip } from "@/components/tech/stack-strip";
 import { isConcept } from "@/modules/projects/concepts";
 import type { Project } from "@/modules/projects";
+import { studioTagOf } from "@/modules/projects/types";
 import { practiceName } from "@/modules/services";
 import s from "./work-card.module.css";
 
@@ -55,6 +56,7 @@ export function WorkCard({ project, as: H = "h3", priority = false, stack = true
   // (at 3:2 a centred headline still fits); a studio exploration's cover is a photo, cropped from
   // the top centre.
   const screenshot = !isConcept(project);
+  const studio = studioTagOf(project);
   return (
     <Link href={`/work/${project.slug}`} className={perRow === 1 ? `wk ${s.wide}` : "wk"}>
       <div className="wt">
@@ -83,6 +85,7 @@ export function WorkCard({ project, as: H = "h3", priority = false, stack = true
         <span className="tags">
           <span className="tag">{practiceName(project.practice)}</span>
           {project.industry ? <span className="tag">{project.industry}</span> : null}
+          {studio ? <span className="tag tq">{studio}</span> : null}
         </span>
         <H className={`h3 wkt ${s.title}`}>{project.title}</H>
         {stack && project.stack.length ? <StackStrip items={project.stack.slice(0, 4)} size="sm" label="Built with" /> : null}

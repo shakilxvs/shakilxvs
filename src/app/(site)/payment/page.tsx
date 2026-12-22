@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { HeroArt } from "@/components/tech/hero-art";
 import { SITE } from "@/lib/site";
 import { getStrings } from "@/modules/site/site-queries";
 import { fmt, pick } from "@/modules/site/strings";
@@ -28,15 +29,26 @@ export default async function PaymentPage() {
   const t = await getStrings();
   const email = <a href={`mailto:${SITE.email}`}>{SITE.email}</a>;
   const [afterBefore, afterRest = ""] = t["payment.after"].split("{email}");
+  // Site editor → Texts → Payment page → "Drawing beside the heading".
+  const art = t["payment.art"] !== "hide";
   return (
     <section className="bgp hero" aria-labelledby="payment-h">
       <div className="w">
-        <h1 id="payment-h" className="h1" style={{ maxWidth: "14ch", fontSize: "clamp(44px, 7vw, 96px)" }}>
-          {t["payment.hero"]}
-        </h1>
-        <p className="lead" style={{ marginTop: 28, maxWidth: "52ch" }}>
-          {t["payment.lead"]}
-        </p>
+        <div className={art ? "htop has-art" : undefined}>
+          <div className="hcopy">
+            <h1 id="payment-h" className="h1" style={{ maxWidth: "14ch", fontSize: "clamp(44px, 7vw, 96px)" }}>
+              {t["payment.hero"]}
+            </h1>
+            <p className="lead" style={{ margin: 0, maxWidth: "52ch" }}>
+              {t["payment.lead"]}
+            </p>
+          </div>
+          {art ? (
+            <div className="hart">
+              <HeroArt kind="payment" />
+            </div>
+          ) : null}
+        </div>
         <div className={s.col} style={{ maxWidth: 760, marginTop: "clamp(40px, 5vw, 64px)" }}>
           <section className={s.card} aria-labelledby="payment-how">
             <h2 id="payment-how" className={s.cardTitle}>

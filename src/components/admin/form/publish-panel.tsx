@@ -57,7 +57,7 @@ export function PublishPanel({
         {children}
         {status && record?.id ? <RecordActions kind={record.kind} id={record.id} status={status} noun={record.noun} /> : null}
         {status === "published" && publicHref ? (
-          <Link href={publicHref} target="_blank" className="a-hint" style={{ textDecoration: "underline" }}>
+          <Link href={publicHref} target="_blank" prefetch={false} className="a-hint" style={{ textDecoration: "underline" }}>
             View on the site
           </Link>
         ) : null}

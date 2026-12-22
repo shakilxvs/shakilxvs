@@ -30,7 +30,7 @@ export default async function Page() {
     <>
       <PageHead title="Shop" lead="Your own goods, sold in Drops. Cash on delivery; digital files by email.">
         {enabled ? (
-          <Link className="btn bs a-btn" href={shopHomeHref()} target="_blank">
+          <Link className="btn bs a-btn" href={shopHomeHref()} target="_blank" prefetch={false}>
             View the shop
           </Link>
         ) : null}

@@ -140,7 +140,9 @@ function PersonPanel({ v }: { v: PersonFormValues }) {
         />
         <SubmitButton intent="save">{onSite ? "Save and update site" : "Save"}</SubmitButton>
         {onSite ? (
-          <Link href={`/team/${v.handle}`} target="_blank" className="a-hint" style={{ textDecoration: "underline" }}>
+          // Opens in a new tab, so a prefetch only re-renders the public page in the background, and one still in
+          // flight when Suspend or Save runs can cache the old profile after the change.
+          <Link href={`/team/${v.handle}`} target="_blank" prefetch={false} className="a-hint" style={{ textDecoration: "underline" }}>
             View on the site
           </Link>
         ) : null}

@@ -5,6 +5,7 @@ import { getDb } from "@/lib/db";
 import { drainEmailQueue } from "@/modules/email";
 import { notifyReminder } from "@/modules/payments/notify";
 import { runOverdueCheck } from "@/modules/payments/service";
+import { recordCronRun } from "@/modules/system/queries";
 
 export const dynamic = "force-dynamic";
 
@@ -26,10 +27,29 @@ export async function GET(request: Request) {
   if (!authorized(request.headers.get("authorization"), secret)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  const started = Date.now();
   const invoices = await overdueCheck();
-  const result = await drainEmailQueue();
+  let result: Awaited<ReturnType<typeof drainEmailQueue>>;
+  try {
+    result = await drainEmailQueue();
+  } catch (err) {
+    await recordCronRun(getDb(), { at: new Date().toISOString(), ok: false, ms: Date.now() - started, summary: `Email queue failed (${(err as Error).name}).` });
+    throw err;
+  }
   console.info(JSON.stringify({ event: "cron.email_queue", result, invoices }));
+  await recordCronRun(getDb(), {
+    at: new Date().toISOString(),
+    ok: !("error" in invoices),
+    ms: Date.now() - started,
+    summary: cronSummary(invoices, result),
+  });
   return NextResponse.json({ ok: true, result, invoices }, { headers: { "Cache-Control": "no-store" } });
+}
+
+/** One line of counts for Admin → System. */
+function cronSummary(invoices: Awaited<ReturnType<typeof overdueCheck>>, mail: Awaited<ReturnType<typeof drainEmailQueue>>) {
+  const inv = "error" in invoices ? "Invoice check failed." : `${invoices.markedOverdue} invoice${invoices.markedOverdue === 1 ? "" : "s"} marked overdue, ${invoices.reminders} reminder${invoices.reminders === 1 ? "" : "s"} sent.`;
+  return `${inv} Queue: ${mail.sent} sent, ${mail.failed} failed, ${mail.waiting} still waiting.`;
 }
 
 /** Never lets an invoice problem stop the email queue. Logs counts only. */

@@ -2,7 +2,8 @@
 
 Serves member portfolios at `<username>.shakilxvs.com` by proxying to `https://shakilxvs.com/u/<username>`.
 The mapping (which hosts, paths and names are allowed) is `src/modules/portfolio/proxy-map.ts`, unit-tested in
-`tests/unit/portfolio-proxy.test.ts` and bundled into the Worker.
+`tests/unit/portfolio.test.ts` and bundled into the Worker. The e2e suite runs this same Worker on
+`<name>.localhost` (`scripts/e2e-portfolio-proxy.ts`) in front of the test app.
 
 ## What is on Cloudflare (zone `shakilxvs.com`, free plan)
 
@@ -16,7 +17,10 @@ Nothing else in the zone was changed. `www`, `shop`, `task`, the apex and the ma
 records of their own, so the wildcard never answers for them and the Worker never sees their traffic.
 The `dais` Worker is unrelated: never touch it.
 
-## Going live (two owner steps)
+## Going live (done 2026-12-22)
+
+Both steps below are done: a Bypass Access app covers `*.shakilxvs.com`, and `PORTFOLIO_SUBDOMAINS=on`
+is set on Production.
 
 1. **Cloudflare Access.** The account has an Access app "All Workers" (destination: all Workers,
    policy: Cloudflare account members only). It also covers this Worker's route, so today every
@@ -42,7 +46,10 @@ or paste it in the dashboard (Workers → portfolio-proxy → Edit code). Route 
 
 ## What it does
 
-- Reserved or invalid names (see `src/modules/portfolio/username.ts`) and unknown paths: a branded 404, no call to the app.
+- Reserved names (`www`, `shop`, `mail`, `task`, `api`, `admin`… see `src/modules/portfolio/username.ts`) are never a
+  portfolio: the request goes to that host's own origin untouched. They are DNS-only today, so the Worker never sees
+  them; if one only has the wildcard record (no origin), the visitor gets the branded 404.
+- Invalid names and unknown paths: a branded 404 ("Nothing here yet", with a link to shakilxvs.com), no call to the app.
 - `/`, `/vcard`, `/opengraph-image` → `/u/<name>/…`. An app 404 (no such page, unpublished, turned off) becomes the same branded 404.
 - `/_next/*`, `/fonts/*`, `/icons/*`, `/api/portfolio/*` (the view counter, the only POST) and Vercel BotID files pass through unchanged.
 - Sends `x-portfolio-proxy: 1` (so production doesn't redirect `/u/<name>` back here), `x-forwarded-host`,

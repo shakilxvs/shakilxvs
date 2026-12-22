@@ -87,7 +87,13 @@ export default async function Page({ searchParams }: PageProps<"/admin/editor">)
       pendingSite={Object.keys(drafts).filter(isDraftKey)}
       stringDefs={Object.entries(STRING_DEFS)
         .filter(([, d]) => !("retired" in d))
-        .map(([key, d]) => ({ key, group: d.group, def: d.default, hint: "hint" in d ? (d.hint as string) : undefined }))}
+        .map(([key, d]) => ({
+          key,
+          group: d.group,
+          def: d.default,
+          hint: "hint" in d ? (d.hint as string) : undefined,
+          ...("options" in d ? { label: d.label, options: d.options } : {}),
+        }))}
       history={history}
       testimonials={{ rows: testimonialRows, link: testimonialLink, origin: siteUrl() }}
     />

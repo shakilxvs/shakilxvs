@@ -1,5 +1,7 @@
 import type { LinkValue } from "../fields";
 import { stackField, stackOf, type StackValue } from "@/modules/tech/fields";
+import type { HeroArtKind } from "@/components/tech/hero-art-kinds";
+import { heroArtFields } from "./hero-art.defs";
 import { defineSection, type SectionDef, type SystemPageSeed } from "./types";
 
 const PAGES = ["careers"] as const;
@@ -17,18 +19,22 @@ export type CareersHeroProps = {
   doneLabel: string;
   todayLabel: string;
   checklist: { text: string; status: string }[];
+  /** A drawing, the team hub card ("hub", built from the fields below) or nothing. */
+  art: HeroArtKind | "hub";
+  artStack: StackValue;
 };
 
 export const careersHero = defineSection<CareersHeroProps>({
   type: "careers.hero",
   label: "Hero",
-  description: "Headline, intro, two buttons and the team hub preview card.",
+  description: "Headline, intro, two buttons and the drawing (or the team hub preview card).",
   pages: PAGES,
   fields: [
     { key: "lines", label: "Headline lines", kind: "lines", max: 5, hint: "One line per row. Each line slides in on load." },
     { key: "lead", label: "Intro", kind: "textarea", max: 300, rows: 2 },
     { key: "primary", label: "Main button", kind: "link" },
     { key: "secondary", label: "Second button", kind: "link" },
+    ...heroArtFields([{ value: "hub", label: "Team hub card (set up in the fields below)" }]),
     { key: "hubLabel", label: "Hub card description (screen readers)", kind: "text", max: 160 },
     { key: "hubTitle", label: "Hub card title", kind: "text", max: 40 },
     { key: "hubTag", label: "Hub card tag (optional)", kind: "text", max: 30 },
@@ -75,6 +81,8 @@ export const careersHero = defineSection<CareersHeroProps>({
       { text: "Meet the team", status: "today" },
       { text: "Ship a first task", status: "todo" },
     ],
+    art: "team",
+    artStack: stackOf("github", "figma", "notion", "linear", "zoom"),
   },
 });
 

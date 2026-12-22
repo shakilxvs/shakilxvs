@@ -187,6 +187,13 @@ export const ADMIN_NAV: AdminNavItem[] = [
     keywords: "history activity log who changed security export csv",
   },
   {
+    label: "System",
+    href: "/admin/system",
+    icon: "M3 12h4l3-8 4 16 3-8h4",
+    group: "Studio",
+    keywords: "health status database migrations integrations resend cloudinary cron queue errors security two-factor 2fa sign-ins sessions",
+  },
+  {
     label: "Settings",
     href: "/admin/settings",
     icon: "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4",

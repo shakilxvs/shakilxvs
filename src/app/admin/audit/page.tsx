@@ -28,7 +28,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
 
   return (
     <>
-      <PageHead title="Audit log" lead="Every change made in the admin, sign-in event and export, with who did it and when. Entries can't be edited or removed.">
+      <PageHead title="Audit log" lead="Every change made in the admin and every export, with who did it and when. Entries can't be edited or removed.">
         <a className="btn bs a-btn" href={`/api/admin/audit.csv${auditQuery(filters)}`} download>
           Export CSV
         </a>
