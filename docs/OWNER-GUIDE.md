@@ -1,0 +1,254 @@
+# shakilxvs owner guide
+
+How to run shakilxvs.com from the admin. Short answers, task by task.
+
+Admin lives at **shakilxvs.com/admin**. Every change you save there is live on the site within a few seconds. You never need to touch code.
+
+---
+
+## 1. First sign-in
+
+1. Go to **shakilxvs.com/forgot-password**.
+2. Enter **hey@shakilxvs.com** and send.
+3. Open the email. The link works once and lasts 1 hour.
+4. Choose a password (12 characters or more).
+5. Sign in at **shakilxvs.com/sign-in**.
+6. The site now asks you to set up 2-step sign-in. Scan the code with an authenticator app (Google Authenticator, 1Password, Authy…).
+7. **Save the backup codes** somewhere safe. They get you in if you lose your phone.
+
+From now on, every admin sign-in asks for your password and the 6-digit code.
+
+Good to know:
+- You stay signed in for up to 12 hours of quiet, and 7 days at most. Then you sign in again.
+- Only emails on the admin list can be admins. Google sign-in never works for admin accounts.
+
+---
+
+## 2. Find your way around
+
+The left sidebar has everything. Press the search box at the top to jump anywhere by name.
+
+Two names that are easy to mix up:
+- **Work** (under Content) = your case studies on the public /work page.
+- **Tasks** = the task tool that replaces XVSTask.
+
+---
+
+## 3. Change any words, colours or the look
+
+| I want to… | Go to |
+|---|---|
+| Change words or sections on a page (home, about, services…) | **Pages** |
+| Make a new page (like a landing page) | **Pages** → new page |
+| Change the header menu, footer, contact details, announcement bar, or the 404 and error pages | **Site** |
+| Change button labels and form messages | **Texts** (leave a field empty to keep the built-in text) |
+| Change colours, fonts, heading sizes, corner roundness | **Theme** |
+| Change the default search title and description, socials, reply window, contact email | **Settings** |
+
+How Pages works:
+1. Open a page. It is made of sections.
+2. Edit, reorder, hide or add sections.
+3. **Preview draft**. Visitors don't see it yet.
+4. **Publish** when happy.
+
+The last 20 saved versions are kept.
+
+Light and dark: visitors choose **System, Light or Dark** with the switch on the site. The admin has its own switch in the sidebar.
+
+---
+
+## 4. Insights posts and the LogBook
+
+- **Insights** (sidebar) = articles at /insights. New → write → publish.
+- **LogBook** = short photo notes at /log.
+- Nothing is ever hard-deleted. **Archive** hides a post everywhere and keeps it in history.
+
+---
+
+## 5. Work (case studies) and services
+
+- **Work** = case studies at /work.
+- **22 case studies came from the old site. They are drafts marked "needs review".** Check each one (client name, practice, industry, summary), then publish.
+- Results figures stay hidden until a client confirms them. Add only numbers the client agreed to.
+- **Services** = the practices at /services.
+
+---
+
+## 6. Team and the team hub
+
+- **Team** (sidebar) = the people on /team, in order. Use the up and down arrows to reorder.
+- Team members sign in and edit their own profile at **/hub/profile**.
+- Their changes wait for you. On **Team** → the person → **Approve and publish**, or **Ask for changes** (with a note they see in the hub).
+- **Announcements** = short notes that show on every member's hub.
+- A former member can be marked **alumni**.
+
+How someone joins the team:
+1. They apply through Careers.
+2. In **Applications**, move them to **hired**. Then press **Send team invite**.
+3. The invite link works once and lasts 72 hours. They pick their own password.
+
+---
+
+## 7. Careers and applications
+
+- **Careers** = roles on /careers. Only published roles show.
+- **Forms** = the questions applicants answer. Attach a form to a role. A role with no form asks for a CV, a link and a short note.
+- **Applications** = everyone who applied, as a list or a board by stage. Open one to read answers, move it to the next stage and email the applicant.
+
+---
+
+## 8. Testimonials
+
+- Client words are shown **exactly as given**. You can publish, hide or feature them. You can't edit the words.
+- The **featured** one shows on the home page. Pick it.
+- 18 came from the old site's approved reviews. Check the published set.
+
+---
+
+## 9. "Worked with" logos
+
+The strip on the home, about and work pages.
+
+**Right now these are text placeholders**: client names from the case studies, shown as plain text. Replace them with real logos.
+
+1. **Logos** → open a client (or **New mark**).
+2. Pick the logo from Media. Use only the client's real logo, and only if they're happy to be named.
+3. Untick **Show on the site** to hide a client.
+
+Turn the whole strip on or off, and change its heading, in **Settings**.
+
+---
+
+## 10. Pictures and files (Media)
+
+- **Media** = images on Cloudinary that every editor can pick from.
+- Upload there, or straight from any image field.
+- Always write **alt text**: one line saying what the picture shows.
+
+---
+
+## 11. Clients and the client portal
+
+- **Clients** = who you bill. **Inquiries** → open a brief → **Make client** turns a lead into a client.
+- To give a client portal access: **Clients** → the client → **Invite to portal**.
+  - It goes to their billing email. It works once, for 72 hours.
+  - No password. Clients sign in with a link sent to their email.
+  - In the portal they see their invoices, pay links and projects.
+- **Revoke invite** cancels an unused invite. **Remove portal access** takes access away (you can invite them again later).
+- Pick which projects the client sees, then **Save projects**.
+
+---
+
+## 12. Invoices and payments
+
+**Rule: a client's payment proof never marks an invoice paid. You always confirm it yourself.**
+
+Send an invoice:
+1. **Payments** → **New invoice**.
+2. Add lines, then **Issue and email client**. After this the lines are locked. To fix a mistake, **Void** it and issue a new one.
+3. The client gets a pay link (shakilxvs.com/pay/…). No sign-in needed.
+
+When a client sends proof:
+1. The invoice shows **Proof received**, and you get an email.
+2. **Check your bank or wallet app yourself.** Never trust the screenshot alone.
+3. Tick the three checks (money arrived, amount matches, reference matches), then **Confirm**. The client gets a receipt.
+4. Or **Reject** with a reason. The client is told why.
+
+Other things:
+- Money that came another way: **Record a payment**.
+- Late invoices are marked overdue and reminded automatically (at most 3 reminders, 7 days apart). You can also send one by hand.
+- **Payment details on the pay page are samples right now.** Put in your real bank, Wise, Payoneer, bKash and Nagad details at **Payments → Methods**.
+
+---
+
+## 13. The shop (shop.shakilxvs.com)
+
+The shop is **closed** by default. While closed, its pages say "Opening soon" and no link shows on the site.
+
+- **Shop** (sidebar) → **Open the shop** / **Close the shop**.
+- **Drops** = product groups (Drop 01, Drop 02…).
+- **Products** = items, with photos, sizes and stock. Digital files are emailed to buyers.
+- Before opening: replace or archive the **SAMPLE** drop and products, and check the delivery fees and the cash on delivery note in **Shop → Settings**.
+
+Orders are cash on delivery:
+1. A new order shows as **placed**.
+2. Move it along: confirmed → packed → shipped → delivered (or cancelled / returned).
+3. Press **Mark paid** when the cash is in.
+4. Add notes (courier, tracking). Tick "Show on the buyer's tracker" if the buyer should see it.
+5. Download all orders as a CSV file.
+
+**Opening the shop needs one extra step first: the `shop.` web address.** Ask your developer to do it (it's in the handover notes):
+- add `shop.shakilxvs.com` in Vercel,
+- add **one** DNS record in Cloudflare and nothing else (never touch the Dais records),
+- set the shop address setting, then redeploy.
+
+Then press **Open the shop**.
+
+---
+
+## 14. Email center and newsletter
+
+**Email** (sidebar) has five tabs:
+- **Activity**: every email sent, its status, and how much of the free limit is used (100 a day, 3,000 a month).
+- **Templates**: see every email the site sends. "Send test to me".
+- **Compose**: email a client, a lead, a team member or an applicant.
+- **Broadcasts**: newsletters. Write a draft, then Send. It is queued and goes out within the daily limit.
+- **Suppressions**: addresses that bounced or complained. They get no more mail.
+
+Newsletter: people sign up in the site footer and must click a confirm link. Only confirmed people get broadcasts. Every broadcast has an unsubscribe link.
+
+---
+
+## 15. The AI assistant ("Ask shakilxvs")
+
+- **Assistant** (sidebar): turn it on or off, set the daily limit, edit all its wording, and read or delete chats.
+- It only answers from what's published on your site. Project requests go to **Inquiries**.
+- **It costs nothing.** Without an AI key it answers with site search. With the free Cloudflare key it writes short answers, up to the daily limit.
+
+---
+
+## 16. Tasks (the XVSTask replacement)
+
+- **Tasks** (sidebar) is your view. Team members use **/hub/work**.
+- Tabs: Tasks, Calendar, Businesses, **Team access** (add or remove members, send a password link), Activity, Notifications.
+- Overdue alerts and your deadline digest are emailed daily.
+- **XVSTask is still running on its old server.** Its data is being moved in. Keep using XVSTask until you're told the move is checked.
+
+---
+
+## 17. Audit log
+
+- **Audit log** (sidebar) = every admin change, sign-in and export: who, what and when.
+- Filter it, or download it as CSV. Entries can't be edited or removed.
+
+---
+
+## 18. Undo a bad update to the site
+
+If the site breaks right after an update:
+1. Go to **vercel.com** → project **shakilxvs** → **Deployments**.
+2. Find the last one that worked (marked Production, before the bad one).
+3. Open its **⋯** menu → **Promote to Production**.
+
+The site is back in seconds. Then tell your developer.
+
+This undoes code only. Your content in the admin is not changed. The old site (before the rebuild) can also be brought back the same way, but only in an emergency: ask your developer first.
+
+---
+
+## 19. Your to-do list
+
+Content:
+- [ ] Review and publish the **22 draft case studies** (Work).
+- [ ] Pick the **featured testimonial** and check the published ones.
+- [ ] Replace the **"Worked with" text placeholders** with real logos, or hide clients who shouldn't be named.
+- [ ] Add **verified results** to case studies.
+- [ ] Put your real **payment details** in Payments → Methods.
+- [ ] Fill in the **Terms** (governing law), **About** timeline years, and **Careers** pay and benefits. Those lines stay hidden until filled.
+- [ ] **Settings**: reply window, contact email, social links.
+
+Accounts and services (your developer can help):
+- [ ] **Resend webhook secret**: add the webhook in Resend and put its secret in Vercel. Until then, email status stays at "sent".
+- [ ] **Google Search Console**: add shakilxvs.com and submit the sitemap.
+- [ ] **Turnstile** (optional): the forms are already protected by Vercel BotID.
+- [ ] **XVSTask on Render (`taskxvs`)**: **suspend** it only after the Tasks data is checked and has worked well for a week. **Never delete it.**
