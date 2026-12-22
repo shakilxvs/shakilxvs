@@ -53,6 +53,18 @@ const TONES: Record<string, "ok" | "warn" | "accent" | "danger" | undefined> = {
   unpaid: "warn",
   // team members
   team: "accent",
+  // email (delivered, confirmed and cancelled are shared with orders above)
+  queued: "accent",
+  opened: "ok",
+  clicked: "ok",
+  delivery_delayed: "warn",
+  bounced: "danger",
+  complained: "danger",
+  failed: "danger",
+  suppressed: "warn",
+  skipped: undefined,
+  unsubscribed: undefined,
+  manual: "warn",
 };
 
 export function statusLabel(s: string) {

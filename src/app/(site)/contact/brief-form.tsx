@@ -392,6 +392,13 @@ export function BriefForm({ replyWindow = "", showPlaceholders = false }: { repl
                 I agree to the <Link href="/privacy">privacy notice</Link>. We use these answers only to reply to this inquiry.
               </label>
             </div>
+            <div className={s.consent} style={{ borderTop: 0, paddingTop: 0, marginTop: 14 }}>
+              <input id="brief-updates" type="checkbox" name="updates" value="on" />
+              <label htmlFor="brief-updates">
+                Optional: also send me occasional studio updates. We&apos;ll email a link to confirm first, and every update
+                has a one-click unsubscribe.
+              </label>
+            </div>
           </div>
         ) : null}
 

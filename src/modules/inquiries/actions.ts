@@ -8,6 +8,7 @@ import { guardSubmission } from "@/modules/forms/guard";
 import { recordSubmission } from "@/modules/forms/record";
 import type { FormState } from "@/modules/forms/types";
 import { briefFromFormData, briefSchema } from "./schema";
+import { startSubscription } from "@/modules/email/subscribe";
 import { notifyInquiry } from "./notify";
 import { storeInquiry } from "./store";
 
@@ -51,5 +52,9 @@ export async function submitBrief(_prev: FormState, formData: FormData): Promise
   // Emails go out after the response, so the sender isn't kept waiting on Resend.
   const data = parsed.data;
   after(() => notifyInquiry(data, ref, inquiryId));
+  // Separate, optional consent for updates: double opt-in, so nothing is broadcast until confirmed.
+  if (formData.get("updates") === "on" && contentFromDb()) {
+    after(() => startSubscription({ email: data.email, name: data.name, source: "inquiry", sourceRef: ref }));
+  }
   return { status: "success", ref };
 }

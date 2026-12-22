@@ -12,9 +12,14 @@ We're taking a short break from 30 December to 2 January.
 
 Urgent issues on live projects are still covered. Reply to this email and the on-call engineer will pick it up.
 
+ * Support replies: within 4 hours
+ * New briefs: answered from 3 January
+
 See project status https://shakilxvs.com/portal
 
 You're getting this because you're a shakilxvs client.
+
+Don't want these? Unsubscribe https://shakilxvs.com/unsubscribe?t=preview. It takes one click.
 
 shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
 }
@@ -680,6 +685,28 @@ If the button doesn't work, paste this link into your browser: https://shop.shak
 Questions? Reply to this email and mention SX-7K2P9QXA.
 
 You're getting this because you placed an order in the shakilxvs shop.
+
+shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
+}
+`;
+
+exports[`email templates > subscribe-confirm renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "Confirm your shakilxvs subscription",
+  "text": "shakilxvs
+
+
+Confirm your subscription, Ayesha
+
+Press the button to start getting occasional updates from shakilxvs: new work, notes from the studio and the odd announcement. A few emails a month at most.
+
+Yes, subscribe me https://shakilxvs.com/subscribe/confirm?t=preview-token
+
+If the button doesn't work, paste this link into your browser: https://shakilxvs.com/subscribe/confirm?t=preview-token
+
+The link works for 7 days. If you didn't ask for this, ignore this email and you won't hear from us again.
+
+You're getting this because this address was entered to receive shakilxvs updates.
 
 shakilxvs · A product and technology studio · shakilxvs.com https://shakilxvs.com",
 }

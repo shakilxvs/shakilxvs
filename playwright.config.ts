@@ -39,6 +39,9 @@ export default defineConfig({
       BETTER_AUTH_SECRET: "e2e".repeat(12),
       E2E_ADMIN_EMAIL: E2E_ADMIN.email,
       E2E_ADMIN_PASSWORD: E2E_ADMIN.password,
+      // Email goes to a local sink: never to Resend, even if a key is in the shell.
+      EMAIL_SINK: "1",
+      RESEND_API_KEY: "",
     },
   },
 });

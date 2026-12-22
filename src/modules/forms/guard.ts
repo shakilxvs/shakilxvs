@@ -43,10 +43,15 @@ export async function limit(key: string, max = LIMIT, windowMs = WINDOW_MS): Pro
 }
 
 /**
- * Abuse checks shared by every public form, in order: honeypot, rate limit, Turnstile.
+ * Abuse checks shared by every public form, in order: honeypot, rate limit, Turnstile
+ * (unless `turnstile: false`).
  * A filled honeypot returns ok with `bot: true` so the caller can fake success silently.
  */
-export async function guardSubmission(form: string, formData: FormData): Promise<GuardResult> {
+export async function guardSubmission(
+  form: string,
+  formData: FormData,
+  opts: { turnstile?: boolean } = {},
+): Promise<GuardResult> {
   if (String(formData.get(HONEYPOT_FIELD) ?? "") !== "") return { ok: true, bot: true };
 
   const ip = await clientIp();
@@ -59,6 +64,8 @@ export async function guardSubmission(form: string, formData: FormData): Promise
     };
   }
 
+  // One-field forms on every page (newsletter) skip Turnstile: double opt-in and the limit cover them.
+  if (opts.turnstile === false) return { ok: true };
   const ts = await verifyTurnstile(formData.get(TURNSTILE_FIELD) as string | null, ip);
   if (!ts.ok)
     return {

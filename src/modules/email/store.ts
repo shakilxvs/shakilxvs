@@ -41,6 +41,8 @@ export interface EmailStore {
   insertLog(entry: NewLogEntry): Promise<string>;
   markSent(logId: string, providerMessageId: string, sentAt: Date): Promise<void>;
   markFailed(logId: string, error: string): Promise<void>;
+  /** Any status change outside sending (suppressed or cancelled while queued). */
+  setStatus(logId: string, status: EmailStatus, error?: string): Promise<void>;
   enqueue(item: Omit<QueuedEmail, "id" | "attempts">): Promise<void>;
   /** Oldest queued messages with fewer than `maxAttempts` tries. */
   listQueued(limit: number, maxAttempts: number): Promise<QueuedEmail[]>;
@@ -51,7 +53,7 @@ export interface EmailStore {
   applyEvent(logId: string, status: EmailStatus, event: EmailLogEvent): Promise<boolean>;
 }
 
-const INACTIVE: EmailStatus[] = ["failed", "skipped"];
+const INACTIVE: EmailStatus[] = ["failed", "skipped", "suppressed"];
 
 export function createDbEmailStore(db: Db): EmailStore {
   const logColumns = {
@@ -91,6 +93,12 @@ export function createDbEmailStore(db: Db): EmailStore {
     },
     async markFailed(logId, error) {
       await db.update(emailLog).set({ status: "failed", error }).where(eq(emailLog.id, logId));
+    },
+    async setStatus(logId, status, error) {
+      await db
+        .update(emailLog)
+        .set({ status, error: error ?? null })
+        .where(eq(emailLog.id, logId));
     },
     async enqueue(item) {
       await db.insert(emailQueue).values(item);
@@ -174,6 +182,10 @@ export function createMemoryEmailStore(now: () => Date = () => new Date()) {
     async markFailed(logId, error) {
       const l = logs.find((x) => x.id === logId);
       if (l) Object.assign(l, { status: "failed", error });
+    },
+    async setStatus(logId, status, error) {
+      const l = logs.find((x) => x.id === logId);
+      if (l) Object.assign(l, { status, error });
     },
     async enqueue(item) {
       queue.push({ ...item, id: randomUUID(), attempts: 0, createdAt: now() });

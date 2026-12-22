@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import type { EmailStatus } from "./schema";
+import type { EmailStatus, SuppressionReason } from "./schema";
 import type { EmailStore } from "./store";
 
 /** Resend signs webhooks with Svix. Reject anything older or newer than this. */
@@ -52,6 +52,7 @@ export const EVENT_STATUS: Record<string, EmailStatus> = {
 const RANK: Record<EmailStatus, number> = {
   queued: 0,
   skipped: 0,
+  suppressed: 0,
   sent: 1,
   delivery_delayed: 2,
   delivered: 3,
@@ -66,6 +67,28 @@ export function nextStatus(current: EmailStatus, incoming: EmailStatus): EmailSt
   return RANK[incoming] >= RANK[current] ? incoming : current;
 }
 
+/**
+ * Which addresses an event should suppress: every complaint, and bounces that are permanent
+ * (Resend's `bounce.type` "Permanent"; a missing type is treated as permanent).
+ * Transient bounces (mailbox full, greylisting) are retried by the next email and not suppressed.
+ */
+export function suppressionFromEvent(event: {
+  type?: unknown;
+  data?: { to?: unknown; bounce?: { type?: unknown } };
+}): { reason: SuppressionReason; addresses: string[] } | null {
+  const to = event.data?.to;
+  const addresses = (Array.isArray(to) ? to : typeof to === "string" ? [to] : []).filter(
+    (a): a is string => typeof a === "string" && a.includes("@"),
+  );
+  if (!addresses.length) return null;
+  if (event.type === "email.complained") return { reason: "complained", addresses };
+  if (event.type === "email.bounced") {
+    const kind = typeof event.data?.bounce?.type === "string" ? event.data.bounce.type.toLowerCase() : "permanent";
+    return kind === "transient" || kind === "undetermined" ? null : { reason: "bounced", addresses };
+  }
+  return null;
+}
+
 export type WebhookOutcome = { status: number; body: { ok: boolean; result?: string; error?: string } };
 
 /**
@@ -78,13 +101,15 @@ export async function handleResendWebhook(opts: {
   body: string;
   store: EmailStore;
   now?: Date;
+  /** Adds bounced / complaining addresses to email_suppressions (only the hash is kept). */
+  suppress?: (addresses: string[], reason: SuppressionReason, note: string) => Promise<void>;
 }): Promise<WebhookOutcome> {
   if (!opts.secret) return { status: 503, body: { ok: false, error: "webhook_not_configured" } };
   if (!verifySvixSignature({ secret: opts.secret, headers: opts.headers, body: opts.body, now: opts.now })) {
     return { status: 401, body: { ok: false, error: "invalid_signature" } };
   }
 
-  let event: { type?: unknown; created_at?: unknown; data?: { email_id?: unknown } };
+  let event: { type?: unknown; created_at?: unknown; data?: { email_id?: unknown; to?: unknown; bounce?: { type?: unknown } } };
   try {
     event = JSON.parse(opts.body);
   } catch {
@@ -97,6 +122,10 @@ export async function handleResendWebhook(opts: {
 
   const emailId = typeof event.data?.email_id === "string" ? event.data.email_id : "";
   if (!emailId) return { status: 400, body: { ok: false, error: "missing_email_id" } };
+
+  // Suppress first, even for mail we didn't log: a bounce is a fact about the address.
+  const suppression = opts.suppress ? suppressionFromEvent(event) : null;
+  if (suppression && opts.suppress) await opts.suppress(suppression.addresses, suppression.reason, type);
 
   const row = await opts.store.findByProviderId(emailId);
   // Unknown id: sent before logging existed, or from another app on the same Resend account.

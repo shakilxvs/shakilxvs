@@ -37,10 +37,10 @@ export default function InvoiceIssued({ clientName, invoiceNumber, total, dueDat
           {lines.map((line, i) => (
             <Row key={`${line.description}-${i}`} style={{ borderBottom: `1px solid ${brand.line}` }}>
               <Column style={{ padding: "8px 0" }}>
-                <Text style={{ margin: 0, color: brand.ink, fontSize: "14px", lineHeight: "20px" }}>{line.description}</Text>
+                <Text className="sx-ink" style={{ margin: 0, color: brand.ink, fontSize: "14px", lineHeight: "20px" }}>{line.description}</Text>
               </Column>
               <Column style={{ padding: "8px 0", textAlign: "right", width: "35%" }}>
-                <Text style={{ margin: 0, color: brand.ink, fontSize: "14px", lineHeight: "20px" }}>{line.amount}</Text>
+                <Text className="sx-ink" style={{ margin: 0, color: brand.ink, fontSize: "14px", lineHeight: "20px" }}>{line.amount}</Text>
               </Column>
             </Row>
           ))}

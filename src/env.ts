@@ -42,6 +42,11 @@ const schema = z.object({
   CRON_SECRET: z.string().min(16, { error: "CRON_SECRET must be at least 16 characters" }).optional(),
   /** Preview only: print email action links (e.g. the first-password link) to the function logs when Resend is unset. */
   EMAIL_PREVIEW_LINKS: z.enum(["0", "1"]).optional(),
+  /**
+   * Local and e2e only: "1" accepts every email in-process (fake ids, nothing leaves the
+   * machine) so queues and broadcasts can be tested end to end. Ignored on Vercel.
+   */
+  EMAIL_SINK: z.enum(["0", "1"]).optional(),
   PGLITE_DIR: z.string().default(".data/pglite"),
   /** CMS content source: unset = DB when DATABASE_URL is set; "db" forces it (local PGlite); "seed" forces the seed files. */
   CONTENT_SOURCE: z.enum(["db", "seed"]).optional(),

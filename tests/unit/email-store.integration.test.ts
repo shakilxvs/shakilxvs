@@ -56,7 +56,7 @@ describe("Drizzle email store", () => {
     expect(await db.select().from(emailQueue)).toHaveLength(1);
 
     clock = new Date(clock.getTime() + 25 * 60 * 60 * 1000);
-    expect(await sender.drainQueue()).toEqual({ sent: 1, failed: 0, waiting: 0 });
+    expect(await sender.drainQueue()).toEqual({ sent: 1, failed: 0, waiting: 0, suppressed: 0 });
     expect(await db.select().from(emailQueue)).toHaveLength(0);
 
     const row = await store.findByProviderId("re_3");

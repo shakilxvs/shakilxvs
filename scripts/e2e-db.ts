@@ -6,6 +6,8 @@ import { createPgliteDb } from "@/lib/db/client";
 import { migratePglite } from "@/lib/db/migrate";
 import { inquiries } from "@/lib/db/schema";
 import { seedContent } from "@/modules/content/seed";
+import { hashRecipient } from "@/modules/email/privacy";
+import { subscribers } from "@/modules/email/schema";
 import { E2E_ADMIN } from "../tests/e2e/support/admin";
 
 // Fresh local database for Playwright: wipes PGLITE_DIR (must be under .data/e2e), migrates,
@@ -35,6 +37,23 @@ const auth = createAuth({
   production: false,
 });
 await grantAdmin({ auth, db, adminEmails: [E2E_ADMIN.email], email: E2E_ADMIN.email, password: E2E_ADMIN.password });
+// Two confirmed newsletter subscribers (example.com) and one still pending, for the broadcast flow.
+// The e2e server sends through the EMAIL_SINK transport, so nothing leaves the machine.
+const secret = process.env.BETTER_AUTH_SECRET ?? "e2e".repeat(12);
+const now = new Date();
+await db.insert(subscribers).values(
+  [
+    { email: "reader-one@example.com", name: "Reader One", status: "confirmed" as const },
+    { email: "reader-two@example.com", name: "Reader Two", status: "confirmed" as const },
+    { email: "not-yet@example.com", name: "Not Yet", status: "pending" as const },
+  ].map((s) => ({
+    ...s,
+    emailHash: hashRecipient(s.email, secret),
+    source: "footer" as const,
+    consentAt: now,
+    confirmedAt: s.status === "confirmed" ? now : null,
+  })),
+);
 if (process.env.E2E_SAMPLE_INQUIRIES === "1") {
   // Made-up sample inbox for screenshots (example.com addresses only).
   await db.insert(inquiries).values([
