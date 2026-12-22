@@ -4,7 +4,7 @@ import { SiteEditor, type EditorProps } from "@/components/site-editor/editor";
 import { requireAdmin } from "@/modules/admin/context";
 import { DRAFT_KEYS, DRAFT_LABELS, isDraftKey } from "@/modules/site/drafts";
 import { editableGlobal, GLOBAL_KEYS } from "@/modules/site/globals";
-import { dbGetPageBySlug, dbListPages, dbListRevisions } from "@/modules/site/pages-repo";
+import { dbGetPage, dbGetPageBySlug, dbListPages, dbListRevisions } from "@/modules/site/pages-repo";
 import { dbGetSiteDrafts, dbGetStoredGlobals, dbGetStringOverrides } from "@/modules/site/site-repo";
 import { pagePath } from "@/modules/site/slugs";
 import { STRING_DEFS } from "@/modules/site/strings";
@@ -21,10 +21,13 @@ const PANELS = ["page", "theme", "texts", "site"] as const;
  */
 export default async function Page({ searchParams }: PageProps<"/admin/editor">) {
   const sp = await searchParams;
-  const slug = typeof sp.page === "string" ? sp.page : "home";
   const panelParam = typeof sp.panel === "string" ? sp.panel : "page";
   const panel = (PANELS as readonly string[]).includes(panelParam) ? (panelParam as EditorProps["panel"]) : "page";
-  const { db } = await requireAdmin(`/admin/editor?page=${encodeURIComponent(slug)}`);
+  const pageId = typeof sp.pageId === "string" && /^[0-9a-f-]{36}$/i.test(sp.pageId) ? sp.pageId : null;
+  const { db } = await requireAdmin(pageId ? `/admin/editor?pageId=${pageId}` : `/admin/editor?page=${encodeURIComponent(typeof sp.page === "string" ? sp.page : "home")}`);
+  // ?pageId= comes from the old /admin/pages/<id> addresses (301 in next.config.ts).
+  const byId = pageId ? await dbGetPage(db, pageId) : null;
+  const slug = byId?.slug ?? (typeof sp.page === "string" ? sp.page : "home");
 
   const [rows, page, stored, drafts, overrides] = await Promise.all([
     dbListPages(db),

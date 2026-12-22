@@ -33,15 +33,24 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  // 301s from the legacy site's URLs and from removed features (src/lib/legacy-redirects.ts).
+  // 301s from the legacy site's URLs and from removed features (src/lib/legacy-redirects.ts),
+  // and from the admin CMS screens the site editor replaced.
   async redirects() {
-    return [...LEGACY_REDIRECTS, ...REMOVED_FEATURE_REDIRECTS];
+    return [
+      ...LEGACY_REDIRECTS,
+      ...REMOVED_FEATURE_REDIRECTS,
+      { source: "/admin/site", destination: "/admin/editor?panel=site", statusCode: 301 },
+      { source: "/admin/strings", destination: "/admin/editor?panel=texts", statusCode: 301 },
+      { source: "/admin/theme", destination: "/admin/editor?panel=theme", statusCode: 301 },
+      { source: "/admin/pages/:id([0-9a-fA-F-]{36})", destination: "/admin/editor?pageId=:id", statusCode: 301 },
+    ];
   },
   async headers() {
     return [
       { source: "/:path*", headers: SECURITY_HEADERS },
       { source: unframedPaths, headers: [FRAME_DENY] },
-      { source: `${EDITOR_PREVIEW_PREFIX}/:path*`, headers: [FRAME_SAMEORIGIN] },
+      // The editor's preview: framed by the admin only, never indexed (it is admin-only too).
+      { source: `${EDITOR_PREVIEW_PREFIX}/:path*`, headers: [FRAME_SAMEORIGIN, { key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       ...(indexable || !process.env.VERCEL_ENV ? [] : [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }]),
       // Private payment-methods page: shared by link only, never indexed or archived.
       { source: "/payment", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }] },

@@ -179,10 +179,29 @@ test("the old CMS screens open the editor", async ({ page }) => {
     ["/admin/strings", /\/admin\/editor\?panel=texts$/],
     ["/admin/site", /\/admin\/editor\?panel=site$/],
   ] as const) {
+    const res = await page.request.get(from, { maxRedirects: 0 });
+    expect(res.status()).toBe(301);
     await page.goto(from);
     await expect(page).toHaveURL(to);
   }
   await page.goto("/admin/pages");
   await page.getByRole("link", { name: "About", exact: true }).first().click();
   await expect(page).toHaveURL(/\/admin\/editor\?page=about$/);
+});
+
+test("the editor preview is admin-only, framed by this origin only, never indexed or cached publicly", async ({ page }) => {
+  const res = await page.request.get("/preview/home", { maxRedirects: 0 });
+  expect(res.status()).toBe(200);
+  const h = res.headers();
+  expect(h["x-robots-tag"]).toContain("noindex");
+  expect(h["x-frame-options"]).toBe("SAMEORIGIN");
+  expect(h["cache-control"]).toMatch(/no-store|private/);
+  expect(h["cache-control"]).not.toMatch(/\bpublic\b|s-maxage/);
+  const csp = h["content-security-policy"];
+  expect(csp).toContain("frame-ancestors 'self'");
+  expect(csp).toMatch(/script-src[^;]*'nonce-/);
+  expect(await res.text()).toMatch(/<meta name="robots" content="noindex, nofollow"/);
+  const robots = await (await page.request.get("/robots.txt")).text();
+  expect(robots).toMatch(/Disallow: \/preview\//);
+  expect(await (await page.request.get("/sitemap.xml")).text()).not.toContain("/preview");
 });
