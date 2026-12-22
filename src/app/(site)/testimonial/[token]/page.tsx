@@ -6,10 +6,9 @@ import { requestLinkMatches } from "@/modules/showcase/request-link";
 import { getStrings } from "@/modules/site/site-queries";
 import { RequestForm } from "./request-form";
 
-export const metadata: Metadata = {
-  title: "Share a few words",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getStrings())["testimonial_request.title"], robots: { index: false, follow: false } };
+}
 
 /**
  * The private "ask a client for a testimonial" page. Only the owner's current link opens it
@@ -35,6 +34,14 @@ export default async function Page({ params }: PageProps<"/testimonial/[token]">
               thanksText: t["testimonial_request.thanks_text"],
               name: t["form.common.name"],
               email: t["form.common.email"],
+              neverShown: t["testimonial_request.never_shown"],
+              role: t["testimonial_request.role"],
+              company: t["testimonial_request.company"],
+              rating: t["testimonial_request.rating"],
+              optional: t["testimonial_request.optional"],
+              ratingNone: t["testimonial_request.rating_none"],
+              ratingN: t["testimonial_request.rating_n"],
+              sending: t["testimonial_request.sending"],
             }}
           />
         </div>

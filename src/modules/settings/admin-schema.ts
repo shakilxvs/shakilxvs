@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { checkbox, json, required, str } from "@/modules/admin/form-data";
+import { checkbox, imageRef, json, lines, required, str } from "@/modules/admin/form-data";
 
 /**
  * Social links from the PairsField on /admin/settings (rows of {title, text}) -> SocialLink[].
@@ -39,4 +39,15 @@ export const settingsSchema = z.object({
   seoDescription: str(200),
   showClientLogos: checkbox,
   clientLogosTitle: required("a heading for the strip", 60),
-});
+  orgName: str(80).default(""),
+  orgDescription: str(300).default(""),
+  sameAs: lines(12, 400).pipe(
+    z.array(z.string().regex(/^https:\/\/\S+$/, { error: "Use full https:// links, one per line." })),
+  ),
+  shareTitle: str(90).default(""),
+  shareKicker: str(40).default(""),
+  shareImage: imageRef,
+}).transform(({ orgName, orgDescription, sameAs, shareTitle, shareKicker, shareImage, ...rest }) => ({
+  ...rest,
+  seoDefaults: { orgName, orgDescription, sameAs, shareTitle, shareKicker, shareImage: shareImage ?? null },
+}));

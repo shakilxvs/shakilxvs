@@ -3,9 +3,11 @@ import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumbLd } from "@/lib/seo/jsonld";
 import { pageMetadata } from "@/lib/seo/metadata";
+import { localizeRoute } from "@/modules/inquiries/route-copy";
 import { SHORT_ROUTES, contactHref } from "@/modules/inquiries/routes";
 import { CmsPage } from "@/modules/site/cms-page";
 import { renderers } from "@/modules/site/sections/contact.render";
+import { getStrings } from "@/modules/site/site-queries";
 
 type Params = { params: Promise<{ route: string }> };
 
@@ -19,8 +21,9 @@ export function generateStaticParams() {
 const find = (slug: string) => SHORT_ROUTES.find((r) => r.slug === slug);
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const r = find((await params).route);
-  if (!r) return {};
+  const base = find((await params).route);
+  if (!base) return {};
+  const r = localizeRoute(base, await getStrings());
   return pageMetadata({ title: r.label, description: r.description, path: contactHref(r.slug) });
 }
 
@@ -29,8 +32,10 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
  * builder, with that route picked in the form.
  */
 export default async function ContactRoutePage({ params }: Params) {
-  const r = find((await params).route);
-  if (!r) notFound();
+  const base = find((await params).route);
+  if (!base) notFound();
+  const s = await getStrings();
+  const r = localizeRoute(base, s);
   return (
     <CmsPage
       slug="contact"
@@ -38,8 +43,8 @@ export default async function ContactRoutePage({ params }: Params) {
       before={
         <JsonLd
           data={breadcrumbLd([
-            { name: "Home", path: "/" },
-            { name: "Contact", path: "/contact" },
+            { name: s["contact.crumb.home"], path: "/" },
+            { name: s["contact.crumb.contact"], path: "/contact" },
             { name: r.label, path: contactHref(r.slug) },
           ])}
         />

@@ -2,6 +2,7 @@ import { FLAGS } from "@/lib/flags";
 import { SITE } from "@/lib/site";
 import { SYSTEM_COPY } from "@/lib/copy/system";
 import type { SocialLink } from "@/lib/db/schema";
+import { EMPTY_SEO_DEFAULTS, type SeoDefaults } from "./seo";
 
 /** Site-wide settings the public pages read. One row in `site_settings` when the DB is the source. */
 export type SiteSettings = {
@@ -16,6 +17,8 @@ export type SiteSettings = {
   showClientLogos: boolean;
   /** Heading above that strip. */
   clientLogosTitle: string;
+  /** Search and sharing defaults: JSON-LD name/description/sameAs, the site-wide share card. */
+  seoDefaults: SeoDefaults;
 };
 
 /** Seed values: the code flag and the studio facts in src/lib/site.ts. */
@@ -29,5 +32,6 @@ export function seedSettings(): SiteSettings {
     seoDescription: "",
     showClientLogos: true,
     clientLogosTitle: SYSTEM_COPY.clientStripTitle,
+    seoDefaults: { ...EMPTY_SEO_DEFAULTS },
   };
 }

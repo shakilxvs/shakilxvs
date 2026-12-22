@@ -11,6 +11,8 @@ import { ArrowCircle } from "@/components/ui/icons";
 import { pastel } from "@/components/ui/pastel";
 import { departmentName, employmentLabel, listDepartments, listJobs, remoteLabel } from "@/modules/recruitment";
 import { getShowPlaceholders, getSiteSettings } from "@/modules/settings";
+import { getStrings } from "@/modules/site/site-queries";
+import { pick } from "@/modules/site/strings";
 import type { CareersApplyProps, CareersHeroProps, CareersHireProps, CareersRolesProps, CareersWorkProps } from "./careers.defs";
 import type { SectionComponent } from "./types";
 
@@ -166,12 +168,12 @@ const Work: SectionComponent<CareersWorkProps> = ({ props: p, ctx }) => {
 };
 
 const Roles: SectionComponent<CareersRolesProps> = async ({ props: p, ctx }) => {
-  const [jobs, allDepartments] = await Promise.all([listJobs(), listDepartments()]);
+  const [jobs, allDepartments, strings] = await Promise.all([listJobs(), listDepartments(), getStrings()]);
   // Only teams with open roles become chips; one team alone needs no filter.
   const departments = allDepartments.filter((d) => d.count > 0);
   const options = [
     { value: "all", label: p.allLabel, count: jobs.length },
-    ...departments.map((d) => ({ value: d.slug, label: d.name, count: d.count })),
+    ...departments.map((d) => ({ value: d.slug, label: departmentName(d.slug, strings), count: d.count })),
   ];
   return (
     <section id="roles" className="bgp sec" aria-labelledby={ctx.id("ro-h")}>
@@ -199,9 +201,9 @@ const Roles: SectionComponent<CareersRolesProps> = async ({ props: p, ctx }) => 
                         <KeepHyphens text={j.title} />
                       </h3>
                       <span className="tags">
-                        <span className="tag">{departmentName(j.department)}</span>
-                        <span className="tag">{remoteLabel(j.remote)}</span>
-                        <span className="tag">{employmentLabel(j.employmentType)}</span>
+                        <span className="tag">{departmentName(j.department, strings)}</span>
+                        <span className="tag">{remoteLabel(j.remote, strings)}</span>
+                        <span className="tag">{employmentLabel(j.employmentType, strings)}</span>
                       </span>
                     </div>
                     <ArrowCircle />
@@ -254,7 +256,7 @@ const Hire: SectionComponent<CareersHireProps> = ({ props: p, ctx }) => (
 );
 
 const Apply: SectionComponent<CareersApplyProps> = async ({ props: p, ctx }) => {
-  const [settings, departments, slots] = await Promise.all([getSiteSettings(), listDepartments(), getShowPlaceholders()]);
+  const [settings, departments, slots, strings] = await Promise.all([getSiteSettings(), listDepartments(), getShowPlaceholders(), getStrings()]);
   return (
     <section id="apply" className="bgp sec" aria-labelledby={ctx.id("ga-h")} style={{ scrollMarginTop: 80 }}>
       <div className={`w ${s.ga}`}>
@@ -267,9 +269,10 @@ const Apply: SectionComponent<CareersApplyProps> = async ({ props: p, ctx }) => 
           </p>
         </div>
         <GeneralApplication
-          disciplines={departments.map((d) => ({ value: d.slug, label: d.name }))}
+          disciplines={departments.map((d) => ({ value: d.slug, label: departmentName(d.slug, strings) }))}
           replyWindow={settings.replyWindow}
           showPlaceholders={slots}
+          labels={pick(strings, "careers.general.")}
         />
       </div>
     </section>

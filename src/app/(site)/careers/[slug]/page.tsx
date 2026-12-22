@@ -7,6 +7,7 @@ import { KeepHyphens } from "@/components/ui/keep-hyphens";
 import { Markdown } from "@/components/ui/markdown";
 import { stripInline } from "@/lib/markdown";
 import { getShowPlaceholders } from "@/modules/settings";
+import { getSeoDefaults } from "@/modules/settings/queries";
 import { breadcrumbLd, jobPostingLd } from "@/lib/seo/jsonld";
 import { withEntitySeo } from "@/lib/seo/entity-seo";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -14,7 +15,7 @@ import { fmtDay } from "@/lib/format";
 import { departmentName, employmentLabel, getRolePage, type Job, listJobSlugs, remoteLabel } from "@/modules/recruitment";
 import { NOTICE_KEYS } from "@/modules/recruitment/role-status";
 import { getStrings } from "@/modules/site/site-queries";
-import { t } from "@/modules/site/strings";
+import { t, type Strings } from "@/modules/site/strings";
 import s from "./job.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -30,13 +31,18 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const page = await getRolePage(slug);
+  const [page, strings] = await Promise.all([getRolePage(slug), getStrings()]);
   if (!page) return {};
   const { job, notice } = page;
   return pageMetadata(
     withEntitySeo(job.seo, {
       title: job.title,
-      description: `${job.title}, ${remoteLabel(job.remote).toLowerCase()}, ${employmentLabel(job.employmentType).toLowerCase()}. ${job.summary}`,
+      description: t(strings, "careers.role.meta_description", {
+        title: job.title,
+        remote: remoteLabel(job.remote, strings).toLowerCase(),
+        type: employmentLabel(job.employmentType, strings).toLowerCase(),
+        summary: job.summary,
+      }),
       path: `/careers/${job.slug}`,
       // Sample roles stay out of search until real hiring opens; closed roles leave it.
       noindex: job.sample || Boolean(notice),
@@ -47,31 +53,38 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /** Plain-text description for JobPosting structured data. */
-function postingText(job: Job) {
+function postingText(job: Job, strings: Strings) {
   const list = (title: string, items: string[]) => (items.length ? `${title}: ${items.join(" ")}` : "");
   const about = (job.description ?? "")
     .split("\n")
     .map((line) => stripInline(line.replace(/^(#{2,3}|>|-|\d+\.)\s+/, "")))
     .join("\n")
     .trim();
-  return [job.summary, about, list("The work", job.responsibilities), list("What we provide", job.offer ?? []), list("You bring", job.requirements), list("Nice to have", job.niceToHave)]
+  return [
+    job.summary,
+    about,
+    list(strings["careers.role.work"], job.responsibilities),
+    list(strings["careers.role.provide"], job.offer ?? []),
+    list(strings["careers.role.bring"], job.requirements),
+    list(strings["careers.role.nice"], job.niceToHave),
+  ]
     .filter(Boolean)
     .join("\n\n");
 }
 
 export default async function JobPage({ params }: Props) {
   const { slug } = await params;
-  const [showPlaceholders, page, strings] = await Promise.all([getShowPlaceholders(), getRolePage(slug), getStrings()]);
+  const [showPlaceholders, page, strings, { org }] = await Promise.all([getShowPlaceholders(), getRolePage(slug), getStrings(), getSeoDefaults()]);
   if (!page) notFound();
   const { job, notice } = page;
   const noticeText = notice ? t(strings, NOTICE_KEYS[notice.status], { date: fmtDay(notice.date) }) : null;
 
   const path = `/careers/${job.slug}`;
   const sections = [
-    { title: "The work", items: job.responsibilities },
-    { title: "What we provide", items: job.offer ?? [] },
-    { title: "You bring", items: job.requirements },
-    { title: "Nice to have", items: job.niceToHave },
+    { title: strings["careers.role.work"], items: job.responsibilities },
+    { title: strings["careers.role.provide"], items: job.offer ?? [] },
+    { title: strings["careers.role.bring"], items: job.requirements },
+    { title: strings["careers.role.nice"], items: job.niceToHave },
   ].filter((x) => x.items.length);
   const pay = job.pay ?? (showPlaceholders ? "[Pay band]" : null);
 
@@ -84,16 +97,17 @@ export default async function JobPage({ params }: Props) {
             jobPostingLd({
               title: job.title,
               path,
-              description: postingText(job),
+              description: postingText(job, strings),
               datePosted: job.postedAt,
               validThrough: job.validThrough,
               employmentType: job.employmentType,
               remote: job.remote === "remote",
               location: job.location,
+              orgName: org.name,
             }),
             breadcrumbLd([
-              { name: "Home", path: "/" },
-              { name: "Careers", path: "/careers" },
+              { name: strings["careers.role.crumb.home"], path: "/" },
+              { name: strings["careers.role.crumb.careers"], path: "/careers" },
               { name: job.title, path },
             ]),
           ]}
@@ -104,10 +118,10 @@ export default async function JobPage({ params }: Props) {
         <div className={`w ${s.col}`}>
           <Link href="/careers" className={s.back}>
             <BackIcon />
-            Careers
+            {strings["careers.role.back"]}
           </Link>
           <div className="tags">
-            <span className="tag">{departmentName(job.department)}</span>
+            <span className="tag">{departmentName(job.department, strings)}</span>
           </div>
           <h1 id="hero-h" className="h1" style={{ maxWidth: "14ch" }}>
             <span className="lnw">
@@ -118,20 +132,24 @@ export default async function JobPage({ params }: Props) {
           </h1>
           <dl className={s.fx}>
             <div className={s.kp}>
-              <dt>Location</dt>
-              <dd>{job.remote === "remote" ? "Remote" : `${job.location}, ${remoteLabel(job.remote).toLowerCase()}`}</dd>
+              <dt>{strings["careers.role.location"]}</dt>
+              <dd>
+                {job.remote === "remote"
+                  ? remoteLabel("remote", strings)
+                  : t(strings, "careers.role.location_value", { location: job.location, remote: remoteLabel(job.remote, strings).toLowerCase() })}
+              </dd>
             </div>
             <div className={s.kp}>
-              <dt>Type</dt>
-              <dd>{employmentLabel(job.employmentType)}</dd>
+              <dt>{strings["careers.role.type"]}</dt>
+              <dd>{employmentLabel(job.employmentType, strings)}</dd>
             </div>
             <div className={s.kp}>
-              <dt>Team</dt>
-              <dd>{departmentName(job.department)}</dd>
+              <dt>{strings["careers.role.team"]}</dt>
+              <dd>{departmentName(job.department, strings)}</dd>
             </div>
             {pay ? (
               <div className={s.kp}>
-                <dt>Pay</dt>
+                <dt>{strings["careers.role.pay"]}</dt>
                 <dd>{pay}</dd>
               </div>
             ) : null}
@@ -144,16 +162,16 @@ export default async function JobPage({ params }: Props) {
                   {t(strings, "apply.notice.open_roles")}
                 </Link>
                 <Link href="/careers#apply" className={s.quiet}>
-                  Send a general application
+                  {strings["careers.role.general"]}
                 </Link>
               </div>
             </div>
           ) : (
             <div className={s.acts}>
               <Link href={`${path}/apply`} className="btn bp">
-                Apply for this role
+                {strings["careers.role.apply"]}
               </Link>
-              {job.validThrough ? <p className={s.due}>Apply by {fmtDay(job.validThrough)}</p> : null}
+              {job.validThrough ? <p className={s.due}>{t(strings, "careers.role.apply_by", { date: fmtDay(job.validThrough) })}</p> : null}
             </div>
           )}
         </div>
@@ -164,7 +182,7 @@ export default async function JobPage({ params }: Props) {
           <div className={s.rb}>
             <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
               <h2 id="ro-h" className="h2">
-                The role
+                {strings["careers.role.the_role"]}
               </h2>
               <p className="lead" style={{ margin: 0 }}>
                 {job.summary}
@@ -190,7 +208,7 @@ export default async function JobPage({ params }: Props) {
           </div>
           <aside className={s.ac} aria-labelledby="ap-h">
             <h3 id="ap-h" className="h3" style={{ fontSize: 26 }}>
-              How we hire
+              {strings["careers.role.how_we_hire"]}
             </h3>
             <ol className={s.steps}>
               {job.process.map((step) => (
@@ -210,11 +228,11 @@ export default async function JobPage({ params }: Props) {
               </>
             ) : (
               <Link href={`${path}/apply`} className="btn bp">
-                Apply now
+                {strings["careers.role.apply_now"]}
               </Link>
             )}
             <Link href="/careers#apply" className={s.quiet}>
-              {noticeText ? "Send a general application" : "Not this role? Send a general application"}
+              {noticeText ? strings["careers.role.general"] : strings["careers.role.general_other"]}
             </Link>
           </aside>
         </div>

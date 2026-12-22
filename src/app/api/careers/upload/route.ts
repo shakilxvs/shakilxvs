@@ -4,6 +4,7 @@ import { clientIp, limit } from "@/modules/forms/guard";
 import { mediaConfig } from "@/modules/media/config";
 import { FILE_GROUPS, FILE_KINDS, type FileKind } from "@/modules/recruitment/form-schema";
 import { signApplicantUpload, uploadFormats } from "@/modules/recruitment/uploads";
+import { getStrings } from "@/modules/site/site-queries";
 
 export const dynamic = "force-dynamic";
 
@@ -16,11 +17,12 @@ export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
   const ip = await clientIp();
   const rl = await limit(`form:apply-upload:${ip}`, 20, 10 * 60 * 1000);
-  if (!rl.ok) return NextResponse.json({ error: "Too many uploads. Try again in a few minutes." }, { status: 429 });
+  // Messages from Admin → Texts (Apply page); the apply form shows them as they come.
+  if (!rl.ok) return NextResponse.json({ error: (await getStrings())["apply.file.err.rate_limit"] }, { status: 429 });
 
   const cfg = mediaConfig();
   if (!cfg.uploads || !cfg.apiKey || !cfg.apiSecret) {
-    return NextResponse.json({ error: "File uploads are not available right now." }, { status: 503 });
+    return NextResponse.json({ error: (await getStrings())["apply.file.err.off"] }, { status: 503 });
   }
   // The question's file types ({ formats }); pages from before this change send a kind instead.
   const body = (await request.json().catch(() => ({}))) as { formats?: unknown; kind?: string };

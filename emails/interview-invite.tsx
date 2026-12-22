@@ -1,3 +1,4 @@
+import { copyFor, defineCopy, paragraphs } from "./_components/copy";
 import { Cta, EmailLayout, Facts, P, Small } from "./_components/layout";
 
 export type InterviewInviteProps = {
@@ -13,31 +14,59 @@ export type InterviewInviteProps = {
   confirmUrl: string;
 };
 
-const FORMAT_LABEL = { video: "Video call", phone: "Phone call", "in-person": "In person" } as const;
+/** Editable words (Email → Templates). Placeholders: {name}, {role}, {when}, {minutes}. */
+export const TEXT = defineCopy(
+  {
+    subject: { label: "Subject", default: "Interview invite: {role} | shakilxvs" },
+    preview: { label: "Preview line", default: "Interview for {role}: {when}" },
+    heading: { label: "Heading", default: "Let's talk, {name}" },
+    intro_before: { label: "First paragraph, before the role", default: "We'd like to invite you to an interview for", hint: "The role follows in bold." },
+    intro_after: {
+      label: "First paragraph, after the role",
+      default: ". Please confirm the time, or pick another that suits you.",
+      hint: "Follows the role directly.",
+    },
+    label_when: { label: "Label: when", default: "When" },
+    label_length: { label: "Label: length", default: "Length" },
+    length: { label: "Length", default: "{minutes} minutes" },
+    label_format: { label: "Label: format", default: "Format" },
+    format_video: { label: "Format: video", default: "Video call" },
+    format_phone: { label: "Format: phone", default: "Phone call" },
+    format_in_person: { label: "Format: in person", default: "In person" },
+    label_where: { label: "Label: where", default: "Where" },
+    label_with: { label: "Label: interviewer", default: "With" },
+    button: { label: "Button", default: "Confirm or reschedule" },
+    small: { label: "Small print", default: "No preparation needed beyond your portfolio or past work. Bring your questions too.", multiline: true },
+    footer_note: { label: "Why they got it", default: "You're getting this because you applied on shakilxvs.com/careers." },
+  },
+  ["name", "role", "when", "minutes"],
+);
+
+const FORMAT_KEY = { video: "format_video", phone: "format_phone", "in-person": "format_in_person" } as const;
 
 export default function InterviewInvite(props: InterviewInviteProps) {
   const { name, role, when, durationMinutes, format, where, interviewer, confirmUrl } = props;
+  const t = copyFor("interview-invite", TEXT);
+  const v = { name, role, when, minutes: durationMinutes };
   return (
-    <EmailLayout
-      preview={`Interview for ${role}: ${when}`}
-      heading={`Let's talk, ${name}`}
-      footerNote="You're getting this because you applied on shakilxvs.com/careers."
-    >
+    <EmailLayout preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
       <P>
-        We&apos;d like to invite you to an interview for <strong>{role}</strong>. Please confirm the time, or pick
-        another that suits you.
+        {t("intro_before", v)} <strong>{role}</strong>
+        {t("intro_after", v)}
       </P>
       <Facts
         items={[
-          ["When", when],
-          ["Length", `${durationMinutes} minutes`],
-          ["Format", FORMAT_LABEL[format]],
-          ["Where", where],
-          ["With", interviewer],
+          [t("label_when"), when],
+          [t("label_length"), t("length", v)],
+          [t("label_format"), t(FORMAT_KEY[format], v)],
+          [t("label_where"), where],
+          [t("label_with"), interviewer],
         ]}
       />
-      <Cta href={confirmUrl}>Confirm or reschedule</Cta>
-      <Small>No preparation needed beyond your portfolio or past work. Bring your questions too.</Small>
+      <Cta href={confirmUrl}>{t("button", v)}</Cta>
+      {paragraphs(t("small", v)).map((p, i) => (
+        <Small key={i}>{p}</Small>
+      ))}
     </EmailLayout>
   );
 }

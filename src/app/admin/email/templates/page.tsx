@@ -5,7 +5,9 @@ import { requireAdmin } from "@/modules/admin/context";
 import { renderEmail } from "@/modules/email";
 import { getComposition, listCompositions, listSignatures } from "@/modules/email/composer";
 import { normalize, type Block } from "@/modules/email/rich";
-import { isTemplateName, templateMeta, TEMPLATE_NAMES, TEMPLATES, type TemplateName } from "@/modules/email/templates";
+import { isTemplateName, templateMeta, templateText, TEMPLATE_NAMES, TEMPLATES, type TemplateName } from "@/modules/email/templates";
+import { loadEmailCopy } from "@/modules/email";
+import { EmailTextEditor, type TextFieldDef } from "./text-editor";
 import { testRecipient } from "@/modules/email/tokens";
 import { previewDoc } from "@/modules/email/preview";
 import { TestSendForm } from "../forms";
@@ -37,7 +39,15 @@ export default async function Page({ searchParams }: PageProps<"/admin/email/tem
   const [saved, signatures] = await Promise.all([listCompositions(ctx.db, "template"), listSignatures(ctx.db)]);
   const editing = mine === "new" ? null : /^[0-9a-f-]{36}$/i.test(mine) ? await getComposition(ctx.db, mine, "template") : null;
   const showEditor = mine === "new" || !!editing;
-  const name: TemplateName = isTemplateName(t) ? t : TEMPLATE_NAMES[0]!;
+  const layout = t === "_layout";
+  // The shared footer is shown (and edited) in an announcement, which has the unsubscribe line.
+  const name: TemplateName = layout ? "announcement" : isTemplateName(t) ? t : TEMPLATE_NAMES[0]!;
+  const target = layout ? "_layout" : name;
+  const text = templateText(target);
+  const own: Record<string, string> = text ? ((await loadEmailCopy().catch((): Record<string, Record<string, string>> => ({})))[target] ?? {}) : {};
+  const fields: TextFieldDef[] = text
+    ? Object.entries(text.copy).map(([key, e]) => ({ key, label: e.label, hint: e.hint, multiline: e.multiline, def: e.default, value: own[key] ?? e.default }))
+    : [];
   const scheme = one(sp.scheme) === "dark" ? "dark" : "light";
   const device = one(sp.device) === "mobile" ? "mobile" : "desktop";
   const def = TEMPLATES[name];
@@ -88,11 +98,15 @@ export default async function Page({ searchParams }: PageProps<"/admin/email/tem
           <span className="a-hint">{TEMPLATE_NAMES.length}</span>
         </div>
         {TEMPLATE_NAMES.map((n) => (
-          <Link key={n} className="e-tp" href={href(n)} aria-current={!showEditor && n === name ? "true" : undefined}>
+          <Link key={n} className="e-tp" href={href(n)} aria-current={!showEditor && !layout && n === name ? "true" : undefined}>
             <strong>{n}</strong>
             <span>{CATEGORY_LABELS[templateMeta(n).category] ?? templateMeta(n).category}</span>
           </Link>
         ))}
+        <Link className="e-tp" href={href("_layout")} aria-current={!showEditor && layout ? "true" : undefined}>
+          <strong>Shared footer</strong>
+          <span>Words at the bottom of every email</span>
+        </Link>
       </nav>
 
       {showEditor ? (
@@ -119,14 +133,14 @@ export default async function Page({ searchParams }: PageProps<"/admin/email/tem
       ) : (
         <section className="a-card" aria-labelledby="tpl-h">
           <div className="a-card-h">
-            <h2 id="tpl-h">{name}</h2>
+            <h2 id="tpl-h">{layout ? "Shared footer" : name}</h2>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               <nav className="seg" aria-label="Screen size">
                 {(["desktop", "mobile"] as const).map((d) => (
                   <Link
                     key={d}
                     className="sg"
-                    href={href(name, scheme, d)}
+                    href={href(target, scheme, d)}
                     aria-current={d === device ? "page" : undefined}
                     style={{
                       display: "inline-flex",
@@ -143,7 +157,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/email/tem
                   <Link
                     key={s}
                     className="sg"
-                    href={href(name, s)}
+                    href={href(target, s)}
                     aria-current={s === scheme ? "page" : undefined}
                     style={{
                       display: "inline-flex",
@@ -160,8 +174,12 @@ export default async function Page({ searchParams }: PageProps<"/admin/email/tem
           <dl className="e-meta">
             <dt>From</dt>
             <dd>{env().EMAIL_FROM}</dd>
-            <dt>Subject</dt>
-            <dd>{rendered.subject}</dd>
+            {text ? null : (
+              <>
+                <dt>Subject</dt>
+                <dd>{rendered.subject}</dd>
+              </>
+            )}
             <dt>Category</dt>
             <dd>
               {CATEGORY_LABELS[meta.category] ?? meta.category}
@@ -171,17 +189,33 @@ export default async function Page({ searchParams }: PageProps<"/admin/email/tem
           <div className="a-card-b" style={{ borderBottom: "1px solid var(--line)" }}>
             <TestSendForm template={name} to={to} />
           </div>
-          <div className="e-canvas ec-canvas" data-scheme={scheme} data-device={device}>
-            <iframe
-              className="e-frame ec-frame"
-              title={`${name} preview, ${scheme} mode`}
-              sandbox=""
-              srcDoc={previewDoc(rendered.html, scheme, device)}
-              referrerPolicy="no-referrer"
+          {text ? (
+            <EmailTextEditor
+              key={`${target}-${scheme}-${device}`}
+              version={JSON.stringify(own)}
+              target={target}
+              title={layout ? "the shared footer" : name}
+              fields={fields}
+              vars={text.vars}
+              initialSubject={rendered.subject}
+              initialHtml={rendered.html}
+              scheme={scheme}
+              device={device}
+              saved={Object.keys(own).length > 0}
             />
-          </div>
+          ) : (
+            <div className="e-canvas ec-canvas" data-scheme={scheme} data-device={device}>
+              <iframe
+                className="e-frame ec-frame"
+                title={`${name} preview, ${scheme} mode`}
+                sandbox=""
+                srcDoc={previewDoc(rendered.html, scheme, device)}
+                referrerPolicy="no-referrer"
+              />
+            </div>
+          )}
           <p className="e-note">
-            Rendered with sample content in the shared layout. Dark shows what clients that honor prefers-color-scheme display; Gmail and Outlook adjust colors
+            {text ? "" : "Its words are written when you send it, in Compose. "}Rendered with sample content in the shared layout. Dark shows what clients that honor prefers-color-scheme display; Gmail and Outlook adjust colors
             on their own.
           </p>
         </section>

@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/db";
 import { siteSettings } from "@/lib/db/schema";
 import { seedSettings, type SiteSettings } from "./defaults";
+import { resolveSeoDefaults } from "./seo";
 
 export type SettingsRow = typeof siteSettings.$inferSelect;
 
@@ -15,6 +16,7 @@ export function rowToSettings(r: SettingsRow): SiteSettings {
     seoDescription: r.seoDescription,
     showClientLogos: r.showClientLogos,
     clientLogosTitle: r.clientLogosTitle,
+    seoDefaults: resolveSeoDefaults(r.seoDefaults),
   };
 }
 

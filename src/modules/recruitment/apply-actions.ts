@@ -12,7 +12,7 @@ import { mediaConfig } from "@/modules/media/config";
 import { getStrings } from "@/modules/site/site-queries";
 import { t } from "@/modules/site/strings";
 import { checkUploads, confirmStoredUploads, emailLimitKey, storeApplication, uploadsIn } from "./applications";
-import { applicationFieldErrors, applicationInput, askedFields, buildApplicationSchema, DEFAULT_FIELDS, snapshotAnswers } from "./form-schema";
+import { applicationFieldErrors, applicationInput, askedFields, buildApplicationSchema, DEFAULT_FIELDS, defaultFields, snapshotAnswers } from "./form-schema";
 import { dbApplyTarget } from "./forms";
 import { getJob } from "./queries";
 import { deadlinePassed } from "./role-status";
@@ -40,7 +40,8 @@ export async function submitApplication(slug: string, _prev: FormState, fd: Form
   const cfg = mediaConfig();
   const keys = cfg.uploads ? { cloud: cfg.cloud, apiKey: cfg.apiKey!, apiSecret: cfg.apiSecret!, folder: cfg.folder } : null;
   // Only the questions this applicant was shown (conditions are checked again here); hidden answers are dropped.
-  const fields = askedFields(target.fields, fd);
+  // A role without its own form asks the default questions in the site's wording (as the page showed them).
+  const fields = askedFields(target.formId ? target.fields : defaultFields(copy), fd);
   const parsed = buildApplicationSchema(fields, { uploads: Boolean(keys), copy }).safeParse(applicationInput(fields, fd));
   if (!parsed.success) {
     return { status: "error", message: t(copy, "apply.err.fields"), fieldErrors: applicationFieldErrors(parsed.error) };

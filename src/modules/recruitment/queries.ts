@@ -1,5 +1,6 @@
 import { CONTENT_TAGS, readContent } from "@/modules/content/source";
 import { getShowSamples } from "@/modules/settings/queries";
+import { isStringKey, t } from "@/modules/site/strings";
 import { DEPARTMENTS, JOBS } from "./content";
 import { dbClosedJob, dbListJobs } from "./repo";
 import { deadlinePassed, type RoleNotice } from "./role-status";
@@ -58,8 +59,17 @@ export async function listDepartments(opts: Opts = {}): Promise<DepartmentCount[
   return DEPARTMENTS.map((d) => ({ ...d, count: jobs.filter((j) => j.department === d.slug).length }));
 }
 
-export function departmentName(slug: string): string {
-  return DEPARTMENTS.find((d) => d.slug === slug)?.name ?? slug;
+/**
+ * Visitor-facing words take the resolved strings (`s`, Admin → Texts → Careers page); without
+ * them these return today's names (admin screens, the assistant's index).
+ */
+type Copy = Partial<Record<string, string>>;
+const word = (s: Copy | undefined, key: string, fallback: string) => (s && isStringKey(key) ? t(s, key) : fallback);
+
+export function departmentName(slug: string, s?: Copy): string {
+  const name = DEPARTMENTS.find((d) => d.slug === slug)?.name;
+  if (!name) return slug;
+  return word(s, `careers.department.${slug}`, name);
 }
 
 const EMPLOYMENT_LABELS: Record<EmploymentType, string> = {
@@ -70,12 +80,12 @@ const EMPLOYMENT_LABELS: Record<EmploymentType, string> = {
   INTERN: "Internship",
 };
 
-export function employmentLabel(t: EmploymentType): string {
-  return EMPLOYMENT_LABELS[t];
+export function employmentLabel(type: EmploymentType, s?: Copy): string {
+  return word(s, `careers.employment.${type.toLowerCase()}`, EMPLOYMENT_LABELS[type]);
 }
 
 const REMOTE_LABELS: Record<RemoteType, string> = { remote: "Remote", hybrid: "Hybrid", onsite: "On-site" };
 
-export function remoteLabel(r: RemoteType): string {
-  return REMOTE_LABELS[r];
+export function remoteLabel(r: RemoteType, s?: Copy): string {
+  return word(s, `careers.remote.${r}`, REMOTE_LABELS[r]);
 }

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { deriveIdempotencyKey, hashRecipient, recipientDomain } from "./privacy";
 import type { EmailBrand } from "../../../emails/_components/brand";
 import { setEmailBrand } from "../../../emails/_components/brand";
+import { setEmailCopy, type CopyOverrides } from "../../../emails/_components/copy";
 import type { EmailAttachment, SuppressionReason } from "./schema";
 import type { EmailStore } from "./store";
 import { renderTemplate, templateMeta, type TemplateName, type TemplateProps } from "./templates";
@@ -155,6 +156,8 @@ export type SenderConfig = {
   retryDelayMs?: number;
   /** Company details for the shared footer (site settings). Errors fall back to the defaults. */
   brand?: () => Promise<EmailBrand>;
+  /** The owner's wording for system emails (Email → Templates). Errors fall back to the built-in text. */
+  copy?: () => Promise<CopyOverrides>;
 };
 
 const emailSchema = z.email();
@@ -234,17 +237,29 @@ export function createEmailSender(config: SenderConfig) {
     return month + needed <= monthly;
   }
 
-  /** Refreshes the footer facts before a render; a settings problem never stops an email. */
+  /** Refreshes the footer facts and wording before a render; a settings problem never stops an email. */
   async function loadBrand() {
-    if (!config.brand) return;
-    try {
-      setEmailBrand(await config.brand());
-    } catch (err) {
-      if (!warned.has("brand")) {
-        warned.add("brand");
-        logger.warn(`[email] footer settings unavailable (${err instanceof Error ? err.name : "error"})`);
+    if (config.brand) {
+      try {
+        setEmailBrand(await config.brand());
+      } catch (err) {
+        if (!warned.has("brand")) {
+          warned.add("brand");
+          logger.warn(`[email] footer settings unavailable (${err instanceof Error ? err.name : "error"})`);
+        }
+        setEmailBrand(undefined);
       }
-      setEmailBrand(undefined);
+    }
+    if (config.copy) {
+      try {
+        setEmailCopy(await config.copy());
+      } catch (err) {
+        if (!warned.has("copy")) {
+          warned.add("copy");
+          logger.warn(`[email] template text unavailable (${err instanceof Error ? err.name : "error"})`);
+        }
+        setEmailCopy(undefined);
+      }
     }
   }
 

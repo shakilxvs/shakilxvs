@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import worker from "../../workers/portfolio-proxy/worker";
 import { contactHref, normalizeSections, portfolioDataSchema, SECTION_KEYS, visibleLinks, type PortfolioLink } from "@/modules/portfolio/data";
-import { detectPlatform } from "@/modules/portfolio/icons";
+import { detectPlatform, hasIcon } from "@/modules/portfolio/icons";
 import { mapPortfolioRequest, portfolioHost } from "@/modules/portfolio/proxy-map";
 import { contrast, readableLightBg, resolveTheme, themeWarnings } from "@/modules/portfolio/theme";
 import { checkUsername, normalizeUsername, RESERVED_USERNAMES } from "@/modules/portfolio/username";
@@ -137,6 +137,24 @@ describe("portfolio data", () => {
     expect(detectPlatform("https://github.com/maya").key).toBe("github");
     expect(detectPlatform("mailto:a@b.co").key).toBe("mail");
     expect(detectPlatform("https://example.org").key).toBe("link");
+  });
+
+  it("gives website links the globe, and every address an icon of its own drawing", () => {
+    // The studio's own pages read as a website (globe), never a plus.
+    expect(detectPlatform("https://shakilxvs.com").key).toBe("link");
+    expect(detectPlatform("https://shakilxvs.com/contact").key).toBe("link");
+    expect(detectPlatform("https://www.maya.design/").key).toBe("link");
+    expect(detectPlatform("sms:+8801711000000").key).toBe("chat");
+    const urls = [
+      "https://instagram.com/a", "https://linkedin.com/in/a", "https://lnkd.in/a", "https://x.com/a", "https://twitter.com/a",
+      "https://github.com/a", "https://gitlab.com/a", "https://youtube.com/@a", "https://youtu.be/a", "https://tiktok.com/@a",
+      "https://facebook.com/a", "https://fb.me/a", "https://dribbble.com/a", "https://behance.net/a", "https://wa.me/1",
+      "https://t.me/a", "https://open.spotify.com/a", "https://medium.com/@a", "https://a.substack.com", "https://figma.com/@a",
+      "https://calendly.com/a", "https://cal.com/a", "https://threads.net/@a", "https://pinterest.com/a", "https://bsky.app/profile/a",
+      "https://discord.gg/a", "https://twitch.tv/a", "https://mastodon.social/@a", "https://soundcloud.com/a", "https://notion.site/a",
+      "https://docs.google.com/a", "https://shakilxvs.com", "https://example.org", "mailto:a@b.co", "tel:+1", "sms:+1", "not a url", "",
+    ];
+    for (const u of urls) expect(hasIcon(detectPlatform(u).key), u).toBe(true);
   });
 });
 

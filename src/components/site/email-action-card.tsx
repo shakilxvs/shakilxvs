@@ -9,7 +9,20 @@ type Action = (prev: FormState, fd: FormData) => Promise<FormState>;
  * One button that confirms an email action (subscribe, unsubscribe). A button rather than
  * acting on page load, so mail scanners that open links can't act for the reader.
  */
-export function EmailActionCard({ action, token, label, idle }: { action: Action; token: string; label: string; idle: string }) {
+export function EmailActionCard({
+  action,
+  token,
+  label,
+  idle,
+  pendingLabel = "One moment…",
+}: {
+  action: Action;
+  token: string;
+  label: string;
+  idle: string;
+  /** Button text while the action runs (Texts → Newsletter). */
+  pendingLabel?: string;
+}) {
   const [state, formAction, pending] = useActionState(action, INITIAL_FORM_STATE);
   if (state.status === "success") {
     return (
@@ -28,7 +41,7 @@ export function EmailActionCard({ action, token, label, idle }: { action: Action
         </p>
       ) : null}
       <button type="submit" className="btn bp" disabled={pending}>
-        {pending ? "One moment…" : label}
+        {pending ? pendingLabel : label}
       </button>
     </form>
   );

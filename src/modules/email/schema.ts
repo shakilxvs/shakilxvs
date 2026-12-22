@@ -275,3 +275,15 @@ export const emailCompositions = pgTable(
   },
   (t) => [index("email_compositions_kind_idx").on(t.kind, t.state, t.updatedAt)],
 );
+
+/**
+ * The owner's wording for a system email (Email → Templates): subject, preview line, heading,
+ * paragraphs and button labels, keyed as in the template's COPY (emails/*.tsx). Missing or empty
+ * keys keep the built-in text. `template` "_layout" holds the shared footer text.
+ */
+export const emailCopy = pgTable("email_copy", {
+  template: text("template").primaryKey(),
+  copy: jsonb("copy").$type<Record<string, string>>().notNull().default(sql`'{}'::jsonb`),
+  updatedBy: uuid("updated_by").references(() => users.id, { onDelete: "set null" }),
+  ...timestamps,
+});

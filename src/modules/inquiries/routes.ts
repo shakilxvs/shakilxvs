@@ -1,6 +1,7 @@
 /**
  * Contact routes: the six ways in on /contact. Zod-free on purpose: the contact panel imports this
- * on the client, and the server re-validates with ./contact-schema.
+ * on the client, and the server re-validates with ./contact-schema. The words visitors see are
+ * editable (Admin → Texts → Contact routes, via ./route-copy); this wording is what is stored.
  *
  * "project" keeps the five-step brief; the other five use one short form with a few fields of their
  * own. Every route saves to the inbox with its own inquiry type.
@@ -26,7 +27,17 @@ export function inquiryTypeLabel(type: string): string {
 export type ContactField =
   | { name: string; label: string; kind: "text"; max: number; required?: boolean; hint?: string; placeholder?: string }
   | { name: string; label: string; kind: "url"; required?: boolean; hint?: string; placeholder?: string }
-  | { name: string; label: string; kind: "select"; options: readonly string[]; required?: boolean; hint?: string; defaultValue?: string };
+  | {
+      name: string;
+      label: string;
+      kind: "select";
+      options: readonly string[];
+      /** What visitors see for each option (same order); the option itself is what is sent and stored. */
+      optionLabels?: readonly string[];
+      required?: boolean;
+      hint?: string;
+      defaultValue?: string;
+    };
 
 /** A field label without its ", optional" ending (for emails and messages). */
 export function bareLabel(label: string): string {

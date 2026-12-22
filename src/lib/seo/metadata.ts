@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { SITE } from "@/lib/site";
 
-/** The site-wide share card, served at /og.png (src/app/og.png/route.ts). */
+/**
+ * The site-wide share card, served at /og.png (src/app/og.png/route.ts). Its text and an
+ * optional uploaded image are edited in Admin → Settings (src/modules/settings/seo.ts).
+ */
 export const DEFAULT_OG = {
   url: "/og.png",
-  title: "We build the software your business runs on.",
-  kicker: "Product and technology studio",
   alt: "shakilxvs, a product and technology studio",
 } as const;
 

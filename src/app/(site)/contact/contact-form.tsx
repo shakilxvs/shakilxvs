@@ -7,7 +7,7 @@ import { Turnstile } from "@/components/forms/turnstile";
 import { INITIAL_FORM_STATE, type FormState } from "@/modules/forms";
 import { submitContact } from "@/modules/inquiries/contact-actions";
 import { bareLabel, type ContactField, type ContactRoute } from "@/modules/inquiries/routes";
-import { fmt } from "@/modules/site/strings";
+import { fmt, linkGaps } from "@/modules/site/strings";
 import type { BriefLabels } from "./brief-labels";
 import s from "./contact.module.css";
 
@@ -15,15 +15,16 @@ const ERR_ID = "contact-err";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /** Quick checks before sending; the server re-validates everything with Zod. */
-function check(fd: FormData, route: ContactRoute, consentMsg: string): Record<string, string> {
+function check(fd: FormData, route: ContactRoute, L: BriefLabels): Record<string, string> {
   const out: Record<string, string> = {};
-  if (!String(fd.get("name") ?? "").trim()) out.name = "Add your name.";
-  if (!EMAIL_RE.test(String(fd.get("email") ?? "").trim())) out.email = "Add a valid email so we can reply.";
+  if (!String(fd.get("name") ?? "").trim()) out.name = L["form.contact.err.name"];
+  if (!EMAIL_RE.test(String(fd.get("email") ?? "").trim())) out.email = L["form.contact.err.email"];
   for (const f of route.fields) {
-    if (f.required && !String(fd.get(f.name) ?? "").trim()) out[f.name] = f.kind === "select" ? "Pick one of the options." : `Add ${bareLabel(f.label).toLowerCase()}.`;
+    if (f.required && !String(fd.get(f.name) ?? "").trim())
+      out[f.name] = f.kind === "select" ? L["contact.form.err.pick"] : fmt(L["contact.form.err.required"], { field: bareLabel(f.label).toLowerCase() });
   }
-  if (!String(fd.get("message") ?? "").trim()) out.message = "Tell us a little about what you need.";
-  if (fd.get("consent") !== "on") out.consent = consentMsg;
+  if (!String(fd.get("message") ?? "").trim()) out.message = L["contact.form.err.message"];
+  if (fd.get("consent") !== "on") out.consent = L["form.contact.err.consent"];
   return out;
 }
 
@@ -54,7 +55,7 @@ export function ContactForm({
   const server = state === dismissed ? INITIAL_FORM_STATE : state;
   const sent = server.status === "success";
   const errors = Object.keys(local).length ? local : server.status === "error" ? (server.fieldErrors ?? {}) : {};
-  const formMessage = Object.keys(local).length ? "Please check the highlighted fields." : server.status === "error" ? server.message : undefined;
+  const formMessage = Object.keys(local).length ? L["contact.form.err.fields"] : server.status === "error" ? server.message : undefined;
 
   useEffect(() => {
     if (sent) sentRef.current?.focus();
@@ -65,7 +66,7 @@ export function ContactForm({
     e.preventDefault();
     if (pending) return;
     const data = new FormData(e.currentTarget);
-    const found = check(data, route, L["form.contact.err.consent"]);
+    const found = check(data, route, L);
     setLocal(found);
     setDismissed(state);
     if (Object.keys(found).length) {
@@ -104,10 +105,10 @@ export function ContactForm({
             </svg>
           </span>
           <h2 ref={sentRef} tabIndex={-1} className={s.stq} style={{ margin: 0, fontSize: "clamp(34px, 3.6vw, 52px)" }}>
-            {firstName ? fmt(L["form.contact.success.title"], { first: firstName }) : "Thanks."}
+            {firstName ? fmt(L["form.contact.success.title"], { first: firstName }) : L["form.contact.success.title_anon"]}
           </h2>
           <p className="lead" style={{ margin: 0 }}>
-            {fmt(L["form.contact.success.reply_to"], { email: email || "your inbox" })}
+            {fmt(L["form.contact.success.reply_to"], { email: email || L["form.contact.success.inbox"] })}
           </p>
           {server.ref ? (
             <p style={{ margin: 0, color: "var(--ink2)" }}>
@@ -120,7 +121,7 @@ export function ContactForm({
             </p>
           ) : null}
           {replyWindow ? (
-            <p style={{ margin: 0, color: "var(--ink2)" }}>We reply within {replyWindow}.</p>
+            <p style={{ margin: 0, color: "var(--ink2)" }}>{fmt(L["form.contact.reply_window"], { window: replyWindow })}</p>
           ) : showPlaceholders ? (
             <span className="tag">[Reply window]</span>
           ) : null}
@@ -129,7 +130,7 @@ export function ContactForm({
               {L["form.contact.success.see_work"]}
             </Link>
             <button type="button" className="btn bs" onClick={again}>
-              Send another message
+              {L["contact.form.again"]}
             </button>
           </div>
         </div>
@@ -176,7 +177,7 @@ export function ContactForm({
         {fieldError("company")}
 
         {route.fields.map((f) => (
-          <ExtraField key={f.name} field={f} invalid={invalid(f.name)} error={fieldError(f.name)} />
+          <ExtraField key={f.name} field={f} choose={L["contact.form.choose"]} invalid={invalid(f.name)} error={fieldError(f.name)} />
         ))}
 
         <label className={s.label} htmlFor="contact-message" style={{ marginTop: 16 }}>
@@ -188,7 +189,7 @@ export function ContactForm({
         <div className={s.consent}>
           <input id="contact-consent" type="checkbox" name="consent" value="on" {...invalid("consent")} />
           <label htmlFor="contact-consent">
-            {consentLabel(L["form.contact.consent"])}
+            <ConsentLabel before={L["form.contact.consent_before"]} link={L["form.contact.privacy_link"]} after={L["form.contact.consent_after"]} />
           </label>
         </div>
         {fieldError("consent")}
@@ -205,9 +206,9 @@ export function ContactForm({
         </div>
 
         <div className={s.foot}>
-          <span className={s.note}>Every field without “optional” is needed.</span>
+          <span className={s.note}>{L["contact.form.required_note"]}</span>
           <button type="submit" className="btn bp" disabled={pending}>
-            {pending ? "Sending..." : route.support ? "Send support request" : "Send message"}
+            {pending ? L["form.contact.sending"] : route.support ? L["contact.form.send_support"] : L["contact.form.send"]}
           </button>
         </div>
       </form>
@@ -215,7 +216,7 @@ export function ContactForm({
   );
 }
 
-function ExtraField({ field: f, invalid, error }: { field: ContactField; invalid: Record<string, unknown>; error: ReactNode }) {
+function ExtraField({ field: f, choose, invalid, error }: { field: ContactField; choose: string; invalid: Record<string, unknown>; error: ReactNode }) {
   const id = `contact-${f.name}`;
   return (
     <>
@@ -237,10 +238,10 @@ function ExtraField({ field: f, invalid, error }: { field: ContactField; invalid
           aria-describedby={f.hint ? `${id}-hint` : undefined}
           {...invalid}
         >
-          {f.defaultValue ? null : <option value="">Choose one</option>}
-          {f.options.map((o) => (
+          {f.defaultValue ? null : <option value="">{choose}</option>}
+          {f.options.map((o, i) => (
             <option key={o} value={o}>
-              {o}
+              {f.optionLabels?.[i] || o}
             </option>
           ))}
         </select>
@@ -263,18 +264,17 @@ function ExtraField({ field: f, invalid, error }: { field: ContactField; invalid
   );
 }
 
-/** The consent sentence with "privacy notice" linked. */
-function consentLabel(text: string) {
-  const marker = "privacy notice";
-  const i = text.indexOf(marker);
-  if (i < 0) return text;
+/** The consent sentence: before, the privacy link, after (Admin → Texts). No link text: no link. */
+function ConsentLabel({ before, link, after }: { before: string; link: string; after: string }) {
+  if (!link) return <>{`${before}${after}`}</>;
+  const [lead, tail] = linkGaps(before, after);
   return (
     <>
-      {text.slice(0, i)}
+      {lead}
       <Link href="/privacy" style={{ textDecoration: "underline", textUnderlineOffset: 3 }}>
-        {marker}
+        {link}
       </Link>
-      {text.slice(i + marker.length)}
+      {tail}
     </>
   );
 }

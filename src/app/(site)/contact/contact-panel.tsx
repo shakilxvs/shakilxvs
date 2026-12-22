@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { CONTACT_ROUTES, contactHref, contactRoute, routeFromPath } from "@/modules/inquiries/routes";
+import { contactHref, contactRoute, routeFromPath, type ContactRoute } from "@/modules/inquiries/routes";
 import { BriefForm } from "./brief-form";
 import type { BriefLabels } from "./brief-labels";
 import { ContactForm } from "./contact-form";
@@ -17,10 +17,22 @@ let focusPending = false;
  * JavaScript), then the project brief or the short form for the chosen route. `/contact` is the
  * project brief; `/contact/<route>` the others; `/contact?type=<route>` is sent to its URL.
  */
-export function ContactPanel({ replyWindow, showPlaceholders, labels }: { replyWindow: string; showPlaceholders: boolean; labels: BriefLabels }) {
+export function ContactPanel({
+  replyWindow,
+  showPlaceholders,
+  labels,
+  routes,
+}: {
+  replyWindow: string;
+  showPlaceholders: boolean;
+  labels: BriefLabels;
+  /** Every route, in its edited wording (Admin → Texts → Contact routes). */
+  routes: readonly ContactRoute[];
+}) {
   const pathname = usePathname();
   const router = useRouter();
-  const route = routeFromPath(pathname);
+  const base = routeFromPath(pathname);
+  const route = routes.find((x) => x.slug === base.slug) ?? base;
 
   // Deep link: /contact?type=partnership (or a type value like client_support).
   useEffect(() => {
@@ -39,10 +51,10 @@ export function ContactPanel({ replyWindow, showPlaceholders, labels }: { replyW
     <div className={r.panel}>
       <nav aria-labelledby="ct-route-h" className={r.picker}>
         <h2 id="ct-route-h" className={r.pickerTitle}>
-          What can we help with?
+          {labels["contact.picker_title"]}
         </h2>
         <ul className={r.list}>
-          {CONTACT_ROUTES.map((x) => (
+          {routes.map((x) => (
             <li key={x.slug}>
               <Link
                 href={contactHref(x.slug)}

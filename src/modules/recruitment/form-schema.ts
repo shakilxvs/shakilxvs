@@ -172,10 +172,17 @@ export function fileFormats(config: FieldConfig): string[] {
   return fileGroups(config).flatMap((g) => [...FILE_GROUPS[g].formats]);
 }
 
-/** "PDF or Word", "PDF, Word or images". */
-export function fileTypesLabel(config: FieldConfig): string {
-  const labels = fileGroups(config).map((g) => FILE_GROUPS[g].label);
-  return labels.length > 1 ? `${labels.slice(0, -1).join(", ")} or ${labels.at(-1)}` : (labels[0] ?? "");
+/**
+ * "PDF or Word", "PDF, Word or images". The words come from the site's Texts (`apply.filetype.*`,
+ * Apply page) when `copy` is given; without it, the defaults.
+ */
+export function fileTypesLabel(
+  config: FieldConfig,
+  copy: Partial<Record<string, string>> | ((key: string, vars?: Record<string, string | number>) => string) = {},
+): string {
+  const tr = typeof copy === "function" ? copy : (key: string, vars?: Record<string, string | number>) => t(copy, key, vars);
+  const labels = fileGroups(config).map((g) => tr(`apply.filetype.${g}`));
+  return labels.length > 1 ? tr("apply.filetype.list", { list: labels.slice(0, -1).join(", "), last: labels.at(-1) ?? "" }) : (labels[0] ?? "");
 }
 
 /** The picker's `accept` attribute. */
@@ -198,36 +205,44 @@ export function ratingRange(config: FieldConfig): { min: number; max: number } {
   return { min, max };
 }
 
-/** Questions used when a role has no form of its own. */
-export const DEFAULT_FIELDS: FormFieldDef[] = [
-  {
-    key: "cv",
-    type: "file",
-    label: "CV",
-    help: "Only the hiring team can open it.",
-    required: true,
-    options: [],
-    config: { accept: "documents", maxMb: 10 },
-  },
-  {
-    key: "portfolio",
-    type: "url",
-    label: "Portfolio, GitHub or LinkedIn",
-    help: "",
-    required: false,
-    options: [],
-    config: {},
-  },
-  {
-    key: "note",
-    type: "textarea",
-    label: "Why this role?",
-    help: "A few lines is plenty.",
-    required: false,
-    options: [],
-    config: { maxLength: 4000 },
-  },
-];
+/**
+ * Questions used when a role has no form of its own. Their wording is the site's Texts
+ * (`apply.default.*`, Apply page) when `copy` is given; a role's own form keeps its own words.
+ */
+export function defaultFields(copy: Partial<Record<string, string>> = {}): FormFieldDef[] {
+  return [
+    {
+      key: "cv",
+      type: "file",
+      label: t(copy, "apply.default.cv"),
+      help: t(copy, "apply.default.cv_help"),
+      required: true,
+      options: [],
+      config: { accept: "documents", maxMb: 10 },
+    },
+    {
+      key: "portfolio",
+      type: "url",
+      label: t(copy, "apply.default.portfolio"),
+      help: "",
+      required: false,
+      options: [],
+      config: {},
+    },
+    {
+      key: "note",
+      type: "textarea",
+      label: t(copy, "apply.default.note"),
+      help: t(copy, "apply.default.note_help"),
+      required: false,
+      options: [],
+      config: { maxLength: 4000 },
+    },
+  ];
+}
+
+/** The default questions in today's wording (admin screens, seeds, tests). */
+export const DEFAULT_FIELDS: FormFieldDef[] = defaultFields();
 
 /** FormData name of a question's answer. Fixed fields use their own names (name, email, consent). */
 export const fieldName = (key: string) => `f_${key}`;
@@ -431,7 +446,7 @@ export function answerSchema(f: FormFieldDef, opts: { uploads: boolean; copy?: A
       const most = fileMaxCount(c);
       const one = uploadRef
         .refine((u) => u.bytes <= maxBytes, { error: m.m("file_big", { n: fileMaxMb(c) }) })
-        .refine((u) => formats.includes(u.format), { error: m.m("file_type", { kinds: fileTypesLabel(c) }) });
+        .refine((u) => formats.includes(u.format), { error: m.m("file_type", { kinds: fileTypesLabel(c, opts.copy) }) });
       let arr = z.array(one).max(most, { error: most === 1 ? m.m("file_one") : m.m("file_many", { n: most }) });
       // Without upload keys (a preview with no Cloudinary secret) a required file can't be sent, so it is optional there.
       if (f.required && opts.uploads) arr = arr.min(1, { error: m.m("file_missing") });
@@ -439,7 +454,7 @@ export function answerSchema(f: FormFieldDef, opts: { uploads: boolean; copy?: A
     }
     case "address": {
       const parts = addressParts(c);
-      const words: Record<AddressPart, string> = { street: "street", city: "city", region: "region", postcode: "postcode", country: "country" };
+      const word = (p: AddressPart) => t(opts.copy ?? {}, `apply.address.word.${p}`);
       const shape = Object.fromEntries(parts.map((p) => [p, z.string().trim().max(p === "postcode" ? 20 : 120, { error: m.long(p === "postcode" ? 20 : 120) }).default("")]));
       return z
         .object(shape)
@@ -448,8 +463,11 @@ export function answerSchema(f: FormFieldDef, opts: { uploads: boolean; copy?: A
           const must: AddressPart[] = f.required ? requiredAddressParts(c) : parts.some((p) => v[p]) ? ["city", "country"] : [];
           const missing = must.filter((p) => !v[p]);
           if (missing.length) {
-            const list = missing.map((p) => words[p]);
-            const text = `the ${list.length > 1 ? `${list.slice(0, -1).join(", ")} and ${list.at(-1)}` : list[0]}`;
+            const list = missing.map(word);
+            const text =
+              list.length > 1
+                ? t(opts.copy ?? {}, "apply.address.missing_many", { list: list.slice(0, -1).join(", "), last: list.at(-1) ?? "" })
+                : t(opts.copy ?? {}, "apply.address.missing_one", { part: list[0] });
             ctx.addIssue({ code: "custom", message: m.m("address", { parts: text }) });
           }
         })

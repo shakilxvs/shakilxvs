@@ -1,9 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 
 // The whole shop, end to end, as the signed-in admin plus a shopper (same browser, no cart cookie):
-// open the shop → browse → pick a quantity → add to cart → COD checkout → admin confirms (stock
-// goes down), packs, ships, delivers, and the buyer is emailed at each step → the tracker shows
-// Delivered. Then close it again and check that no shop link is left anywhere.
+// open the shop → browse → pick a quantity → add to cart → COD checkout → a second shopper does the
+// same on a 390px phone (no sideways scroll on any step) → admin confirms (stock goes down), packs,
+// ships, delivers, and the buyer is emailed at each step → the tracker shows Delivered. Then close
+// it again and check that no shop link is left anywhere.
 test.describe.configure({ mode: "serial" });
 
 const shopLinks = async (page: Page) =>
@@ -95,6 +96,59 @@ test("a shopper browses, adds to cart and checks out with cash on delivery", asy
   trackerUrl = page.url().replace("&new=1", "");
   // The cart is emptied once the order is in.
   await expect(page.getByRole("link", { name: "Cart, empty" })).toBeVisible();
+});
+
+test("on a 390px phone a new shopper checks out to the confirmation, with no sideways scroll", async ({ browser }, testInfo) => {
+  // A fresh shopper (no admin session) on an iPhone-sized touch screen.
+  const phone = await browser.newContext({
+    baseURL: testInfo.project.use.baseURL,
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  const page = await phone.newPage();
+  const noSidewaysScroll = async (where: string) => {
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, `no sideways scroll on ${where}`).toBeLessThanOrEqual(0);
+  };
+
+  await page.goto("/shop/everyday-runner");
+  await expect(page.getByRole("heading", { level: 1, name: "Everyday Runner" })).toBeVisible();
+  // Number sizes read low to high.
+  await expect(page.getByRole("group", { name: "Size" }).getByRole("button")).toHaveText(["41", "42", "43"]);
+  await page.getByRole("group", { name: "Size" }).getByRole("button", { name: "42", exact: true }).click();
+  // The stepper sits beside Add to cart at the same height.
+  const stepper = page.getByRole("group").filter({ has: page.getByRole("spinbutton", { name: "Quantity" }) });
+  const add = page.getByRole("button", { name: "Add to cart" });
+  const [s, a] = [await stepper.boundingBox(), await add.boundingBox()];
+  expect(Math.abs(s!.height - a!.height), "stepper and Add to cart match").toBeLessThanOrEqual(1);
+  expect(Math.abs(s!.y - a!.y), "stepper and Add to cart share a row").toBeLessThanOrEqual(1);
+  await noSidewaysScroll("the product page");
+  await add.click();
+  await expect(page.getByRole("link", { name: "Cart, 1 item" })).toBeVisible();
+
+  await page.goto("/shop/cart");
+  await expect(page.getByRole("spinbutton", { name: "Quantity of Everyday Runner" })).toHaveValue("1");
+  await expect(page.getByText("৳4,800").first()).toBeVisible();
+  await noSidewaysScroll("the cart");
+  await page.getByRole("link", { name: "Checkout" }).click();
+
+  await expect(page.getByRole("heading", { level: 1, name: "Checkout" })).toBeVisible();
+  await page.getByLabel("Full name").fill("Rafi Hossain");
+  await page.getByLabel("Phone").fill("01800 000000");
+  await page.getByLabel("Email").fill("rafi@example.com");
+  await page.getByLabel("Street address").fill("Station Road 5");
+  await page.getByLabel("City").fill("Chattogram");
+  await page.getByRole("radio", { name: /Outside Dhaka/ }).check();
+  await expect(page.getByText("৳4,930").first()).toBeVisible();
+  await noSidewaysScroll("checkout");
+  await page.getByRole("button", { name: "Place order" }).click();
+
+  await expect(page).toHaveURL(/\/shop\/orders\/SX-[0-9A-Z]{8}\?t=/);
+  await expect(page.getByRole("heading", { level: 1, name: "Thanks, Rafi. Your order is in." })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Cart, empty" })).toBeVisible();
+  await noSidewaysScroll("the order confirmation");
+  await phone.close();
 });
 
 test("the admin confirms (stock goes down), packs, ships and delivers; the buyer is emailed at each step", async ({ page }) => {

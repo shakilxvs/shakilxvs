@@ -34,7 +34,7 @@ import {
   type FormFieldDef,
   type UploadRef,
 } from "@/modules/recruitment/form-schema";
-import { t } from "@/modules/site/strings";
+import { linkGaps, t } from "@/modules/site/strings";
 import s from "@/app/(site)/careers/careers.module.css";
 
 type Action = (prev: FormState, fd: FormData) => Promise<FormState>;
@@ -187,8 +187,7 @@ export function ApplicationForm({
               aria-describedby={fe.consent ? "ap-consent-err" : undefined}
             />
             <span>
-              {l("apply.consent")}{" "}
-              <Link href="/privacy">{l("apply.privacy_link")}</Link>.
+              <ConsentText before={l("apply.consent")} link={l("apply.privacy_link")} after={l("apply.consent_after")} />
             </span>
           </label>
           {fe.consent ? (
@@ -234,6 +233,19 @@ export function ApplicationForm({
 }
 
 /** Header (label and help), control and footer (error): three rows the grid lines up across a pair. */
+/** The consent sentence around its privacy link (Texts → Apply page); no link text, no link. */
+function ConsentText({ before, link, after }: { before: string; link: string; after: string }) {
+  if (!link) return <>{`${before}${after}`}</>;
+  const [lead, tail] = linkGaps(before, after);
+  return (
+    <>
+      {lead}
+      <Link href="/privacy">{link}</Link>
+      {tail}
+    </>
+  );
+}
+
 function Shell({
   width,
   hidden,
@@ -979,7 +991,7 @@ function FileDrop({
   onBusy: (d: number) => void;
 }) {
   const formats = fileFormats(f.config);
-  const kinds = fileTypesLabel(f.config);
+  const kinds = fileTypesLabel(f.config, l);
   const maxMb = fileMaxMb(f.config);
   const most = fileMaxCount(f.config);
   const [items, setItems] = useState<Item[]>([]);

@@ -30,6 +30,11 @@ export const assistantSettings = pgTable(
      * admin). Partial JSON: missing or invalid fields fall back to DEFAULT_COPY in ./copy.ts.
      */
     copy: jsonb("copy").$type<Record<string, unknown>>().notNull().default({}),
+    /**
+     * What the assistant may not answer from: whole content types (`kinds`) and single pages by
+     * path (`urls`). Empty = everything public (src/modules/assistant/exclude.ts).
+     */
+    exclude: jsonb("exclude").$type<Record<string, unknown>>().notNull().default({}),
     updatedBy: uuid("updated_by").references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true })

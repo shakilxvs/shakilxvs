@@ -39,6 +39,8 @@ export const CONTENT_TAGS = {
   settings: "content:settings",
   shop: "content:shop",
   assistant: "content:assistant",
+  /** The owner's wording for system emails (email_copy). */
+  email: "content:email",
   showcase: "content:showcase",
   /** Page builder: published page snapshots (Phase 5c). */
   pages: "content:pages",

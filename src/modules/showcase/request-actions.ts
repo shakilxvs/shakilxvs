@@ -7,8 +7,9 @@ import { contentFromDb } from "@/modules/content/source";
 import { guardSubmission } from "@/modules/forms/guard";
 import type { FormState } from "@/modules/forms/types";
 import { zodFieldErrors } from "@/modules/forms/zod";
+import { getStrings } from "@/modules/site/site-queries";
 import { requestLinkMatches } from "./request-link";
-import { requestSchema } from "./testimonial-fields";
+import { makeRequestSchema } from "./testimonial-fields";
 
 /**
  * A client's testimonial, sent through the owner's private request link (/testimonial/<token>).
@@ -17,14 +18,15 @@ import { requestSchema } from "./testimonial-fields";
  */
 export async function submitTestimonial(_prev: FormState, formData: FormData): Promise<FormState> {
   const token = String(formData.get("token") ?? "");
+  const s = await getStrings();
   if (!contentFromDb() || !(await requestLinkMatches(token))) {
-    return { status: "error", message: "This link is no longer active. Ask for a new one." };
+    return { status: "error", message: s["testimonial_request.err.link"] };
   }
   const guard = await guardSubmission("testimonial", formData);
   if (!guard.ok) return { status: "error", message: guard.message };
   if (guard.bot) return { status: "success", ref: "OK" };
 
-  const parsed = requestSchema.safeParse({
+  const parsed = makeRequestSchema(s).safeParse({
     name: formData.get("name") ?? "",
     email: String(formData.get("email") ?? "").trim(),
     role: formData.get("role") ?? "",
@@ -33,7 +35,7 @@ export async function submitTestimonial(_prev: FormState, formData: FormData): P
     rating: formData.get("rating") ?? "",
     consent: formData.get("consent") ?? "",
   });
-  if (!parsed.success) return { status: "error", message: "Some fields need a look.", fieldErrors: zodFieldErrors(parsed.error) };
+  if (!parsed.success) return { status: "error", message: s["testimonial_request.err.fields"], fieldErrors: zodFieldErrors(parsed.error) };
   const v = parsed.data;
   try {
     await getDb()
@@ -56,7 +58,7 @@ export async function submitTestimonial(_prev: FormState, formData: FormData): P
     // No error message: driver errors echo the query params, which hold the sender's details.
     const e = err as { code?: string; cause?: { code?: string } };
     console.error(JSON.stringify({ event: "testimonial.request_store_failed", code: e?.cause?.code ?? e?.code ?? null, at: new Date().toISOString() }));
-    return { status: "error", message: "We could not save it just now. Please try again in a minute." };
+    return { status: "error", message: s["testimonial_request.err.save"] };
   }
   return { status: "success", ref: "OK" };
 }

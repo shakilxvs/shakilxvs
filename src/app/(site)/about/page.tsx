@@ -3,7 +3,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumbLd, offeredServices, organizationLd } from "@/lib/seo/jsonld";
 import { SITE } from "@/lib/site";
 import { listPractices } from "@/modules/services";
-import { getSocialProfiles } from "@/modules/settings";
+import { getSeoDefaults } from "@/modules/settings/queries";
 import { CmsPage, cmsMetadata } from "@/modules/site/cms-page";
 import { renderers } from "@/modules/site/sections/about.render";
 
@@ -17,8 +17,7 @@ export function generateMetadata(): Promise<Metadata> {
 
 /** About: sections, copy and order come from the page builder (Admin → Pages → About). */
 export default async function AboutPage() {
-  const [profiles, practices] = await Promise.all([getSocialProfiles(), listPractices()]);
-  const sameAs = profiles.map((p) => p.href);
+  const [{ org }, practices] = await Promise.all([getSeoDefaults(), listPractices()]);
   const services = offeredServices(practices);
   return (
     <CmsPage
@@ -27,7 +26,7 @@ export default async function AboutPage() {
       before={
         <JsonLd
           data={[
-            organizationLd(sameAs, services),
+            organizationLd(org.sameAs, services, org),
             breadcrumbLd([
               { name: "Home", path: "/" },
               { name: "About", path: "/about" },

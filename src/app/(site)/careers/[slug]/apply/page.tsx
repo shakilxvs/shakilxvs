@@ -9,6 +9,7 @@ import { SITE } from "@/lib/site";
 import { mediaConfig } from "@/modules/media/config";
 import { getJob, getRolePage } from "@/modules/recruitment";
 import { submitApplication } from "@/modules/recruitment/apply-actions";
+import { defaultFields } from "@/modules/recruitment/form-schema";
 import { getApplyTarget } from "@/modules/recruitment/forms";
 import { getStrings } from "@/modules/site/site-queries";
 import { pick, t } from "@/modules/site/strings";
@@ -68,13 +69,13 @@ export default async function ApplyPage({ params }: Props) {
           </div>
           <ApplicationForm
             action={submitApplication.bind(null, job.slug)}
-            fields={target.fields}
+            fields={target.formId ? target.fields : defaultFields(strings)}
             role={job.title}
             uploads={mediaConfig().uploads}
             labels={pick(strings, "apply.")}
           />
           <p style={{ margin: "20px 0 0", color: "var(--ink2)" }}>
-            {tx("apply.trouble")} <a href={`mailto:${SITE.email}?subject=${encodeURIComponent(`Application: ${job.title}`)}`}>{SITE.email}</a>.
+            {tx("apply.trouble")} <a href={`mailto:${SITE.email}?subject=${encodeURIComponent(tx("apply.mail_subject", { role: job.title }))}`}>{SITE.email}</a>.
           </p>
         </div>
       </section>
