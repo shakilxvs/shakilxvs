@@ -1,5 +1,5 @@
 import { CONTENT_TAGS, readContent } from "@/modules/content/source";
-import { PROJECTS } from "./content";
+import { PUBLIC_SEED_PROJECTS } from "./content";
 import { dbListProjects } from "./repo";
 import type { Project } from "./types";
 
@@ -9,7 +9,7 @@ const sorted = () =>
     tag: CONTENT_TAGS.projects,
     key: ["list"],
     db: dbListProjects,
-    seed: () => [...PROJECTS].sort((a, b) => a.order - b.order),
+    seed: () => [...PUBLIC_SEED_PROJECTS].sort((a, b) => a.order - b.order),
   });
 
 /**

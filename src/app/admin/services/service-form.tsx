@@ -1,6 +1,8 @@
 "use client";
 
+import { ChoiceListField } from "@/components/admin/form/choice-list-field";
 import { EditorForm } from "@/components/admin/form/editor-form";
+import { ImageField } from "@/components/admin/form/image-field";
 import { LinesField, SelectField, SlugField, TextArea, TextField } from "@/components/admin/form/fields";
 import { PairsField } from "@/components/admin/form/pairs-field";
 import { PublishPanel } from "@/components/admin/form/publish-panel";
@@ -22,12 +24,16 @@ export type ServiceFormValues = {
   deliverables: string[];
   tools: string[];
   serviceTypes: string[];
+  category: string;
+  image: { path: string; alt: string; width: number; height: number } | null;
+  faqs: { q: string; a: string }[];
+  relatedProjects: string[];
   seo?: SeoValue | null;
 };
 
 const PASTELS = [1, 2, 3, 4, 5, 6].map((n) => ({ value: String(n), label: `Pastel ${n}` }));
 
-export function ServiceForm({ v }: { v: ServiceFormValues }) {
+export function ServiceForm({ v, projects }: { v: ServiceFormValues; projects: { value: string; label: string }[] }) {
   return (
     <EditorForm action={saveService} aria-label={v.id ? `Edit ${v.name}` : "New service"}>
       <input type="hidden" name="id" value={v.id} />
@@ -40,9 +46,11 @@ export function ServiceForm({ v }: { v: ServiceFormValues }) {
                 <SelectField name="pastel" label="Card colour" defaultValue={String(v.pastel)} options={PASTELS} />
               </div>
               <SlugField from="name" prefix="/services/" defaultValue={v.slug} />
+              <TextField name="category" label="Category" hint="Optional group above the service, e.g. “Build”. Services with the same category sit together." defaultValue={v.category} maxLength={60} />
               <TextField name="short" label="Card line" hint="One short line for cards and menus." defaultValue={v.short} maxLength={140} />
               <TextField name="headline" label="Headline" hint="The big line at the top of the service page." defaultValue={v.headline} maxLength={120} />
               <TextArea name="lead" label="Lead" hint="One or two sentences under the headline. Also the meta description." defaultValue={v.lead} rows={3} maxLength={300} />
+              <ImageField name="image" label="Image" hint="Picture or illustration for the service page." defaultValue={v.image} />
             </div>
           </section>
           <section className="a-card" aria-label="Details">
@@ -53,6 +61,21 @@ export function ServiceForm({ v }: { v: ServiceFormValues }) {
                 <LinesField name="tools" label="Tools" hint="Tools used inside projects. One per line." defaultValue={v.tools} />
                 <LinesField name="serviceTypes" label="Search phrases" hint="Used in structured data. One per line." defaultValue={v.serviceTypes} />
               </div>
+            </div>
+          </section>
+          <section className="a-card" aria-label="Questions and related work">
+            <div className="a-fields">
+              <PairsField
+                name="faqs"
+                label="Questions"
+                hint="Questions only this service gets. The shared questions still show."
+                defaultValue={v.faqs.map((f) => ({ title: f.q, text: f.a }))}
+                titleLabel="Question"
+                textLabel="Answer"
+                titleMax={200}
+                textMax={1000}
+              />
+              <ChoiceListField name="relatedProjects" label="Related projects" hint="Case studies to show with this service, in the order you tick them." defaultValue={v.relatedProjects} options={projects} />
             </div>
           </section>
           <SeoFields v={v.seo} />

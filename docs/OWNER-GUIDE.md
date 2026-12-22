@@ -69,7 +69,9 @@ Light and dark: visitors choose **System, Light or Dark** with the switch on the
 - **Case studies** = the projects at /work.
 - **22 case studies came from the old site. They are drafts marked "needs review".** Check each one (client name, practice, industry, summary), then publish.
 - Results figures stay hidden until a client confirms them. Add only numbers the client agreed to.
-- **Services** = the practices at /services.
+- The old "… Shopify Store" case studies (18 of them) are **archived**: off /work, the sitemap, llms.txt and the assistant. Nothing was deleted. To bring one back, rewrite it around the outcome, then **Publish**.
+- A case study also has: **Our role**, **Public repository**, **Project state** (concept, in progress, live, maintained, archived; this is not the same as publishing), **Challenges**, **Solutions**, a **Gallery** of extra screenshots and **Related services**. Leave any of them empty if you have nothing true to say.
+- **Services** = the practices at /services. Each can have a **Category**, an **Image**, its own **Questions** (the shared questions still show) and **Related projects**.
 
 ---
 

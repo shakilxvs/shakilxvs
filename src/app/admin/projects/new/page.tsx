@@ -27,6 +27,13 @@ export default async function Page() {
           tags: [],
           image: null,
           liveUrl: "",
+          role: "",
+          challenges: "",
+          solutions: "",
+          gallery: [],
+          repoUrl: "",
+          projectState: "",
+          relatedServices: [],
           featured: false,
           needsReview: false,
         }}
