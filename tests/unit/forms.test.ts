@@ -2,6 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { rateLimit, resetRateLimits } from "@/modules/forms/rate-limit";
 import { verifyTurnstile } from "@/modules/forms/turnstile";
 
+const botid = vi.hoisted(() => ({ isBot: true }));
+vi.mock("botid/server", () => ({ checkBotId: vi.fn(async () => ({ isBot: botid.isBot })) }));
+
 describe("rate limit", () => {
   beforeEach(() => resetRateLimits());
 
@@ -34,10 +37,13 @@ describe("turnstile", () => {
     expect(await verifyTurnstile(null)).toEqual({ ok: true, skipped: true });
   });
 
-  it("fails closed in production when keys are missing", async () => {
+  it("uses BotID in production when Turnstile keys are missing", async () => {
     delete process.env.TURNSTILE_SECRET_KEY;
     process.env.VERCEL_ENV = "production";
-    expect((await verifyTurnstile("x")).ok).toBe(false);
+    botid.isBot = true;
+    expect(await verifyTurnstile("x")).toEqual({ ok: false, reason: "bot-detected" });
+    botid.isBot = false;
+    expect(await verifyTurnstile(null)).toEqual({ ok: true });
   });
 
   it("needs a token once configured, and trusts siteverify", async () => {
