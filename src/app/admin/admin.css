@@ -17,7 +17,8 @@
     /* The sidebar colour runs the full page height, even past a short sticky column. */
     background: linear-gradient(to right, var(--bg2) var(--a-side-w), var(--bg) 0);
   }
-  .a-col {
+  /* The column beside the sidebar. Not ".a-col": the Applications board uses that for its columns. */
+  .a-shell-col {
     min-width: 0;
     /* Nothing pushes the page sideways, so the top bar always spans the full width. */
     overflow-x: clip;
