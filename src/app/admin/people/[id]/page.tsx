@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PageHead, fmtDate } from "@/components/admin/ui";
+import { PageHead, StatusPill, fmtDate } from "@/components/admin/ui";
 import { requireAdmin } from "@/modules/admin/context";
 import { adminGetPerson } from "@/modules/people/admin";
 import { DISCIPLINES } from "@/modules/people/content";
+import { allowedActions, STATUS_LABEL } from "@/modules/people/lifecycle";
+import { LifecycleForm, ResendInviteForm } from "../lifecycle-forms";
 import { PersonForm } from "../person-form";
 import { ApproveForm, RequestChangesForm } from "../review-forms";
 import "../../inquiries/inquiries.css";
@@ -26,6 +28,15 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const disciplines = DISCIPLINES.map((d) => ({ value: d.slug, label: d.name }));
   // Keep a discipline that is no longer in the list selectable, so a save does not silently change it.
   if (!disciplines.some((d) => d.value === r.discipline)) disciplines.push({ value: r.discipline, label: r.discipline });
+  const actions = allowedActions({ status: r.status, suspended: Boolean(r.suspendedAt), isFounder: r.isFounder });
+  const ACCESS_NOTE: Record<string, string> = {
+    invited: "Invite sent. They haven't joined yet.",
+    pending: "Joined. Waiting for you to approve their profile.",
+    active: "Has the team hub.",
+    on_leave: "On leave. Still has the team hub.",
+    former: "No access. Former member.",
+    archived: "No access. Archived.",
+  };
   return (
     <>
       <PageHead title={r.name} lead={r.sample ? `/team/${r.handle} · Sample` : `/team/${r.handle}`} />
@@ -80,6 +91,33 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           ) : r.reviewNote ? (
             <p className="a-msg a-hint">Your note: {r.reviewNote}</p>
           ) : null}
+        </section>
+      ) : null}
+      {!r.placeholder && !r.isFounder ? (
+        <section className="a-card" aria-labelledby="acc-h" style={{ marginBottom: 20 }}>
+          <div className="a-card-h">
+            <h2 id="acc-h">Access</h2>
+            <span>
+              <StatusPill status={r.status} label={STATUS_LABEL[r.status]} />
+              {r.suspendedAt ? (
+                <>
+                  {" "}
+                  <StatusPill status="suspended" />
+                </>
+              ) : null}
+            </span>
+          </div>
+          <div className="a-card-b">
+            <p className="a-hint" style={{ marginTop: 0 }}>
+              {r.suspendedAt ? `Suspended ${fmtDate(r.suspendedAt, true)}. Can't sign in.` : ACCESS_NOTE[r.status]}
+            </p>
+            {actions.length ? <LifecycleForm id={r.id} actions={actions} invited={r.status === "invited"} /> : null}
+            {r.status === "invited" ? (
+              <div style={{ marginTop: 12 }}>
+                <ResendInviteForm id={r.id} />
+              </div>
+            ) : null}
+          </div>
         </section>
       ) : null}
       <PersonForm
