@@ -9,7 +9,7 @@ export function PageHead({ title, lead, children }: { title: string; lead?: Reac
         <h1 className="a-title">{title}</h1>
         {lead ? <p className="a-lead">{lead}</p> : null}
       </div>
-      {children ? <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>{children}</div> : null}
+      {children ? <div className="a-head-actions">{children}</div> : null}
     </div>
   );
 }
@@ -83,7 +83,7 @@ export function StatusPill({ status, label }: { status: string; label?: string }
 export function EmptyState({ children, href, cta }: { children: React.ReactNode; href?: string; cta?: string }) {
   return (
     <div className="a-empty">
-      <p style={{ margin: "0 0 16px" }}>{children}</p>
+      <p style={{ margin: href && cta ? "0 0 16px" : 0 }}>{children}</p>
       {href && cta ? (
         <Link className="btn bp a-btn" href={href}>
           {cta}
@@ -109,13 +109,7 @@ export function StatusFilter({
   return (
     <nav className="seg" aria-label="Filter by status">
       {all.map((s) => (
-        <Link
-          key={s}
-          className="sg"
-          href={s === "all" ? base : `${base}?status=${s}`}
-          aria-current={current === s ? "page" : undefined}
-          style={{ display: "inline-flex", alignItems: "center", gap: 6, textDecoration: "none" }}
-        >
+        <Link key={s} className="sg" href={s === "all" ? base : `${base}?status=${s}`} aria-current={current === s ? "page" : undefined}>
           {s === "all" ? "All" : statusLabel(s)}
           <span className="a-hint">{s === "all" ? Object.values(counts).reduce((a, b) => a + b, 0) : (counts[s] ?? 0)}</span>
         </Link>

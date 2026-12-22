@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Fragment } from "react";
 import { usePathname } from "next/navigation";
 import { AdminIcon } from "./icon";
 import { ADMIN_NAV, navItemFor } from "./nav";
@@ -33,35 +34,37 @@ export function SideNav({ counts }: { counts: Record<string, number> }) {
   );
 }
 
-/** "Owner console > Area > Page" from the path. Page titles come from the page via `title`. */
+/** "Owner console / Area / Page" from the path. On phones only the last part shows. */
 export function Crumbs() {
   const pathname = usePathname();
   const item = navItemFor(pathname);
   const rest = item && pathname !== item.href ? pathname.slice(item.href.length + 1).split("/")[0] : "";
   const leaf = (rest && item?.sections?.[rest]) || (rest === "new" ? "New" : rest ? "Edit" : null);
+  const parts: { label: string; href?: string }[] = [{ label: "Owner console", href: "/admin" }];
+  if (!item || item.href === "/admin") parts.push({ label: "Overview" });
+  else if (leaf) parts.push({ label: item.label, href: item.href }, { label: leaf });
+  else parts.push({ label: item.label });
   return (
     <nav aria-label="Breadcrumb" className="a-crumb">
-      <Link href="/admin" className="a-hm">
-        Owner console
-      </Link>
-      {item && item.href !== "/admin" ? (
-        <>
-          <span aria-hidden="true">/</span>
-          {leaf ? <Link href={item.href}>{item.label}</Link> : <strong aria-current="page">{item.label}</strong>}
-        </>
-      ) : null}
-      {leaf ? (
-        <>
-          <span aria-hidden="true">/</span>
-          <strong aria-current="page">{leaf}</strong>
-        </>
-      ) : null}
-      {!item || item.href === "/admin" ? (
-        <>
-          <span aria-hidden="true">/</span>
-          <strong aria-current="page">Overview</strong>
-        </>
-      ) : null}
+      {parts.map((p, i) => {
+        const last = i === parts.length - 1;
+        return (
+          <Fragment key={p.label + i}>
+            {i ? (
+              <span aria-hidden="true" className={last ? "a-crumb-sep" : "a-crumb-mid"}>
+                /
+              </span>
+            ) : null}
+            {last ? (
+              <strong aria-current="page">{p.label}</strong>
+            ) : (
+              <Link href={p.href!} className={i === 0 ? "a-hm" : "a-crumb-mid"}>
+                {p.label}
+              </Link>
+            )}
+          </Fragment>
+        );
+      })}
     </nav>
   );
 }

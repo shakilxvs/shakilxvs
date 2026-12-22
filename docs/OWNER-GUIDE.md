@@ -26,10 +26,9 @@ Good to know:
 
 ## 2. Find your way around
 
-The left sidebar has everything. Press the search box at the top to jump anywhere by name.
+The left sidebar has everything (on a phone, tap the menu button at the top left). Press the search box at the top, or Ctrl K (⌘K on a Mac), to jump anywhere by name. The sun/moon button beside it switches light and dark. Your account and **Sign out** stay at the bottom of the sidebar.
 
-Two names that are easy to mix up:
-- **Work** (under Content) = your case studies on the public /work page.
+- **Case studies** (under Content) = the projects on the public /work page.
 - **Tasks** = the task tool that replaces XVSTask.
 
 ---
@@ -65,9 +64,9 @@ Light and dark: visitors choose **System, Light or Dark** with the switch on the
 
 ---
 
-## 5. Work (case studies) and services
+## 5. Case studies and services
 
-- **Work** = case studies at /work.
+- **Case studies** = the projects at /work.
 - **22 case studies came from the old site. They are drafts marked "needs review".** Check each one (client name, practice, industry, summary), then publish.
 - Results figures stay hidden until a client confirms them. Add only numbers the client agreed to.
 - **Services** = the practices at /services.
@@ -251,7 +250,7 @@ This undoes code only. Your content in the admin is not changed. The old site (b
 ## 19. Your to-do list
 
 Content:
-- [ ] Review and publish the **22 draft case studies** (Work).
+- [ ] Review and publish the **22 draft case studies** (Case studies).
 - [ ] Pick the **featured testimonial** and check the published ones.
 - [ ] Replace the **"Worked with" text placeholders** with real logos, or hide clients who shouldn't be named.
 - [ ] Add **verified results** to case studies.

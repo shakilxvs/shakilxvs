@@ -124,6 +124,8 @@ export function createAuth(deps: AuthDeps) {
         "/sign-in/magic-link": { window: 60, max: 3 },
         "/two-factor/verify-totp": { window: 60, max: 5 },
         "/two-factor/verify-backup-code": { window: 60, max: 3 },
+        "/two-factor/enable": { window: 60, max: 5 },
+        "/two-factor/generate-backup-codes": { window: 60, max: 3 },
         "/request-password-reset": { window: 60, max: 3 },
       },
     },

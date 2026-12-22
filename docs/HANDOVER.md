@@ -67,7 +67,7 @@ scripts/               vercel-build, db-migrate, db-seed, db-local, grant-admin,
 tests/                 unit/ (Vitest, incl. PGlite integration), e2e/ (Playwright), fixtures/
 ```
 
-Main admin areas (sidebar in `src/components/admin/nav.ts`): Inquiries, Payments (+ invoices), Clients, Email, **Tasks** (`/admin/work`, the XVSTask replacement), Pages, Site, Texts, Theme, Services, **Work** (`/admin/projects`, case studies), Insights (`/admin/posts`), LogBook, Testimonials, Logos, Team (`/admin/people`), Careers (`/admin/jobs`), Shop, Applications, Forms, Announcements, Assistant, Media, Audit log, Settings.
+Main admin areas (sidebar in `src/components/admin/nav.ts`): Inquiries, Payments (+ invoices), Clients, Email, **Tasks** (`/admin/work`, the XVSTask replacement), Pages, Site, Texts, Theme, Services, **Case studies** (`/admin/projects`), Insights (`/admin/posts`), LogBook, Testimonials, Logos, Team (`/admin/people`), Careers (`/admin/jobs`), Shop, Applications, Forms, Announcements, Assistant, Media, Audit log, Settings.
 
 ---
 

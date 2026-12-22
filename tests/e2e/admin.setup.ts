@@ -16,8 +16,16 @@ setup("admin signs in with password + TOTP", async ({ page, context }) => {
   await expect(page).toHaveURL(/\/account\/two-factor/);
   await page.getByLabel("Confirm your password").fill(E2E_ADMIN.password);
   await page.getByRole("button", { name: "Continue" }).click();
-  const secret = (await page.locator("code").first().textContent())?.trim() ?? "";
+  // The QR is drawn on the page as inline SVG (no image service sees the secret), next to the typed key.
+  const qr = page.getByRole("img", { name: "QR code for your authenticator app" });
+  await expect(qr).toBeVisible();
+  expect(await qr.evaluate((el) => el.tagName.toLowerCase())).toBe("svg");
+  expect((await qr.locator("path").getAttribute("d"))?.length).toBeGreaterThan(500);
+  const secret = ((await page.locator("[data-setup-key]").textContent()) ?? "").replace(/\s/g, "");
   expect(secret).toMatch(/^[A-Z2-7]+=*$/);
+  await expect(page.getByRole("link", { name: "open it in the app" })).toHaveAttribute("href", new RegExp(`^otpauth://totp/.*secret=${secret}`));
+  await expect(page.getByRole("list", { name: "Backup codes" }).getByRole("listitem")).toHaveCount(10);
+  await expect(page.getByRole("button", { name: "Copy key" })).toBeVisible();
   await page.getByLabel("6-digit code from the app").fill(totp(secret));
   await page.getByRole("button", { name: "Turn on two-factor" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText(/Good (morning|afternoon|evening)/);
@@ -36,6 +44,14 @@ setup("admin signs in with password + TOTP", async ({ page, context }) => {
   await page.getByLabel("6-digit code").fill(totp(secret));
   await page.getByRole("button", { name: "Verify" }).click();
   await expect(page.getByRole("navigation", { name: "Owner console" })).toBeVisible();
+
+  // With two-factor on, the account page offers a fresh set of backup codes (password again).
+  await page.goto("/account/two-factor?next=%2Fadmin");
+  await expect(page.getByRole("heading", { name: "Two-factor is on" })).toBeVisible();
+  await page.getByRole("button", { name: "Make new backup codes" }).click();
+  await page.getByLabel("Confirm your password").fill(E2E_ADMIN.password);
+  await page.getByRole("button", { name: "Replace my backup codes" }).click();
+  await expect(page.getByRole("list", { name: "Backup codes" }).getByRole("listitem")).toHaveCount(10);
 
   await context.storageState({ path: ADMIN_STATE });
 });
