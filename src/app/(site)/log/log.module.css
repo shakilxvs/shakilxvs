@@ -66,10 +66,18 @@
   gap: 16px 24px;
   margin: 64px 0 32px;
 }
+/* Nothing to show (no posts, or none for this filter): a calm panel, never a blank gap. */
 .empty {
   margin: 0;
+  padding: 28px 32px;
+  border-radius: var(--r3);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
   color: var(--ink2);
   font-weight: 600;
+}
+.empty[hidden] {
+  display: none;
 }
 
 /* Masonry feed. */

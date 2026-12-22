@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { HandoffDrawing } from "@/components/tech/glyphs";
-import { SITE } from "@/lib/site";
+import { getSiteSettings } from "@/modules/settings/queries";
+import { getStrings } from "@/modules/site/site-queries";
 
 type Props = {
   title?: string;
@@ -13,33 +14,32 @@ type Props = {
   email?: string;
 };
 
-/** Closing ink panel: one question, two actions, and the hand-off drawing on wide screens. */
-export function CtaPanel({
-  title = "Have something to build?",
-  lead = "Tell us about it. We reply with clear next steps.",
-  id = "cta-h",
-  primary = { label: "Start a project", href: "/contact" },
-  showEmail = true,
-  email = SITE.email,
-}: Props) {
+/**
+ * Closing ink panel: one question, two actions, and the hand-off drawing on wide screens.
+ * Anything not passed comes from Admin → Texts (Closing panel) and Settings → Contact email.
+ */
+export async function CtaPanel({ title, lead, id = "cta-h", primary, showEmail = true, email }: Props) {
+  const [t, settings] = await Promise.all([getStrings(), getSiteSettings()]);
+  const button = primary === undefined ? { label: t["cta.primary"], href: "/contact" } : primary;
+  const mail = email ?? settings.contactEmail;
   return (
     <section className="bgp sec" aria-labelledby={id}>
       <div className="w">
         <div className="cta ctag dk rv">
           <div className="ctac">
             <h2 id={id} className="h1 ctah">
-              {title}
+              {title ?? t["cta.title"]}
             </h2>
-            <p className="lead">{lead}</p>
+            <p className="lead">{lead ?? t["cta.lead"]}</p>
             <div className="ctab">
-              {primary ? (
-                <Link href={primary.href} className="btn bl">
-                  {primary.label}
+              {button ? (
+                <Link href={button.href} className="btn bl">
+                  {button.label}
                 </Link>
               ) : null}
-              {showEmail ? (
-                <a href={`mailto:${email}`} className="btn bo">
-                  {email}
+              {showEmail && mail ? (
+                <a href={`mailto:${mail}`} className="btn bo">
+                  {mail}
                 </a>
               ) : null}
             </div>

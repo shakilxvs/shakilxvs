@@ -16,6 +16,7 @@ import { OpeningSoon } from "../../_components/opening-soon";
 import { ShopLink } from "../../_components/shop-link";
 import s from "../../shop.module.css";
 import { TrackForm } from "../track-form";
+import { TrackHelp } from "../track-help";
 import { ClearCart } from "./clear-cart";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -46,11 +47,17 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/sh
   if (!details) {
     if (!(await getShopVisible())) return <OpeningSoon />;
     return (
-      <section className={`w ${s.page} ${s.narrow}`} aria-labelledby="tr-h">
-        <h1 id="tr-h" className={s.title}>
-          {L["shop.track.title"]}
-        </h1>
-        <TrackForm defaultRef={/^SX-[0-9A-Z]{8}$/.test(upper) ? upper : ""} expired={Boolean(t)} labels={pick(L, [...TRACK_KEYS])} />
+      <section className={`w ${s.page}`} aria-labelledby="tr-h">
+        <div className={s.pageHead}>
+          <h1 id="tr-h" className={s.title}>
+            {L["shop.track.title"]}
+          </h1>
+          <p className="lead">{L["shop.track.lead"]}</p>
+        </div>
+        <div className={s.trackGrid}>
+          <TrackForm defaultRef={/^SX-[0-9A-Z]{8}$/.test(upper) ? upper : ""} expired={Boolean(t)} labels={pick(L, [...TRACK_KEYS])} />
+          <TrackHelp t={L} />
+        </div>
       </section>
     );
   }
@@ -62,18 +69,29 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/sh
   const stopped = o.status === "cancelled" || o.status === "returned";
   const publicEvents = events.filter((e) => !e.internal);
   const first = o.name.split(" ")[0] || o.name;
+  // Right after checkout: what happens now, in order.
+  const next = isNew
+    ? [
+        ...(o.hasPhysical
+          ? [L["shop.order.next_confirm"], L["shop.order.next_deliver"]]
+          : [o.total === 0 || o.paymentStatus === "paid" ? L["shop.checkout.pay_free_text"] : L["shop.checkout.pay_later_text"]]),
+        L["shop.order.next_track"],
+      ]
+    : [];
 
   return (
     <section className={`w ${s.page}`} aria-labelledby="order-h">
       {isNew ? <ClearCart /> : null}
-      <p className={s.issueMeta}>
-        <span>{fmt(L["shop.order.number"], { ref: o.ref })}</span>
-        <span>{when(o.createdAt)}</span>
-      </p>
-      <h1 id="order-h" className={s.title}>
-        {isNew ? fmt(L["shop.order.thanks"], { first }) : label(o.status)}
-      </h1>
-      <p className="lead">{isNew ? fmt(L["shop.order.sent_to"], { email: o.email, status: line(o.status) }) : line(o.status)}</p>
+      <div className={s.pageHead}>
+        <p className={s.issueMeta}>
+          <span>{fmt(L["shop.order.number"], { ref: o.ref })}</span>
+          <span>{when(o.createdAt)}</span>
+        </p>
+        <h1 id="order-h" className={s.title}>
+          {isNew ? fmt(L["shop.order.thanks"], { first }) : label(o.status)}
+        </h1>
+        <p className="lead">{isNew ? fmt(L["shop.order.sent_to"], { email: o.email, status: line(o.status) }) : line(o.status)}</p>
+      </div>
 
       {stopped ? (
         <p className={s.notice}>{line(o.status)}</p>
@@ -87,6 +105,19 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/sh
           ))}
         </ol>
       )}
+
+      {next.length ? (
+        <section className={s.next} aria-labelledby="next-h">
+          <h2 id="next-h" className={s.subTitle}>
+            {L["shop.order.next_title"]}
+          </h2>
+          <ol>
+            {next.map((n) => (
+              <li key={n}>{n}</li>
+            ))}
+          </ol>
+        </section>
+      ) : null}
 
       {downloads.length ? (
         <div className={s.downloads}>
@@ -105,24 +136,26 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/sh
       ) : null}
 
       <div className={s.cartGrid}>
-        <div>
+        <div className={s.stack}>
           <h2 className={s.subTitle}>{L["shop.order.items"]}</h2>
-          <ul className={s.lines}>
-            {items.map((i) => (
-              <li key={i.id} className={s.line}>
-                <div className={s.lineInfo}>
-                  <span className={s.lineName}>{i.productName}</span>
-                  {i.variantLabel ? <span className={s.lineSub}>{i.variantLabel}</span> : null}
-                  <span className={s.lineSub}>{fmt(L["shop.order.qty_price"], { qty: i.qty, price: price(i.unitPrice, o.currency) })}</span>
-                </div>
-                <span className={s.lineTotal}>{price(i.lineTotal, o.currency)}</span>
-              </li>
-            ))}
-          </ul>
+          <div className={s.panel}>
+            <ul className={s.lines}>
+              {items.map((i) => (
+                <li key={i.id} className={s.line}>
+                  <div className={s.lineInfo}>
+                    <span className={s.lineName}>{i.productName}</span>
+                    {i.variantLabel ? <span className={s.lineSub}>{i.variantLabel}</span> : null}
+                    <span className={s.lineSub}>{fmt(L["shop.order.qty_price"], { qty: i.qty, price: price(i.unitPrice, o.currency) })}</span>
+                  </div>
+                  <span className={s.lineTotal}>{price(i.lineTotal, o.currency)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
           {publicEvents.length ? (
             <>
               <h2 className={s.subTitle}>{L["shop.order.history"]}</h2>
-              <ol className={s.history}>
+              <ol className={`${s.panel} ${s.history}`}>
                 {publicEvents.map((e) => (
                   <li key={e.id}>
                     <time dateTime={e.createdAt.toISOString()}>{when(e.createdAt)}</time>
@@ -176,7 +209,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/sh
               </p>
             </div>
           ) : null}
-          <ShopLink href="/shop" className="btn bs" style={{ width: "100%" }}>
+          <ShopLink href="/shop" className="btn bs">
             {L["shop.order.keep_browsing"]}
           </ShopLink>
         </aside>

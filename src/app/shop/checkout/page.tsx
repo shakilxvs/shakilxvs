@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ParcelsDrawing } from "@/components/tech/glyphs";
 import { siteUrl } from "@/lib/site-url";
 import { closedMetadata, shopMetadata } from "@/modules/shop/display";
 import { getShopVisible } from "@/modules/shop/queries";
@@ -20,10 +21,12 @@ export default async function CheckoutPage() {
   const t = await getStrings();
   return (
     <section className={`w ${s.page}`} aria-labelledby="co-h">
-      <h1 id="co-h" className={s.title}>
-        {t["shop.checkout.title"]}
-      </h1>
-      <CheckoutForm termsHref={`${siteUrl()}/terms`} labels={pick(t, [...CHECKOUT_KEYS])} />
+      <div className={s.pageHead}>
+        <h1 id="co-h" className={s.title}>
+          {t["shop.checkout.title"]}
+        </h1>
+      </div>
+      <CheckoutForm termsHref={`${siteUrl()}/terms`} labels={pick(t, [...CHECKOUT_KEYS])} art={<ParcelsDrawing className={s.emptyArt} />} />
     </section>
   );
 }

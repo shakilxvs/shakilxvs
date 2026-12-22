@@ -111,14 +111,16 @@ test("sections blur-fade in once as they enter", async ({ page, isMobile }) => {
   test.skip(isMobile, "desktop is enough");
   await page.goto("/");
   const head = page.locator(".shd.rv").last();
-  await expect(head).toHaveClass(/rv-wait/);
+  // Below the fold it waits hidden, with its server markup untouched (no hydration mismatch).
+  await expect(head).toHaveCSS("opacity", "0");
+  expect(await head.getAttribute("class")).toBe(await head.evaluate((el) => el.className));
   await head.scrollIntoViewIfNeeded();
-  await expect(head).not.toHaveClass(/rv-wait/);
   await expect(head).toHaveCSS("opacity", "1");
+  await expect.poll(() => head.evaluate((el) => el.getAnimations().length)).toBe(0);
   // Played once: scrolling away and back does not hide it again.
   await page.evaluate(() => window.scrollTo(0, 0));
   await head.scrollIntoViewIfNeeded();
-  await expect(head).not.toHaveClass(/rv-wait/);
+  await expect(head).toHaveCSS("opacity", "1");
 });
 
 test("nav links reach their pages", async ({ page, isMobile }) => {
@@ -213,7 +215,7 @@ test("the assistant index links team profiles", async ({ request }) => {
 });
 
 // Accessibility: no serious or critical axe violations, in light and dark.
-for (const route of ["/", "/services", "/work", "/contact", "/contact/partnership", "/contact/project-support", "/careers", "/log", "/insights"]) {
+for (const route of ["/", "/services", "/work", "/contact", "/contact/partnership", "/contact/project-support", "/careers", "/log", "/insights", "/shop", "/shop/orders"]) {
   for (const scheme of ["light", "dark"] as const) {
     test(`${route} passes axe in ${scheme}`, async ({ page, isMobile }) => {
       test.skip(isMobile, "desktop is enough for axe");

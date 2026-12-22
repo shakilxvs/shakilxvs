@@ -4,6 +4,7 @@ import { closedMetadata, dropDate, dropNumber, shopMetadata } from "@/modules/sh
 import { getShopConfig, getShopDrop, getShopVisible, listShopProducts } from "@/modules/shop/queries";
 import { getStrings } from "@/modules/site/site-queries";
 import { fmt } from "@/modules/site/strings";
+import { DropCover } from "../../_components/drop-cover";
 import { OpeningSoon } from "../../_components/opening-soon";
 import { ProductCard } from "../../_components/product-card";
 import { ShopLink } from "../../_components/shop-link";
@@ -28,38 +29,42 @@ export async function generateMetadata({ params }: PageProps<"/shop/drops/[slug]
   });
 }
 
-/** One Drop: its number, date and story, then what is in it. */
+/** One Drop: its cover (the number on a plate), date, size and story, then what is in it. */
 export default async function DropPage({ params }: PageProps<"/shop/drops/[slug]">) {
   if (!(await getShopVisible())) return <OpeningSoon />;
   const { slug } = await params;
   const [drop, products, config, t] = await Promise.all([getShopDrop(slug), listShopProducts(), getShopConfig(), getStrings()]);
   if (!drop) notFound();
   const items = products.filter((p) => p.drop?.slug === drop.slug);
+  const story = drop.story.split(/\n+/).filter((l) => l.trim());
 
   return (
     <>
       <section className={`w ${s.dropHead}`} aria-labelledby="drop-h">
-        <nav aria-label={t["shop.crumbs_aria"]} className={s.crumbs}>
-          <ShopLink href="/shop">{t["shop.crumbs.shop"]}</ShopLink>
-        </nav>
-        <p className={s.issueMeta}>
-          <span>{dropNumber(drop.number, t)}</span>
-          {drop.releasedOn ? <span>{dropDate(drop.releasedOn)}</span> : null}
-          <span>{fmt(t[items.length === 1 ? "shop.drop.pieces_one" : "shop.drop.pieces_many"], { count: items.length })}</span>
-        </p>
-        <h1 id="drop-h" className={s.title}>
-          {drop.name}
-        </h1>
-        {drop.story
-          ? drop.story
-              .split(/\n+/)
-              .filter((t) => t.trim())
-              .map((t, i) => (
-                <p key={i} className={s.story}>
-                  {t}
-                </p>
-              ))
-          : null}
+        <div className={s.dropCopy}>
+          <nav aria-label={t["shop.crumbs_aria"]} className={s.crumbs}>
+            <ol>
+              <li>
+                <ShopLink href="/shop">{t["shop.crumbs.shop"]}</ShopLink>
+              </li>
+              <li aria-current="page">{dropNumber(drop.number, t)}</li>
+            </ol>
+          </nav>
+          <p className={s.issueMeta}>
+            <span>{dropNumber(drop.number, t)}</span>
+            {drop.releasedOn ? <span>{dropDate(drop.releasedOn)}</span> : null}
+            <span>{fmt(t[items.length === 1 ? "shop.drop.pieces_one" : "shop.drop.pieces_many"], { count: items.length })}</span>
+          </p>
+          <h1 id="drop-h" className={s.title}>
+            {drop.name}
+          </h1>
+          {story.map((line, i) => (
+            <p key={i} className={s.story}>
+              {line}
+            </p>
+          ))}
+        </div>
+        <DropCover number={drop.number} />
       </section>
       <section className={`w ${s.gridSec}`} aria-label={fmt(t["shop.drop.grid_aria"], { name: drop.name })}>
         {items.length ? (
@@ -71,7 +76,12 @@ export default async function DropPage({ params }: PageProps<"/shop/drops/[slug]
             ))}
           </ul>
         ) : (
-          <p className={s.empty}>{t["shop.drop.empty"]}</p>
+          <div className={s.empty}>
+            <p>{t["shop.drop.empty"]}</p>
+            <ShopLink href="/shop" className="btn bs">
+              {t["shop.cart.back"]}
+            </ShopLink>
+          </div>
         )}
       </section>
     </>
