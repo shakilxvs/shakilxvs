@@ -83,6 +83,8 @@ export function describeAction(action: string): string {
   if (action === "order.paid") return "Marked an order paid";
   if (action === "order.export") return "Exported orders";
   if (action === "assistant.settings") return "Edited the assistant settings";
+  if (action === "assistant.text") return "Edited the assistant text";
+  if (action === "assistant.text_reset") return "Reset the assistant text";
   if (action === "assistant.conversation_delete") return "Deleted an assistant conversation";
   if (action === "assistant.conversation_delete_all") return "Deleted all assistant conversations";
   const [entity = "", verb = ""] = action.split(".");

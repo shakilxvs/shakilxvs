@@ -82,3 +82,35 @@ test("settings save and persist", async ({ page }) => {
   await form.getByRole("button", { name: "Save assistant settings" }).click();
   await expect(form.getByRole("alert")).toBeVisible();
 });
+
+// D-022: the widget text is edited in admin. Only the greeting and the suggestions change here
+// (public specs running in parallel rely on the button label and privacy notice), then reset.
+test("widget text is editable and shows on the site", async ({ page, browser }) => {
+  await page.goto("/admin/assistant");
+  const form = page.getByRole("form", { name: "Assistant text" });
+  await expect(form.getByLabel("Greeting")).toHaveValue(/I can help you find the right service/);
+  await form.getByLabel("Greeting").fill("Salam! Ask us anything about the studio.");
+  await form.getByLabel("Suggested questions").fill("What do you charge?\nDo you do Shopify?");
+  await form.getByLabel("Tone and instructions").fill("You are the shakilxvs website assistant. Be warm and brief.");
+  await form.getByRole("button", { name: "Save assistant text" }).click();
+  await expect(form.getByText("Assistant text saved.")).toBeVisible();
+
+  const ctx = await browser.newContext();
+  const visitor = await ctx.newPage();
+  await expect(async () => {
+    await visitor.goto("/careers");
+    await visitor.getByRole("button", { name: "Ask shakilxvs" }).click();
+    const d = visitor.getByRole("dialog", { name: "Ask shakilxvs" });
+    await expect(d.getByText("Salam! Ask us anything about the studio.")).toBeVisible({ timeout: 2000 });
+    await expect(d.getByRole("button", { name: "Do you do Shopify?" })).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 30_000 });
+  // The model instructions never reach the browser.
+  expect(await visitor.content()).not.toContain("Be warm and brief.");
+  await ctx.close();
+
+  page.once("dialog", (d) => d.accept());
+  await form.getByRole("button", { name: "Reset to defaults" }).click();
+  await expect(form.getByText("Assistant text reset to the defaults.")).toBeVisible();
+  await expect(form.getByLabel("Greeting")).toHaveValue(/I can help you find the right service/);
+  await expect(form.getByLabel("Suggested questions")).toHaveValue(/Which service fits my project\?/);
+});

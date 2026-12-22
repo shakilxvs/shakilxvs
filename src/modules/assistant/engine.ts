@@ -32,7 +32,6 @@ export type EngineDeps = {
   /** null: no database (seed content): no cap can be enforced, so the model is never called. */
   db: Db | null;
   settings: AssistantSettings;
-  site: string;
   sessionId: string;
   ipHash: string;
   /** e.g. https://shakilxvs.com: absolute links to it count as site links. */
@@ -42,7 +41,7 @@ export type EngineDeps = {
   abortSignal?: AbortSignal;
 };
 
-const HANDOFF = { label: "Start a project", url: START_PROJECT_URL };
+const handoff = (deps: EngineDeps) => ({ label: deps.settings.copy.handoffLabel, url: START_PROJECT_URL });
 
 /** "/work/x", "https://host/work/x/" and "/work/x#y" all normalise to "/work/x" for same-site URLs. */
 export function normaliseUrl(url: string, siteOrigin?: string): string {
@@ -101,7 +100,7 @@ export async function chat(messages: ChatMessage[], deps: EngineDeps, send: (ev:
   }
 
   const lead = intent === "lead";
-  send({ type: "meta", mode, intent, lead, sources: intent === "greeting" ? [] : sources, handoff: HANDOFF });
+  send({ type: "meta", mode, intent, lead, sources: intent === "greeting" ? [] : sources, handoff: handoff(deps) });
 
   let answer = "";
   let links: string[] = [];
@@ -115,7 +114,7 @@ export async function chat(messages: ChatMessage[], deps: EngineDeps, send: (ev:
     }
   }
   if (mode === "fallback") {
-    answer = fallbackText(intent, hits, reason);
+    answer = fallbackText(intent, hits, reason, deps.settings.copy);
     send({ type: "text", delta: answer });
     links = intent === "greeting" ? [] : sources.map((s) => s.url);
     if (deps.db) await recordUsage(deps.db, { kind: "fallback" }, now);
@@ -160,7 +159,7 @@ async function modelAnswer(
   let failure: unknown = null;
   const result = streamText({
     model: deps.model!,
-    instructions: systemPrompt({ site: deps.site, context, startUrl: START_PROJECT_URL }),
+    instructions: systemPrompt({ context, startUrl: START_PROJECT_URL, instructions: deps.settings.copy.instructions }),
     messages: history,
     maxOutputTokens: deps.settings.maxOutputTokens,
     temperature: 0.2,
@@ -191,7 +190,7 @@ async function modelAnswer(
     const rest = guard.flush();
     if (!out && !rest) {
       // Nothing reached the visitor: switch to the search answer.
-      send({ type: "meta", mode: "fallback", intent: "question", lead: false, sources: toSources(hits), handoff: HANDOFF });
+      send({ type: "meta", mode: "fallback", intent: "question", lead: false, sources: toSources(hits), handoff: handoff(deps) });
       return { ok: false, text: "", links: [] };
     }
     const tail = `${rest}${rest ? " " : ""}(The answer was cut short; the pages below have the details.)`;
@@ -206,7 +205,7 @@ async function modelAnswer(
     send({ type: "text", delta: rest });
   }
   if (!out.trim()) {
-    send({ type: "meta", mode: "fallback", intent: "question", lead: false, sources: toSources(hits), handoff: HANDOFF });
+    send({ type: "meta", mode: "fallback", intent: "question", lead: false, sources: toSources(hits), handoff: handoff(deps) });
     return { ok: false, text: "", links: [] };
   }
   if (deps.db) {

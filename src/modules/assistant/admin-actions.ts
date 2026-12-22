@@ -8,8 +8,9 @@ import { formObject } from "@/modules/admin/form-data";
 import { revalidateContent } from "@/modules/admin/revalidate";
 import { fail, ok, zodFail, type ActionState } from "@/modules/admin/state";
 import { auditAdmin, changes } from "@/modules/admin/write";
-import { assistantSettingsSchema, conversationIdSchema } from "./admin-schema";
-import { deleteAllConversations, deleteConversation, getAssistantSettings, purgeConversations, saveAssistantSettings } from "./store";
+import { assistantCopySchema, assistantSettingsSchema, conversationIdSchema } from "./admin-schema";
+import { DEFAULT_COPY } from "./copy";
+import { deleteAllConversations, deleteConversation, getAssistantSettings, purgeConversations, saveAssistantCopy, saveAssistantSettings } from "./store";
 
 /** Saves the assistant switches. Audited; public pages refresh (the launcher follows `enabled`). */
 export async function saveAssistant(_prev: ActionState, fd: FormData): Promise<ActionState> {
@@ -23,6 +24,22 @@ export async function saveAssistant(_prev: ActionState, fd: FormData): Promise<A
   await auditAdmin(ctx, "assistant.settings", "assistant", "1", changes(before, parsed.data));
   revalidateContent(CONTENT_TAGS.assistant);
   return ok("Assistant settings saved.");
+}
+
+/**
+ * Saves the widget text, the model's tone block and the accent (D-022), or resets them to the
+ * defaults (intent "reset"). Audited with the changed fields; public pages refresh.
+ */
+export async function saveAssistantText(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const ctx = await requireAdmin("/admin/assistant");
+  const reset = fd.get("intent") === "reset";
+  const parsed = reset ? { success: true as const, data: DEFAULT_COPY } : assistantCopySchema.safeParse(formObject(fd));
+  if (!parsed.success) return zodFail(parsed.error, "Some text needs a look.");
+  const before = await getAssistantSettings(ctx.db);
+  await saveAssistantCopy(ctx.db, parsed.data, ctx.actorId);
+  await auditAdmin(ctx, reset ? "assistant.text_reset" : "assistant.text", "assistant", "1", changes(before.copy, parsed.data));
+  revalidateContent(CONTENT_TAGS.assistant);
+  return ok(reset ? "Assistant text reset to the defaults." : "Assistant text saved.");
 }
 
 /** Deletes one conversation log. Audited (id only: the log itself is gone). */

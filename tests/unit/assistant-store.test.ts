@@ -17,9 +17,11 @@ import {
   purgeConversations,
   recordUsage,
   reserveModelAnswer,
+  saveAssistantCopy,
   saveAssistantSettings,
   setLeadRef,
 } from "@/modules/assistant/store";
+import { DEFAULT_COPY } from "@/modules/assistant/copy";
 
 // Real migrations on in-memory Postgres (PGlite).
 let db: Db;
@@ -41,8 +43,20 @@ describe("settings", () => {
     expect(await getAssistantSettings(db)).toEqual(DEFAULT_SETTINGS);
     const v = { enabled: false, dailyCap: 20, maxOutputTokens: 300, logConversations: false, retentionDays: 7 };
     await saveAssistantSettings(db, v, null);
-    expect(await getAssistantSettings(db)).toEqual(v);
+    expect(await getAssistantSettings(db)).toEqual({ ...v, copy: DEFAULT_COPY });
     await saveAssistantSettings(db, DEFAULT_SETTINGS, null);
+  });
+
+  it("saves the text separately; saving the switches leaves it alone", async () => {
+    const copy = { ...DEFAULT_COPY, greeting: "Salam! How can we help?", accent: "#0f766e" };
+    await saveAssistantCopy(db, copy, null);
+    await saveAssistantSettings(db, { ...DEFAULT_SETTINGS, dailyCap: 99 }, null);
+    const s = await getAssistantSettings(db);
+    expect(s.copy).toEqual(copy);
+    expect(s.dailyCap).toBe(99);
+    await saveAssistantCopy(db, DEFAULT_COPY, null);
+    await saveAssistantSettings(db, DEFAULT_SETTINGS, null);
+    expect(await getAssistantSettings(db)).toEqual(DEFAULT_SETTINGS);
   });
 });
 

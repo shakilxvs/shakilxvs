@@ -4,6 +4,7 @@ import { unstable_cache } from "next/cache";
 import { env } from "@/env";
 import { CONTENT_TAGS, readContent } from "@/modules/content/source";
 import { collectDocs } from "./docs";
+import { resolveCopy } from "./copy";
 import { buildIndex, type SearchIndex } from "./search";
 import { DEFAULT_SETTINGS, dhakaDay, getAssistantSettings, type AssistantSettings } from "./store";
 
@@ -26,8 +27,10 @@ export const getAssistantIndex: () => Promise<SearchIndex> = unstable_cache(asyn
 });
 
 /** The owner's assistant settings (cached; refreshed when admin saves them). Defaults without a DB. */
-export function getAssistantConfig(): Promise<AssistantSettings> {
-  return readContent({ tag: CONTENT_TAGS.assistant, key: ["settings"], db: getAssistantSettings, seed: () => ({ ...DEFAULT_SETTINGS }) });
+export async function getAssistantConfig(): Promise<AssistantSettings> {
+  const cached = await readContent({ tag: CONTENT_TAGS.assistant, key: ["settings", "v2"], db: getAssistantSettings, seed: () => ({ ...DEFAULT_SETTINGS }) });
+  // The data cache outlives deploys: an entry written by an older build may lack newer fields.
+  return { ...DEFAULT_SETTINGS, ...cached, copy: resolveCopy(cached?.copy) };
 }
 
 /**

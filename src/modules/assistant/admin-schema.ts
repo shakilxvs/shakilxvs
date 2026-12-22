@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { checkbox, int } from "@/modules/admin/form-data";
+import { checkbox, int, lines } from "@/modules/admin/form-data";
+import { COPY_FIELDS } from "./copy";
 import { LIMITS } from "./store";
 
 export const assistantSettingsSchema = z.object({
@@ -11,3 +12,9 @@ export const assistantSettingsSchema = z.object({
 });
 
 export const conversationIdSchema = z.object({ id: z.uuid() });
+
+/** The text form: every field as typed; suggestions one per line. */
+export const assistantCopySchema = z.object({
+  ...COPY_FIELDS,
+  suggestions: lines(20, 200).pipe(COPY_FIELDS.suggestions),
+});
