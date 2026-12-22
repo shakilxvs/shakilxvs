@@ -201,7 +201,7 @@ describe("role status in the console", () => {
   });
 });
 
-describe("migration 0022", () => {
+describe("migration 0023", () => {
   let db: Db;
   let client: ReturnType<typeof createPgliteDb>["client"];
   beforeAll(async () => {
@@ -212,7 +212,7 @@ describe("migration 0022", () => {
   });
 
   it("adds the new field types and the role description, and can run twice", async () => {
-    const sql = readFileSync(path.join(process.cwd(), "drizzle", "0022_careers_builder.sql"), "utf8");
+    const sql = readFileSync(path.join(process.cwd(), "drizzle", "0023_careers_builder.sql"), "utf8");
     for (const stmt of sql.split("--> statement-breakpoint")) if (stmt.trim()) await client.exec(stmt);
     const types = await client.query<{ v: string }>("select unnest(enum_range(null::form_field_type))::text as v");
     expect(types.rows.map((r) => r.v)).toEqual(expect.arrayContaining(["dropdown", "yesno", "rating", "section"]));

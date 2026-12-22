@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { closedMetadata, shopMetadata } from "@/modules/shop/display";
-import { getShopEnabled } from "@/modules/shop/queries";
+import { getShopVisible } from "@/modules/shop/queries";
 import { getStrings } from "@/modules/site/site-queries";
 import { pick } from "@/modules/site/strings";
 import { TRACK_KEYS } from "../_components/labels";
@@ -10,12 +10,12 @@ import { TrackForm } from "./track-form";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getStrings();
-  if (!(await getShopEnabled())) return closedMetadata(t);
+  if (!(await getShopVisible())) return closedMetadata(t);
   return shopMetadata({ title: t["shop.track.title"], description: t["shop.track.meta_description"], path: "/orders", noindex: true });
 }
 
 export default async function TrackPage() {
-  if (!(await getShopEnabled())) return <OpeningSoon />;
+  if (!(await getShopVisible())) return <OpeningSoon />;
   const t = await getStrings();
   return (
     <section className={`w ${s.page} ${s.narrow}`} aria-labelledby="tr-h">

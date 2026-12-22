@@ -2,23 +2,24 @@ import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { getSiteSettings, getSocialProfiles } from "@/modules/settings/queries";
 import { getClientPortalOpen } from "@/modules/people/client-portal";
-import { getShopEnabled } from "@/modules/shop/queries";
+import { getShopVisible } from "@/modules/shop/queries";
 import { shopHomeHref } from "@/modules/shop/urls";
 import { copyrightLine, visibleFooterColumns } from "@/modules/site/globals";
 import { getSiteGlobals, getStrings } from "@/modules/site/site-queries";
 import { NewsletterForm } from "./newsletter-form";
 
 /**
- * Footer from Admin → Site. The shop link shows only while the admin switch is on, and points
- * at the shop's home. "Client login" shows once a client account exists. The email is
- * Settings → Contact email. Social profiles come from Settings → Social links (getSocialProfiles).
+ * Footer from Admin → Site. The shop link shows only while the shop is visible (switched on,
+ * with a product to list), and points at the shop's home. "Client login" shows once a client
+ * account exists. The email is Settings → Contact email. Social profiles come from Settings →
+ * Social links (getSocialProfiles).
  */
 export async function SiteFooter() {
   const [{ footer }, s, settings, shopOn, portalOpen, profiles] = await Promise.all([
     getSiteGlobals(),
     getStrings(),
     getSiteSettings(),
-    getShopEnabled().catch(() => false),
+    getShopVisible().catch(() => false),
     getClientPortalOpen().catch(() => false),
     getSocialProfiles(),
   ]);

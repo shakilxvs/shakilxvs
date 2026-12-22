@@ -37,7 +37,7 @@ export const LOG_POSTS: LogPost[] = [
       path: "v1788051034/log/pq8mdem1dbk2g8ua8lzc.jpg",
       width: 810,
       height: 1080,
-      alt: "A heartwarming pet photography capture by Shakil Ahmed (ShakilXVS), featuring a sleeping kitten resting peacefully on a notebook in soft indoor light."
+      alt: "A heartwarming pet photography capture by Shakil Ahmed (shakilxvs), featuring a sleeping kitten resting peacefully on a notebook in soft indoor light."
     },
     tags: [
       "cat photography",
@@ -58,7 +58,7 @@ export const LOG_POSTS: LogPost[] = [
       path: "v1788049448/log/amtc4azmnneaqh1q1daq.jpg",
       width: 1459,
       height: 1824,
-      alt: "A dramatic close-up eye portrait by Shakil Ahmed (ShakilXVS), exploring light, shadow, detail, and composition through creative photography."
+      alt: "A dramatic close-up eye portrait by Shakil Ahmed (shakilxvs), exploring light, shadow, detail, and composition through creative photography."
     },
     tags: [
       "eye photography",
@@ -183,7 +183,7 @@ export const LOG_POSTS: LogPost[] = [
       path: "v1788050923/log/lnjl6gzh3amnlkjpbu2u.jpg",
       width: 1368,
       height: 1824,
-      alt: "A candid lifestyle portrait by Shakil Ahmed (ShakilXVS), featuring a quiet moment with a laptop and a thoughtful, minimal indoor composition."
+      alt: "A candid lifestyle portrait by Shakil Ahmed (shakilxvs), featuring a quiet moment with a laptop and a thoughtful, minimal indoor composition."
     },
     tags: [
       "lifestyle photography",
@@ -202,7 +202,7 @@ export const LOG_POSTS: LogPost[] = [
       path: "v1788050752/log/ld1jlbwvtklhonezf3zt.jpg",
       width: 1440,
       height: 1920,
-      alt: "A black-and-white photography moment by Shakil Ahmed (ShakilXVS), capturing companionship and quiet reflection against a peaceful natural landscape."
+      alt: "A black-and-white photography moment by Shakil Ahmed (shakilxvs), capturing companionship and quiet reflection against a peaceful natural landscape."
     },
     tags: [
       "black and white photography",

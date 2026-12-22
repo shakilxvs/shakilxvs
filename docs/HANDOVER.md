@@ -40,7 +40,7 @@ src/
     (site)/            public pages: /, services, work, insights, log, about, team, careers, contact, pay, privacy, terms, [slug] custom pages
     (auth)/            sign-in, two-factor, forgot/reset-password, join (team invite), join/client (portal invite)
     admin/             owner console (admin role + allow-list + TOTP)
-    hub/               team hub: dashboard, profile, work (tasks)
+    hub/               team hub: dashboard, profile
     portal/            client portal: invoices, pay links, projects
     shop/              shop pages (served on shop.shakilxvs.com via the proxy)
     account/           2FA setup
@@ -50,24 +50,24 @@ src/
   modules/<domain>/    domain logic: queries, actions, schema, seed content
                        admin, assistant, audit, blog, content, email, forms, inquiries, legacy-import, log,
                        media, payments, people, portal, projects, recruitment, services, settings, shop,
-                       showcase, site (page builder, globals, strings, theme), work (tasks)
+                       showcase, site (page builder, globals, strings, theme)
   lib/
     auth/              Better Auth config, guards (requireRole/requireAdmin), roles rule
-    db/                client, migrator, preview/prod setup, schema/ (auth, content, public, site, work)
+    db/                client, migrator, preview/prod setup, schema/ (auth, content, public, site, work = archived XVSTask tables, no UI)
     email/             send, queue, caps
     security/          CSP builder, allowed embed hosts
     theme/, seo/, copy/, legacy-redirects.ts, site-url.ts
-  components/          admin/, site/, ui/, forms/, work/, careers/, auth/, brand/, seo/, …
+  components/          admin/, site/, ui/, forms/, careers/, auth/, brand/, seo/, …
   env.ts               Zod env schema (read on first use, never at import)
   proxy.ts             route guard, nonce CSP, shop host rewrite
   instrumentation-client.ts   BotID client (production only)
 emails/                React Email templates
-drizzle/               SQL migrations 0000–0022 + meta/
-scripts/               vercel-build, db-migrate, db-seed, db-local, grant-admin, legacy-import, xvstask-migrate, e2e-db
+drizzle/               SQL migrations 0000–0023 + meta/
+scripts/               vercel-build, db-migrate, db-seed, db-local, grant-admin, legacy-import, e2e-db
 tests/                 unit/ (Vitest, incl. PGlite integration), e2e/ (Playwright), fixtures/
 ```
 
-Main admin areas (sidebar in `src/components/admin/nav.ts`): Inquiries, Payments (+ invoices), Clients, Email, **Tasks** (`/admin/work`, the XVSTask replacement), Pages, Site, Texts, Theme, Services, **Case studies** (`/admin/projects`), Insights (`/admin/posts`), LogBook, Testimonials, Logos, Team (`/admin/people`), Careers (`/admin/jobs`), Shop, Applications, Forms, Announcements, Assistant, Media, Audit log, Settings.
+Main admin areas (sidebar in `src/components/admin/nav.ts`): Inquiries, Payments (+ invoices), Clients, Email, Pages, Site, Texts, Theme, Services, **Case studies** (`/admin/projects`), Insights (`/admin/posts`), LogBook, Testimonials, Logos, Team (`/admin/people`), Careers (`/admin/jobs`), Shop, Applications, Forms, Announcements, Assistant, Media, Audit log, Settings.
 
 ---
 
@@ -82,7 +82,7 @@ Main admin areas (sidebar in `src/components/admin/nav.ts`): Inquiries, Payments
 | Resend | domain `shakilxvs.com` | All email (free tier: 100/day, 3,000/month) |
 | Cloudflare | `shakilxvs.com` zone | DNS. **Also hosts Dais: don't touch its records.** Optional: Workers AI for the assistant, Turnstile, a Worker cron for Work |
 | Firebase | legacy project | The old site's backend. Read only by the one-time `legacy:import`. Remove its config after a stable week (D-006) |
-| Render | `taskxvs` | XVSTask (old task tool), still running. Suspend after the Work data move is verified. Never delete |
+| Render | `taskxvs` | XVSTask (old task tool), still running. Its data was copied into this app's `work` schema on 2026-12-22 and is archived there (D-024). Suspend only, never delete |
 
 Domains: `shakilxvs.com` → Vercel Production. `shop.shakilxvs.com` is **not set up yet** (see §9). `task.shakilxvs.com` still points at XVSTask.
 
@@ -110,16 +110,16 @@ The server schema is `src/env.ts`. On a deployed runtime, `DATABASE_URL`, `BETTE
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | optional | Without them, production forms use BotID |
 | `NEXT_PUBLIC_SHOP_URL` | Production, only when the shop opens | `https://shop.shakilxvs.com` |
 | `NEXT_PUBLIC_SITE_URL` | optional | Overrides the site origin. Production is pinned to `https://shakilxvs.com` without it |
-| `WORK_CRON_SECRET` | optional | 32+ chars. Signs the finer Work cron (`/api/work/cron`) |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | optional | Google sign-in for team members. Never for admins |
 | `ASSISTANT_PROVIDER`, `ASSISTANT_MODEL`, `CLOUDFLARE_AI_ACCOUNT_ID`, `CLOUDFLARE_AI_API_TOKEN`, `ASSISTANT_BASE_URL`, `ASSISTANT_API_KEY` | optional | Assistant model. Unset = site search only. `AI_GATEWAY_API_KEY` is for local dev only |
 | `PROD_DB_SETUP` | optional | `0` skips the production DB setup on build |
 | `LEGACY_IMPORT_ON_BUILD` | Production | One-time Firestore import trigger. Now `done`, so it no longer runs |
 | `FIREBASE_ADMIN_KEY` | Production (legacy) | Service account JSON, read only by the legacy import |
-| `XVSTASK_DATABASE_URL`, `MIGRATION_CONFIRM` | local, for `work:migrate` only | Point at a **Neon branch** of the old XVSTask DB, never its production endpoint |
 | `LEGACY_IMPORT_CONFIRM`, `FIREBASE_SERVICE_ACCOUNT` | local, for `legacy:import` only | |
 
 **Never on Production:** `EMAIL_PREVIEW_LINKS`, `EMAIL_SINK`, `CONTENT_SOURCE`, `PGLITE_DIR`, `ADMIN_PASSWORD`.
+
+No longer read by the app since Tasks was removed (D-024): `XVSTASK_DATABASE_URL`, `WORK_MIGRATE_ON_BUILD`, `WORK_CRON_SECRET`. Remove them from Vercel when convenient.
 
 Legacy-only names still on Production (`NEXT_PUBLIC_FIREBASE_*`, `NEXT_PUBLIC_ADMIN_EMAIL`, `NEXT_PUBLIC_EMAILJS_*`, `PORTAL_JWT_SECRET`) are unused by the new app. Remove them together with the Firebase config once the owner agrees.
 
@@ -141,7 +141,7 @@ New admins get no password: they set one at `/forgot-password` (D-017), then set
 ## 5. Database: migrations and seeding
 
 - Schema: `src/lib/db/schema/*`. Work tables live in their own `work` schema.
-- Migrations: `drizzle/0000_init` … `0015_job_offer_social_media` (adds `jobs.offer`, then inserts the Social Media & Marketing role and its form: a forward, idempotent data migration), `0016_home_content` (home content refresh: concept projects featured, picked testimonial, sample logo marks; data only), `0017_email_composer` (email signatures, drafts and saved templates, `scheduled`/`cancelled` log statuses, `email_log.recipient_count`; idempotent), `0018_sample_parity` (adds `people.sample`, hides the retired `[Team member]` slots, turns Show sample content on, adds the About team and Work testimonials sections, fixes the careers hub greeting; forward, idempotent), `0019_content_models` (project fields `role`, `challenges`, `solutions`, `gallery`, `repo_url`, `project_state`, `related_services`; service fields `category`, `image`, `faqs`, `related_projects`; then archives the published legacy "… Shopify Store" case studies, rule shared with `src/modules/projects/retired.ts`; idempotent, nothing deleted), `0020_contact_social` (inquiry types `client_support` and `project_support`, plus the Social presence block appended to the contact page; idempotent data step), `0022_careers_builder` (form field types dropdown, yes/no, rating and heading; `jobs.description`; CV help no longer repeats the file types; idempotent). Make a new one with `npm run db:generate` and review the SQL in the PR.
+- Migrations: `drizzle/0000_init` … `0015_job_offer_social_media` (adds `jobs.offer`, then inserts the Social Media & Marketing role and its form: a forward, idempotent data migration), `0016_home_content` (home content refresh: concept projects featured, picked testimonial, sample logo marks; data only), `0017_email_composer` (email signatures, drafts and saved templates, `scheduled`/`cancelled` log statuses, `email_log.recipient_count`; idempotent), `0018_sample_parity` (adds `people.sample`, hides the retired `[Team member]` slots, turns Show sample content on, adds the About team and Work testimonials sections, fixes the careers hub greeting; forward, idempotent), `0019_content_models` (project fields `role`, `challenges`, `solutions`, `gallery`, `repo_url`, `project_state`, `related_services`; service fields `category`, `image`, `faqs`, `related_projects`; then archives the published legacy "… Shopify Store" case studies, rule shared with `src/modules/projects/retired.ts`; idempotent, nothing deleted), `0020_contact_social` (inquiry types `client_support` and `project_support`, plus the Social presence block appended to the contact page; idempotent data step), `0022_directive_small` (data only: "ShakilXVS" → "shakilxvs" in LogBook and media alt texts; idempotent), `0023_careers_builder` (form field types dropdown, yes/no, rating and heading; `jobs.description`; CV help no longer repeats the file types; idempotent). Make a new one with `npm run db:generate` and review the SQL in the PR.
 - **Migration numbering trap:** Drizzle orders by the journal timestamp. If a PR preview applied a migration to a shared or per-branch DB and the migration is later renumbered on rebase, that preview DB breaks. Fix by resetting that Neon preview branch from its parent. Don't let a PR deploy a preview until its migration number is final.
 - Seed: `npm run db:seed` inserts missing rows only. `--force` resets seeded rows to the seed values. A remote DB needs `--confirm`.
 - By hand against a remote DB: `npm run db:migrate -- --confirm`, `npm run db:seed -- --confirm`, `npm run admin:grant -- <email>`. Not normally needed: the build does it.
@@ -178,7 +178,7 @@ CONTENT_SOURCE=db ADMIN_EMAILS=you@example.com npm run dev
 | `npm run typecheck` | `next typegen` + `tsc` |
 | `npm run lint` | ESLint |
 | `npm test` | Vitest: unit + PGlite integration tests (`tests/unit`) |
-| `npm run build` then `npm run e2e` | Playwright on the production build, against a fresh PGlite DB in `.data/e2e`: public smoke, axe accessibility (light and dark), and admin flows (TOTP sign-in, CMS, payments, shop, email, recruitment, portal, work, assistant) |
+| `npm run build` then `npm run e2e` | Playwright on the production build, against a fresh PGlite DB in `.data/e2e`: public smoke, axe accessibility (light and dark), and admin flows (TOTP sign-in, CMS, payments, shop, email, recruitment, portal, assistant) |
 
 CI (`.github/workflows/ci.yml`, job **`verify`**) runs all of these on every PR and every push to `next`, with no secrets and no database. The CMS e2e flows run last as their own Playwright project, because they change shared content.
 
@@ -203,7 +203,7 @@ Emergency only: the legacy site's deployment `shakilxvs-xguvrjn4l` can still be 
 
 ## 9. Opening the shop (`shop.` subdomain)
 
-The shop is built and off (`site_settings.shop_enabled`). When the owner wants it open:
+The shop is built and off (`site_settings.shop_enabled`). It is public only while it is **visible** (`getShopVisible()` in `src/modules/shop/queries.ts`): switched on **and** at least one published product (labelled samples count only while Show sample content is on; the sitemap, `llms.txt` and the assistant index count real products only). Until then the footer link, sitemap, `llms.txt`, the assistant index and the shop pages all behave as if it were off. When the owner wants it open:
 
 1. Vercel → shakilxvs → Domains → add `shop.shakilxvs.com`.
 2. Cloudflare → `shakilxvs.com` → DNS → add **one** record: `CNAME shop → cname.vercel-dns.com`, **DNS only (grey cloud)**. Edit nothing else. Dais records stay exactly as they are.
@@ -211,7 +211,7 @@ The shop is built and off (`site_settings.shop_enabled`). When the owner wants i
 4. Set `NEXT_PUBLIC_SHOP_URL=https://shop.shakilxvs.com` on Production, redeploy.
 5. Owner presses **Open the shop** in `/admin/shop`.
 
-Check: `shop.shakilxvs.com` shows the shop, `shakilxvs.com/shop` 308s there, and the sitemap lists shop URLs. Rollback: close the shop, remove the variable, redeploy, delete only that CNAME.
+Check (after the first product is published): `shop.shakilxvs.com` shows the shop, `shakilxvs.com/shop` 308s there, and the sitemap lists shop URLs. Rollback: close the shop, remove the variable, redeploy, delete only that CNAME.
 
 ---
 
@@ -221,7 +221,7 @@ Check: `shop.shakilxvs.com` shows the shop, `shakilxvs.com/shop` 308s there, and
 - **Before anything risky** (a big data change, a manual migration, an import), create a branch of `production` from "now" in the Neon console. Restoring from it is the rollback.
 - Content edits are also kept as revisions (20 per page) and the audit log records every admin write.
 - Cloudinary holds the media files. The database stores only their paths and URLs.
-- XVSTask: its old database is kept read-only for at least 90 days after the Work move (D-015).
+- XVSTask: its old database is kept read-only for at least 90 days after the move (D-015). The copy in this app's `work` schema is archived in place: no UI reads it, nothing drops it (D-024).
 
 ---
 
@@ -229,8 +229,7 @@ Check: `shop.shakilxvs.com` shows the shop, `shakilxvs.com/shop` 308s there, and
 
 | Job | Schedule | What |
 |---|---|---|
-| `/api/cron/email-queue` | Daily 03:00 UTC (`vercel.json`) | Bearer `CRON_SECRET`. Marks late invoices overdue and sends reminders, runs the Work sweep (overdue alerts, the owner's deadline digest), then sends mail queued past the Resend daily cap |
-| `/api/work/cron` | Optional, not deployed | A Cloudflare Worker can call it every 15 min, signed with `WORK_CRON_SECRET` (HMAC of `"<timestamp>.<body>"`). Every send is claimed in the DB first, so frequent runs are safe |
+| `/api/cron/email-queue` | Daily 03:00 UTC (`vercel.json`) | Bearer `CRON_SECRET`. Marks late invoices overdue and sends reminders, then sends mail queued past the Resend daily cap |
 | Assistant index | On build and on publish | `/api/assistant/index` is static and rebuilt when published content changes |
 
 Vercel Hobby allows only daily crons. That is why finer schedules go through a Cloudflare Worker (D-009).
@@ -254,7 +253,7 @@ Vercel Hobby allows only daily crons. That is why finer schedules go through a C
 
 ## 13. Open items at handover
 
-- **XVSTask → Work data move:** in progress in a separate session. XVSTask keeps running until it is verified. Then suspend Render `taskxvs` (never delete).
+- **Tasks removed (D-024):** the owner manages tasks in another app. The XVSTask data copied in on 2026-12-22 stays in the `work` schema, archived with no UI. `/admin/work` and `/hub/work` 301 to `/admin` and `/hub`. Render `taskxvs` and its Neon project are untouched: suspend only, never delete.
 - **Resend webhook secret** not set. Statuses stay at "sent" until it is.
 - **Google Search Console** not set up.
 - **Turnstile** optional (BotID covers production).
@@ -264,7 +263,7 @@ Vercel Hobby allows only daily crons. That is why finer schedules go through a C
 
 ---
 
-## 14. Decisions index (D-001 to D-023)
+## 14. Decisions index (D-001 to D-024)
 
 The full log is `docs/DECISIONS.md` in the owner's project folder (outside the repo).
 
@@ -293,3 +292,4 @@ The full log is `docs/DECISIONS.md` in the owner's project folder (outside the r
 | D-021 | Cloudinary cloud renamed `dot2ulzin` → `shakilxvs` on launch day; cloud name from env only |
 | D-022 | Everything on the public site is editable from admin; no hard-coded public copy |
 | D-023 | Production DB setup on deploy; one-time legacy import gated by a variable; BotID by default |
+| D-024 | Tasks removed from the app (owner's choice); XVSTask data archived in place in the `work` schema, never dropped |

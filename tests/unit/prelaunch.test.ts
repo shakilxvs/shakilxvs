@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LEGACY_REDIRECTS, legacyProjectTarget } from "@/lib/legacy-redirects";
+import { LEGACY_REDIRECTS, legacyProjectTarget, REMOVED_FEATURE_REDIRECTS } from "@/lib/legacy-redirects";
 import { PRODUCTION_ORIGIN, siteUrl } from "@/lib/site-url";
 import { SYSTEM_COPY } from "@/lib/copy/system";
 import { settingsSchema } from "@/modules/settings/admin-schema";
@@ -36,6 +36,17 @@ describe("legacy redirects", () => {
   it("sends unpublished case studies to /work", () => {
     expect(legacyProjectTarget("loulou-undergarments-shopify-store", true)).toBe("/work/loulou-undergarments-shopify-store");
     expect(legacyProjectTarget("woocommerce-multi-product-site", false)).toBe("/work");
+  });
+});
+
+describe("removed feature redirects", () => {
+  it("send the old Tasks screens to the dashboards with a 301", () => {
+    const to = (source: string) => REMOVED_FEATURE_REDIRECTS.find((r) => r.source === source);
+    expect(REMOVED_FEATURE_REDIRECTS.every((r) => r.statusCode === 301)).toBe(true);
+    for (const source of ["/admin/work", "/admin/work/:path*"]) expect(to(source)?.destination).toBe("/admin");
+    for (const source of ["/hub/work", "/hub/work/:path*"]) expect(to(source)?.destination).toBe("/hub");
+    const legacy = new Set(LEGACY_REDIRECTS.map((r) => r.source));
+    expect(REMOVED_FEATURE_REDIRECTS.some((r) => legacy.has(r.source))).toBe(false);
   });
 });
 

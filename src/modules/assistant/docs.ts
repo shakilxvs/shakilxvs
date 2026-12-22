@@ -2,24 +2,27 @@ import "server-only";
 import { SITE } from "@/lib/site";
 import { listPosts, postText } from "@/modules/blog";
 import { isConcept, listProjects } from "@/modules/projects";
+import { listProfilePeople } from "@/modules/people";
 import { departmentName, listJobs } from "@/modules/recruitment";
 import { getServiceExtras, listPractices, practiceName } from "@/modules/services";
-import { getShopEnabled, listShopProducts } from "@/modules/shop/queries";
+import { getShopVisible, listShopProducts } from "@/modules/shop/queries";
 import { shopUrl } from "@/modules/shop/urls";
 import type { AssistantDoc } from "./search";
 
 /**
  * Every public page the assistant may answer from, read through the same queries the pages
- * use (published rows only; samples and drafts never). Shop products only while the shop is open.
+ * use (published rows only; samples and drafts never). Team profiles are every /team/<handle>
+ * page (samples never). The shop (its host, its products) only while it is visible with a real product.
  */
 export async function collectDocs(): Promise<AssistantDoc[]> {
-  const [practices, projects, posts, jobs, extras, shopOn] = await Promise.all([
+  const [practices, projects, posts, jobs, extras, people, shopOn] = await Promise.all([
     listPractices(),
     listProjects(),
     listPosts(),
     listJobs({ includeSamples: false }),
     getServiceExtras(),
-    getShopEnabled(),
+    listProfilePeople({ includeSamples: false }),
+    getShopVisible({ includeSamples: false }),
   ]);
   const products = shopOn ? (await listShopProducts()).filter((p) => !p.sample) : [];
 
@@ -73,6 +76,18 @@ export async function collectDocs(): Promise<AssistantDoc[]> {
         ...j.requirements,
       ].join("\n"),
       keywords: ["job", "hiring", "career", "role", departmentName(j.department)],
+    });
+  }
+  for (const p of people) {
+    docs.push({
+      id: `person:${p.handle}`,
+      kind: "person",
+      title: p.name,
+      url: `/team/${p.handle}`,
+      summary: `${p.role}${p.alumni ? " (former member)" : ""}. Based in ${p.location}.`,
+      // Copy still waiting for the owner's approval (drafts) is left out.
+      text: [p.bioIsDraft ? "" : p.bio, !p.focusIsDraft && p.focus.length ? `Focus: ${p.focus.join(", ")}.` : ""].filter(Boolean).join("\n"),
+      keywords: ["team", "people", p.role, ...(p.isFounder ? ["founder"] : [])],
     });
   }
   for (const p of products) {

@@ -11,15 +11,17 @@ import { requireAdmin } from "@/modules/admin/context";
 import { formObject } from "@/modules/admin/form-data";
 import { INTENT_MESSAGES, nextStatus } from "@/modules/admin/publish";
 import { revalidateContent } from "@/modules/admin/revalidate";
+import { getShowSamples } from "@/modules/settings/queries";
 import { fail, isUniqueViolation, ok, zodFail, type ActionState } from "@/modules/admin/state";
 import { auditAdmin, changes, isTaken, moveRow, nextSortOrder } from "@/modules/admin/write";
 import { dropSchema, orderUpdateSchema, productSchema, shopSettingsSchema, shopSwitchSchema } from "./admin-schema";
 import { notifyDownloads, notifyStatus } from "./notify";
 import { addOrderNote, markPaid, orderWithDetails, transitionOrder } from "./orders";
 import { digitalAssets, drops, productVariants, products, shippingZones, shopSettings, type OrderStatus } from "./schema";
+import { dbHasListedProducts } from "./repo";
 import { STATUS_LABEL } from "./status";
 
-/** The on/off switch. Off hides every shop link (footer, sitemap, llms.txt) and closes the shop. */
+/** The on/off switch. Off (or no published product) hides every shop link (footer, sitemap, llms.txt) and closes the shop. */
 export async function setShopEnabled(_prev: ActionState, fd: FormData): Promise<ActionState> {
   const ctx = await requireAdmin("/admin/shop");
   const parsed = shopSwitchSchema.safeParse(formObject(fd));
@@ -32,7 +34,13 @@ export async function setShopEnabled(_prev: ActionState, fd: FormData): Promise<
     .onConflictDoUpdate({ target: siteSettings.id, set: { shopEnabled: enabled, updatedBy: ctx.actorId, updatedAt: new Date() } });
   await auditAdmin(ctx, enabled ? "shop.open" : "shop.close", "shop", "1", { enabled: { from: before?.on ?? false, to: enabled } });
   revalidateContent(CONTENT_TAGS.settings, CONTENT_TAGS.shop);
-  return ok(enabled ? "The shop is open. Its link is in the footer." : "The shop is closed. Its link is hidden everywhere.");
+  if (!enabled) return ok("The shop is closed. Its link is hidden everywhere.");
+  // An open shop stays hidden from visitors until it has a published product (getShopVisible).
+  return ok(
+    (await dbHasListedProducts(ctx.db, { includeSamples: await getShowSamples() }))
+      ? "The shop is open. Its link is in the footer."
+      : "The shop is on, but stays hidden until you publish a product. Then its link shows in the footer.",
+  );
 }
 
 export async function saveShopSettings(_prev: ActionState, fd: FormData): Promise<ActionState> {

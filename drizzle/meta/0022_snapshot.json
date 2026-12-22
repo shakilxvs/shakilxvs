@@ -1,5 +1,5 @@
 {
-  "id": "7b3e2bca-a367-46a4-a410-168bd6c1fb80",
+  "id": "5087e94c-3cda-47b7-8caf-823ecc1cbd7a",
   "prevId": "86cd4df8-2613-4f1f-9096-7b38e71b6f6b",
   "version": "7",
   "dialect": "postgresql",
@@ -1225,13 +1225,6 @@
         },
         "summary": {
           "name": "summary",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "''"
-        },
-        "description": {
-          "name": "description",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
@@ -10163,11 +10156,7 @@
         "number",
         "date",
         "file",
-        "consent",
-        "dropdown",
-        "yesno",
-        "rating",
-        "section"
+        "consent"
       ]
     },
     "public.form_status": {

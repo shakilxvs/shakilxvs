@@ -49,14 +49,6 @@ export const ADMIN_NAV: AdminNavItem[] = [
     sections: { templates: "Templates", compose: "Compose", broadcasts: "Broadcasts", suppressions: "Suppressions" },
   },
   {
-    label: "Tasks",
-    href: "/admin/work",
-    icon: "M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2",
-    keywords: "work xvstask taskxvs businesses deadlines calendar members assignees to-do todo",
-    newHref: "/admin/work?new=1",
-    newLabel: "New task",
-  },
-  {
     label: "Pages",
     href: "/admin/pages",
     icon: "M5 3h10l4 4v14H5zM9 9h6M9 13h6M9 17h4",

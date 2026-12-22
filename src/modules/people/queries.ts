@@ -49,12 +49,18 @@ export async function getFounder(): Promise<Person> {
 }
 
 /**
- * Handles with a public profile page (sample people only while sample content is on).
- * `includeSamples: false` leaves samples out, for the sitemap: sample profiles are never indexed.
+ * Everyone with a public profile page at /team/<handle>, listed or not (sample people only
+ * while sample content is on). `includeSamples: false` leaves samples out, for the sitemap and
+ * the assistant index: sample profiles are never indexed.
  */
-export async function listPersonHandles(opts: { includeSamples?: boolean } = {}): Promise<string[]> {
+export async function listProfilePeople(opts: { includeSamples?: boolean } = {}): Promise<Person[]> {
   const withSamples = opts.includeSamples ?? (await getShowSamples());
-  return (await source()).filter((p) => withSamples || !p.sample).map((p) => p.handle);
+  return (await source()).filter((p) => withSamples || !p.sample).map(strip);
+}
+
+/** Handles with a public profile page (see listProfilePeople). */
+export async function listPersonHandles(opts: { includeSamples?: boolean } = {}): Promise<string[]> {
+  return (await listProfilePeople(opts)).map((p) => p.handle);
 }
 
 /** Disciplines that have at least one visible person, with counts, for the Team filter. */
