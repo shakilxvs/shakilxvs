@@ -7,7 +7,7 @@ import { requireAdmin } from "@/modules/admin/context";
 import { adminCountProjects, adminListProjects, adminPracticeOptions } from "@/modules/projects/admin";
 import { moveProject } from "@/modules/projects/admin-actions";
 
-export const metadata: Metadata = { title: "Work" };
+export const metadata: Metadata = { title: "Case studies" };
 
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { db } = await requireAdmin("/admin/projects");
@@ -17,7 +17,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const practiceName = new Map(practices.map((p) => [p.value, p.label]));
   return (
     <>
-      <PageHead title="Work" lead="The case studies on /work, in this order. Publishing updates the public pages.">
+      <PageHead title="Case studies" lead="The projects on /work, in this order. Publishing updates the public pages.">
         <Link className="btn bp a-btn" href="/admin/projects/new">
           New project
         </Link>

@@ -2,16 +2,33 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { searchAdmin, type SearchHit } from "@/modules/admin/search";
 import { ADMIN_NAV } from "./nav";
 
 type Entry = { label: string; hint: string; href: string; text: string };
 
 const STATIC: Entry[] = ADMIN_NAV.flatMap((n) => [
-  { label: n.label, hint: "Go to", href: n.href, text: `${n.label} ${n.keywords ?? ""}`.toLowerCase() },
-  ...(n.newHref ? [{ label: `New ${n.label === "Work" ? "project" : n.label.replace(/s$/, "").toLowerCase()}`, hint: "Create", href: n.newHref, text: `new create add ${n.label} ${n.keywords ?? ""}`.toLowerCase() }] : []),
+  {
+    label: n.label,
+    hint: "Go to",
+    href: n.href,
+    text: `${n.label} ${n.keywords ?? ""}`.toLowerCase(),
+  },
+  ...(n.newHref && n.newLabel
+    ? [
+        {
+          label: n.newLabel,
+          hint: "Create",
+          href: n.newHref,
+          text: `new create add ${n.newLabel} ${n.label} ${n.keywords ?? ""}`.toLowerCase(),
+        },
+      ]
+    : []),
 ]);
+
+const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+const noop = () => () => {};
 
 /** Ctrl/Cmd+K palette: jump to an area, create something, or find content by title. */
 export function CommandSearch() {
@@ -20,12 +37,13 @@ export function CommandSearch() {
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<SearchHit[]>([]);
   const [active, setActive] = useState(0);
+  const mac = useSyncExternalStore(noop, isMac, () => false);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        ref.current?.showModal();
+        if (!ref.current?.open) ref.current?.showModal();
       }
     };
     window.addEventListener("keydown", onKey);
@@ -37,7 +55,9 @@ export function CommandSearch() {
     if (term.length < 2) return;
     let live = true;
     const t = setTimeout(() => {
-      searchAdmin(term).then((r) => live && setHits(r)).catch(() => live && setHits([]));
+      searchAdmin(term)
+        .then((r) => live && setHits(r))
+        .catch(() => live && setHits([]));
     }, 180);
     return () => {
       live = false;
@@ -48,9 +68,22 @@ export function CommandSearch() {
   const entries = useMemo<Entry[]>(() => {
     const term = q.trim().toLowerCase();
     const base = term ? STATIC.filter((e) => e.text.includes(term) || e.label.toLowerCase().includes(term)) : STATIC.filter((e) => e.hint === "Go to");
-    const found = term.length >= 2 ? hits.map((h) => ({ label: h.title, hint: h.kind, href: h.href, text: "" })) : [];
+    const found =
+      term.length >= 2
+        ? hits.map((h) => ({
+            label: h.title,
+            hint: h.kind,
+            href: h.href,
+            text: "",
+          }))
+        : [];
     return [...base, ...found].slice(0, 14);
   }, [q, hits]);
+
+  // Keep the highlighted result in view while moving with the arrow keys.
+  useEffect(() => {
+    document.getElementById(`a-cmd-${active}`)?.scrollIntoView({ block: "nearest" });
+  }, [active]);
 
   const close = () => {
     ref.current?.close();
@@ -60,13 +93,21 @@ export function CommandSearch() {
 
   return (
     <>
-      <button type="button" className="a-srch" onClick={() => ref.current?.showModal()} aria-haspopup="dialog">
+      <button
+        type="button"
+        className="a-srch"
+        onClick={() => ref.current?.showModal()}
+        aria-haspopup="dialog"
+        aria-keyshortcuts={mac ? "Meta+K" : "Control+K"}
+      >
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <circle cx="11" cy="11" r="7" />
           <path d="M20 20l-4-4" />
         </svg>
-        <span className="a-hm">Search</span>
-        <kbd className="a-hm">Ctrl K</kbd>
+        <span className="a-srch-t">Search</span>
+        <kbd className="a-srch-k" aria-hidden="true">
+          {mac ? "⌘K" : "Ctrl K"}
+        </kbd>
       </button>
       <dialog ref={ref} className="a-dialog" aria-label="Search the console" onClose={() => setQ("")}>
         <input
@@ -97,20 +138,32 @@ export function CommandSearch() {
             }
           }}
         />
-        <ul id="a-cmd-list" className="a-cmd-list" role="listbox" aria-label="Results">
-          {entries.length ? (
-            entries.map((e, i) => (
-              <li key={`${e.href}-${i}`} role="presentation">
-                <Link id={`a-cmd-${i}`} href={e.href} role="option" aria-selected={i === active} onClick={close}>
-                  <span>{e.label}</span>
-                  <small>{e.hint}</small>
-                </Link>
-              </li>
-            ))
-          ) : (
-            <li className="a-empty">No matches.</li>
-          )}
+        <ul id="a-cmd-list" className="a-cmd-list" role="listbox" aria-label="Results" hidden={!entries.length}>
+          {entries.map((e, i) => (
+            <li key={`${e.href}-${i}`} role="presentation">
+              <Link id={`a-cmd-${i}`} href={e.href} role="option" aria-selected={i === active} onClick={close} onMouseMove={() => setActive(i)}>
+                <span>{e.label}</span>
+                <small>{e.hint}</small>
+              </Link>
+            </li>
+          ))}
         </ul>
+        {!entries.length ? (
+          <p className="a-cmd-empty" role="status">
+            Nothing matches “{q.trim()}”. Try a page name, a client or a title.
+          </p>
+        ) : null}
+        <p className="a-cmd-foot" aria-hidden="true">
+          <span>
+            <kbd>↑</kbd> <kbd>↓</kbd> to move
+          </span>
+          <span>
+            <kbd>Enter</kbd> to open
+          </span>
+          <span>
+            <kbd>Esc</kbd> to close
+          </span>
+        </p>
       </dialog>
     </>
   );

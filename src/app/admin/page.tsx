@@ -14,16 +14,24 @@ export default async function Page() {
   const { db } = await requireAdmin("/admin");
   const [d, low, openOrders] = await Promise.all([loadDashboard(db), lowStock(db, 6), openOrderCount(db)]);
   const now = new Date();
-  const today = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Dhaka" }).format(now);
+  const today = new Intl.DateTimeFormat("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: "Asia/Dhaka",
+  }).format(now);
   const rows = [
     { label: "Services", href: "/admin/services", ...d.content.services },
-    { label: "Work", href: "/admin/projects", ...d.content.projects },
+    { label: "Case studies", href: "/admin/projects", ...d.content.projects },
     { label: "Insights", href: "/admin/posts", ...d.content.posts },
     { label: "LogBook", href: "/admin/log", ...d.content.log },
   ];
   return (
     <>
-      <PageHead title={`${dhakaGreeting(now)}.`} lead={`${today}. ${d.newInquiries ? `${d.newInquiries} new ${d.newInquiries === 1 ? "inquiry is" : "inquiries are"} waiting.` : "The inbox is clear."}`}>
+      <PageHead
+        title={`${dhakaGreeting(now)}.`}
+        lead={`${today}. ${d.newInquiries ? `${d.newInquiries} new ${d.newInquiries === 1 ? "inquiry is" : "inquiries are"} waiting.` : "The inbox is clear."}`}
+      >
         <Link className="btn bs a-btn" href="/admin/inquiries">
           Open inbox
         </Link>
@@ -37,29 +45,31 @@ export default async function Page() {
               Open shop
             </Link>
           </div>
-          {openOrders ? (
-            <p style={{ margin: "0 0 8px" }}>
-              <Link href="/admin/shop/orders">
-                {openOrders} {openOrders === 1 ? "order needs" : "orders need"} you
-              </Link>{" "}
-              (placed, confirmed or packed).
-            </p>
-          ) : null}
-          {low.length ? (
-            <p className="a-banner" data-tone="error" style={{ margin: 0 }}>
-              Low stock:{" "}
-              {low.map((r, i) => (
-                <span key={i}>
-                  {i ? ", " : ""}
-                  <Link href={`/admin/shop/products/${r.productId}`}>
-                    {r.name}
-                    {variantLabel(r) ? ` (${variantLabel(r)})` : ""}
-                  </Link>{" "}
-                  {r.stock === 0 ? "sold out" : `${r.stock} left`}
-                </span>
-              ))}
-            </p>
-          ) : null}
+          <div className="a-card-b" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            {openOrders ? (
+              <p style={{ margin: 0 }}>
+                <Link href="/admin/shop/orders">
+                  {openOrders} {openOrders === 1 ? "order needs" : "orders need"} you
+                </Link>{" "}
+                (placed, confirmed or packed).
+              </p>
+            ) : null}
+            {low.length ? (
+              <p className="a-banner" data-tone="error" style={{ margin: 0 }}>
+                Low stock:{" "}
+                {low.map((r, i) => (
+                  <span key={i}>
+                    {i ? ", " : ""}
+                    <Link href={`/admin/shop/products/${r.productId}`}>
+                      {r.name}
+                      {variantLabel(r) ? ` (${variantLabel(r)})` : ""}
+                    </Link>{" "}
+                    {r.stock === 0 ? "sold out" : `${r.stock} left`}
+                  </span>
+                ))}
+              </p>
+            ) : null}
+          </div>
         </section>
       ) : null}
 
@@ -72,7 +82,7 @@ export default async function Page() {
         <div>
           <span className="a-hint">Published</span>
           <p className="a-num">{d.published}</p>
-          <span className="a-hint">across services, work, insights, log</span>
+          <span className="a-hint">across services, case studies, insights, log</span>
         </div>
         <div>
           <span className="a-hint">Drafts</span>
@@ -81,11 +91,10 @@ export default async function Page() {
         </div>
         <div>
           <span className="a-hint">Team</span>
-          <p className="a-num">
-            {d.team}
-            <small> · {d.openJobs} open roles</small>
-          </p>
-          <span className="a-hint">active, visible people</span>
+          <p className="a-num">{d.team}</p>
+          <span className="a-hint">
+            active people, {d.openJobs} open {d.openJobs === 1 ? "role" : "roles"}
+          </span>
         </div>
       </section>
 
