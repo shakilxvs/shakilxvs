@@ -51,6 +51,8 @@ const TONES: Record<string, "ok" | "warn" | "accent" | "danger" | undefined> = {
   returned: "danger",
   granted: "ok",
   unpaid: "warn",
+  // team members
+  team: "accent",
 };
 
 export function statusLabel(s: string) {

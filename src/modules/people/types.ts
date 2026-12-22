@@ -17,6 +17,8 @@ export type Person = {
   isFounder?: boolean;
   /** Labelled placeholder slot shown only while `showPlaceholders` is on. Has no profile page. */
   placeholder?: boolean;
+  /** Former member whose profile page stays up, marked as alumni. Never listed. */
+  alumni?: boolean;
   order: number;
 };
 

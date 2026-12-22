@@ -1,7 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
-import { ADMIN_STATE, E2E_ADMIN } from "./tests/e2e/support/admin";
+import { ADMIN_STATE, E2E_ADMIN, E2E_CLOUDINARY } from "./tests/e2e/support/admin";
 
-const PORT = 3100;
+// E2E_PORT lets parallel checkouts run their own server side by side.
+const PORT = Number(process.env.E2E_PORT ?? 3100);
 const BASE = `http://localhost:${PORT}`;
 
 // Runs against a production build (`npm run build` first; the build itself needs no database).
@@ -38,6 +39,10 @@ export default defineConfig({
       BETTER_AUTH_SECRET: "e2e".repeat(12),
       E2E_ADMIN_EMAIL: E2E_ADMIN.email,
       E2E_ADMIN_PASSWORD: E2E_ADMIN.password,
+      // Fake Cloudinary keys: uploads are switched on, and the tests answer for Cloudinary
+      // (page.route), signing responses with this secret. Nothing reaches Cloudinary.
+      CLOUDINARY_API_KEY: E2E_CLOUDINARY.apiKey,
+      CLOUDINARY_API_SECRET: E2E_CLOUDINARY.apiSecret,
     },
   },
 });

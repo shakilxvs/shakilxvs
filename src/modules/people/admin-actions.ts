@@ -2,7 +2,7 @@
 
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { people } from "@/lib/db/schema";
+import { people, roles } from "@/lib/db/schema";
 import { slugify } from "@/lib/markdown";
 import { CONTENT_TAGS } from "@/modules/content/source";
 import { requireAdmin } from "@/modules/admin/context";
@@ -11,9 +11,11 @@ import { revalidateContent } from "@/modules/admin/revalidate";
 import { fail, isUniqueViolation, ok, zodFail, type ActionState } from "@/modules/admin/state";
 import { auditAdmin, changes, isTaken, moveRow, nextSortOrder } from "@/modules/admin/write";
 import { personSchema } from "./admin-schema";
+import { revokeTeamAccess } from "./invites";
 
-/** Same rule as the public reads (dbListPeople): active and not hidden. */
-const isVisible = (r: { status: string; visibility: string }) => r.status === "active" && r.visibility !== "hidden";
+/** Same rule as the public reads (dbListPeople). */
+const isVisible = (r: { status: string; visibility: string; alumni: boolean }) =>
+  (r.visibility === "public" || r.visibility === "unlisted") && (r.status === "active" || (r.status === "former" && r.alumni));
 
 /** Create or update a team member. Audited; revalidated when the person is or was on the site. */
 export async function savePerson(_prev: ActionState, fd: FormData): Promise<ActionState> {
@@ -49,6 +51,14 @@ export async function savePerson(_prev: ActionState, fd: FormData): Promise<Acti
       rowId = row.id;
     }
     await auditAdmin(ctx, before ? "person.update" : "person.create", "person", rowId!, changes(before ?? null, values));
+    // Offboarding: a member who becomes former loses the team role and is signed out everywhere.
+    if (before?.userId && before.status !== "former" && v.status === "former") {
+      const { sessionsEnded } = await revokeTeamAccess(ctx.db, before.userId);
+      await auditAdmin(ctx, "person.offboard", "person", rowId!, { userId: before.userId, sessionsEnded });
+    } else if (before?.userId && before.status === "former" && v.status === "active") {
+      await ctx.db.insert(roles).values({ userId: before.userId, role: "team", grantedBy: ctx.actorId }).onConflictDoNothing();
+      await auditAdmin(ctx, "person.reinstate", "person", rowId!, { userId: before.userId });
+    }
     const live = isVisible(values) || (before ? isVisible(before) : false);
     if (live) revalidateContent(CONTENT_TAGS.people);
     const message = live ? "Saved. The public pages refresh on their next visit." : "Saved.";

@@ -70,6 +70,7 @@ export const config = {
     "/two-factor/:path*",
     "/forgot-password/:path*",
     "/reset-password/:path*",
+    "/join/:path*",
     "/shop/:path*",
     // Page paths only (no build assets, API routes or files with an extension), on the shop
     // host or with ?shop=1. Literal strings: Next reads this config at build time.

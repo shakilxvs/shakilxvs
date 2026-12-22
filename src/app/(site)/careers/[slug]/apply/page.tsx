@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ApplicationForm } from "@/components/careers/application-form";
 import { BackIcon } from "@/components/ui/icons";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { SITE } from "@/lib/site";
+import { mediaConfig } from "@/modules/media/config";
 import { APPLICATION_PIPELINE, getJob, listJobSlugs } from "@/modules/recruitment";
+import { submitApplication } from "@/modules/recruitment/apply-actions";
+import { getApplyTarget } from "@/modules/recruitment/forms";
 import s from "../job.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -28,16 +32,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-/**
- * Apply step. TODO(Phase 6): replace this page with the role-specific application form
- * (stepper, CV upload, review and consent) that writes to the `applications` table.
- */
+/** Apply step: the role's questions (or the default ones), CV upload and consent. */
 export default async function ApplyPage({ params }: Props) {
   const { slug } = await params;
-  const job = await getJob(slug);
-  if (!job) notFound();
-
-  const subject = encodeURIComponent(`Application: ${job.title}`);
+  const [job, target] = await Promise.all([getJob(slug), getApplyTarget(slug)]);
+  if (!job || !target) notFound();
 
   return (
     <>
@@ -60,20 +59,10 @@ export default async function ApplyPage({ params }: Props) {
               ) : null}
             </p>
           </div>
-          <div className={s.pn}>
-            <h2 className="h3" style={{ fontSize: 28 }}>
-              The form for this role is not open yet.
-            </h2>
-            <p>Send a general application and name this role in your note, or email us your CV and a few lines about your work.</p>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-              <Link href="/careers#apply" className="btn bp">
-                Send a general application
-              </Link>
-              <a href={`mailto:${SITE.email}?subject=${subject}`} className="btn bs">
-                {SITE.email}
-              </a>
-            </div>
-          </div>
+          <ApplicationForm action={submitApplication.bind(null, job.slug)} fields={target.fields} role={job.title} uploads={mediaConfig().uploads} />
+          <p style={{ margin: "20px 0 0", color: "var(--ink2)" }}>
+            Trouble with the form? Email <a href={`mailto:${SITE.email}?subject=${encodeURIComponent(`Application: ${job.title}`)}`}>{SITE.email}</a>.
+          </p>
         </div>
       </section>
 

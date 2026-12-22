@@ -7,10 +7,7 @@ import { optionalId } from "@/modules/admin/publish";
 export const JOB_INTENTS = ["save", "publish", "archive"] as const;
 export type JobIntent = (typeof JOB_INTENTS)[number];
 
-/**
- * Fields the job editor may set. Anything else in the form is ignored, so `form_id`
- * (the Phase 6 application form) is never written from here.
- */
+/** Fields the job editor may set. Anything else in the form is ignored. */
 export const jobSchema = z.object({
   id: optionalId,
   intent: z.enum(JOB_INTENTS).default("save"),
@@ -30,4 +27,9 @@ export const jobSchema = z.object({
   postedOn: isoDate,
   validThrough: isoDate,
   sample: checkbox,
+  /** Application form ("" = the default questions). Checked against the forms table on save. */
+  formId: z
+    .union([z.literal(""), z.uuid({ error: "Pick a form from the list." })])
+    .default("")
+    .transform((s) => s || null),
 });

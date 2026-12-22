@@ -28,6 +28,7 @@ export const personSchema = z.object({
   placeholder: checkbox,
   visibility: z.enum(PEOPLE_VISIBILITY, { error: "Pick who can see this profile." }),
   status: z.enum(PEOPLE_STATUSES, { error: "Pick a status." }),
+  alumni: checkbox,
   joinedOn: isoDate,
   leftOn: isoDate,
 });

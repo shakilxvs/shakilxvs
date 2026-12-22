@@ -30,6 +30,7 @@ export default async function Page() {
           placeholder: false,
           visibility: "hidden",
           status: "active",
+          alumni: false,
           joinedOn: "",
           leftOn: "",
         }}

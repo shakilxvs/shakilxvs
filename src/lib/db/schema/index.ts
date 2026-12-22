@@ -6,3 +6,5 @@ export * from "./content";
 export * from "../../../modules/email/schema";
 export * from "../../../modules/payments/schema";
 export * from "../../../modules/shop/schema";
+export * from "../../../modules/recruitment/db-schema";
+export * from "../../../modules/people/db-schema";

@@ -1,5 +1,5 @@
 import "server-only";
-import { asc, count, eq } from "drizzle-orm";
+import { asc, count, eq, isNotNull } from "drizzle-orm";
 import type { Db } from "@/lib/db";
 import { people, type PEOPLE_STATUSES } from "@/lib/db/schema";
 
@@ -20,4 +20,10 @@ export async function adminGetPerson(db: Db, id: string) {
 export async function adminCountPeople(db: Db) {
   const rows = await db.select({ status: people.status, n: count() }).from(people).groupBy(people.status);
   return Object.fromEntries(rows.map((r) => [r.status, Number(r.n)])) as Record<string, number>;
+}
+
+/** Profiles a member submitted from the team hub, waiting for approval (sidebar badge). */
+export async function adminCountPendingProfiles(db: Db) {
+  const [row] = await db.select({ n: count() }).from(people).where(isNotNull(people.pendingAt));
+  return Number(row?.n ?? 0);
 }

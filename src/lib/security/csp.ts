@@ -14,9 +14,12 @@ const VERCEL_LIVE = {
   frame: ["https://vercel.live"],
 };
 
-/** Cloudflare Turnstile (bot check on public forms; static public policy only). */
-/** Signed uploads go straight from the admin browser to Cloudinary (admin areas only). */
+/**
+ * Signed uploads go straight from the browser to Cloudinary: media in the admin, profile
+ * photos in the team hub, and CVs from the public apply page.
+ */
 const CLOUDINARY_API = "https://api.cloudinary.com";
+/** Cloudflare Turnstile (bot check on public forms; static public policy only). */
 const TURNSTILE = "https://challenges.cloudflare.com";
 
 /**
@@ -41,7 +44,7 @@ export function buildCsp({ nonce, dev = false, preview = false, upgrade = false 
     "style-src-attr": [`'unsafe-inline'`],
     "img-src": [`'self'`, "data:", "blob:", "https://res.cloudinary.com", ...live.img],
     "font-src": [`'self'`],
-    "connect-src": [`'self'`, ...(nonce ? [CLOUDINARY_API] : [TURNSTILE]), ...live.connect, ...(dev ? ["ws:"] : [])],
+    "connect-src": [`'self'`, CLOUDINARY_API, ...(nonce ? [] : [TURNSTILE]), ...live.connect, ...(dev ? ["ws:"] : [])],
     "frame-src": nonce ? (live.frame.length ? live.frame : [`'none'`]) : [TURNSTILE, ...live.frame],
     "media-src": [`'self'`, "https://res.cloudinary.com"],
     "worker-src": [`'self'`, "blob:"],
@@ -72,7 +75,7 @@ export const SECURITY_HEADERS = [
 
 /** Paths rendered dynamically with a per-request nonce (also guarded by the proxy). */
 export const PROTECTED_PREFIXES = ["/admin", "/hub", "/portal", "/account"] as const;
-export const NONCE_PREFIXES = [...PROTECTED_PREFIXES, "/sign-in", "/two-factor"] as const;
+export const NONCE_PREFIXES = [...PROTECTED_PREFIXES, "/sign-in", "/two-factor", "/join"] as const;
 
 export function matchesPrefix(pathname: string, prefixes: readonly string[]) {
   return prefixes.some((p) => pathname === p || pathname.startsWith(`${p}/`));
