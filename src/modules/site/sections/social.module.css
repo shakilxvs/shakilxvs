@@ -33,6 +33,13 @@
     box-shadow var(--d1),
     color var(--d1);
 }
+.logo {
+  flex: none;
+  color: var(--ink);
+}
+.item .logo + .text {
+  margin-right: auto;
+}
 .grid .item {
   height: 100%;
   padding: 18px 20px;

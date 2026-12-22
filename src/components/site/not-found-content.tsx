@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MissingPlateDrawing } from "@/components/tech/glyphs";
 import { getSiteGlobals } from "@/modules/site/site-queries";
 
 /** The 404 body (Admin → Site → Error pages). Wrapped by app/not-found.tsx and (site)/not-found.tsx. */
@@ -7,7 +8,8 @@ export async function NotFoundContent() {
   const nf = errorPages.notFound;
   return (
     <section className="sec" aria-labelledby="nf-h">
-      <div className="w" style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 28 }}>
+      <div className="w art">
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 28 }}>
         <span className="kicker">{nf.kicker}</span>
         <h1 id="nf-h" className="h1" style={{ maxWidth: "11ch" }}>
           {nf.lines.map((line, i) => (
@@ -27,6 +29,8 @@ export async function NotFoundContent() {
             </Link>
           ))}
         </nav>
+        </div>
+        <MissingPlateDrawing className="artd" />
       </div>
     </section>
   );
