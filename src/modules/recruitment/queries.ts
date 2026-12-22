@@ -1,7 +1,8 @@
 import { CONTENT_TAGS, readContent } from "@/modules/content/source";
 import { getShowSamples } from "@/modules/settings/queries";
 import { DEPARTMENTS, JOBS } from "./content";
-import { dbListJobs } from "./repo";
+import { dbClosedJob, dbListJobs } from "./repo";
+import { deadlinePassed, type RoleNotice } from "./role-status";
 import type { DepartmentCount, EmploymentType, Job, RemoteType } from "./types";
 
 type Opts = { includeSamples?: boolean };
@@ -22,11 +23,28 @@ async function visible(includeSamples?: boolean): Promise<Job[]> {
  * The sitemap calls listJobs() and skips `sample` jobs.
  */
 export async function listJobs(opts: { department?: string } & Opts = {}): Promise<Job[]> {
-  return (await visible(opts.includeSamples)).filter((j) => !opts.department || j.department === opts.department);
+  return (await visible(opts.includeSamples)).filter((j) => takingApplications(j) && (!opts.department || j.department === opts.department));
 }
+
+/** Past its deadline a role leaves the list; its page stays, with a notice. Checked per request, outside the cache. */
+const takingApplications = (j: Job) => !deadlinePassed(j.validThrough);
 
 export async function getJob(slug: string, opts: Opts = {}): Promise<Job | null> {
   return (await visible(opts.includeSamples)).find((j) => j.slug === slug) ?? null;
+}
+
+/**
+ * What /careers/<slug> shows: an open role (notice null), or one that is not taking applications
+ * (paused, under review, filled, closed, or past its deadline) with the notice to show instead of
+ * Apply. Null for anything else (draft, archived, unknown, or a hidden sample): a 404.
+ */
+export async function getRolePage(slug: string, opts: Opts = {}): Promise<{ job: Job; notice: RoleNotice | null } | null> {
+  const job = await getJob(slug, opts);
+  if (job) return { job, notice: deadlinePassed(job.validThrough) ? { status: "deadline", date: job.validThrough } : null };
+  const closed = await readContent({ tag: CONTENT_TAGS.jobs, key: ["closed", slug], db: (db) => dbClosedJob(db, slug), seed: () => null });
+  if (!closed) return null;
+  const withSamples = opts.includeSamples ?? (await getShowSamples());
+  return closed.job.sample && !withSamples ? null : { job: closed.job, notice: { status: closed.status } };
 }
 
 /** Slugs with a detail page (the visible roles). */
@@ -36,7 +54,7 @@ export async function listJobSlugs(opts: Opts = {}): Promise<string[]> {
 
 /** Every department with its count of visible roles (0 is kept: it shows the empty state). */
 export async function listDepartments(opts: Opts = {}): Promise<DepartmentCount[]> {
-  const jobs = await visible(opts.includeSamples);
+  const jobs = (await visible(opts.includeSamples)).filter(takingApplications);
   return DEPARTMENTS.map((d) => ({ ...d, count: jobs.filter((j) => j.department === d.slug).length }));
 }
 

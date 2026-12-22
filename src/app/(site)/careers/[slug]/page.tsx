@@ -9,13 +9,19 @@ import { getShowPlaceholders } from "@/modules/settings";
 import { breadcrumbLd, jobPostingLd } from "@/lib/seo/jsonld";
 import { withEntitySeo } from "@/lib/seo/entity-seo";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { departmentName, employmentLabel, getJob, type Job, listJobSlugs, remoteLabel } from "@/modules/recruitment";
+import { fmtDay } from "@/lib/format";
+import { departmentName, employmentLabel, getRolePage, type Job, listJobSlugs, remoteLabel } from "@/modules/recruitment";
+import { NOTICE_KEYS } from "@/modules/recruitment/role-status";
+import { getStrings } from "@/modules/site/site-queries";
+import { t } from "@/modules/site/strings";
 import s from "./job.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
 
 // New slugs published from the CMS render on first request (unknown ones 404).
 export const dynamicParams = true;
+// Saves refresh the page at once; the hourly pass closes a role when its deadline day ends.
+export const revalidate = 3600;
 
 export async function generateStaticParams() {
   return (await listJobSlugs()).map((slug) => ({ slug }));
@@ -23,15 +29,16 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const job = await getJob(slug);
-  if (!job) return {};
+  const page = await getRolePage(slug);
+  if (!page) return {};
+  const { job, notice } = page;
   return pageMetadata(
     withEntitySeo(job.seo, {
       title: job.title,
       description: `${job.title}, ${remoteLabel(job.remote).toLowerCase()}, ${employmentLabel(job.employmentType).toLowerCase()}. ${job.summary}`,
       path: `/careers/${job.slug}`,
-      // Sample roles stay out of search until real hiring opens.
-      noindex: job.sample,
+      // Sample roles stay out of search until real hiring opens; closed roles leave it.
+      noindex: job.sample || Boolean(notice),
     }),
   );
 }
@@ -50,10 +57,11 @@ function postingText(job: Job) {
 }
 
 export default async function JobPage({ params }: Props) {
-  const showPlaceholders = await getShowPlaceholders();
   const { slug } = await params;
-  const job = await getJob(slug);
-  if (!job) notFound();
+  const [showPlaceholders, page, strings] = await Promise.all([getShowPlaceholders(), getRolePage(slug), getStrings()]);
+  if (!page) notFound();
+  const { job, notice } = page;
+  const noticeText = notice ? t(strings, NOTICE_KEYS[notice.status], { date: fmtDay(notice.date) }) : null;
 
   const path = `/careers/${job.slug}`;
   const sections = [
@@ -66,8 +74,8 @@ export default async function JobPage({ params }: Props) {
 
   return (
     <>
-      {/* Only real roles get JobPosting data; samples must never reach Google Jobs. */}
-      {!job.sample ? (
+      {/* Only real, open roles get JobPosting data; samples must never reach Google Jobs. */}
+      {!job.sample && !notice ? (
         <JsonLd
           data={[
             jobPostingLd({
@@ -123,9 +131,26 @@ export default async function JobPage({ params }: Props) {
               </div>
             ) : null}
           </dl>
-          <Link href={`${path}/apply`} className="btn bp">
-            Apply for this role
-          </Link>
+          {noticeText ? (
+            <div className={s.notice}>
+              <p>{noticeText}</p>
+              <div className={s.acts}>
+                <Link href="/careers" className="btn bp">
+                  {t(strings, "apply.notice.open_roles")}
+                </Link>
+                <Link href="/careers#apply" className={s.quiet}>
+                  Send a general application
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <div className={s.acts}>
+              <Link href={`${path}/apply`} className="btn bp">
+                Apply for this role
+              </Link>
+              {job.validThrough ? <p className={s.due}>Apply by {fmtDay(job.validThrough)}</p> : null}
+            </div>
+          )}
         </div>
       </section>
 
@@ -171,11 +196,20 @@ export default async function JobPage({ params }: Props) {
                 </li>
               ))}
             </ol>
-            <Link href={`${path}/apply`} className="btn bp">
-              Apply now
-            </Link>
-            <Link href="/careers#apply" style={{ color: "var(--ink2)", fontWeight: 600 }}>
-              Not this role? Send a general application
+            {noticeText ? (
+              <>
+                <p>{noticeText}</p>
+                <Link href="/careers" className="btn bp">
+                  {t(strings, "apply.notice.open_roles")}
+                </Link>
+              </>
+            ) : (
+              <Link href={`${path}/apply`} className="btn bp">
+                Apply now
+              </Link>
+            )}
+            <Link href="/careers#apply" className={s.quiet}>
+              {noticeText ? "Send a general application" : "Not this role? Send a general application"}
             </Link>
           </aside>
         </div>

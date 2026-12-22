@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ApplicationForm } from "@/components/careers/application-form";
 import { BackIcon } from "@/components/ui/icons";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { SITE } from "@/lib/site";
 import { mediaConfig } from "@/modules/media/config";
-import { getJob, listJobSlugs } from "@/modules/recruitment";
+import { getJob, getRolePage, listJobSlugs } from "@/modules/recruitment";
 import { submitApplication } from "@/modules/recruitment/apply-actions";
 import { getApplyTarget } from "@/modules/recruitment/forms";
 import { getStrings } from "@/modules/site/site-queries";
@@ -17,6 +17,8 @@ type Props = { params: Promise<{ slug: string }> };
 
 // New slugs published from the CMS render on first request (unknown ones 404).
 export const dynamicParams = true;
+// The hourly pass sends visitors back to the role page once its deadline day ends.
+export const revalidate = 3600;
 
 export async function generateStaticParams() {
   return (await listJobSlugs()).map((slug) => ({ slug }));
@@ -39,8 +41,12 @@ const PIPELINE = [1, 2, 3, 4, 5] as const;
 /** Apply step: the role's questions (or the default ones), CV upload and consent. Every word is in Texts → Apply page. */
 export default async function ApplyPage({ params }: Props) {
   const { slug } = await params;
-  const [job, target, strings] = await Promise.all([getJob(slug), getApplyTarget(slug), getStrings()]);
-  if (!job || !target) notFound();
+  const [page, target, strings] = await Promise.all([getRolePage(slug), getApplyTarget(slug), getStrings()]);
+  if (!page) notFound();
+  // Paused, under review, filled, closed or past its deadline: the role page says so.
+  if (page.notice) redirect(`/careers/${page.job.slug}`);
+  if (!target) notFound();
+  const { job } = page;
   const tx = (key: string, vars?: Record<string, string | number>) => t(strings, key, vars);
 
   return (

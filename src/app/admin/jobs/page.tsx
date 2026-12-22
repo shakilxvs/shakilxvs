@@ -6,6 +6,7 @@ import { adminListRoles } from "@/modules/recruitment/admin";
 import { DEPARTMENTS } from "@/modules/recruitment/content";
 import { ROLE_VIEW_LABELS, roleView, statusWords, type RoleView } from "@/modules/recruitment/role-status";
 import { ReplaceSampleLink } from "@/components/admin/samples";
+import { dhakaDay } from "@/lib/format";
 import { getSampleSwitches } from "@/modules/samples/live";
 import "./careers.css";
 
@@ -13,7 +14,7 @@ export const metadata: Metadata = { title: "Careers" };
 
 const deptName = (slug: string) => DEPARTMENTS.find((d) => d.slug === slug)?.name ?? slug;
 
-type View = Exclude<RoleView, "sample-hidden"> | "all" | "samples";
+type View = Exclude<RoleView, "sample-hidden" | "expired"> | "all" | "samples";
 
 const VIEWS: { id: View; label: string }[] = [
   { id: "all", label: "All" },
@@ -24,17 +25,23 @@ const VIEWS: { id: View; label: string }[] = [
   { id: "archived", label: "Archived" },
 ];
 
-const TONE: Record<RoleView, string | undefined> = { live: "ok", "sample-hidden": "warn", draft: undefined, closed: undefined, archived: undefined };
+const TONE: Record<RoleView, string | undefined> = { live: "ok", expired: "warn", "sample-hidden": "warn", draft: undefined, closed: undefined, archived: undefined };
 
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { db } = await requireAdmin("/admin/jobs");
   const sp = await searchParams;
   const [roles, { showSamples }] = await Promise.all([adminListRoles(db), getSampleSwitches(db)]);
-  const today = new Date().toISOString().slice(0, 10);
-  const rows = roles.map((r) => ({ ...r, view: roleView(r, showSamples) }));
-  /** Which roles a filter shows. Samples are listed whatever their status (archived aside). */
+  const today = dhakaDay();
+  const rows = roles.map((r) => ({ ...r, view: roleView(r, showSamples, today) }));
+  /** Which roles a filter shows. Samples are listed whatever their status (archived aside); Closed includes roles past their deadline. */
   const inView = (r: (typeof rows)[number], v: View) =>
-    v === "all" ? r.view !== "archived" : v === "samples" ? r.sample && r.view !== "archived" : r.view === v;
+    v === "all"
+      ? r.view !== "archived"
+      : v === "samples"
+        ? r.sample && r.view !== "archived"
+        : v === "closed"
+          ? r.view === "closed" || r.view === "expired"
+          : r.view === v;
   const counts: Record<string, number> = Object.fromEntries(VIEWS.map((v) => [v.id, rows.filter((r) => inView(r, v.id)).length]));
   counts["sample-hidden"] = rows.filter((r) => r.view === "sample-hidden").length;
   const current: View = VIEWS.some((v) => v.id === sp.view) ? (sp.view as View) : "all";
@@ -85,7 +92,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         {shown.length ? (
           <ul className="cr-list">
             {shown.map((r) => {
-              const expired = r.view === "live" && r.validThrough && r.validThrough < today;
               return (
                 <li key={r.id} className="cr-row">
                   <div className="cr-main">
@@ -108,7 +114,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                     <span className="a-pill" data-tone={TONE[r.view]}>
                       {r.view === "closed" ? statusWords(r.status) : ROLE_VIEW_LABELS[r.view]}
                     </span>
-                    {expired ? <span className="a-hint">Deadline passed {fmtDate(r.validThrough)}</span> : r.validThrough ? <span className="a-hint">Until {fmtDate(r.validThrough)}</span> : null}
+                    {r.validThrough ? <span className="a-hint">{r.view === "expired" ? "Closed" : "Until"} {fmtDate(r.validThrough)}</span> : null}
                   </div>
                   <Link href={`/admin/jobs/${r.id}?tab=applicants`} className="cr-apps">
                     <strong>{r.total}</strong>

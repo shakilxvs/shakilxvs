@@ -15,6 +15,7 @@ import { checkUploads, confirmStoredUploads, emailLimitKey, storeApplication, up
 import { applicationFieldErrors, applicationInput, askedFields, buildApplicationSchema, DEFAULT_FIELDS, snapshotAnswers } from "./form-schema";
 import { dbApplyTarget } from "./forms";
 import { getJob } from "./queries";
+import { deadlinePassed } from "./role-status";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -32,8 +33,9 @@ export async function submitApplication(slug: string, _prev: FormState, fd: Form
   const fromDb = contentFromDb();
   const target = fromDb
     ? await dbApplyTarget(getDb(), String(slug))
-    : await getJob(String(slug)).then((j) => (j ? { jobId: null, slug: j.slug, title: j.title, formId: null, fields: DEFAULT_FIELDS } : null));
-  if (!target) return { status: "error", message: t(copy, "apply.err.closed") };
+    : await getJob(String(slug)).then((j) => (j ? { jobId: null, slug: j.slug, title: j.title, formId: null, fields: DEFAULT_FIELDS, validThrough: j.validThrough } : null));
+  // Only open roles take applications, and only until the end of their last day (Dhaka).
+  if (!target || deadlinePassed(target.validThrough)) return { status: "error", message: t(copy, "apply.err.closed") };
 
   const cfg = mediaConfig();
   const keys = cfg.uploads ? { cloud: cfg.cloud, apiKey: cfg.apiKey!, apiSecret: cfg.apiSecret!, folder: cfg.folder } : null;
