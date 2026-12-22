@@ -53,7 +53,7 @@ test("deep links open a route directly", async ({ page }) => {
 test("the short form checks fields before sending", async ({ page }) => {
   await page.goto("/contact/project-support");
   await page.getByRole("button", { name: "Send support request" }).click();
-  await expect(page.getByRole("alert")).toContainText("Please check the highlighted fields.");
+  await expect(page.locator("#contact-err")).toHaveText("Please check the highlighted fields.");
   await expect(page.getByLabel("Name", { exact: true })).toHaveAttribute("aria-invalid", "true");
   await expect(page.getByLabel("Website or app address")).toHaveAttribute("aria-invalid", "true");
   await expect(page.getByLabel("Name", { exact: true })).toBeFocused();
@@ -64,7 +64,7 @@ async function fillShared(page: Page, name: string, email: string, message: stri
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Company, optional", { exact: true }).fill("Northwind");
   await page.getByRole("textbox", { name: /^(What|How)/ }).fill(message);
-  await page.getByRole("checkbox", { name: /privacy notice/ }).check();
+  await page.getByRole("checkbox", { name: /^I agree to the privacy notice/ }).check();
 }
 
 async function sentRef(page: Page, first: string): Promise<string> {

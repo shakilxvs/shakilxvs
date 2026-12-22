@@ -271,7 +271,9 @@ function consentLabel(text: string) {
   return (
     <>
       {text.slice(0, i)}
-      <Link href="/privacy">{marker}</Link>
+      <Link href="/privacy" style={{ textDecoration: "underline", textUnderlineOffset: 3 }}>
+        {marker}
+      </Link>
       {text.slice(i + marker.length)}
     </>
   );
