@@ -177,6 +177,26 @@ describe("theme", () => {
     expect(themeCss(t3)).toContain("prefers-color-scheme:dark");
   });
 
+  it("reads values saved under the pre-redesign defaults as unset", () => {
+    const legacy = {
+      light: { bg: "#faf8ff", accent: "#5B4BC8", ink: "#222222" },
+      dark: { bg: "#0f0d20" },
+      radius: { r1: 12, r2: 20, r3: 28, r4: 40 },
+      fonts: { display: "sora", body: "inter" },
+      typeScale: 1,
+    };
+    const t = resolveTheme(legacy);
+    expect(t.light.bg).toBe(DEFAULT_THEME.light.bg);
+    expect(t.light.accent).toBe(DEFAULT_THEME.light.accent);
+    expect(t.light.ink).toBe("#222222");
+    expect(t.dark.bg).toBe(DEFAULT_THEME.dark.bg);
+    expect(t.radius).toEqual(DEFAULT_THEME.radius);
+    expect(t.fonts).toEqual(DEFAULT_THEME.fonts);
+    expect(themeCss(t)).toBe("html:root{--ink:#222222}");
+    // A deliberate choice that is not the old default still wins.
+    expect(resolveTheme({ fonts: { display: "fraunces", body: "inter" } }).fonts).toEqual({ display: "fraunces", body: "mona-sans" });
+  });
+
   it("rejects values that could break out of the style tag", () => {
     const bad = { ...DEFAULT_THEME, light: { ...DEFAULT_THEME.light, accent: "red}</style><script>" } };
     expect(themeSchema.safeParse(bad).success).toBe(false);

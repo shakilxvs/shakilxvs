@@ -54,7 +54,7 @@ const image = z
   })
   .nullable();
 
-const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, { error: "Use a 6-digit hex colour, e.g. #5b4bc8." });
+const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, { error: "Use a 6-digit hex colour, e.g. #4f3fd8." });
 
 export function schemaForField(f: Field): z.ZodType {
   switch (f.kind) {

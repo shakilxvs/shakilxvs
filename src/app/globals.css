@@ -10,69 +10,88 @@
  */
 :root {
   color-scheme: light;
-  --bg: #faf8ff;
-  --bg2: #f1eefb;
+  /* Paper, plates and ink ("Exploded view" direction, see docs/DESIGN.md). */
+  --bg: #f5f4fb;
+  --bg2: #ece9fa;
   --surface: #ffffff;
-  --ink: #14112b;
-  --ink2: #4a4566;
-  --ink3: #625c7e;
-  --line: #ddd8ee;
-  --accent: #5b4bc8;
+  --ink: #17133d;
+  --ink2: #55507a;
+  --ink3: #5f5a84;
+  --line: #d9d5ee;
+  --accent: #4f3fd8;
   --accent-ink: #ffffff;
-  --accent-soft: #ece8ff;
-  --thread: #6a5acd;
+  --accent-soft: #e7e3ff;
+  --thread: #4f3fd8;
   --ok: #1f7a4d;
   --warn: #8a5200;
   --danger: #b3261e;
-  --tint: #efebff;
-  --deep: #14112b;
-  --deep2: #1f1b3f;
-  --on-deep: #f5f3ff;
-  --on-deep2: #c9c3e6;
-  --deep-line: #3a3466;
-  --lilac: #9d90f2;
+  --tint: #ece9fa;
+  --deep: #17133d;
+  --deep2: #221d52;
+  --on-deep: #efedff;
+  --on-deep2: #c3bee6;
+  --deep-line: #3a3474;
+  --lilac: #c9c1ff;
   --edge: transparent;
-  --sh1: 0 1px 2px rgba(20, 17, 43, 0.06), 0 10px 30px -8px rgba(20, 17, 43, 0.14);
-  --sh2: 0 40px 90px -30px rgba(10, 8, 30, 0.55);
-  --p1: #e0b0ff;
-  --p2: #f7d9bc;
-  --p3: #a8c3bc;
-  --p4: #adebb3;
-  --p5: #ffffc5;
-  --p6: #ffb5c0;
+  /* Exploded-view diagram faces: plate top, its two sides, and the amber packets. */
+  --plate: #ffffff;
+  --plate-l: #c9c1ff;
+  --plate-r: #a99df6;
+  --plate-side: #8e80ee;
+  --signal: #ffb020;
+  --grid: #d6d1ee;
+  --sh1: 0 1px 0 rgba(23, 19, 61, 0.04), 0 10px 28px -14px rgba(23, 19, 61, 0.22);
+  --sh2: 0 36px 80px -32px rgba(23, 19, 61, 0.42);
+  --p1: #d9d3ff;
+  --p2: #cfdcff;
+  --p3: #cde4dc;
+  --p4: #d3efd9;
+  --p5: #f8eec4;
+  --p6: #f6d5dc;
   --mix: 72%;
-  --r1: 12px;
-  --r2: 20px;
-  --r3: 28px;
-  --r4: 40px;
-  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  /* Radius by rank: fields and buttons, cards, panels, hero frames. Tiles use 6px. */
+  --r1: 10px;
+  --r2: 16px;
+  --r3: 20px;
+  --r4: 28px;
+  /* Page margin: 20px on a phone, 72px from 1440px up. Content is 1296px wide at most. */
+  --gut: clamp(20px, 5vw, 72px);
+  --ease: cubic-bezier(0.2, 0.8, 0.1, 1);
   --d1: 160ms;
   --d2: 240ms;
-  --d3: 850ms;
+  --d3: 1200ms;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0f0d20;
-  --bg2: #17142e;
-  --surface: #1c1838;
-  --ink: #f3f1ff;
-  --ink2: #c4bfdd;
-  --ink3: #a49ec2;
-  --line: #2e2950;
+  --bg: #0e0c26;
+  --bg2: #15123a;
+  --surface: #1a1640;
+  --ink: #efedff;
+  --ink2: #aba6d3;
+  --ink3: #a29dcb;
+  --line: #352f6c;
   --accent: #9d90f2;
-  --accent-ink: #14112b;
-  --accent-soft: #25204a;
+  --accent-ink: #17133d;
+  --accent-soft: #272163;
   --thread: #9d90f2;
   --ok: #6fd3a0;
   --warn: #f2b866;
   --danger: #ff8a80;
-  --tint: #25214c;
-  --deep: #07061a;
-  --deep2: #15122e;
-  --deep-line: #2e2950;
-  --edge: #2e2950;
-  --sh1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 30px -10px rgba(0, 0, 0, 0.6);
+  --tint: #1f1b47;
+  --deep: #08061a;
+  --deep2: #141036;
+  --on-deep: #efedff;
+  --on-deep2: #c3bee6;
+  --deep-line: #2c2666;
+  --lilac: #b4a9f8;
+  --edge: #352f6c;
+  --plate: #1a1640;
+  --plate-l: #3b3486;
+  --plate-r: #2c2666;
+  --plate-side: #231e55;
+  --grid: #2a2560;
+  --sh1: 0 1px 0 rgba(0, 0, 0, 0.3), 0 12px 30px -12px rgba(0, 0, 0, 0.6);
   --sh2: 0 40px 90px -30px rgba(0, 0, 0, 0.8);
   --mix: 17%;
 }
@@ -81,26 +100,34 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     color-scheme: dark;
-    --bg: #0f0d20;
-    --bg2: #17142e;
-    --surface: #1c1838;
-    --ink: #f3f1ff;
-    --ink2: #c4bfdd;
-    --ink3: #a49ec2;
-    --line: #2e2950;
+    --bg: #0e0c26;
+    --bg2: #15123a;
+    --surface: #1a1640;
+    --ink: #efedff;
+    --ink2: #aba6d3;
+    --ink3: #a29dcb;
+    --line: #352f6c;
     --accent: #9d90f2;
-    --accent-ink: #14112b;
-    --accent-soft: #25204a;
+    --accent-ink: #17133d;
+    --accent-soft: #272163;
     --thread: #9d90f2;
     --ok: #6fd3a0;
     --warn: #f2b866;
     --danger: #ff8a80;
-    --tint: #25214c;
-    --deep: #07061a;
-    --deep2: #15122e;
-    --deep-line: #2e2950;
-    --edge: #2e2950;
-    --sh1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 30px -10px rgba(0, 0, 0, 0.6);
+    --tint: #1f1b47;
+    --deep: #08061a;
+    --deep2: #141036;
+    --on-deep: #efedff;
+    --on-deep2: #c3bee6;
+    --deep-line: #2c2666;
+    --lilac: #b4a9f8;
+    --edge: #352f6c;
+    --plate: #1a1640;
+    --plate-l: #3b3486;
+    --plate-r: #2c2666;
+    --plate-side: #231e55;
+    --grid: #2a2560;
+    --sh1: 0 1px 0 rgba(0, 0, 0, 0.3), 0 12px 30px -12px rgba(0, 0, 0, 0.6);
     --sh2: 0 40px 90px -30px rgba(0, 0, 0, 0.8);
     --mix: 17%;
   }
@@ -129,15 +156,19 @@
   --color-on-deep2: var(--on-deep2);
   --color-deep-line: var(--deep-line);
   --color-lilac: var(--lilac);
+  --color-plate: var(--plate);
+  --color-signal: var(--signal);
   --color-p1: var(--p1);
   --color-p2: var(--p2);
   --color-p3: var(--p3);
   --color-p4: var(--p4);
   --color-p5: var(--p5);
   --color-p6: var(--p6);
-  /* --f-body / --f-display are set by the theme editor (src/modules/site/theme.ts); unset = Inter / Sora. */
-  --font-sans: var(--f-body, var(--font-inter)), system-ui, sans-serif;
-  --font-display: var(--f-display, var(--font-sora)), var(--font-inter), system-ui, sans-serif;
+  /* --f-body / --f-display are set by the theme editor (src/modules/site/theme.ts); unset = Mona Sans. */
+  --font-sans: var(--f-body, var(--font-mona)), system-ui, sans-serif;
+  --font-display: var(--f-display, var(--font-mona)), var(--font-mona), system-ui, sans-serif;
+  /* The wordmark only. */
+  --font-brand: var(--font-sora), system-ui, sans-serif;
   --radius-r1: var(--r1);
   --radius-r2: var(--r2);
   --radius-r3: var(--r3);
@@ -157,8 +188,10 @@
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: 17px;
+    font-weight: 420;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
   a {
     color: var(--accent);
@@ -179,46 +212,65 @@
   }
 }
 
-/* v2 kit helmet classes, shared by every page (see prototype/V2-KIT.md). */
+/*
+ * Shared atoms. Type is one family (Mona Sans): display styles run wide (font-stretch 112–120%),
+ * labels run narrow (85%), body stays at 100%.
+ */
 @layer components {
   .w {
-    max-width: 1280px;
+    max-width: calc(1296px + 2 * var(--gut));
     margin: 0 auto;
-    padding: 0 40px;
+    padding: 0 var(--gut);
   }
   .sec {
-    padding: clamp(88px, 10vw, 150px) 0;
+    padding: clamp(72px, 8.4vw, 120px) 0;
   }
   .h1,
   .h2,
   .h3 {
     font-family: var(--font-display);
-    font-weight: 700;
     margin: 0;
+    text-wrap: balance;
     /* A single long word (a client name) wraps instead of running off a phone screen. */
     overflow-wrap: break-word;
   }
   .h1 {
-    font-size: calc(clamp(46px, 8.2vw, 120px) * var(--type-scale, 1));
+    font-size: calc(clamp(42px, 6.3vw, 92px) * var(--type-scale, 1));
+    font-weight: 760;
+    font-stretch: 118%;
     line-height: 0.96;
-    letter-spacing: -0.05em;
+    letter-spacing: -0.035em;
   }
   .h2 {
-    font-size: calc(clamp(36px, 5vw, 72px) * var(--type-scale, 1));
+    font-size: calc(clamp(32px, 4.2vw, 60px) * var(--type-scale, 1));
+    font-weight: 740;
+    font-stretch: 116%;
     line-height: 1.02;
-    letter-spacing: -0.04em;
-  }
-  .h3 {
-    font-size: calc(clamp(24px, 2.4vw, 34px) * var(--type-scale, 1));
-    line-height: 1.12;
     letter-spacing: -0.03em;
   }
+  .h3 {
+    font-size: calc(clamp(22px, 2.1vw, 30px) * var(--type-scale, 1));
+    font-weight: 700;
+    font-stretch: 110%;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+  }
   .lead {
-    font-size: clamp(17px, 1.4vw, 19px);
-    line-height: 1.6;
+    font-size: clamp(18px, 1.46vw, 21px);
+    font-weight: 440;
+    line-height: 1.5;
     color: var(--ink2);
     max-width: 58ch;
     margin: 0;
+  }
+  /* Small labels: narrow and medium weight, sentence case. */
+  .lbl {
+    font-size: 13px;
+    font-weight: 600;
+    font-stretch: 85%;
+    line-height: 1.3;
+    letter-spacing: 0.005em;
+    color: var(--ink2);
   }
   .bgp {
     background: var(--bg);
@@ -228,7 +280,8 @@
     background: var(--deep);
     color: var(--on-deep);
   }
-  .dk .lead {
+  .dk .lead,
+  .dk .lbl {
     color: var(--on-deep2);
   }
   .dk a:not(.btn) {
@@ -245,10 +298,12 @@
     align-items: center;
     justify-content: center;
     gap: 10px;
-    min-height: 52px;
-    padding: 0 26px;
-    border-radius: 999px;
-    font: 600 16px/1 var(--font-sans);
+    min-height: 48px;
+    padding: 0 22px;
+    border-radius: var(--r1);
+    font: 620 16px/1 var(--font-sans);
+    font-stretch: 104%;
+    letter-spacing: -0.005em;
     text-decoration: none;
     cursor: pointer;
     border: 0;
@@ -259,7 +314,7 @@
       box-shadow var(--d2);
   }
   .btn:active {
-    transform: scale(0.96);
+    transform: translateY(1px);
   }
   .btn:disabled {
     opacity: 0.6;
@@ -274,16 +329,16 @@
     color: var(--bg) !important;
   }
   .bs {
-    background: transparent;
+    background: var(--surface);
     color: var(--ink) !important;
-    box-shadow: inset 0 0 0 2px var(--line);
+    box-shadow: inset 0 0 0 1.5px var(--line);
   }
   .bs:hover {
-    box-shadow: inset 0 0 0 2px var(--ink);
+    box-shadow: inset 0 0 0 1.5px var(--ink);
   }
   .bl {
     background: var(--lilac);
-    color: #14112b !important;
+    color: #17133d !important;
   }
   .bl:hover {
     background: #ffffff;
@@ -291,21 +346,22 @@
   .bo {
     background: transparent;
     color: var(--on-deep) !important;
-    box-shadow: inset 0 0 0 2px var(--deep-line);
+    box-shadow: inset 0 0 0 1.5px var(--deep-line);
   }
   .bo:hover {
-    box-shadow: inset 0 0 0 2px var(--on-deep);
+    box-shadow: inset 0 0 0 1.5px var(--on-deep);
   }
   .tag {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     height: 26px;
-    padding: 0 10px;
-    border-radius: 999px;
-    font: 600 12.5px/1 var(--font-sans);
+    padding: 0 9px;
+    border-radius: 6px;
+    font: 600 13px/1 var(--font-sans);
+    font-stretch: 88%;
     background: var(--accent-soft);
-    color: var(--accent);
+    color: var(--ink);
     white-space: nowrap;
   }
   .ph {
@@ -315,7 +371,7 @@
     justify-content: center;
     gap: 8px;
     background: var(--tint);
-    border: 2px dashed var(--line);
+    border: 1.5px dashed var(--line);
     border-radius: var(--r3);
     color: var(--ink2);
     font: 600 14px/1.3 var(--font-sans);
@@ -329,12 +385,14 @@
   .kicker {
     display: inline-flex;
     align-items: center;
-    min-height: 34px;
-    padding: 0 14px;
-    border-radius: 999px;
+    gap: 8px;
+    min-height: 30px;
+    padding: 0 10px;
+    border-radius: 6px;
     font: 600 14px/1 var(--font-sans);
+    font-stretch: 88%;
     color: var(--ink);
-    background: color-mix(in srgb, var(--p1) var(--mix), var(--surface));
+    background: var(--accent-soft);
   }
   .lift {
     transition:
@@ -358,15 +416,15 @@
     display: inline-flex;
     flex-wrap: wrap;
     gap: 4px;
-    padding: 5px;
-    border-radius: 999px;
+    padding: 4px;
+    border-radius: calc(var(--r1) + 4px);
     background: var(--bg2);
   }
   .sg {
-    min-height: 44px;
-    padding: 0 18px;
+    min-height: 40px;
+    padding: 0 16px;
     border: 0;
-    border-radius: 999px;
+    border-radius: var(--r1);
     background: transparent;
     color: var(--ink2);
     font: 600 15px/1 var(--font-sans);
@@ -393,13 +451,17 @@
     color: var(--ink);
   }
   .input {
-    min-height: 52px;
-    padding: 0 16px;
+    min-height: 48px;
+    padding: 0 14px;
     border-radius: var(--r1);
-    border: 2px solid var(--line);
+    border: 1.5px solid var(--line);
     background: var(--surface);
     color: var(--ink);
-    font: 400 16px/1.4 var(--font-sans);
+    font: 420 16px/1.4 var(--font-sans);
+    transition: border-color var(--d1);
+  }
+  .input:hover {
+    border-color: color-mix(in srgb, var(--ink) 35%, var(--line));
   }
   .input:focus-visible {
     outline: 3px solid var(--accent);

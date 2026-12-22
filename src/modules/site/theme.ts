@@ -28,11 +28,12 @@ export type PaletteKey = (typeof PALETTE_KEYS)[number][0];
 export type Palette = Record<PaletteKey, string>;
 
 /**
- * Curated families. Sora and Inter are the site's own next/font families (root layout); the rest
+ * Curated families. Mona Sans, Sora and Inter are the site's own next/font families (root layout); the rest
  * are self-hosted files under /fonts/theme whose @font-face rules ship only when a theme uses
  * them (theme-fonts.ts), so the default pages carry no extra CSS.
  */
 export const FONT_OPTIONS = [
+  { value: "mona-sans", label: "Mona Sans", family: "var(--font-mona)" },
   { value: "sora", label: "Sora", family: "var(--font-sora)" },
   { value: "inter", label: "Inter", family: "var(--font-inter)" },
   { value: "manrope", label: "Manrope", family: `"Manrope","Manrope Fallback"` },
@@ -56,6 +57,49 @@ export type Theme = {
 };
 
 export const DEFAULT_THEME: Theme = {
+  light: {
+    bg: "#f5f4fb",
+    bg2: "#ece9fa",
+    surface: "#ffffff",
+    ink: "#17133d",
+    ink2: "#55507a",
+    ink3: "#5f5a84",
+    line: "#d9d5ee",
+    accent: "#4f3fd8",
+    accentInk: "#ffffff",
+    accentSoft: "#e7e3ff",
+    deep: "#17133d",
+    onDeep: "#efedff",
+    onDeep2: "#c3bee6",
+    lilac: "#c9c1ff",
+  },
+  dark: {
+    bg: "#0e0c26",
+    bg2: "#15123a",
+    surface: "#1a1640",
+    ink: "#efedff",
+    ink2: "#aba6d3",
+    ink3: "#a29dcb",
+    line: "#352f6c",
+    accent: "#9d90f2",
+    accentInk: "#17133d",
+    accentSoft: "#272163",
+    deep: "#08061a",
+    onDeep: "#efedff",
+    onDeep2: "#c3bee6",
+    lilac: "#b4a9f8",
+  },
+  radius: { r1: 10, r2: 16, r3: 20, r4: 28 },
+  fonts: { display: "mona-sans", body: "mona-sans" },
+  typeScale: 1,
+};
+
+/**
+ * The defaults before the December 2026 redesign. The theme editor saves every value, so a theme
+ * saved back then holds these even where nobody changed them. resolveTheme() reads a stored value
+ * equal to its old default as "not set", so those rows pick up the new look instead of pinning the old one.
+ */
+const LEGACY_DEFAULTS: Theme = {
   light: {
     bg: "#faf8ff",
     bg2: "#f1eefb",
@@ -93,6 +137,18 @@ export const DEFAULT_THEME: Theme = {
   typeScale: 1,
 };
 
+/** Drops the entries of a stored group that still hold their legacy default. */
+function changedOnly<T extends Record<string, unknown>>(stored: unknown, legacy: T): Partial<T> {
+  if (!stored || typeof stored !== "object") return {};
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(stored)) {
+    const was = legacy[k];
+    const same = typeof v === "string" && typeof was === "string" ? v.toLowerCase() === was.toLowerCase() : v === was;
+    if (!same) out[k] = v;
+  }
+  return out as Partial<T>;
+}
+
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, { error: "Use a 6-digit hex colour." }).transform((v) => v.toLowerCase());
 const palette = z.object(Object.fromEntries(PALETTE_KEYS.map(([k]) => [k, hex])) as Record<PaletteKey, typeof hex>);
 const px = z.number().int().min(0).max(64);
@@ -110,11 +166,12 @@ export const themeSchema = z.object({
 export function resolveTheme(stored: unknown): Theme {
   if (!stored || typeof stored !== "object") return DEFAULT_THEME;
   const s = stored as Partial<Theme>;
+  const L = LEGACY_DEFAULTS;
   const merged = {
-    light: { ...DEFAULT_THEME.light, ...(s.light ?? {}) },
-    dark: { ...DEFAULT_THEME.dark, ...(s.dark ?? {}) },
-    radius: { ...DEFAULT_THEME.radius, ...(s.radius ?? {}) },
-    fonts: { ...DEFAULT_THEME.fonts, ...(s.fonts ?? {}) },
+    light: { ...DEFAULT_THEME.light, ...changedOnly(s.light, L.light) },
+    dark: { ...DEFAULT_THEME.dark, ...changedOnly(s.dark, L.dark) },
+    radius: { ...DEFAULT_THEME.radius, ...changedOnly(s.radius, L.radius) },
+    fonts: { ...DEFAULT_THEME.fonts, ...changedOnly(s.fonts, L.fonts) },
     typeScale: s.typeScale ?? DEFAULT_THEME.typeScale,
   };
   const r = themeSchema.safeParse(merged);
@@ -122,7 +179,7 @@ export function resolveTheme(stored: unknown): Theme {
 }
 
 /** The CSS font-family value for a curated font. */
-export const fontFamily = (k: FontKey): string => FONT_OPTIONS.find((f) => f.value === k)?.family ?? "var(--font-inter)";
+export const fontFamily = (k: FontKey): string => FONT_OPTIONS.find((f) => f.value === k)?.family ?? "var(--font-mona)";
 
 function paletteDecls(p: Palette, base: Palette): string[] {
   return PALETTE_KEYS.filter(([k]) => p[k] !== base[k]).map(([k, v]) => `${v}:${p[k]}`);
