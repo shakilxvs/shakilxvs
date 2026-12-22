@@ -9,7 +9,8 @@ import { OpsConsoleMock, ParcelAppMock, StoreBagMock, SupportInboxMock } from "@
 import { JsonLd } from "@/components/seo/json-ld";
 import { CldImage } from "@/components/ui/cld-image";
 import { CtaPanel } from "@/components/ui/cta-panel";
-import { DraftTag, LogoStrip, PhotoSlot, TestimonialSlot } from "@/components/ui/placeholders";
+import { ClientStrip, TestimonialSection } from "@/components/site/showcase";
+import { DraftTag, PhotoSlot } from "@/components/ui/placeholders";
 import { SectionHead } from "@/components/ui/section-head";
 import { organizationLd, websiteLd } from "@/lib/seo/jsonld";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -81,7 +82,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <LogoStrip />
+      <ClientStrip />
 
       <section className="bgp sec" aria-labelledby="pr-h" style={{ paddingTop: 0 }}>
         <div className="w">
@@ -109,7 +110,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <TestimonialSlot />
+      <TestimonialSection />
 
       <section className="bgp sec" aria-labelledby="hw-h" style={{ paddingTop: 0 }}>
         <div className="w">

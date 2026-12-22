@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
+import { LEGACY_REDIRECTS } from "./src/lib/legacy-redirects";
 import { NONCE_PREFIXES, SECURITY_HEADERS, buildCsp } from "./src/lib/security/csp";
 
 const dev = process.env.NODE_ENV === "development";
+// Preview and development deployments are never indexed (robots.ts also disallows them).
+const indexable = process.env.VERCEL_ENV === "production";
 
 // Every path except the nonce-protected areas, whose CSP the proxy sets per request.
 const publicPaths = `/:path((?!${NONCE_PREFIXES.map((p) => p.slice(1)).join("|")}).*)`;
@@ -25,9 +28,14 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // 301s from the legacy site's URLs (src/lib/legacy-redirects.ts).
+  async redirects() {
+    return LEGACY_REDIRECTS;
+  },
   async headers() {
     return [
       { source: "/:path*", headers: SECURITY_HEADERS },
+      ...(indexable || !process.env.VERCEL_ENV ? [] : [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }]),
       {
         source: publicPaths,
         headers: [

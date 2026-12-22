@@ -19,8 +19,22 @@ export function SettingsForm({ v, updatedAt }: { v: SiteSettings; updatedAt?: st
               <CheckboxField
                 name="showPlaceholders"
                 label="Show sample content"
-                hint="Fills empty spots with sample client logos, testimonials and LogBook posts while the site is new. Turn it off once real ones are in."
+                hint="Fills empty spots with labelled sample slots (testimonials, LogBook posts, outcome figures) on previews. Never shown on shakilxvs.com: production always hides them."
                 defaultChecked={v.showPlaceholders}
+              />
+              <CheckboxField
+                name="showClientLogos"
+                label="Show the “Worked with” strip"
+                hint="The client marks on the home, about and work pages. Edit the list in Logos."
+                defaultChecked={v.showClientLogos}
+              />
+              <TextField
+                name="clientLogosTitle"
+                label="“Worked with” heading"
+                hint="The heading above the client marks."
+                required
+                defaultValue={v.clientLogosTitle}
+                maxLength={60}
               />
               <div className="a-row2">
                 <TextField

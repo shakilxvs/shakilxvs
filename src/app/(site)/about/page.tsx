@@ -5,7 +5,8 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { CldImage } from "@/components/ui/cld-image";
 import { CtaPanel } from "@/components/ui/cta-panel";
 import { pastel, type PastelIndex } from "@/components/ui/pastel";
-import { DraftTag, LogoStrip, PhotoSlot } from "@/components/ui/placeholders";
+import { ClientStrip } from "@/components/site/showcase";
+import { DraftTag, PhotoSlot } from "@/components/ui/placeholders";
 import { SectionHead } from "@/components/ui/section-head";
 import { getShowPlaceholders } from "@/modules/settings";
 import { breadcrumbLd, organizationLd } from "@/lib/seo/jsonld";
@@ -187,7 +188,7 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      <LogoStrip title="Trusted by" />
+      <ClientStrip />
 
       <section className="sec" aria-labelledby="jn-h" style={{ background: "var(--bg2)" }}>
         <div className={`w ${s.two}`}>

@@ -23,6 +23,7 @@
     "db:seed": "tsx scripts/db-seed.ts",
     "e2e:db": "tsx scripts/e2e-db.ts",
     "work:migrate": "tsx scripts/xvstask-migrate.ts",
+    "legacy:import": "tsx scripts/legacy-import.ts",
     "email": "email dev --dir emails --port 3001"
   },
   "dependencies": {
@@ -53,6 +54,7 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
+    "firebase-admin": "^14.7.0",
     "pg": "^8.23.1",
     "react-email": "^6.11.21",
     "tailwindcss": "^4.3.3",

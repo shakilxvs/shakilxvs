@@ -391,8 +391,95 @@ export const siteSettings = pgTable(
     paymentMethods: jsonb("payment_methods").$type<PaymentMethodConfig[]>(),
     /** Shop on/off (Phase 7b). Off: the shop link appears nowhere and the shop shows "opening soon". */
     shopEnabled: boolean("shop_enabled").notNull().default(false),
+    /** "Worked with" strip on the home and about pages (client_logos). Off: the strip is hidden. */
+    showClientLogos: boolean("show_client_logos").notNull().default(true),
+    /** Heading above the "Worked with" strip (D-022: public copy is editable in admin). */
+    clientLogosTitle: text("client_logos_title").notNull().default("Worked with"),
     ...editedBy,
     ...timestamps,
   },
   (t) => [check("site_settings_single_row", sql`${t.id} = 1`)],
+);
+
+// ---------------------------------------------------------------- testimonials
+
+/**
+ * Client testimonials. Words, name, role and company are stored exactly as the client gave them
+ * (never edited or invented). `contactEmail` is private: never rendered or exported to pages.
+ */
+export const testimonials = pgTable(
+  "testimonials",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    quote: text("quote").notNull(),
+    name: text("name").notNull(),
+    role: text("role").notNull().default(""),
+    company: text("company").notNull().default(""),
+    country: text("country").notNull().default(""),
+    /** What the work was, as the client wrote it (legacy "service" field). */
+    project: text("project").notNull().default(""),
+    /** 1-5, when the client gave one. */
+    rating: smallint("rating"),
+    /** The client is known to us (legacy "verified" badge). */
+    verified: boolean("verified").notNull().default(false),
+    contactEmail: text("contact_email"),
+    /** Where it came from: "legacy:reviews/<id>", "form", "manual". Unique per source. */
+    source: text("source").notNull(),
+    featured: boolean("featured").notNull().default(false),
+    sortOrder: integer("sort_order").notNull().default(0),
+    status: contentStatusEnum("status").notNull().default("draft"),
+    givenAt: timestamp("given_at", { withTimezone: true }),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    ...editedBy,
+    ...timestamps,
+  },
+  (t) => [
+    uniqueIndex("testimonials_source_key").on(t.source),
+    index("testimonials_status_order_idx").on(t.status, t.sortOrder),
+    check("testimonials_rating_range", sql`${t.rating} is null or ${t.rating} between 1 and 5`),
+  ],
+);
+
+// ---------------------------------------------------------------- client_logos ("Worked with")
+
+/**
+ * The "Worked with" strip. A mark is a logo image when one is in our Cloudinary, else the name
+ * set as a monochrome wordmark. Seeded from real case-study clients only.
+ */
+export const clientLogos = pgTable(
+  "client_logos",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    /** Optional monochrome logo (Cloudinary path). Null: the name is shown as a text mark. */
+    logo: jsonb("logo").$type<ImageRef>(),
+    /** Case study slug (/work/<slug>) or a full https:// link. Empty: not linked. */
+    href: text("href").notNull().default(""),
+    visible: boolean("visible").notNull().default(true),
+    sortOrder: integer("sort_order").notNull().default(0),
+    ...editedBy,
+    ...timestamps,
+  },
+  (t) => [uniqueIndex("client_logos_name_key").on(t.name), index("client_logos_visible_order_idx").on(t.visible, t.sortOrder)],
+);
+
+// ---------------------------------------------------------------- legacy_records (archive)
+
+/**
+ * Read-only archive of legacy Firestore documents that have no table of their own (apps, files,
+ * skills, portal projects/tasks/messages, singleton portfolio docs). Kept so nothing is lost;
+ * passwords are stripped before insert. Never shown publicly.
+ */
+export const legacyRecords = pgTable(
+  "legacy_records",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    collection: text("collection").notNull(),
+    sourceId: text("source_id").notNull(),
+    data: jsonb("data").$type<Record<string, unknown>>().notNull(),
+    /** The new row it became, when it was also mapped (e.g. "projects:<uuid>"). */
+    mappedTo: text("mapped_to"),
+    importedAt: timestamp("imported_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [uniqueIndex("legacy_records_source_key").on(t.collection, t.sourceId)],
 );

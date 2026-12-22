@@ -10,8 +10,15 @@ export function getSiteSettings(): Promise<SiteSettings> {
 
 /**
  * The launch switch for labelled placeholders. Replaces FLAGS.showPlaceholders when the DB is
- * the content source; otherwise it is that flag.
+ * the content source; otherwise it is that flag. Always off on the production deployment, so a
+ * labelled placeholder can never show on shakilxvs.com whatever the setting says.
  */
 export async function getShowPlaceholders(): Promise<boolean> {
+  if (placeholdersForcedOff()) return false;
   return (await getSiteSettings()).showPlaceholders;
+}
+
+/** True on Vercel production (or when PLACEHOLDERS=off), where placeholders never render. */
+export function placeholdersForcedOff(env: Record<string, string | undefined> = process.env): boolean {
+  return env.VERCEL_ENV === "production" || env.PLACEHOLDERS === "off";
 }

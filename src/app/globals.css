@@ -605,6 +605,40 @@
     font: 600 14px/1.3 var(--font-sans);
     text-align: center;
   }
+  /* "Worked with" strip: monochrome client wordmarks. */
+  .cmk {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 40px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .cmk-word {
+    font: 700 clamp(17px, 1.6vw, 21px) / 1.2 var(--font-display);
+    letter-spacing: -0.02em;
+    color: var(--ink2);
+    white-space: nowrap;
+  }
+  .cmk-img {
+    display: block;
+    height: 32px;
+    width: auto;
+    filter: grayscale(1);
+    opacity: 0.75;
+  }
+  .cmk-a {
+    display: inline-flex;
+    text-decoration: none;
+  }
+  .cmk-a:hover .cmk-word,
+  .cmk-a:focus-visible .cmk-word {
+    color: var(--ink);
+  }
+  .cmk-a:hover .cmk-img {
+    opacity: 1;
+  }
   .qt {
     display: grid;
     grid-template-columns: auto 1fr;

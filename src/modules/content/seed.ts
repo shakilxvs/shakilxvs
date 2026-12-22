@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 import type { Db } from "@/lib/db";
-import { jobs, logPosts, people, posts, projects, services, siteSettings } from "@/lib/db/schema";
+import { clientLogos, jobs, logPosts, people, posts, projects, services, siteSettings } from "@/lib/db/schema";
 import { POSTS } from "@/modules/blog/content";
 import { postToRow } from "@/modules/blog/repo";
 import { LOG_POSTS } from "@/modules/log/content";
@@ -16,6 +16,8 @@ import { jobToRow } from "@/modules/recruitment/repo";
 import { PRACTICES } from "@/modules/services/content";
 import { practiceToRow } from "@/modules/services/repo";
 import { seedSettings } from "@/modules/settings/defaults";
+import { CLIENT_MARKS } from "@/modules/showcase/content";
+import { markToRow } from "@/modules/showcase/repo";
 import { seedShop } from "@/modules/shop/seed";
 
 export type SeedReport = Record<string, { inserted: number; total: number }>;
@@ -58,6 +60,7 @@ export async function seedContent(db: Db, opts: { force?: boolean } = {}): Promi
   report.people = await upsert(db, people, "handle", PEOPLE.map(personToRow), force);
   report.jobs = await upsert(db, jobs, "slug", JOBS.map((j, i) => jobToRow(j, i)), force);
   report.site_settings = await upsert(db, siteSettings, "id", [{ id: 1, ...seedSettings() }], force);
+  report.client_logos = await upsert(db, clientLogos, "name", CLIENT_MARKS.map(markToRow), force);
   report.shop_products = await seedShop(db, { force });
   return report;
 }
