@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { LEGACY_REDIRECTS } from "./src/lib/legacy-redirects";
+import { LEGACY_REDIRECTS, REMOVED_FEATURE_REDIRECTS } from "./src/lib/legacy-redirects";
 import { NONCE_PREFIXES, SECURITY_HEADERS, buildCsp } from "./src/lib/security/csp";
 
 const dev = process.env.NODE_ENV === "development";
@@ -31,9 +31,9 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  // 301s from the legacy site's URLs (src/lib/legacy-redirects.ts).
+  // 301s from the legacy site's URLs and from removed features (src/lib/legacy-redirects.ts).
   async redirects() {
-    return LEGACY_REDIRECTS;
+    return [...LEGACY_REDIRECTS, ...REMOVED_FEATURE_REDIRECTS];
   },
   async headers() {
     return [

@@ -27,11 +27,6 @@ import ShopOrderStatus from "../../../emails/shop-order-status";
 import SubscribeConfirm from "../../../emails/subscribe-confirm";
 import TeamInvite from "../../../emails/team-invite";
 import TotpEnabled from "../../../emails/totp-enabled";
-import WorkActivity from "../../../emails/work-activity";
-import WorkComment from "../../../emails/work-comment";
-import WorkDeadlineDigest from "../../../emails/work-deadline-digest";
-import WorkTaskAssigned from "../../../emails/work-task-assigned";
-import WorkTaskUpdate from "../../../emails/work-task-update";
 
 export type EmailCategory =
   | "auth"
@@ -43,7 +38,6 @@ export type EmailCategory =
   | "shop"
   | "announcement"
   | "subscription"
-  | "work"
   | "direct";
 
 // Props come from the component's parameter only; PreviewProps and subject() must not narrow them.
@@ -208,34 +202,6 @@ export const TEMPLATES = {
     component: SubscribeConfirm,
     subject: () => "Confirm your shakilxvs subscription",
     category: "subscription",
-  }),
-  "work-task-update": define({
-    component: WorkTaskUpdate,
-    subject: (p) => `[${p.businessName}] ${p.event}: ${p.taskTitle}`,
-    category: "work",
-  }),
-  "work-activity": define({
-    component: WorkActivity,
-    subject: (p) => `Work: ${p.actorName}, ${p.title}`,
-    category: "work",
-  }),
-  "work-deadline-digest": define({
-    component: WorkDeadlineDigest,
-    subject: (p) => {
-      const n = p.groups.reduce((s, g) => s + g.tasks.length, 0);
-      return `${p.daysBefore} day${p.daysBefore === 1 ? "" : "s"} left: ${n} deadline task${n === 1 ? "" : "s"}`;
-    },
-    category: "work",
-  }),
-  "work-task-assigned": define({
-    component: WorkTaskAssigned,
-    subject: (p) => `You're on: ${p.taskTitle} (${p.businessName})`,
-    category: "work",
-  }),
-  "work-comment": define({
-    component: WorkComment,
-    subject: (p) => `${p.authorName} commented on ${p.taskTitle}`,
-    category: "work",
   }),
 };
 

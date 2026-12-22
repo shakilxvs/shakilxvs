@@ -66,11 +66,6 @@ describe("email templates", () => {
         "subscribe-confirm",
         "team-invite",
         "totp-enabled",
-        "work-activity",
-        "work-comment",
-        "work-deadline-digest",
-        "work-task-assigned",
-        "work-task-update",
       ].sort(),
     );
   });

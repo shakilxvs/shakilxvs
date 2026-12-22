@@ -113,6 +113,18 @@ for (const area of ["/admin", "/hub", "/portal"]) {
   });
 }
 
+test("the removed Tasks screens 301 to the dashboards", async ({ request }) => {
+  for (const [from, to] of [
+    ["/admin/work", "/admin"],
+    ["/admin/work?new=1", "/admin?new=1"],
+    ["/hub/work?task=x", "/hub?task=x"],
+  ]) {
+    const res = await request.get(from, { maxRedirects: 0 });
+    expect(res.status(), from).toBe(301);
+    expect(new URL(res.headers()["location"], "http://x").pathname + new URL(res.headers()["location"], "http://x").search, from).toBe(to);
+  }
+});
+
 test("protected pages get a nonce CSP, public pages the static one", async ({ request }) => {
   const signIn = await request.get("/sign-in");
   const strict = signIn.headers()["content-security-policy"];
