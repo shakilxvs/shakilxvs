@@ -241,7 +241,7 @@ const Hire: SectionComponent<CareersHireProps> = ({ props: p, ctx }) => (
 );
 
 const Apply: SectionComponent<CareersApplyProps> = async ({ props: p, ctx }) => {
-  const [settings, departments] = await Promise.all([getSiteSettings(), listDepartments()]);
+  const [settings, departments, slots] = await Promise.all([getSiteSettings(), listDepartments(), getShowPlaceholders()]);
   return (
     <section id="apply" className="bgp sec" aria-labelledby={ctx.id("ga-h")} style={{ scrollMarginTop: 80 }}>
       <div className={`w ${s.ga}`}>
@@ -256,7 +256,7 @@ const Apply: SectionComponent<CareersApplyProps> = async ({ props: p, ctx }) => 
         <GeneralApplication
           disciplines={departments.map((d) => ({ value: d.slug, label: d.name }))}
           replyWindow={settings.replyWindow}
-          showPlaceholders={settings.showPlaceholders}
+          showPlaceholders={slots}
         />
       </div>
     </section>

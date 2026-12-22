@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Reorder } from "@/components/admin/reorder";
-import { EmptyState, PageHead, StatusFilter, StatusPill, fmtDate } from "@/components/admin/ui";
+import { EmptyState, PageHead, StatusFilter, fmtDate } from "@/components/admin/ui";
 import { CONTENT_STATUSES, type ContentStatus } from "@/lib/db/schema";
 import { requireAdmin } from "@/modules/admin/context";
+import { getSampleSwitches } from "@/modules/samples/live";
+import { LiveStatusPill, ReplaceSampleLink, SampleTag } from "@/components/admin/samples";
 import { adminCountProducts, adminListProducts, adminShopSettings } from "@/modules/shop/admin";
 import { moveProduct } from "@/modules/shop/admin-actions";
 import { formatMoney } from "@/modules/shop/money";
@@ -15,7 +17,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const { db } = await requireAdmin("/admin/shop/products");
   const sp = await searchParams;
   const status = CONTENT_STATUSES.includes(sp.status as ContentStatus) ? (sp.status as ContentStatus) : undefined;
-  const [rows, counts, { settings }] = await Promise.all([adminListProducts(db, status), adminCountProducts(db), adminShopSettings(db)]);
+  const [rows, counts, { settings }, { showSamples }] = await Promise.all([
+    adminListProducts(db, status),
+    adminCountProducts(db),
+    adminShopSettings(db),
+    getSampleSwitches(db),
+  ]);
   const currency = settings?.currency ?? "BDT";
   return (
     <>
@@ -50,7 +57,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                     </td>
                     <td>
                       <Link href={`/admin/shop/products/${p.id}`}>{p.name}</Link>
-                      {p.sample ? <span className="tag" style={{ marginLeft: 8 }}>Sample</span> : null}
+                      {p.sample ? (
+                        <>
+                          <SampleTag />
+                          <ReplaceSampleLink href={`/admin/shop/products/${p.id}`} />
+                        </>
+                      ) : null}
                       <span className="a-sub">
                         {p.type === "digital" ? "Digital" : "Goods"}
                         {dropName ? ` · ${dropName}` : ""}
@@ -62,7 +74,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                       {p.type === "physical" ? <span className="a-sub">{variants} {Number(variants) === 1 ? "kind" : "kinds"}</span> : null}
                     </td>
                     <td>
-                      <StatusPill status={p.status} />
+                      <LiveStatusPill status={p.status} sample={p.sample} showSamples={showSamples} />
                     </td>
                     <td>{fmtDate(p.updatedAt)}</td>
                   </tr>

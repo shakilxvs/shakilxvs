@@ -25,7 +25,7 @@ export const personSchema = z.object({
   photo: imageRef,
   socials,
   isFounder: checkbox,
-  placeholder: checkbox,
+  sample: checkbox,
   visibility: z.enum(PEOPLE_VISIBILITY, { error: "Pick who can see this profile." }),
   status: z.enum(PEOPLE_STATUSES, { error: "Pick a status." }),
   alumni: checkbox,

@@ -1,12 +1,13 @@
 import Link from "next/link";
 import s from "@/app/(site)/team/team.module.css";
+import { MemberCard } from "@/components/cards/member-card";
 import { CldImage } from "@/components/ui/cld-image";
 import { FilterBar } from "@/components/ui/filter-bar";
 import { ArrowCircle } from "@/components/ui/icons";
 import { pastel } from "@/components/ui/pastel";
 import { PhotoSlot } from "@/components/ui/placeholders";
 import { SITE } from "@/lib/site";
-import { disciplineName, listDisciplines, listPeople } from "@/modules/people";
+import { listDisciplines, listPeople } from "@/modules/people";
 import type { TeamDirectoryProps, TeamHeroProps, TeamJoinProps } from "./team.defs";
 import type { SectionComponent } from "./types";
 
@@ -104,15 +105,8 @@ const Directory: SectionComponent<TeamDirectoryProps> = async ({ props: p, ctx }
           ) : null}
 
           {members.map((m) => (
-            <li key={m.handle} className={s.member} data-filter={m.discipline}>
-              <PhotoSlot label={p.memberPhotoLabel} ratio="1 / 1" />
-              <div className={s.memberText}>
-                <h3 className="h3" style={{ fontSize: 24 }}>
-                  {m.name}
-                </h3>
-                <span style={{ color: "var(--ink2)" }}>{m.role}</span>
-                <span className="tag">{disciplineName(m.discipline)}</span>
-              </div>
+            <li key={m.handle} data-filter={m.discipline}>
+              <MemberCard person={m} photoLabel={p.memberPhotoLabel} />
             </li>
           ))}
         </ul>

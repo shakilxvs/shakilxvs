@@ -1,6 +1,6 @@
 import "server-only";
 import { CONTENT_TAGS, readContent } from "@/modules/content/source";
-import { getShowPlaceholders } from "@/modules/settings";
+import { getShowSamples } from "@/modules/settings";
 import { DEFAULT_CONFIG, dbListDrops, dbListProducts, dbShopConfig, dbShopEnabled, type ShopConfig, type ShopDrop, type ShopProduct } from "./repo";
 
 /**
@@ -19,7 +19,7 @@ export function getShopConfig(): Promise<ShopConfig> {
 
 export async function listShopProducts(): Promise<ShopProduct[]> {
   if (!(await getShopEnabled())) return [];
-  const [includeSamples, config] = await Promise.all([getShowPlaceholders(), getShopConfig()]);
+  const [includeSamples, config] = await Promise.all([getShowSamples(), getShopConfig()]);
   return readContent({
     tag: CONTENT_TAGS.shop,
     key: ["products", includeSamples ? "with-samples" : "real", String(config.lowStockAt)],
@@ -34,7 +34,7 @@ export async function getShopProduct(slug: string): Promise<ShopProduct | null> 
 
 export async function listShopDrops(): Promise<ShopDrop[]> {
   if (!(await getShopEnabled())) return [];
-  const includeSamples = await getShowPlaceholders();
+  const includeSamples = await getShowSamples();
   return readContent({
     tag: CONTENT_TAGS.shop,
     key: ["drops", includeSamples ? "with-samples" : "real"],
