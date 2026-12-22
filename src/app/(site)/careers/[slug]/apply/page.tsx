@@ -6,9 +6,11 @@ import { BackIcon } from "@/components/ui/icons";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { SITE } from "@/lib/site";
 import { mediaConfig } from "@/modules/media/config";
-import { APPLICATION_PIPELINE, getJob, listJobSlugs } from "@/modules/recruitment";
+import { getJob, listJobSlugs } from "@/modules/recruitment";
 import { submitApplication } from "@/modules/recruitment/apply-actions";
 import { getApplyTarget } from "@/modules/recruitment/forms";
+import { getStrings } from "@/modules/site/site-queries";
+import { pick, t } from "@/modules/site/strings";
 import s from "../job.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -22,21 +24,24 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const job = await getJob(slug);
+  const [job, strings] = await Promise.all([getJob(slug), getStrings()]);
   if (!job) return {};
   return pageMetadata({
-    title: `Apply: ${job.title}`,
-    description: `How to apply for ${job.title} at ${SITE.name}.`,
+    title: t(strings, "apply.meta.title", { role: job.title }),
+    description: t(strings, "apply.meta.description", { role: job.title, site: SITE.name }),
     path: `/careers/${job.slug}/apply`,
     noindex: true,
   });
 }
 
-/** Apply step: the role's questions (or the default ones), CV upload and consent. */
+const PIPELINE = [1, 2, 3, 4, 5] as const;
+
+/** Apply step: the role's questions (or the default ones), CV upload and consent. Every word is in Texts → Apply page. */
 export default async function ApplyPage({ params }: Props) {
   const { slug } = await params;
-  const [job, target] = await Promise.all([getJob(slug), getApplyTarget(slug)]);
+  const [job, target, strings] = await Promise.all([getJob(slug), getApplyTarget(slug), getStrings()]);
   if (!job || !target) notFound();
+  const tx = (key: string, vars?: Record<string, string | number>) => t(strings, key, vars);
 
   return (
     <>
@@ -45,23 +50,29 @@ export default async function ApplyPage({ params }: Props) {
           <div className={s.col} style={{ gap: 20, marginBottom: 40 }}>
             <Link href={`/careers/${job.slug}`} className={s.back}>
               <BackIcon />
-              The role
+              {tx("apply.back")}
             </Link>
             <h1 id="ap-h" className="h2">
-              Apply
+              {tx("apply.title")}
             </h1>
             <p className="lead" style={{ margin: 0 }}>
               {job.title}{" "}
               {job.sample ? (
                 <span className="tag" style={{ verticalAlign: "middle", marginLeft: 6 }}>
-                  Sample
+                  {tx("ui.sample")}
                 </span>
               ) : null}
             </p>
           </div>
-          <ApplicationForm action={submitApplication.bind(null, job.slug)} fields={target.fields} role={job.title} uploads={mediaConfig().uploads} />
+          <ApplicationForm
+            action={submitApplication.bind(null, job.slug)}
+            fields={target.fields}
+            role={job.title}
+            uploads={mediaConfig().uploads}
+            labels={pick(strings, "apply.")}
+          />
           <p style={{ margin: "20px 0 0", color: "var(--ink2)" }}>
-            Trouble with the form? Email <a href={`mailto:${SITE.email}?subject=${encodeURIComponent(`Application: ${job.title}`)}`}>{SITE.email}</a>.
+            {tx("apply.trouble")} <a href={`mailto:${SITE.email}?subject=${encodeURIComponent(`Application: ${job.title}`)}`}>{SITE.email}</a>.
           </p>
         </div>
       </section>
@@ -69,18 +80,18 @@ export default async function ApplyPage({ params }: Props) {
       <section className="bgp sec" aria-labelledby="nx-h">
         <div className="w">
           <h2 id="nx-h" className="h2" style={{ marginBottom: 48 }}>
-            What happens next
+            {tx("apply.next.title")}
           </h2>
           <ol className={s.pl}>
-            {APPLICATION_PIPELINE.map((step, i) => (
-              <li key={step.title}>
+            {PIPELINE.map((n) => (
+              <li key={n}>
                 <div className="sn" aria-hidden="true">
-                  {i + 1}
+                  {n}
                 </div>
                 <h3 className="h3" style={{ fontSize: 22 }}>
-                  {step.title}
+                  {tx(`apply.next.${n}.title`)}
                 </h3>
-                <p>{step.text}</p>
+                <p>{tx(`apply.next.${n}.text`)}</p>
               </li>
             ))}
           </ol>

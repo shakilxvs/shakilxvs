@@ -52,6 +52,25 @@ export async function adminListApplications(db: Db, f: ApplicationFilter = {}, l
     .limit(limit);
 }
 
+/** Applications with their answers for the CSV export (same filters as the list). */
+export async function adminExportApplications(db: Db, f: ApplicationFilter = {}, limit = 5000) {
+  return db
+    .select({
+      ref: applications.ref,
+      createdAt: applications.createdAt,
+      jobTitle: applications.jobTitle,
+      stage: applications.stage,
+      rating: applications.rating,
+      name: applications.name,
+      email: applications.email,
+      answers: applications.answers,
+    })
+    .from(applications)
+    .where(where(f))
+    .orderBy(desc(applications.createdAt))
+    .limit(limit);
+}
+
 export async function adminCountApplications(db: Db, f: Omit<ApplicationFilter, "stage"> = {}) {
   const rows = await db.select({ stage: applications.stage, n: count() }).from(applications).where(where(f)).groupBy(applications.stage);
   return Object.fromEntries(rows.map((r) => [r.stage, Number(r.n)])) as Partial<Record<ApplicationStage, number>>;

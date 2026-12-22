@@ -4,6 +4,5 @@
  * TODO(Phase 6): move roles to the `jobs` table and applications to `applications`.
  */
 export * from "./queries";
-export { APPLICATION_PIPELINE } from "./content";
 export { generalApplicationSchema, applicationFromFormData } from "./schema";
 export type { Job } from "./types";

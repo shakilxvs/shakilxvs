@@ -9,6 +9,8 @@ import { guardSubmission, limit } from "@/modules/forms/guard";
 import { recordSubmission } from "@/modules/forms/record";
 import type { FormState } from "@/modules/forms/types";
 import { mediaConfig } from "@/modules/media/config";
+import { getStrings } from "@/modules/site/site-queries";
+import { t } from "@/modules/site/strings";
 import { checkUploads, confirmStoredUploads, emailLimitKey, storeApplication, uploadsIn } from "./applications";
 import { applicationFieldErrors, applicationInput, buildApplicationSchema, DEFAULT_FIELDS, snapshotAnswers } from "./form-schema";
 import { dbApplyTarget } from "./forms";
@@ -26,31 +28,32 @@ export async function submitApplication(slug: string, _prev: FormState, fd: Form
   if (!guard.ok) return { status: "error", message: guard.message };
   if (guard.bot) return { status: "success", ref: "OK" };
 
+  const copy = await getStrings();
   const fromDb = contentFromDb();
   const target = fromDb
     ? await dbApplyTarget(getDb(), String(slug))
     : await getJob(String(slug)).then((j) => (j ? { jobId: null, slug: j.slug, title: j.title, formId: null, fields: DEFAULT_FIELDS } : null));
-  if (!target) return { status: "error", message: "This role is no longer taking applications." };
+  if (!target) return { status: "error", message: t(copy, "apply.err.closed") };
 
   const cfg = mediaConfig();
   const keys = cfg.uploads ? { cloud: cfg.cloud, apiKey: cfg.apiKey!, apiSecret: cfg.apiSecret!, folder: cfg.folder } : null;
-  const parsed = buildApplicationSchema(target.fields, { uploads: Boolean(keys) }).safeParse(applicationInput(target.fields, fd));
+  const parsed = buildApplicationSchema(target.fields, { uploads: Boolean(keys), copy }).safeParse(applicationInput(target.fields, fd));
   if (!parsed.success) {
-    return { status: "error", message: "Some answers need a look.", fieldErrors: applicationFieldErrors(parsed.error) };
+    return { status: "error", message: t(copy, "apply.err.fields"), fieldErrors: applicationFieldErrors(parsed.error) };
   }
   const { name, email, answers } = parsed.data;
   const e = env();
 
   const perEmail = await limit(emailLimitKey(email, e.authSecret), 3, DAY_MS);
-  if (!perEmail.ok) return { status: "error", message: "We already have applications from this email today. Reply to our email to add anything." };
+  if (!perEmail.ok) return { status: "error", message: t(copy, "apply.err.email_limit") };
 
   const uploads = checkUploads(target.fields, answers, keys, e.authSecret);
   if (!uploads.ok) {
-    return { status: "error", message: "A file didn't upload properly.", fieldErrors: { [uploads.field]: "Upload the file again." } };
+    return { status: "error", message: t(copy, "apply.err.upload"), fieldErrors: { [uploads.field]: t(copy, "apply.err.upload_again") } };
   }
   if (keys) {
-    const real = await confirmStoredUploads(target.fields, answers, keys);
-    if (!real.ok) return { status: "error", message: "A file needs a look.", fieldErrors: { [real.field]: real.message } };
+    const real = await confirmStoredUploads(target.fields, answers, keys, fetch, copy);
+    if (!real.ok) return { status: "error", message: t(copy, "apply.err.file_check"), fieldErrors: { [real.field]: real.message } };
   }
 
   // Without the database (a preview on seed content) the application is accepted and logged only.

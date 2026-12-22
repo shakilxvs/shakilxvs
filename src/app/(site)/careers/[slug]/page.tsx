@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /** Plain-text description for JobPosting structured data. */
 function postingText(job: Job) {
   const list = (title: string, items: string[]) => (items.length ? `${title}: ${items.join(" ")}` : "");
-  return [job.summary, list("The work", job.responsibilities), list("You bring", job.requirements), list("Nice to have", job.niceToHave)]
+  return [job.summary, list("The work", job.responsibilities), list("What we provide", job.offer ?? []), list("You bring", job.requirements), list("Nice to have", job.niceToHave)]
     .filter(Boolean)
     .join("\n\n");
 }
@@ -51,6 +51,7 @@ export default async function JobPage({ params }: Props) {
   const path = `/careers/${job.slug}`;
   const sections = [
     { title: "The work", items: job.responsibilities },
+    { title: "What we provide", items: job.offer ?? [] },
     { title: "You bring", items: job.requirements },
     { title: "Nice to have", items: job.niceToHave },
   ].filter((x) => x.items.length);

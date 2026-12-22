@@ -91,9 +91,10 @@ How someone joins the team:
 
 ## 7. Careers and applications
 
-- **Careers** = roles on /careers. Only published roles show.
-- **Forms** = the questions applicants answer. Attach a form to a role. A role with no form asks for a CV, a link and a short note.
-- **Applications** = everyone who applied, as a list or a board by stage. Open one to read answers, move it to the next stage and email the applicant.
+- **Careers** = roles on /careers. Only published roles show. Each role has "What you will do", "What we provide", "What we look for" and "Nice to have". An empty list is hidden.
+- **Forms** = the questions applicants answer. Attach a form to a role. Question types: short text, long text, email, phone, link, single choice, multiple choice, number, date, file upload and checkbox, each with a **Required** switch. A role with no form asks for a CV, a link and a short note. The Social Media & Marketing role uses the form "Social Media & Marketing".
+- **Applications** = everyone who applied, as a list or a board by stage. Open one to read answers, move it to the next stage and email the applicant. **Export CSV** downloads the applications you are looking at (same role, stage and search), with one column per question.
+- The wording on the apply page (buttons, the "What happens next" steps, error messages) is in **Texts → Apply page**.
 
 ---
 

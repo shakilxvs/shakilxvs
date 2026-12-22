@@ -7,18 +7,35 @@ import { keepFieldsSubmit } from "@/components/forms/keep-fields";
 import { Turnstile } from "@/components/forms/turnstile";
 import { INITIAL_FORM_STATE, type FormState } from "@/modules/forms";
 import { FILE_KINDS, fieldName, fileKind, fileMaxMb, type FormFieldDef, type UploadRef } from "@/modules/recruitment/form-schema";
+import { t } from "@/modules/site/strings";
 import s from "@/app/(site)/careers/careers.module.css";
 
 type Action = (prev: FormState, fd: FormData) => Promise<FormState>;
+/** The page's Texts (`apply.*`); a missing key falls back to its built-in default. */
+type Labels = Partial<Record<string, string>>;
+type L = (key: string, vars?: Record<string, string | number>) => string;
 
-const optional = <span style={{ color: "var(--ink3)", fontWeight: 500 }}> Optional</span>;
+const Optional = ({ l }: { l: L }) => <span style={{ color: "var(--ink3)", fontWeight: 500 }}> {l("apply.optional")}</span>;
 
 /**
  * Role application form, rendered from the role's questions. Fixed name and email first,
  * the privacy consent last. Files go straight to Cloudinary as private uploads; only the
  * signed result is posted with the form. The server re-checks everything.
  */
-export function ApplicationForm({ action, fields, role, uploads }: { action: Action; fields: FormFieldDef[]; role: string; uploads: boolean }) {
+export function ApplicationForm({
+  action,
+  fields,
+  role,
+  uploads,
+  labels = {},
+}: {
+  action: Action;
+  fields: FormFieldDef[];
+  role: string;
+  uploads: boolean;
+  labels?: Labels;
+}) {
+  const l: L = (key, vars) => t(labels, key, vars);
   const [state, formAction, pending] = useActionState(action, INITIAL_FORM_STATE);
   const [busy, setBusy] = useState(0);
   const sentRef = useRef<HTMLHeadingElement>(null);
@@ -32,31 +49,31 @@ export function ApplicationForm({ action, fields, role, uploads }: { action: Act
   if (sent) {
     return (
       <div className={s.sent} role="status">
-        <span className="pill p-ok">Sent</span>
+        <span className="pill p-ok">{l("apply.success.pill")}</span>
         <h2 ref={sentRef} tabIndex={-1} className="h2" style={{ fontSize: "clamp(32px, 3.4vw, 48px)" }}>
-          Application received.
+          {l("apply.success.title")}
         </h2>
         <p className="lead" style={{ margin: 0 }}>
-          Thanks for applying for {role}. We read every application and reply either way.
+          {l("apply.success.body", { role })}
         </p>
-        {state.ref && state.ref !== "OK" ? <p style={{ margin: 0, color: "var(--ink2)" }}>Reference {state.ref}</p> : null}
+        {state.ref && state.ref !== "OK" ? <p style={{ margin: 0, color: "var(--ink2)" }}>{l("apply.success.reference", { ref: state.ref })}</p> : null}
       </div>
     );
   }
 
   return (
-    <form className={s.fm} onSubmit={keepFieldsSubmit(formAction, pending)} aria-label={`Apply for ${role}`} noValidate>
+    <form className={s.fm} onSubmit={keepFieldsSubmit(formAction, pending)} aria-label={l("apply.form_aria", { role })} noValidate>
       <Honeypot />
-      <Text name="name" label="Full name" autoComplete="name" required error={fe.name} />
-      <Text name="email" label="Email" type="email" autoComplete="email" required error={fe.email} />
+      <Text name="name" label={l("apply.name")} autoComplete="name" required error={fe.name} l={l} />
+      <Text name="email" label={l("apply.email")} type="email" autoComplete="email" required error={fe.email} l={l} />
       {fields.map((f) => (
-        <Question key={f.key} f={f} error={fe[fieldName(f.key)]} uploads={uploads} onBusy={(d) => setBusy((n) => n + d)} />
+        <Question key={f.key} f={f} error={fe[fieldName(f.key)]} uploads={uploads} onBusy={(d) => setBusy((n) => n + d)} l={l} />
       ))}
       <div className={s.full}>
         <label className={s.consent}>
           <input type="checkbox" name="consent" aria-invalid={fe.consent ? true : undefined} aria-describedby={fe.consent ? "ap-consent-err" : undefined} />
           <span>
-            I agree that shakilxvs may store my application to consider me for this role. Read the <Link href="/privacy">privacy notice</Link>.
+            {l("apply.consent")} <Link href="/privacy">{l("apply.privacy_link")}</Link>.
           </span>
         </label>
         {fe.consent ? (
@@ -70,7 +87,7 @@ export function ApplicationForm({ action, fields, role, uploads }: { action: Act
       </div>
       <div className={`${s.full} ${s.actions}`}>
         <button type="submit" className="btn bp" aria-disabled={pending || busy > 0} disabled={pending || busy > 0}>
-          {pending ? "Sending..." : busy > 0 ? "Uploading..." : "Send application"}
+          {pending ? l("apply.sending") : busy > 0 ? l("apply.uploading") : l("apply.submit")}
         </button>
         <span aria-live="polite" style={{ color: state.status === "error" ? "var(--danger)" : "var(--ink2)" }}>
           {state.status === "error" && state.message ? state.message : ""}
@@ -89,7 +106,9 @@ function Text({
   autoComplete,
   help,
   full,
+  l,
 }: {
+  l: L;
   name: string;
   label: string;
   type?: string;
@@ -104,7 +123,7 @@ function Text({
     <div className={`field ${full ? s.full : ""}`}>
       <label htmlFor={id}>
         {label}
-        {required ? null : optional}
+        {required ? null : <Optional l={l} />}
       </label>
       {help ? (
         <span id={`${id}-h`} className={s.help}>
@@ -132,7 +151,8 @@ function Text({
   );
 }
 
-function Question({ f, error, uploads, onBusy }: { f: FormFieldDef; error?: string; uploads: boolean; onBusy: (d: number) => void }) {
+function Question({ f, error, uploads, onBusy, l }: { f: FormFieldDef; error?: string; uploads: boolean; onBusy: (d: number) => void; l: L }) {
+  const optional = <Optional l={l} />;
   const id = useId();
   const name = fieldName(f.key);
   const describedBy = [f.help ? `${id}-h` : "", error ? `${id}-e` : ""].filter(Boolean).join(" ") || undefined;
@@ -197,7 +217,9 @@ function Question({ f, error, uploads, onBusy }: { f: FormFieldDef; error?: stri
           <legend className={s.legend}>
             {f.label}
             {f.required ? null : optional}
-            {f.type === "multiselect" && f.config.maxChoices ? <span style={{ color: "var(--ink3)", fontWeight: 500 }}> (up to {f.config.maxChoices})</span> : null}
+            {f.type === "multiselect" && f.config.maxChoices ? (
+              <span style={{ color: "var(--ink3)", fontWeight: 500 }}> {l("apply.max_choices", { n: f.config.maxChoices })}</span>
+            ) : null}
           </legend>
           {help}
           <div className={s.chips}>
@@ -226,7 +248,7 @@ function Question({ f, error, uploads, onBusy }: { f: FormFieldDef; error?: stri
         </div>
       );
     case "file":
-      return <FileQuestion f={f} id={id} name={name} help={help} err={err} describedBy={describedBy} uploads={uploads} onBusy={onBusy} />;
+      return <FileQuestion f={f} id={id} name={name} help={help} err={err} describedBy={describedBy} uploads={uploads} onBusy={onBusy} l={l} />;
   }
 }
 
@@ -253,7 +275,9 @@ function FileQuestion({
   describedBy,
   uploads,
   onBusy,
+  l,
 }: {
+  l: L;
   f: FormFieldDef;
   id: string;
   name: string;
@@ -271,10 +295,10 @@ function FileQuestion({
   async function upload(file: File) {
     setDone(null);
     const ext = (file.name.split(".").pop() ?? "").toLowerCase();
-    if (!(kind.formats as readonly string[]).includes(ext)) return setStatus({ tone: "error", text: `Use ${kind.label}.` });
-    if (file.size > maxMb * 1024 * 1024) return setStatus({ tone: "error", text: `Files can be up to ${maxMb} MB.` });
-    if (!(await sniff(file, ext))) return setStatus({ tone: "error", text: "That file's contents don't match its type." });
-    setStatus({ tone: "busy", text: `Uploading ${file.name}...` });
+    if (!(kind.formats as readonly string[]).includes(ext)) return setStatus({ tone: "error", text: l("apply.file.wrong_type", { kinds: kind.label }) });
+    if (file.size > maxMb * 1024 * 1024) return setStatus({ tone: "error", text: l("apply.file.too_big", { mb: maxMb }) });
+    if (!(await sniff(file, ext))) return setStatus({ tone: "error", text: l("apply.file.mismatch") });
+    setStatus({ tone: "busy", text: l("apply.file.uploading", { name: file.name }) });
     onBusy(1);
     try {
       const sig = await fetch("/api/careers/upload", {
@@ -283,7 +307,7 @@ function FileQuestion({
         body: JSON.stringify({ kind: fileKind(f.config) }),
       });
       const signed = (await sig.json().catch(() => ({}))) as { uploadUrl?: string; fields?: Record<string, string>; ticket?: string; error?: string };
-      if (!sig.ok || !signed.uploadUrl || !signed.fields || !signed.ticket) throw new Error(signed.error ?? "Could not start the upload.");
+      if (!sig.ok || !signed.uploadUrl || !signed.fields || !signed.ticket) throw new Error(signed.error ?? l("apply.file.start_failed"));
       const body = new FormData();
       for (const [k, v] of Object.entries(signed.fields)) body.set(k, v);
       body.set("file", file);
@@ -296,7 +320,7 @@ function FileQuestion({
         format?: string;
         bytes?: number;
       };
-      if (!res.ok || !r.public_id || !r.version || !r.signature) throw new Error("The upload didn't go through. Try again.");
+      if (!res.ok || !r.public_id || !r.version || !r.signature) throw new Error(l("apply.file.failed"));
       setDone({
         ticket: signed.ticket,
         publicId: r.public_id,
@@ -307,7 +331,7 @@ function FileQuestion({
         bytes: r.bytes ?? file.size,
         name: file.name.slice(0, 200),
       });
-      setStatus({ tone: "ok", text: `${file.name} uploaded. Only the hiring team can open it.` });
+      setStatus({ tone: "ok", text: l("apply.file.done", { name: file.name }) });
     } catch (e) {
       setStatus({ tone: "error", text: (e as Error).message });
     } finally {
@@ -319,7 +343,7 @@ function FileQuestion({
     <div className={`field ${s.full}`}>
       <label htmlFor={id}>
         {f.label}
-        {f.required && uploads ? null : optional}
+        {f.required && uploads ? null : <Optional l={l} />}
       </label>
       {help}
       {uploads ? (
@@ -338,11 +362,11 @@ function FileQuestion({
           />
           <input type="hidden" name={name} value={done ? JSON.stringify([done]) : "[]"} />
           <span id={`${id}-st`} aria-live="polite" className={s.help} style={{ color: status?.tone === "error" ? "var(--danger)" : undefined }}>
-            {status?.text ?? `${kind.label}, up to ${maxMb} MB.`}
+            {status?.text ?? l("apply.file.hint", { kinds: kind.label, mb: maxMb })}
           </span>
         </>
       ) : (
-        <span className={s.help}>File uploads are not available right now. Send the application, then reply to our email with the file.</span>
+        <span className={s.help}>{l("apply.file.unavailable")}</span>
       )}
       {err}
     </div>

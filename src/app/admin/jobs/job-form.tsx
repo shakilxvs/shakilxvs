@@ -24,6 +24,7 @@ export type JobFormValues = {
   responsibilities: string[];
   requirements: string[];
   niceToHave: string[];
+  offer: string[];
   process: { title: string; text: string }[];
   pay: string;
   postedOn: string;
@@ -94,6 +95,7 @@ export function JobForm({
           <section className="a-card" aria-label="The role">
             <div className="a-fields">
               <LinesField name="responsibilities" label="What you will do" defaultValue={v.responsibilities} />
+              <LinesField name="offer" label="What we provide" hint="One per line: the tools, equipment and support we give. Empty hides the section." defaultValue={v.offer} />
               <LinesField name="requirements" label="What we look for" defaultValue={v.requirements} />
               <LinesField name="niceToHave" label="Nice to have" defaultValue={v.niceToHave} />
               <PairsField name="process" label="Hiring steps" hint="Shown on the role page. New roles start with the standard process." defaultValue={v.process} titleLabel="Step" textLabel="What happens" max={10} />

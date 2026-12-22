@@ -23,6 +23,7 @@ export const jobSchema = withSeo(z.object({
   responsibilities: lines(20, 300),
   requirements: lines(20, 300),
   niceToHave: lines(20, 300),
+  offer: lines(20, 300),
   process: pairs(10),
   pay: str(80).transform((s) => s || null),
   postedOn: isoDate,
