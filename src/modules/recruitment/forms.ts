@@ -27,6 +27,8 @@ export type ApplyTarget = {
   title: string;
   formId: string | null;
   fields: FormFieldDef[];
+  /** Last day to apply (Dhaka calendar day), if any. Checked per request, outside the cache. */
+  validThrough?: string | null;
 };
 
 /**
@@ -35,16 +37,16 @@ export type ApplyTarget = {
  */
 export async function dbApplyTarget(db: Db, slug: string): Promise<ApplyTarget | null> {
   const [job] = await db
-    .select({ id: jobs.id, slug: jobs.slug, title: jobs.title, formId: jobs.formId })
+    .select({ id: jobs.id, slug: jobs.slug, title: jobs.title, formId: jobs.formId, validThrough: jobs.validThrough })
     .from(jobs)
     .where(and(eq(jobs.slug, slug), eq(jobs.status, "published")))
     .limit(1);
   if (!job) return null;
   if (job.formId) {
     const [form] = await db.select({ id: forms.id }).from(forms).where(and(eq(forms.id, job.formId), eq(forms.status, "active"))).limit(1);
-    if (form) return { jobId: job.id, slug: job.slug, title: job.title, formId: form.id, fields: await dbFormFields(db, form.id) };
+    if (form) return { jobId: job.id, slug: job.slug, title: job.title, formId: form.id, fields: await dbFormFields(db, form.id), validThrough: job.validThrough };
   }
-  return { jobId: job.id, slug: job.slug, title: job.title, formId: null, fields: DEFAULT_FIELDS };
+  return { jobId: job.id, slug: job.slug, title: job.title, formId: null, fields: DEFAULT_FIELDS, validThrough: job.validThrough };
 }
 
 /** Public, cached read for the apply page (refreshed when a role or form is saved). */
@@ -55,7 +57,7 @@ export async function getApplyTarget(slug: string): Promise<ApplyTarget | null> 
     db: (db) => dbApplyTarget(db, slug),
     seed: async () => {
       const job = await getJob(slug);
-      return job ? { jobId: null, slug: job.slug, title: job.title, formId: null, fields: DEFAULT_FIELDS } : null;
+      return job ? { jobId: null, slug: job.slug, title: job.title, formId: null, fields: DEFAULT_FIELDS, validThrough: job.validThrough ?? null } : null;
     },
   });
 }

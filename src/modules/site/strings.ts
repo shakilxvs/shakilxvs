@@ -158,6 +158,12 @@ export const STRING_DEFS = {
     default: "File uploads are not available right now. Send the application, then reply to our email with the file.",
   },
   "apply.err.closed": { group: "Apply page", default: "This role is no longer taking applications." },
+  "apply.notice.paused": { group: "Apply page", default: "Hiring for this role is paused for now. Check back soon, or send a general application." },
+  "apply.notice.under_review": { group: "Apply page", default: "Applications for this role are closed while we review the ones we have." },
+  "apply.notice.filled": { group: "Apply page", default: "This role has been filled. Thank you to everyone who applied." },
+  "apply.notice.closed": { group: "Apply page", default: "This role is no longer taking applications." },
+  "apply.notice.deadline": { group: "Apply page", default: "Applications for this role closed on {date}." },
+  "apply.notice.open_roles": { group: "Apply page", default: "See open roles" },
   "apply.err.fields": { group: "Apply page", default: "Some answers need a look." },
   "apply.err.email_limit": {
     group: "Apply page",

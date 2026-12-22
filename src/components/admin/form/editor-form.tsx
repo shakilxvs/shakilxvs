@@ -24,6 +24,7 @@ export function EditorForm({
   onState,
   id,
   onPending,
+  initialState,
 }: {
   action: Action;
   children: React.ReactNode;
@@ -35,8 +36,10 @@ export function EditorForm({
   id?: string;
   /** Told when a save starts and ends, for buttons outside the form. */
   onPending?: (pending: boolean) => void;
+  /** The result to show on mount: a form remounted by its own save keeps that save's message. */
+  initialState?: ActionState;
 }) {
-  const [state, formAction, pending] = useActionState(action, IDLE);
+  const [state, formAction, pending] = useActionState(action, initialState ?? IDLE);
   const router = useRouter();
   const banner = useRef<HTMLDivElement>(null);
 

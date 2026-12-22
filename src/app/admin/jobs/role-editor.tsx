@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useRef, useState, useTransition } from "react";
+import { useCallback, useId, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { EditorForm, SubmitButton } from "@/components/admin/form/editor-form";
 import { CheckboxField, LinesField, SelectField, SlugField, TextArea, TextField } from "@/components/admin/form/fields";
@@ -86,10 +86,14 @@ type Tab = (typeof TABS)[number]["id"];
 /** Fields on the Details tab, to bring it forward when the server flags one. */
 const DETAIL_FIELDS = new Set(["title", "slug", "department", "location", "remote", "employmentType", "summary", "description", "responsibilities", "requirements", "niceToHave", "offer", "process", "pay", "postedOn", "validThrough"]);
 
+/** Every status but Archived (the More card archives). Applicants and answers are kept in each. */
 const STATUS_CHOICES = [
   { value: "draft", label: "Draft", text: "Not on the site. Keep working on it." },
-  { value: "published", label: "Open", text: "Listed on /careers and taking applications." },
-  { value: "closed", label: "Closed", text: "Off the site. Applicants and their answers are kept." },
+  { value: "published", label: "Open", text: "Published: listed on /careers and taking applications." },
+  { value: "paused", label: "Paused", text: "Off the list. Its page says hiring is paused for now." },
+  { value: "under_review", label: "Under review", text: "Off the list. Its page says applications are closed while you review them." },
+  { value: "filled", label: "Filled", text: "Off the list. Its page says the role has been filled." },
+  { value: "closed", label: "Closed", text: "Off the list. Its page says applications are closed." },
 ];
 
 /**
@@ -124,6 +128,14 @@ export function RoleEditor({
   // Fresh inputs after a save changes the role's values. Saving the form only bumps the
   // role's updatedAt, so leaving it out keeps unsaved edits here.
   const detailsKey = JSON.stringify(v, (k, val) => (k === "updatedAt" ? undefined : val));
+  // A save that changes a value remounts the form (above) in the same commit as its result, so
+  // the result is kept here and the fresh form starts from it: "Saved." stays on screen.
+  const [lastSave, setLastSave] = useState<ActionState>();
+  const saveAndKeep = useCallback(async (prev: ActionState, fd: FormData) => {
+    const result = await saveJob(prev, fd);
+    setLastSave(result.status === "ok" ? { ...result, redirectTo: undefined } : undefined);
+    return result;
+  }, []);
   const [tab, setTab] = useState<Tab>(initialTab);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const id = useId();
@@ -152,7 +164,7 @@ export function RoleEditor({
   };
 
   const statusPill = view ? (
-    <span className="a-pill" data-tone={view === "live" ? "ok" : view === "sample-hidden" ? "warn" : undefined}>
+    <span className="a-pill" data-tone={view === "live" ? "ok" : view === "sample-hidden" || view === "expired" ? "warn" : undefined}>
       {view === "closed" ? statusWords(v.status ?? "closed") : ROLE_VIEW_LABELS[view]}
     </span>
   ) : (
@@ -207,7 +219,7 @@ export function RoleEditor({
         <span className="re-status">{statusPill}</span>
       </div>
 
-      <EditorForm key={detailsKey} id={formDomId} action={saveJob} aria-label={isNew ? "New role" : `Edit ${v.title}`} onState={onState} onPending={setSaving}>
+      <EditorForm key={detailsKey} id={formDomId} action={saveAndKeep} initialState={lastSave} aria-label={isNew ? "New role" : `Edit ${v.title}`} onState={onState} onPending={setSaving}>
         <input type="hidden" name="id" value={v.id} />
         {isNew ? <input type="hidden" name="startFields" value={JSON.stringify(startFields)} /> : null}
         <div role="tabpanel" id={`${id}-panel-details`} aria-labelledby={`${id}-tab-details`} hidden={tab !== "details"} className="a-stack">
@@ -327,7 +339,7 @@ function DetailsPanel({ v, departments }: { v: JobFormValues; departments: Optio
           <TextField name="pay" label="Pay" hint="A confirmed band, or “Negotiable”. Leave empty to hide it." defaultValue={v.pay} maxLength={80} />
           <div className="a-row2">
             <TextField name="postedOn" label="Posted on" type="date" hint="Set to today when you open it, if empty." defaultValue={v.postedOn} />
-            <TextField name="validThrough" label="Application deadline" type="date" hint="Optional. Shown on the role page." defaultValue={v.validThrough} />
+            <TextField name="validThrough" label="Application deadline" type="date" hint="Optional. Shown on the role page. Applications close when this day ends (Dhaka time)." defaultValue={v.validThrough} />
           </div>
         </div>
       </section>
@@ -387,6 +399,10 @@ function PublishPanel({ v, view, checklist }: { v: JobFormValues; view?: RoleVie
             <span className="a-pill" data-tone="ok">
               Live
             </span>
+          ) : view === "expired" ? (
+            <span className="a-pill" data-tone="warn">
+              Deadline passed
+            </span>
           ) : (
             <span className="a-pill">Not listed</span>
           )}
@@ -395,6 +411,14 @@ function PublishPanel({ v, view, checklist }: { v: JobFormValues; view?: RoleVie
           {view === "sample-hidden" ? (
             <p className="re-note" data-tone="warn">
               This is a sample role that came with the site. Sample content is off (Settings → Show sample content), so the live site hides it. Untick “Sample listing” and save to show it for real.
+            </p>
+          ) : view === "expired" ? (
+            <p className="re-note" data-tone="warn">
+              The deadline has passed, so the role is off /careers and its page says applications closed. Move or clear the deadline on the Details tab to take applications again.
+            </p>
+          ) : view === "closed" ? (
+            <p className="re-note">
+              Off /careers. Anyone with the link to /careers/{v.slug} sees a short notice instead of the Apply button.
             </p>
           ) : null}
           <CheckboxField name="sample" label="Sample listing" hint="An example role. Shown only while Settings → Show sample content is on, and never indexed." defaultChecked={v.sample} />
@@ -426,15 +450,15 @@ function PublishPanel({ v, view, checklist }: { v: JobFormValues; view?: RoleVie
             <h2 id="re-more">More</h2>
           </div>
           <div className="a-fields re-more">
+            {view === "live" || view === "expired" || view === "closed" ? (
+              <Link href={`/careers/${v.slug}`} target="_blank" className="btn bs a-btn">
+                View the role page
+              </Link>
+            ) : null}
             {view === "live" ? (
-              <>
-                <Link href={`/careers/${v.slug}`} target="_blank" className="btn bs a-btn">
-                  View the role page
-                </Link>
-                <Link href={`/careers/${v.slug}/apply`} target="_blank" className="btn bs a-btn">
-                  View the apply page
-                </Link>
-              </>
+              <Link href={`/careers/${v.slug}/apply`} target="_blank" className="btn bs a-btn">
+                View the apply page
+              </Link>
             ) : null}
             {v.status === "published" ? (
               <SubmitButton intent="close" variant="bs" confirm="Close this role? It comes off the site; applicants and their answers are kept.">

@@ -15,6 +15,10 @@ import type { JobStatus } from "./admin";
 import { jobSchema, type JobIntent } from "./admin-schema";
 import { formDefSchema } from "./form-schema";
 import { FORM_TEMPLATES } from "./form-templates";
+import { CLOSED_STATUSES } from "./role-status";
+
+/** Statuses with a public page: open, or closed with a notice. */
+const onSite = (status?: string) => status === "published" || (CLOSED_STATUSES as readonly string[]).includes(status ?? "");
 
 /** Status after a submit: publish and archive set it; save keeps the select (new rows start as drafts). */
 function nextJobStatus(intent: JobIntent, selected: JobStatus | undefined, current: JobStatus | undefined): JobStatus {
@@ -100,7 +104,8 @@ export async function saveJob(_prev: ActionState, fd: FormData): Promise<ActionS
     }
     const action = before ? (intent === "save" ? "job.update" : `job.${intent}`) : "job.create";
     await auditAdmin(ctx, action, "job", rowId!, { ...changes(before ?? null, values), ...(starter?.data ? { questions: starter.data.fields.length } : {}) });
-    const live = published || before?.status === "published";
+    // Open roles and closed ones (whose page shows a notice) are both public: refresh either way.
+    const live = onSite(status) || onSite(before?.status);
     if (live) revalidateContent(CONTENT_TAGS.jobs);
     const message =
       intent === "close"
