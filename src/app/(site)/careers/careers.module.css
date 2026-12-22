@@ -667,6 +667,13 @@ textarea.input {
   cursor: not-allowed;
 }
 
+.drop[data-off] {
+  cursor: default;
+}
+.drop[data-off]:hover {
+  border-color: var(--line);
+}
+
 .fileInput {
   position: absolute;
   width: 1px;
@@ -846,11 +853,6 @@ textarea.input {
   }
   .hub {
     padding: 16px;
-  }
-  .bar :global(.seg) {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    max-width: 100%;
   }
 }
 

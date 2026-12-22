@@ -651,7 +651,7 @@ function Stats({ stats, links }: { stats: StatsSummary; links: PortfolioLink[] }
         ))}
       </div>
       {top.length ? (
-        <ol className={s.top}>
+        <ol className={s.topList}>
           {top.map((t) => (
             <li key={t.label}>
               <span>{t.label}</span>

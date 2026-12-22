@@ -203,10 +203,6 @@
   font-size: 16px;
 }
 
-.pl :global(.sn) {
-  font-size: 72px;
-}
-
 @media (max-width: 1000px) {
   .rd {
     grid-template-columns: 1fr;
@@ -223,9 +219,6 @@
 @media (max-width: 760px) {
   .pl {
     gap: 28px 16px;
-  }
-  .pl :global(.sn) {
-    font-size: 56px;
   }
   .ac {
     padding: 24px;

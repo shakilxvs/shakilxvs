@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/seo/json-ld";
 import { BackIcon } from "@/components/ui/icons";
+import { KeepHyphens } from "@/components/ui/keep-hyphens";
 import { Markdown } from "@/components/ui/markdown";
 import { stripInline } from "@/lib/markdown";
 import { getShowPlaceholders } from "@/modules/settings";
@@ -110,7 +111,9 @@ export default async function JobPage({ params }: Props) {
           </div>
           <h1 id="hero-h" className="h1" style={{ maxWidth: "14ch" }}>
             <span className="lnw">
-              <span className="ln">{job.title}</span>
+              <span className="ln">
+                <KeepHyphens text={job.title} />
+              </span>
             </span>
           </h1>
           <dl className={s.fx}>

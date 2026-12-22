@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import s from "@/app/(site)/careers/careers.module.css";
 import { GeneralApplication } from "@/app/(site)/careers/general-application";
 import { FilterBar } from "@/components/ui/filter-bar";
+import { KeepHyphens } from "@/components/ui/keep-hyphens";
 import { ArrowCircle } from "@/components/ui/icons";
 import { pastel } from "@/components/ui/pastel";
 import { departmentName, employmentLabel, listDepartments, listJobs, remoteLabel } from "@/modules/recruitment";
@@ -188,7 +189,7 @@ const Roles: SectionComponent<CareersRolesProps> = async ({ props: p, ctx }) => 
                   <Link href={`/careers/${j.slug}`} className={s.jr}>
                     <div className={s.jrText}>
                       <h3 className="h3" style={{ fontSize: "clamp(22px, 2.4vw, 32px)" }}>
-                        {j.title}
+                        <KeepHyphens text={j.title} />
                       </h3>
                       <span className="tags">
                         <span className="tag">{departmentName(j.department)}</span>

@@ -400,9 +400,10 @@
 
 .bars span[data-zero] { background: var(--line); }
 
-.top { list-style: none; margin: 0; padding: 0; font-size: 14.5px; }
-.top li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
-.top li span:last-child { font-variant-numeric: tabular-nums; font-weight: 600; }
+/* Top links list (named apart from the header row .top above). */
+.topList { list-style: none; margin: 0; padding: 0; font-size: 14.5px; }
+.topList li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.topList li span:last-child { font-variant-numeric: tabular-nums; font-weight: 600; }
 
 /* ---- preview ---- */
 

@@ -4,7 +4,14 @@
  * Sticky columns sit under the floating header (88px on desktop): top 108px.
  */
 
+/* Short pages (the closed shop, an empty cart): the page grows so the footer meets the bottom of
+   the screen, with no band of page background under it. */
+:global(body):has(> .main) {
+  display: flex;
+  flex-direction: column;
+}
 .main {
+  flex: 1 0 auto;
   min-height: 60vh;
 }
 

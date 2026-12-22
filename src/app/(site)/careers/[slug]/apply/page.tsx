@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ApplicationForm } from "@/components/careers/application-form";
 import { BackIcon } from "@/components/ui/icons";
+import { KeepHyphens } from "@/components/ui/keep-hyphens";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { SITE } from "@/lib/site";
 import { mediaConfig } from "@/modules/media/config";
@@ -51,7 +52,7 @@ export default async function ApplyPage({ params }: Props) {
 
   return (
     <>
-      <section className={s.hero} aria-labelledby="ap-h" style={{ background: "var(--bg2)" }}>
+      <section className={s.hero} aria-labelledby="ap-h">
         <div className="w" style={{ maxWidth: 1040 }}>
           <div className={s.col} style={{ gap: 20, marginBottom: 40 }}>
             <Link href={`/careers/${job.slug}`} className={s.back}>
@@ -62,7 +63,7 @@ export default async function ApplyPage({ params }: Props) {
               {tx("apply.title")}
             </h1>
             <p className="lead" style={{ margin: 0 }}>
-              {job.title}
+              <KeepHyphens text={job.title} />
             </p>
           </div>
           <ApplicationForm
@@ -79,7 +80,7 @@ export default async function ApplyPage({ params }: Props) {
       </section>
 
       <section className="bgp sec" aria-labelledby="nx-h">
-        <div className="w">
+        <div className="w" style={{ maxWidth: 1040 }}>
           <h2 id="nx-h" className="h2" style={{ marginBottom: 48 }}>
             {tx("apply.next.title")}
           </h2>

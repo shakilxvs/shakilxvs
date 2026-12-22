@@ -1,7 +1,7 @@
 /*
- * One row of filter chips. When the row is wider than its box it scrolls sideways (no wrapping
- * into a second line) and fades at the edge that has more, so it is clear there is more.
- * On phones the row runs to the screen edges.
+ * Filter chips. On phones they sit in one row that scrolls sideways (no wrapping into a second
+ * line), runs to the screen edges and fades at the edge that has more. Wider than that, they wrap,
+ * so every chip is in sight with no hidden scroll.
  */
 .scroller {
   position: relative;
@@ -79,5 +79,11 @@
   }
   .scroller[data-more-r] {
     --fr: 28px;
+  }
+}
+@media (min-width: 761px) {
+  .row {
+    flex-wrap: wrap;
+    width: auto;
   }
 }
