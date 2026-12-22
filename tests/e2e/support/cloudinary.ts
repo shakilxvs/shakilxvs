@@ -25,17 +25,23 @@ export async function fakeCloudinary(page: Page, publicId: string, size = { widt
     route.fulfill({ json: { cloudName: "shakilxvs", apiKey: "e2e", folder: "site", allowedFormats: "jpg,png,webp", timestamp: 1700000000, signature: "e2e" } }),
   );
   await page.route("https://api.cloudinary.com/v1_1/*/auto/upload", (route) =>
-    route.fulfill({
-      headers: { "access-control-allow-origin": "*" },
-      json: {
-        public_id: publicId,
-        version: 1700000000,
-        format: "png",
-        resource_type: "image",
-        ...size,
-        bytes: 68,
-        secure_url: `https://res.cloudinary.com/shakilxvs/image/upload/v1700000000/${publicId}.png`,
-      },
-    }),
+    // The upload reports progress, so the browser sends a CORS preflight first.
+    route.request().method() === "OPTIONS"
+      ? route.fulfill({
+          status: 204,
+          headers: { "access-control-allow-origin": "*", "access-control-allow-methods": "POST", "access-control-allow-headers": "*" },
+        })
+      : route.fulfill({
+          headers: { "access-control-allow-origin": "*" },
+          json: {
+            public_id: publicId,
+            version: 1700000000,
+            format: "png",
+            resource_type: "image",
+            ...size,
+            bytes: 68,
+            secure_url: `https://res.cloudinary.com/shakilxvs/image/upload/v1700000000/${publicId}.png`,
+          },
+        }),
   );
 }

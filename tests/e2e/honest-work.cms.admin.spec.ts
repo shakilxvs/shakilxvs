@@ -57,19 +57,19 @@ test("a project without a client: the tag is reworded, hidden, and never shown o
   await expect(page.getByRole("textbox", { name: "Tag when there is no client" })).toHaveValue("Own product");
 
   // Hidden.
-  await page.getByRole("checkbox", { name: "Show the tag" }).uncheck();
+  await page.getByRole("switch", { name: "Show the tag" }).uncheck();
   await save();
   await tagOnPage(null);
 
   // Shown again, but a client is set: client work never carries it.
   await page.goto(editor);
-  await expect(page.getByRole("checkbox", { name: "Show the tag" })).not.toBeChecked();
-  await page.getByRole("checkbox", { name: "Show the tag" }).check();
+  await expect(page.getByRole("switch", { name: "Show the tag" })).not.toBeChecked();
+  await page.getByRole("switch", { name: "Show the tag" }).check();
   await page.getByRole("textbox", { name: "Client", exact: true }).fill("Acme Dental");
   await save();
   await page.goto(editor);
   await expect(page.getByRole("textbox", { name: "Client", exact: true })).toHaveValue("Acme Dental");
-  await expect(page.getByRole("checkbox", { name: "Show the tag" })).toBeChecked();
+  await expect(page.getByRole("switch", { name: "Show the tag" })).toBeChecked();
   await tagOnPage(null);
 
   await visitor.context().close();

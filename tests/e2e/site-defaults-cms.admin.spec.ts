@@ -34,7 +34,10 @@ test("search and sharing defaults: studio name and description in JSON-LD, extra
   // The site-wide share image: an upload replaces the generated card.
   const share = form.getByRole("group", { name: "Share image" });
   await share.getByRole("button", { name: /^(Choose|Change) image$/ }).click();
-  await page.getByRole("dialog", { name: "Media library" }).getByLabel("Upload a file").setInputFiles({ name: "share.png", mimeType: "image/png", buffer: PNG });
+  // The new upload is selected for you; "Use selected" puts it in the field.
+  const library = page.getByRole("dialog", { name: "Media library" });
+  await library.locator('input[type="file"]').setInputFiles({ name: "share.png", mimeType: "image/png", buffer: PNG });
+  await library.getByRole("button", { name: "Use selected" }).click();
   await expect(share.getByRole("img", { name: /e2e-share/ })).toBeVisible();
   await saveSettings(page);
 
@@ -82,7 +85,9 @@ test("a page's own share image replaces the site card, and removing it falls bac
   await openEditor(page, "terms");
   await page.getByTestId("page-settings").click();
   await page.getByRole("button", { name: "Choose or upload Share image" }).click();
-  await page.getByLabel("Upload a file").setInputFiles({ name: "terms.png", mimeType: "image/png", buffer: PNG });
+  const library = page.getByRole("dialog", { name: "Media library" });
+  await library.locator('input[type="file"]').setInputFiles({ name: "terms.png", mimeType: "image/png", buffer: PNG });
+  await library.getByRole("button", { name: "Use selected" }).click();
   await expect(page.getByRole("button", { name: "Replace Share image" })).toBeVisible();
   await publish(page);
 
