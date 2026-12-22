@@ -1,12 +1,12 @@
 import { randomBytes } from "node:crypto";
 import { betterAuth } from "better-auth";
-import { eq } from "drizzle-orm";
+import { and, eq, isNotNull, or } from "drizzle-orm";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { magicLink } from "better-auth/plugins/magic-link";
 import { twoFactor } from "better-auth/plugins/two-factor";
 import type { Db } from "@/lib/db/client";
-import { accounts, rateLimits, sessions, twoFactors, users, verifications } from "@/lib/db/schema";
+import { accounts, people, rateLimits, sessions, twoFactors, users, verifications } from "@/lib/db/schema";
 import type { SendEmailInput } from "@/lib/email";
 import { isAllowListedAdmin, normalizeEmail } from "./roles";
 
@@ -95,6 +95,14 @@ export function createAuth(deps: AuthDeps) {
           // Belt and braces: an admin session may only come from email + password (+ TOTP). The
           // same goes for anyone who turned on two-factor: a magic link or Google must not skip it.
           before: async (session, ctx) => {
+            // A suspended or archived team member can't start a session by any method (the
+            // owner's suspend also ended every existing one). Same rule as lifecycle.ts.
+            const [blocked] = await deps.db
+              .select({ id: people.id })
+              .from(people)
+              .where(and(eq(people.userId, session.userId), or(isNotNull(people.suspendedAt), eq(people.status, "archived"))))
+              .limit(1);
+            if (blocked) return false;
             const path = ctx?.path ?? "";
             const passwordless =
               path.startsWith("/callback/") || path.startsWith("/sign-in/social") || path.startsWith("/oauth2/") || path.startsWith("/magic-link/");

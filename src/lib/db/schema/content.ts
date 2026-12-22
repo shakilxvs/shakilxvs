@@ -213,8 +213,12 @@ export const logPosts = pgTable(
 /** public: listed with a profile page; unlisted: profile page only; team: team hub only; hidden: nowhere. */
 export const PEOPLE_VISIBILITY = ["public", "unlisted", "hidden", "team"] as const;
 export const peopleVisibilityEnum = pgEnum("people_visibility", PEOPLE_VISIBILITY);
-/** pending: joined through an invite, waiting for the owner to approve the profile. */
-export const PEOPLE_STATUSES = ["active", "former", "pending"] as const;
+/**
+ * Team lifecycle (directive 9.2): invited (invite sent, no account yet) → pending (joined, waiting
+ * for the owner to approve the profile) → active → on_leave / former / archived. A suspension is
+ * separate (`suspendedAt`): it keeps the status and blocks sign-in until reactivated.
+ */
+export const PEOPLE_STATUSES = ["active", "former", "pending", "invited", "on_leave", "archived"] as const;
 export const peopleStatusEnum = pgEnum("people_status", PEOPLE_STATUSES);
 
 /** The fields a member may change from the team hub. Applied to the row on approval. */
@@ -261,6 +265,8 @@ export const people = pgTable(
     status: peopleStatusEnum("status").notNull().default("active"),
     /** Former member whose profile page stays up, marked as alumni (never listed). */
     alumni: boolean("alumni").notNull().default(false),
+    /** Set while the owner has suspended the member: no sign-in, no sessions, not on the site. */
+    suspendedAt: timestamp("suspended_at", { withTimezone: true }),
     /** Profile edits from the member (team hub), live only after the owner approves them. */
     pendingProfile: jsonb("pending_profile").$type<PendingProfile>(),
     pendingAt: timestamp("pending_at", { withTimezone: true }),

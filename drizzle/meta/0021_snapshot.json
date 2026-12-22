@@ -1,5 +1,5 @@
 {
-  "id": "81d0bff5-64bd-4963-ba86-d4976fd8ccc7",
+  "id": "86cd4df8-2613-4f1f-9096-7b38e71b6f6b",
   "prevId": "d9d51207-fb1e-45e4-a2d7-1c91d82aab12",
   "version": "7",
   "dialect": "postgresql",
@@ -1230,13 +1230,6 @@
           "notNull": true,
           "default": "''"
         },
-        "description": {
-          "name": "description",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "''"
-        },
         "responsibilities": {
           "name": "responsibilities",
           "type": "text[]",
@@ -1947,6 +1940,12 @@
           "primaryKey": false,
           "notNull": true,
           "default": false
+        },
+        "suspended_at": {
+          "name": "suspended_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
         },
         "pending_profile": {
           "name": "pending_profile",
@@ -9950,7 +9949,10 @@
       "values": [
         "active",
         "former",
-        "pending"
+        "pending",
+        "invited",
+        "on_leave",
+        "archived"
       ]
     },
     "public.people_visibility": {
@@ -10154,11 +10156,7 @@
         "number",
         "date",
         "file",
-        "consent",
-        "dropdown",
-        "yesno",
-        "rating",
-        "section"
+        "consent"
       ]
     },
     "public.form_status": {

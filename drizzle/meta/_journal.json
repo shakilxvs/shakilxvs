@@ -152,8 +152,15 @@
     {
       "idx": 21,
       "version": "7",
-      "when": 1797937373676,
-      "tag": "0021_careers_builder",
+      "when": 1797937359890,
+      "tag": "0021_team_lifecycle",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797937774189,
+      "tag": "0022_careers_builder",
       "breakpoints": true
     }
   ]
