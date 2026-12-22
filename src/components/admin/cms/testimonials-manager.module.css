@@ -50,7 +50,7 @@
   gap: 6px;
   width: 100%;
 }
-.linkRow :global(.input) {
+.linkInput {
   flex: 1;
   min-width: 0;
   font-size: 13px;
