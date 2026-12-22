@@ -42,6 +42,7 @@ The left sidebar has everything (on a phone, tap the menu button at the top left
 | Change button labels and form messages | Site editor → **Texts** (leave a field empty to keep the built-in text) |
 | Change colours, fonts, heading sizes, corner roundness | Site editor → **Theme** (the preview changes as you pick) |
 | Change the default search title and description, socials, reply window, contact email | **Settings** |
+| Change the studio facts page (`/identity`) | Site editor → page **Identity**: the name, summary, time zone, row labels and **More facts**. The founder, city, services, email and profiles on it come from **People**, **Site → Contact**, **Services** and **Settings**, so they always match the rest of the site |
 
 How the site editor works (`/admin/editor`; the old Pages, Site, Texts and Theme screens open it):
 1. Pick a page at the top. The big preview is the real page.

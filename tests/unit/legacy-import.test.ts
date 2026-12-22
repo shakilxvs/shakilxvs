@@ -18,7 +18,7 @@ import {
 } from "@/lib/db/schema";
 import { applyPlan, canonical, fillEmpty } from "@/modules/legacy-import/apply";
 import { buildPlan, clientFromTitle, legacyBlocksToMarkdown, practiceFor, publicLiveUrl } from "@/modules/legacy-import/map";
-import { cleanDump, cloudinaryPath, rewriteCloud, toMinor, type LegacyDump } from "@/modules/legacy-import/normalize";
+import { cleanDump, cloudinaryPath, fixBrandCase, rewriteCloud, toMinor, type LegacyDump } from "@/modules/legacy-import/normalize";
 
 const CLOUD = "shakilxvs";
 
@@ -75,6 +75,13 @@ function fixture(): LegacyDump {
 }
 
 describe("legacy import: pure helpers", () => {
+  it("writes the brand in lowercase, but never inside a URL path", () => {
+    expect(fixBrandCase("By ShakilXVS (SHAKILXVS, Shakilxvs) at Hey@ShakilXVS.com")).toBe("By shakilxvs (shakilxvs, shakilxvs) at Hey@shakilxvs.com");
+    expect(fixBrandCase("https://res.cloudinary.com/x/image/upload/v1/ShakilXVS/a.png")).toBe("https://res.cloudinary.com/x/image/upload/v1/ShakilXVS/a.png");
+    expect(fixBrandCase("ShakilXVSStudio stays")).toBe("ShakilXVSStudio stays");
+    expect(cleanDump({ posts: [{ id: "p", data: { title: "ShakilXVS notes" } }] }, CLOUD).posts[0].data.title).toBe("shakilxvs notes");
+  });
+
   it("rewrites the legacy cloud anywhere and strips transformations from paths", () => {
     expect(rewriteCloud("x https://res.cloudinary.com/dot2ulzin/image/upload/v1/a.png y", CLOUD)).toBe(
       "x https://res.cloudinary.com/shakilxvs/image/upload/v1/a.png y",

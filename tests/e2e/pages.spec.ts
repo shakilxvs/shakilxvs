@@ -9,6 +9,7 @@ const ROUTES = [
   "/work",
   "/work/waypoint-dentistry-website",
   "/about",
+  "/identity",
   "/team",
   "/team/shakil",
   "/careers",
