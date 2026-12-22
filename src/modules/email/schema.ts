@@ -60,6 +60,8 @@ export const emailLog = pgTable(
     index("email_log_sent_at_idx").on(t.sentAt),
     index("email_log_to_hash_idx").on(t.toHash),
     index("email_log_created_at_idx").on(t.createdAt),
+    // Broadcast stats group the log by tags->>'broadcast'.
+    index("email_log_broadcast_idx").on(sql`(${t.tags}->>'broadcast')`),
   ],
 );
 

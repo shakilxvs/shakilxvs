@@ -56,5 +56,7 @@ export function evaluateAccess(input: AccessInput): AccessDecision {
 /** Only same-site relative paths are allowed as post-login redirects (no open redirects). */
 export function safeNext(next: string | null | undefined, fallback = "/"): string {
   if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return fallback;
+  // Browsers drop tabs and line breaks and read a backslash as "/": "/<tab>/evil.example" would leave the site.
+  if (/[\u0000-\u001f\u007f\\]/.test(next)) return fallback;
   return next;
 }

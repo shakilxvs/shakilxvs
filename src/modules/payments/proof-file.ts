@@ -64,6 +64,19 @@ export async function uploadProof(
   return { publicId: data.public_id, format: data.format ?? file.kind.ext, bytes: data.bytes ?? file.bytes.length };
 }
 
+/** Deletes a stored proof (when the claim it belonged to was refused). True if it is gone. */
+export async function deleteProof(cfg: StorageConfig, publicId: string, fetchImpl: typeof fetch = fetch): Promise<boolean> {
+  const params = { invalidate: "true", public_id: publicId, timestamp: Math.floor(Date.now() / 1000), type: "authenticated" };
+  const body = new URLSearchParams({ ...Object.fromEntries(Object.entries(params).map(([k, v]) => [k, String(v)])), api_key: cfg.apiKey, signature: signParams(params, cfg.apiSecret) });
+  try {
+    const res = await fetchImpl(`https://api.cloudinary.com/v1_1/${cfg.cloud}/image/destroy`, { method: "POST", body, signal: AbortSignal.timeout(15_000) });
+    const d = (await res.json().catch(() => ({}))) as { result?: string };
+    return res.ok && ["ok", "not found"].includes(String(d.result ?? "").toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Time-limited download link for a private proof (Cloudinary "private download URL").
  * Valid for `ttlSec` seconds; only the admin route hands it out.

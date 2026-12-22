@@ -291,6 +291,15 @@
   .a-tbl-wrap {
     overflow-x: auto;
   }
+  /* A fieldset is min-content wide by default, which defeats the scroll wrapper above. */
+  .a-shell fieldset {
+    min-width: 0;
+  }
+  /* Links inside running text need more than colour to stand out (WCAG 1.4.1). */
+  .a-list a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
   .a-tbl {
     width: 100%;
     border-collapse: collapse;
@@ -374,7 +383,8 @@
     color: var(--ink2);
   }
   .a-pill[data-tone="ok"] {
-    background: color-mix(in srgb, var(--ok) 14%, transparent);
+    /* 10%, not 14%: keeps the green text at 4.5:1 or better on white (WCAG AA). */
+    background: color-mix(in srgb, var(--ok) 10%, transparent);
     color: var(--ok);
   }
   .a-pill[data-tone="warn"] {

@@ -9,7 +9,7 @@ import { guardSubmission, limit } from "@/modules/forms/guard";
 import { recordSubmission } from "@/modules/forms/record";
 import type { FormState } from "@/modules/forms/types";
 import { mediaConfig } from "@/modules/media/config";
-import { checkUploads, emailLimitKey, storeApplication, uploadsIn } from "./applications";
+import { checkUploads, confirmStoredUploads, emailLimitKey, storeApplication, uploadsIn } from "./applications";
 import { applicationFieldErrors, applicationInput, buildApplicationSchema, DEFAULT_FIELDS, snapshotAnswers } from "./form-schema";
 import { dbApplyTarget } from "./forms";
 import { getJob } from "./queries";
@@ -47,6 +47,10 @@ export async function submitApplication(slug: string, _prev: FormState, fd: Form
   const uploads = checkUploads(target.fields, answers, keys, e.authSecret);
   if (!uploads.ok) {
     return { status: "error", message: "A file didn't upload properly.", fieldErrors: { [uploads.field]: "Upload the file again." } };
+  }
+  if (keys) {
+    const real = await confirmStoredUploads(target.fields, answers, keys);
+    if (!real.ok) return { status: "error", message: "A file needs a look.", fieldErrors: { [real.field]: real.message } };
   }
 
   // Without the database (a preview on seed content) the application is accepted and logged only.

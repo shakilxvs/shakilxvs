@@ -18,7 +18,6 @@ export function ShopTabs({ current }: { current: (typeof TABS)[number][0] }) {
             href={href}
             className="sg"
             aria-current={label === current ? "page" : undefined}
-            aria-pressed={label === current}
             style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }}
           >
             {label}

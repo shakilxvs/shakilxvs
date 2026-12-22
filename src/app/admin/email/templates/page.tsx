@@ -97,7 +97,6 @@ export default async function Page({ searchParams }: PageProps<"/admin/email/tem
                 className="sg"
                 href={href(name, s)}
                 aria-current={s === scheme ? "page" : undefined}
-                aria-pressed={s === scheme}
                 style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }}
               >
                 {s === "light" ? "Light" : "Dark"}

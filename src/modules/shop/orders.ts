@@ -4,6 +4,7 @@ import { isUniqueViolation } from "@/modules/admin/state";
 import { priceCart, type CartIssue, type CartLine, type PricedCart } from "./cart";
 import { dbCatalogueFor, type ShopConfig } from "./repo";
 import { orderEvents, orderItems, orders, productVariants, type OrderStatus, type ShippingAddress } from "./schema";
+import { MAX_ORDER_MINOR } from "./money";
 import { canTransition } from "./status";
 import { newOrderRef, phoneDigits } from "./tokens";
 
@@ -44,6 +45,7 @@ export async function placeOrder(
   }
   const shippingFee = zone?.fee ?? 0;
   const total = cart.subtotal + shippingFee;
+  if (total > MAX_ORDER_MINOR) return { ok: false, message: "That order is too large to place online. Please contact us instead." };
   if (opts.expectedTotal !== undefined && opts.expectedTotal !== total) {
     return { ok: false, message: "The total changed since you opened checkout. Please check it and try again." };
   }
@@ -200,12 +202,14 @@ export async function markPaid(db: Db, id: string, actorId: string | null): Prom
   const now = new Date();
   return db.transaction(async (tx) => {
     const toGranted = !order.hasPhysical && (order.status === "placed" || order.status === "confirmed");
+    // Compare-and-set on the status read above too: a cancel that lands in between must win,
+    // or a cancelled digital order would be paid, granted and its downloads unlocked.
     const [updated] = await tx
       .update(orders)
       .set({ paymentStatus: "paid", paidAt: now, ...(toGranted ? { status: "granted" as const } : {}), updatedAt: now })
-      .where(and(eq(orders.id, id), eq(orders.paymentStatus, "unpaid")))
+      .where(and(eq(orders.id, id), eq(orders.paymentStatus, "unpaid"), eq(orders.status, order.status)))
       .returning();
-    if (!updated) return { ok: false as const, message: "This order is already paid." };
+    if (!updated) return { ok: false as const, message: "This order changed in the meantime. Reload and try again." };
     await tx.insert(orderEvents).values({ orderId: id, kind: "payment", note: order.hasPhysical ? "Cash collected." : "Payment confirmed.", actorId });
     const grantedItemIds = order.hasDigital ? await grantDigital(tx as unknown as Db, id, now) : [];
     if (toGranted) await tx.insert(orderEvents).values({ orderId: id, kind: "grant", status: "granted", note: "Access granted.", actorId });

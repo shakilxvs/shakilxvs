@@ -217,6 +217,32 @@ describe("stock and status", () => {
     expect(await markPaid(db, o.id, ownerId)).toMatchObject({ ok: false });
   });
 
+  it("a cancel that lands while a payment is being marked wins (no downloads unlocked)", async () => {
+    const pdf = await digitalVariant();
+    const [prod] = await db.select().from(products).where(eq(products.id, pdf.productId));
+    await db.update(products).set({ pricing: "paid", price: 500 }).where(eq(products.id, prod.id));
+    const r = await placeOrder(db, { lines: [{ variantId: pdf.id, qty: 1 }], customer: { ...customer, address: null, zoneCode: null } }, { includeSamples: true, config: await dbShopConfig(db) });
+    await db.update(products).set({ pricing: prod.pricing, price: prod.price }).where(eq(products.id, prod.id));
+    if (!r.ok) throw new Error(r.message);
+    // Another admin cancels between markPaid's read and its write.
+    const racing = new Proxy(db, {
+      get(target, prop, recv) {
+        if (prop === "transaction") {
+          return async (fn: Parameters<Db["transaction"]>[0]) => {
+            await target.update(orders).set({ status: "cancelled" }).where(eq(orders.id, r.order.id));
+            return target.transaction(fn);
+          };
+        }
+        const v = Reflect.get(target, prop, recv);
+        return typeof v === "function" ? v.bind(target) : v;
+      },
+    });
+    expect(await markPaid(racing as Db, r.order.id, ownerId)).toMatchObject({ ok: false });
+    const [after] = await db.select().from(orders).where(eq(orders.id, r.order.id));
+    expect(after).toMatchObject({ status: "cancelled", paymentStatus: "unpaid" });
+    expect((await db.select().from(orderItems).where(eq(orderItems.orderId, r.order.id)))[0].grantedAt).toBeNull();
+  });
+
   it("finds an order only with the matching email or phone", async () => {
     const o = await newOrder("SAMPLE-TEE-S", 1);
     expect(await findOrderForCustomer(db, o.ref.toLowerCase(), "AYESHA@example.com")).not.toBeNull();

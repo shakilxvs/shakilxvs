@@ -1,4 +1,5 @@
 import { and, asc, count, desc, eq, ilike, inArray, isNotNull, isNull, or, sql, sum, type SQL } from "drizzle-orm";
+import { LIST_CAP } from "@/lib/admin-lists";
 import type { Db } from "@/lib/db";
 import { auditLog, clients, inquiries, invoiceItems, invoices, paymentSubmissions, payments, siteSettings, users } from "@/lib/db/schema";
 import { DEFAULT_PAYMENT_METHODS, type PaymentMethodConfig } from "./methods";
@@ -49,7 +50,7 @@ export async function listClients(db: Db, opts: { q?: string; archived?: boolean
     .where(and(...where))
     .groupBy(clients.id)
     .orderBy(asc(clients.name))
-    .limit(500);
+    .limit(LIST_CAP);
 }
 
 export async function getClient(db: Db, id: string) {
@@ -116,7 +117,7 @@ export async function listInvoices(db: Db, opts: { filter?: InvoiceFilter; clien
     .innerJoin(clients, eq(clients.id, invoices.clientId))
     .where(where.length ? and(...where) : undefined)
     .orderBy(sql`case ${invoices.status} when 'proof_received' then 0 when 'overdue' then 1 when 'draft' then 3 else 2 end`, desc(invoices.createdAt))
-    .limit(500);
+    .limit(LIST_CAP);
 }
 
 export async function countInvoices(db: Db) {

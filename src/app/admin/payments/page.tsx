@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EmptyState, PageHead, StatusPill } from "@/components/admin/ui";
+import { EmptyState, PageHead, StatusPill, ListCapNote } from "@/components/admin/ui";
 import { pastel } from "@/components/ui/pastel";
 import { requireAdmin } from "@/modules/admin/context";
 import { fmtDay } from "@/modules/payments/format";
@@ -94,7 +94,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
               className="sg"
               href={href({ filter: f })}
               aria-current={filter === f ? "page" : undefined}
-              aria-pressed={filter === f}
               style={{ display: "inline-flex", alignItems: "center", gap: 6, textDecoration: "none" }}
             >
               {FILTER_LABELS[f]}
@@ -121,6 +120,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       </div>
 
       <div className="p-split" data-open={sel ? "true" : "false"}>
+        <ListCapNote shown={rows.length} />
         <section className="a-card" aria-label="Invoices">
           {rows.length ? (
             <div className="a-tbl-wrap">

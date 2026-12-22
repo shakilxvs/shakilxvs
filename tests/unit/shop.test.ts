@@ -156,6 +156,9 @@ describe("money", () => {
     expect(parseMajor("1200.5")).toBe(120050);
     expect(parseMajor("-3")).toBeNull();
     expect(parseMajor("abc")).toBeNull();
+    // Prices are Postgres integers in minor units: 9,999,999.99 is the most one field takes.
+    expect(parseMajor("9,999,999.99")).toBe(999_999_999);
+    expect(parseMajor("10000000")).toBeNull();
     expect(toMajor(120000)).toBe("1200");
     expect(toMajor(120050)).toBe("1200.50");
     expect(formatMoney(120000, "BDT")).toContain("1,200");

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EmptyState, PageHead, StatusPill, fmtDate, statusLabel } from "@/components/admin/ui";
+import { EmptyState, PageHead, StatusPill, fmtDate, statusLabel, ListCapNote } from "@/components/admin/ui";
 import { INQUIRY_STATUSES } from "@/lib/db/schema";
 import { requireAdmin } from "@/modules/admin/context";
 import { adminCountInquiries, adminListInquiries, type InquiryStatus } from "@/modules/inquiries/admin";
@@ -59,7 +59,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
               className="sg"
               href={t.href}
               aria-current={current === t.key ? "page" : undefined}
-              aria-pressed={current === t.key}
               style={{
                 display: "inline-flex",
                 alignItems: "center",
@@ -90,6 +89,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           </button>
         </form>
       </div>
+      <ListCapNote shown={rows.length} />
       <section className="a-card" aria-label="Inquiries">
         {rows.length ? (
           <div className="a-tbl-wrap">

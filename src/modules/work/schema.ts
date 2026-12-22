@@ -240,6 +240,10 @@ export const workActivityLog = workSchema.table(
   (t) => [
     index("work_activity_created_idx").on(t.createdAt.desc(), t.id.desc()),
     index("work_activity_business_idx").on(t.businessId),
+    // A task's history reads by entity id or details->>'taskId'; the digest reads by actor and time.
+    index("work_activity_entity_idx").on(t.entityId),
+    index("work_activity_task_idx").on(sql`(${t.details}->>'taskId')`),
+    index("work_activity_actor_idx").on(t.actorId, t.createdAt),
   ],
 );
 

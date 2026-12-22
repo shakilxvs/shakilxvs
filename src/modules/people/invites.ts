@@ -2,7 +2,7 @@ import { and, eq, gt, isNull, like, or } from "drizzle-orm";
 import type { Auth } from "@/lib/auth/config";
 import { normalizeEmail } from "@/lib/auth/roles";
 import type { Db } from "@/lib/db/client";
-import { applicationEvents, invites, people, roles, sessions } from "@/lib/db/schema";
+import { applicationEvents, invites, people, roles, sessions, users } from "@/lib/db/schema";
 import { slugify } from "@/lib/markdown";
 import { audit } from "@/modules/audit";
 import { hashInviteToken, INVITE_TTL_MS, inviteState, looksLikeToken, newInviteToken } from "./invite-token";
@@ -111,32 +111,51 @@ export async function acceptInvite(opts: { auth: Auth; db: Db; token: string; na
   if (!invite) throw new InviteError("This invite link is no longer valid.", "invalid");
 
   const name = opts.name.trim().slice(0, 120) || invite.name || invite.email.split("@")[0];
-  const user = await ctx.internalAdapter.createUser({ email: invite.email, name, emailVerified: true }, { method: "invite" });
-  await ctx.internalAdapter.linkAccount({ userId: user.id, providerId: "credential", accountId: user.id, password: await ctx.password.hash(opts.password) });
-  await opts.db.insert(roles).values({ userId: user.id, role: "team", grantedBy: invite.invitedBy }).onConflictDoNothing();
+  // The account, role and profile are written in steps (Better Auth's adapter has its own
+  // connection). If any step fails, undo what was written and reopen the invite, so the link
+  // isn't spent on a half-made account.
+  let userId: string | null = null;
+  let personId: string | null = null;
+  try {
+    const user = await ctx.internalAdapter.createUser({ email: invite.email, name, emailVerified: true }, { method: "invite" });
+    userId = user.id;
+    await ctx.internalAdapter.linkAccount({ userId: user.id, providerId: "credential", accountId: user.id, password: await ctx.password.hash(opts.password) });
+    await opts.db.insert(roles).values({ userId: user.id, role: "team", grantedBy: invite.invitedBy }).onConflictDoNothing();
 
-  const [person] = await opts.db
-    .insert(people)
-    .values({
-      handle: await freeHandle(opts.db, name),
-      userId: user.id,
-      name,
-      role: invite.role,
-      status: "pending",
-      visibility: "hidden",
-      bioIsDraft: false,
-      focusIsDraft: false,
-      sortOrder: 1000,
-      joinedOn: now.toISOString().slice(0, 10),
-    })
-    .returning();
+    const [person] = await opts.db
+      .insert(people)
+      .values({
+        handle: await freeHandle(opts.db, name),
+        userId: user.id,
+        name,
+        role: invite.role,
+        status: "pending",
+        visibility: "hidden",
+        bioIsDraft: false,
+        focusIsDraft: false,
+        sortOrder: 1000,
+        joinedOn: now.toISOString().slice(0, 10),
+      })
+      .returning();
+    personId = person.id;
 
-  await opts.db.update(invites).set({ userId: user.id, personId: person.id }).where(eq(invites.id, invite.id));
-  if (invite.applicationId) {
-    await opts.db.insert(applicationEvents).values({ applicationId: invite.applicationId, actorId: user.id, type: "invite_accepted", data: { personId: person.id } });
+    await opts.db.update(invites).set({ userId: user.id, personId: person.id }).where(eq(invites.id, invite.id));
+    if (invite.applicationId) {
+      await opts.db.insert(applicationEvents).values({ applicationId: invite.applicationId, actorId: user.id, type: "invite_accepted", data: { personId: person.id } });
+    }
+    await audit(opts.db, { actorId: user.id, action: "invite.accept", entity: "invite", entityId: invite.id, diff: { personId: person.id, role: "team" } });
+    return { userId: user.id, personId: person.id, email: invite.email };
+  } catch (err) {
+    if (personId) await opts.db.delete(people).where(eq(people.id, personId)).catch(() => undefined);
+    // Deleting the user removes its credential, sessions and roles (cascade).
+    if (userId) await opts.db.delete(users).where(eq(users.id, userId)).catch(() => undefined);
+    await opts.db
+      .update(invites)
+      .set({ acceptedAt: null, userId: null, personId: null })
+      .where(eq(invites.id, invite.id))
+      .catch(() => undefined);
+    throw err;
   }
-  await audit(opts.db, { actorId: user.id, action: "invite.accept", entity: "invite", entityId: invite.id, diff: { personId: person.id, role: "team" } });
-  return { userId: user.id, personId: person.id, email: invite.email };
 }
 
 /**

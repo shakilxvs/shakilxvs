@@ -238,3 +238,29 @@ describe("runOverdueCheck", () => {
     expect((await inv(id)).status).toBe("proof_received");
   });
 });
+
+describe("numbering and limits (QA)", () => {
+  it("keeps counting after #9999: invoices and receipts compare numerically", async () => {
+    // Leftover rows from older numbering: text order would put SX-9999 above SX-10000.
+    for (const number of ["SX-9999", "SX-10000"]) {
+      await db.insert(invoices).values({ number, ref: `qa${number.replace("-", "")}`.padEnd(24, "0").slice(0, 24), clientId, issueDate: "2026-12-22", dueDate: "2027-01-05" });
+    }
+    const { number } = await createInvoice(admin, draft());
+    expect(number).toBe("SX-10001");
+
+    const [p] = await db.select({ invoiceId: payments.invoiceId }).from(payments).limit(1);
+    await db.insert(payments).values([
+      { invoiceId: p.invoiceId, receiptNumber: "RC-9999", amountMinor: 1, currency: "USD", method: "wise", receivedOn: "2026-12-22" } as typeof payments.$inferInsert,
+      { invoiceId: p.invoiceId, receiptNumber: "RC-10000", amountMinor: 1, currency: "USD", method: "wise", receivedOn: "2026-12-22" } as typeof payments.$inferInsert,
+    ]);
+    const id = await issued();
+    const { payment } = await recordPayment(admin, { invoiceId: id, amountMinor: 1000, method: "wise", methodLabel: "Wise", reference: "R", receivedOn: "2026-12-23", note: "" }, NOW);
+    expect(payment.receiptNumber).toBe("RC-10001");
+  });
+
+  it("a huge quantity x price is a friendly error, not a crash", async () => {
+    const huge = draft({ items: [{ description: "Too much", quantity: 10_000_000, unitMinor: 1_000_000_000 }] });
+    await expect(createInvoice(admin, huge)).rejects.toBeInstanceOf(PaymentError);
+    await expect(createInvoice(admin, huge)).rejects.toThrow("too large");
+  });
+});

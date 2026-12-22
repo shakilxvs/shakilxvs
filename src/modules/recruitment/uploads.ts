@@ -39,6 +39,8 @@ export function signApplicantUpload(keys: CloudinaryKeys, kind: FileKind, ticket
     timestamp,
     type: "authenticated",
     allowed_formats: FILE_KINDS[kind].formats.join(","),
+    // A signature lives an hour: it must not replace the file after the application is in.
+    overwrite: "false",
   };
   const signature = signParams(params, keys.apiSecret);
   const body = b64(JSON.stringify({ p: publicId, k: kind, e: timestamp + TICKET_TTL_S } satisfies Ticket));

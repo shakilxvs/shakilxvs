@@ -16,7 +16,7 @@ export function VariantsField({ defaultValue }: { defaultValue: VariantRow[] }) 
   const set = (i: number, patch: Partial<VariantRow>) => setRows((r) => r.map((row, j) => (j === i ? { ...row, ...patch } : row)));
   const total = rows.reduce((n, r) => n + (r.stock.trim() === "" ? 0 : Number(r.stock) || 0), 0);
   return (
-    <fieldset className="field" style={{ border: 0, padding: 0, margin: 0 }}>
+    <fieldset className="field" style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
       <legend style={{ padding: 0, marginBottom: 8 }}>Sizes, colours and stock</legend>
       <span className="a-hint">One row per kind you sell. Leave size and colour empty if there is only one kind. Stock goes down when you confirm an order.</span>
       <input type="hidden" name="variants" value={JSON.stringify(rows)} />
@@ -37,13 +37,13 @@ export function VariantsField({ defaultValue }: { defaultValue: VariantRow[] }) 
             {rows.map((row, i) => (
               <tr key={row.id ?? `n${i}`}>
                 <td>
-                  <input className="input" aria-label={`Row ${i + 1} size`} placeholder="M" value={row.size} maxLength={30} onChange={(e) => set(i, { size: e.target.value })} />
+                  <input className="input" aria-label={`Row ${i + 1} size`} placeholder="M" size={6} value={row.size} maxLength={30} onChange={(e) => set(i, { size: e.target.value })} />
                 </td>
                 <td>
-                  <input className="input" aria-label={`Row ${i + 1} colour`} placeholder="Ink" value={row.colour} maxLength={30} onChange={(e) => set(i, { colour: e.target.value })} />
+                  <input className="input" aria-label={`Row ${i + 1} colour`} placeholder="Ink" size={6} value={row.colour} maxLength={30} onChange={(e) => set(i, { colour: e.target.value })} />
                 </td>
                 <td>
-                  <input className="input" aria-label={`Row ${i + 1} SKU`} placeholder="TEE-M-INK" value={row.sku} maxLength={60} onChange={(e) => set(i, { sku: e.target.value.toUpperCase() })} />
+                  <input className="input" aria-label={`Row ${i + 1} SKU`} placeholder="TEE-M-INK" size={6} value={row.sku} maxLength={60} onChange={(e) => set(i, { sku: e.target.value.toUpperCase() })} />
                 </td>
                 <td>
                   <input

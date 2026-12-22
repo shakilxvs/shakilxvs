@@ -5,7 +5,7 @@ import { createAuth, type Auth } from "@/lib/auth/config";
 import { getUserRoles } from "@/lib/auth/queries";
 import { createPgliteDb, type Db } from "@/lib/db/client";
 import { migratePglite } from "@/lib/db/migrate";
-import { auditLog, roles, users } from "@/lib/db/schema";
+import { auditLog, roles, sessions, users } from "@/lib/db/schema";
 import type { SendEmailInput } from "@/lib/email";
 
 // Real Better Auth + real migrations on in-memory Postgres (PGlite). No network, no cloud DB.
@@ -104,5 +104,23 @@ describe("Better Auth", () => {
     expect(outbox[0].to).toBe("member@example.com");
     expect(outbox[0].template).toBe("magic-link");
     expect(outbox[0].template === "magic-link" && outbox[0].props.url).toMatch(/\/api\/auth\/magic-link\/verify\?token=/);
+  });
+
+  it("a member with two-factor on can't sign in with a magic link (QA)", async () => {
+    const ctx = await auth.$context;
+    const u = await ctx.internalAdapter.createUser({ email: "twofa@example.com", name: "2FA", emailVerified: true }, { method: "admin" });
+    outbox.length = 0;
+    // A link sent before two-factor was turned on...
+    await auth.api.signInMagicLink({ body: { email: "twofa@example.com" }, headers: new Headers() });
+    const url = outbox[0]?.template === "magic-link" ? String(outbox[0].props.url) : "";
+    const token = new URL(url).searchParams.get("token") ?? "";
+    await db.update(users).set({ twoFactorEnabled: true }).where(eq(users.id, u.id));
+    // ...no longer signs them in, and no new link is sent.
+    const before = await db.select().from(sessions).where(eq(sessions.userId, u.id));
+    await auth.api.magicLinkVerify({ query: { token }, headers: new Headers() }).catch(() => undefined);
+    expect(await db.select().from(sessions).where(eq(sessions.userId, u.id))).toHaveLength(before.length);
+    outbox.length = 0;
+    await auth.api.signInMagicLink({ body: { email: "twofa@example.com" }, headers: new Headers() });
+    expect(outbox).toHaveLength(0);
   });
 });

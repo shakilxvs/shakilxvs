@@ -183,6 +183,24 @@ describe("hire → invite → profile → approval", () => {
     await expect(acceptInvite({ auth, db, token: old, name: "Late", password: PASSWORD })).rejects.toBeInstanceOf(InviteError);
   });
 
+  it("a failed step undoes the half-made account and leaves the invite usable", async () => {
+    const { token: t2 } = await createInvite(db, { email: "half@example.com", name: "", role: "", applicationId: null, invitedBy: ownerId });
+    // The profile insert fails (e.g. a database error) after the account was created.
+    const broken = new Proxy(db, {
+      get(target, prop, recv) {
+        if (prop === "insert") return (table: unknown) => (table === people ? { values: () => { throw new Error("boom"); } } : target.insert(table as never));
+        const v = Reflect.get(target, prop, recv);
+        return typeof v === "function" ? v.bind(target) : v;
+      },
+    });
+    await expect(acceptInvite({ auth, db: broken as Db, token: t2, name: "Half", password: PASSWORD })).rejects.toThrow("boom");
+    expect(await db.select().from(users).where(eq(users.email, "half@example.com"))).toHaveLength(0);
+    // The same link still works once the problem is gone.
+    const ok = await acceptInvite({ auth, db, token: t2, name: "Half", password: PASSWORD });
+    expect(ok.email).toBe("half@example.com");
+    expect((await db.select().from(roles).where(eq(roles.userId, ok.userId))).map((r) => r.role)).toEqual(["team"]);
+  });
+
   it("accepting creates the account, the team role and a hidden pending profile", async () => {
     const res = await acceptInvite({ auth, db, token, name: "Rafi Karim", password: PASSWORD });
     memberId = res.userId;
@@ -237,12 +255,32 @@ describe("hire → invite → profile → approval", () => {
     });
   });
 
+  it("approval refuses a profile changed after the review opened, and an unsent draft", async () => {
+    signIn(memberId, "rafi@example.com", "Rafi Karim", false);
+    await saveMyProfile(IDLE, form({ intent: "submit", name: "Rafi Karim", handle: "rafi", visibility: "public", photo: "keep", bio: "Bio.", focus: "QA" }));
+    const [seen] = await db.select().from(people).where(eq(people.userId, memberId));
+    const reviewed = seen.pendingAt!.toISOString();
+    // The member saves something else (and sends it again) while the owner is reading.
+    await new Promise((r) => setTimeout(r, 5));
+    await saveMyProfile(IDLE, form({ intent: "submit", name: "Rafi Karim", handle: "rafi", visibility: "public", photo: "keep", bio: "Unseen bio.", focus: "QA" }));
+    asOwner();
+    expect(await approveProfile(IDLE, form({ id: seen.id, pendingAt: reviewed }))).toMatchObject({ status: "error", message: expect.stringContaining("changed their profile") });
+    expect(await approveProfile(IDLE, form({ id: seen.id }))).toMatchObject({ status: "error" });
+    // A draft that was saved but never sent can't be approved at all.
+    signIn(memberId, "rafi@example.com", "Rafi Karim", false);
+    await saveMyProfile(IDLE, form({ intent: "draft", name: "Rafi Karim", handle: "rafi", visibility: "public", photo: "keep", bio: "Draft.", focus: "QA" }));
+    asOwner();
+    expect(await approveProfile(IDLE, form({ id: seen.id, pendingAt: reviewed }))).toMatchObject({ status: "error", message: expect.stringContaining("no changes waiting") });
+    const [still] = await db.select().from(people).where(eq(people.id, seen.id));
+    expect(still.approvedAt).toBeNull();
+  });
+
   it("approval puts the profile live", async () => {
     signIn(memberId, "rafi@example.com", "Rafi Karim", false);
     await saveMyProfile(IDLE, form({ intent: "submit", name: "Rafi Karim", handle: "rafi", visibility: "public", photo: "keep", bio: "Bio.", focus: "QA" }));
     const [p] = await db.select().from(people).where(eq(people.userId, memberId));
     asOwner();
-    await expect(approveProfile(IDLE, form({ id: p.id }))).rejects.toMatchObject({ url: `/admin/people/${p.id}?approved=1` });
+    await expect(approveProfile(IDLE, form({ id: p.id, pendingAt: p.pendingAt!.toISOString() }))).rejects.toMatchObject({ url: `/admin/people/${p.id}?approved=1` });
     const [after] = await db.select().from(people).where(eq(people.id, p.id));
     expect(after).toMatchObject({ status: "active", visibility: "public", handle: "rafi", pendingProfile: null, pendingAt: null });
     expect(after.approvedAt).not.toBeNull();

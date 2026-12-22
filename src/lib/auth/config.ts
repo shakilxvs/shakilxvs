@@ -7,7 +7,7 @@ import { twoFactor } from "better-auth/plugins/two-factor";
 import type { Db } from "@/lib/db/client";
 import { accounts, rateLimits, sessions, twoFactors, users, verifications } from "@/lib/db/schema";
 import type { SendEmailInput } from "@/lib/email";
-import { isAllowListedAdmin } from "./roles";
+import { isAllowListedAdmin, normalizeEmail } from "./roles";
 
 export type AuthDeps = {
   db: Db;
@@ -85,12 +85,19 @@ export function createAuth(deps: AuthDeps) {
       },
       session: {
         create: {
-          // Belt and braces: an admin session may only come from email + password (+ TOTP).
+          // Belt and braces: an admin session may only come from email + password (+ TOTP). The
+          // same goes for anyone who turned on two-factor: a magic link or Google must not skip it.
           before: async (session, ctx) => {
             const path = ctx?.path ?? "";
-            if (!path.startsWith("/callback/") && !path.startsWith("/sign-in/social") && !path.startsWith("/oauth2/")) return;
-            const [user] = await deps.db.select({ email: users.email }).from(users).where(eq(users.id, session.userId)).limit(1);
-            if (!user || isAllowListedAdmin(user.email, deps.adminEmails)) return false;
+            const passwordless =
+              path.startsWith("/callback/") || path.startsWith("/sign-in/social") || path.startsWith("/oauth2/") || path.startsWith("/magic-link/");
+            if (!passwordless) return;
+            const [user] = await deps.db
+              .select({ email: users.email, twoFactorEnabled: users.twoFactorEnabled })
+              .from(users)
+              .where(eq(users.id, session.userId))
+              .limit(1);
+            if (!user || isAllowListedAdmin(user.email, deps.adminEmails) || user.twoFactorEnabled) return false;
           },
         },
       },
@@ -126,6 +133,9 @@ export function createAuth(deps: AuthDeps) {
         sendMagicLink: async ({ email, url }) => {
           // Same response either way, so admin emails can't be discovered from this endpoint.
           if (isAllowListedAdmin(email, deps.adminEmails)) return;
+          // Two-factor accounts sign in with password + code only (the session hook refuses a link anyway).
+          const [user] = await deps.db.select({ twoFactorEnabled: users.twoFactorEnabled }).from(users).where(eq(users.email, normalizeEmail(email))).limit(1);
+          if (user?.twoFactorEnabled) return;
           await deps.sendEmail({ template: "magic-link", to: email, props: { url, expiresInMinutes: 10 } });
         },
       }),

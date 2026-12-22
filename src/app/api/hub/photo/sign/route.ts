@@ -9,7 +9,8 @@ export const dynamic = "force-dynamic";
 /**
  * Signature for a team member's profile photo. The public id is fixed to the member's own
  * prefix (team/<user id>-<time>) and only images are allowed, so the signature can't be used
- * to write anywhere else. The saved photo is checked against that prefix (hub-actions).
+ * to write anywhere else, and it can't overwrite an existing file (so an approved photo can't be
+ * swapped later with the same signature). The saved photo is checked against that prefix (hub-actions).
  */
 export async function POST() {
   const session = await requireRole("team", "/hub/profile");
@@ -20,7 +21,7 @@ export async function POST() {
     return NextResponse.json({ error: "Photo uploads are not available right now." }, { status: 503 });
   }
   const timestamp = Math.floor(Date.now() / 1000);
-  const params = { public_id: `${cfg.folder}/team/${session.user.id}-${timestamp}`, timestamp, allowed_formats: "jpg,jpeg,png,webp" };
+  const params = { public_id: `${cfg.folder}/team/${session.user.id}-${timestamp}`, timestamp, allowed_formats: "jpg,jpeg,png,webp", overwrite: "false" };
   return NextResponse.json(
     { uploadUrl: `https://api.cloudinary.com/v1_1/${cfg.cloud}/image/upload`, fields: { ...params, api_key: cfg.apiKey, signature: signParams(params, cfg.apiSecret) } },
     { headers: { "Cache-Control": "no-store" } },

@@ -74,7 +74,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           </dl>
           {r.pendingAt ? (
             <div className="a-card-b a-row2" style={{ borderTop: "1px solid var(--line)" }}>
-              <ApproveForm id={r.id} />
+              <ApproveForm id={r.id} pendingAt={new Date(r.pendingAt).toISOString()} />
               <RequestChangesForm id={r.id} />
             </div>
           ) : r.reviewNote ? (
