@@ -42,6 +42,8 @@ export type PricedLine = {
   type: ProductType;
   unitPrice: number;
   qty: number;
+  /** The most this line can hold: stock (when counted) within the per-line cap; 1 for a file. */
+  maxQty: number;
   lineTotal: number;
   image: ImageRef | null;
 };
@@ -99,6 +101,7 @@ export function priceCart(
       type: v.type,
       unitPrice: v.price,
       qty,
+      maxQty: v.type === "digital" ? 1 : Math.min(MAX_QTY, v.stock ?? MAX_QTY),
       lineTotal: v.price * qty,
       image: v.image,
     });
@@ -110,6 +113,21 @@ export function priceCart(
     hasPhysical: lines.some((l) => l.type === "physical"),
     hasDigital: lines.some((l) => l.type === "digital"),
   };
+}
+
+/** Clothing sizes in wearing order; anything else keeps the order it was entered in. */
+const SIZE_ORDER = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "2XL", "XXXL", "3XL", "4XL", "5XL"];
+
+/**
+ * Sizes as a shopper reads them: S, M, L, XL (not the order they were added in), or numbers
+ * low to high (shoe sizes). A mixed or unknown set keeps its entered order.
+ */
+export function sortSizes(sizes: readonly string[]): string[] {
+  const rank = (z: string) => SIZE_ORDER.indexOf(z.trim().toUpperCase());
+  if (sizes.every((z) => rank(z) >= 0)) return [...sizes].sort((a, b) => rank(a) - rank(b));
+  const num = (z: string) => (/^\d+(\.\d+)?$/.test(z.trim()) ? Number(z) : NaN);
+  if (sizes.every((z) => !Number.isNaN(num(z)))) return [...sizes].sort((a, b) => num(a) - num(b));
+  return [...sizes];
 }
 
 /** "M / Black", "M", "Black" or "" from a variant's options. */

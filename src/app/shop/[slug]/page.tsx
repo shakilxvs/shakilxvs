@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { withEntitySeo } from "@/lib/seo/entity-seo";
 import { notFound } from "next/navigation";
-import { CldImage } from "@/components/ui/cld-image";
 import { markdownToBlocks } from "@/lib/markdown";
 import { cld } from "@/lib/cloudinary-loader";
 import { PostBody } from "@/app/(site)/insights/_components/post-body";
@@ -11,9 +10,10 @@ import { getShopConfig, getShopProduct, getShopVisible, listShopProducts } from 
 import { getStrings } from "@/modules/site/site-queries";
 import { fmt, pick } from "@/modules/site/strings";
 import { BuyBox } from "../_components/buy-box";
-import { BUY_BOX_KEYS } from "../_components/labels";
+import { BUY_BOX_KEYS, GALLERY_KEYS } from "../_components/labels";
 import { OpeningSoon } from "../_components/opening-soon";
 import { ProductCard } from "../_components/product-card";
+import { ProductGallery } from "../_components/product-gallery";
 import { ProductMedia } from "../_components/product-media";
 import { ShopLink } from "../_components/shop-link";
 import s from "../shop.module.css";
@@ -74,21 +74,17 @@ export default async function ProductPage({ params }: PageProps<"/shop/[slug]">)
           </ol>
         </nav>
         <div className={s.productGrid}>
-          <div className={s.gallery}>
-            <ProductMedia image={p.media[0]} name={p.name} kind={p.type} sizes="(max-width: 640px) 86vw, (max-width: 699px) 100vw, 55vw" priority />
-            {p.media.slice(1).map((m, i) => (
-              <div key={m.path} className={s.media}>
-                <CldImage
-                  path={m.path}
-                  alt={m.alt || fmt(t["shop.media.photo_n"], { name: p.name, n: i + 2 })}
-                  width={m.width}
-                  height={m.height}
-                  crop="c_fill,ar_4:5,g_auto"
-                  sizes="(max-width: 640px) 86vw, (max-width: 699px) 50vw, 28vw"
-                />
-              </div>
-            ))}
-          </div>
+          {p.media.length ? (
+            <ProductGallery
+              images={p.media.map((m, i) => ({ ...m, alt: m.alt || (i === 0 ? p.name : fmt(t["shop.media.photo_n"], { name: p.name, n: i + 1 })) }))}
+              name={p.name}
+              labels={pick(t, [...GALLERY_KEYS])}
+            />
+          ) : (
+            <div className={s.gallery}>
+              <ProductMedia image={undefined} name={p.name} kind={p.type} sizes="(max-width: 699px) 100vw, 55vw" priority />
+            </div>
+          )}
           <div className={s.info}>
             <div className={s.infoHead}>
               <p className={s.issueMeta}>
