@@ -180,10 +180,21 @@ export async function recentSignIns(db: Db, limit = 15): Promise<SignIn[]> {
     .innerJoin(users, eq(users.id, sessions.userId))
     .orderBy(desc(sessions.createdAt))
     .limit(limit);
-  return rows.map((r) => ({ email: r.email, at: r.at, lastActive: r.lastActive, expires: r.expires, ip: r.ip, device: deviceLabel(r.userAgent) }));
+  return rows.map((r) => ({ email: r.email, at: r.at, lastActive: r.lastActive, expires: r.expires, ip: shortIp(r.ip), device: deviceLabel(r.userAgent) }));
 }
 
 /** "Chrome on macOS" from a user agent; enough to spot a sign-in you don't recognise. */
+/** Sessions can store IPv6 fully expanded (0000:…:0001); show the usual short form (::1). */
+export function shortIp(ip: string | null | undefined): string | null {
+  if (!ip) return null;
+  if (!ip.includes(":")) return ip;
+  try {
+    return new URL(`http://[${ip}]`).hostname.slice(1, -1);
+  } catch {
+    return ip;
+  }
+}
+
 export function deviceLabel(ua: string | null | undefined): string {
   if (!ua) return "Unknown device";
   const browser = /Edg\//.test(ua)

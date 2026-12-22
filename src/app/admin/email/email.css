@@ -186,8 +186,9 @@
   }
   @media (max-width: 1180px) {
     .e-grid,
+    /* minmax(0, …): a plain 1fr grows to the email log table and pushes the page sideways. */
     .e-lg2 {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 }
