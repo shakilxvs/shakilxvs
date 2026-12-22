@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, or } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, or } from "drizzle-orm";
 import type { Db } from "@/lib/db";
 import { people } from "@/lib/db/schema";
 import type { Person } from "./types";
@@ -26,7 +26,7 @@ export function rowToPerson(r: PersonRow): PublicPerson {
     ...(r.sample ? { sample: true } : {}),
     ...(r.status === "former" ? { alumni: true } : {}),
     order: r.sortOrder,
-    listed: r.status === "active" && r.visibility === "public",
+    listed: (r.status === "active" || r.status === "on_leave") && r.visibility === "public" && !r.suspendedAt,
   };
 }
 
@@ -53,10 +53,10 @@ export function personToRow(p: Person): PersonInsert {
 
 /**
  * People who may appear on the site:
- * - active and `public` (listed, with a profile page) or `unlisted` (profile page only);
+ * - active or on leave, and `public` (listed, with a profile page) or `unlisted` (profile page only);
  * - former members marked alumni, whose profile page stays up with an Alumni marker (never listed).
- * Pending (not yet approved), `team` (hub only), `hidden` and other former people never appear,
- * nor do the retired "[Team member]" slots (`placeholder`).
+ * Invited, pending (not yet approved), suspended, archived, `team` (hub only), `hidden` and other
+ * former people never appear, nor do the retired "[Team member]" slots (`placeholder`).
  */
 export async function dbListPeople(db: Db): Promise<PublicPerson[]> {
   const rows = await db
@@ -66,7 +66,8 @@ export async function dbListPeople(db: Db): Promise<PublicPerson[]> {
       and(
         inArray(people.visibility, ["public", "unlisted"]),
         eq(people.placeholder, false),
-        or(eq(people.status, "active"), and(eq(people.status, "former"), eq(people.alumni, true))),
+        isNull(people.suspendedAt),
+        or(inArray(people.status, ["active", "on_leave"]), and(eq(people.status, "former"), eq(people.alumni, true))),
       ),
     )
     .orderBy(asc(people.sortOrder), asc(people.name));

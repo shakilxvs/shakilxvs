@@ -12,7 +12,15 @@ import { hashInviteToken, INVITE_TTL_MS, inviteState, looksLikeToken, newInviteT
  * when an account is made), so they run the same in server actions and in PGlite tests.
  */
 
-export type NewInvite = { email: string; name: string; role: string; applicationId: string | null; invitedBy: string | null };
+export type NewInvite = {
+  email: string;
+  name: string;
+  role: string;
+  applicationId: string | null;
+  invitedBy: string | null;
+  /** The "Invited" profile made for this invite (lifecycle.ts inviteTeamMember). */
+  personId?: string | null;
+};
 
 /** Creates an invite, revoking any still-open invite for the same hire or email. Returns the raw token once. */
 export async function createInvite(db: Db, v: NewInvite, now = new Date()) {
@@ -33,6 +41,7 @@ export async function createInvite(db: Db, v: NewInvite, now = new Date()) {
         role: v.role.trim(),
         applicationId: v.applicationId,
         invitedBy: v.invitedBy,
+        personId: v.personId ?? null,
         expiresAt: new Date(now.getTime() + INVITE_TTL_MS),
       })
       .returning();
@@ -51,6 +60,13 @@ export async function revokeInvite(db: Db, inviteId: string, actorId: string | n
     .returning();
   if (row?.applicationId) {
     await db.insert(applicationEvents).values({ applicationId: row.applicationId, actorId, type: "invite_revoked", data: { inviteId: row.id } });
+  }
+  // The "Invited" profile behind a revoked invite is archived (kept, never deleted).
+  if (row?.personId) {
+    await db
+      .update(people)
+      .set({ status: "archived", visibility: "hidden", updatedBy: actorId })
+      .where(and(eq(people.id, row.personId), eq(people.status, "invited"), isNull(people.userId)));
   }
   return row ?? null;
 }
@@ -116,42 +132,64 @@ export async function acceptInvite(opts: { auth: Auth; db: Db; token: string; na
   // isn't spent on a half-made account.
   let userId: string | null = null;
   let personId: string | null = null;
+  // The "Invited" profile made with the invite, if any: it becomes this member's profile.
+  const [invited] = invite.personId
+    ? await opts.db
+        .select()
+        .from(people)
+        .where(and(eq(people.id, invite.personId), eq(people.status, "invited"), isNull(people.userId)))
+        .limit(1)
+    : [];
   try {
     const user = await ctx.internalAdapter.createUser({ email: invite.email, name, emailVerified: true }, { method: "invite" });
     userId = user.id;
     await ctx.internalAdapter.linkAccount({ userId: user.id, providerId: "credential", accountId: user.id, password: await ctx.password.hash(opts.password) });
     await opts.db.insert(roles).values({ userId: user.id, role: "team", grantedBy: invite.invitedBy }).onConflictDoNothing();
 
-    const [person] = await opts.db
-      .insert(people)
-      .values({
-        handle: await freeHandle(opts.db, name),
-        userId: user.id,
-        name,
-        role: invite.role,
-        status: "pending",
-        visibility: "hidden",
-        bioIsDraft: false,
-        focusIsDraft: false,
-        sortOrder: 1000,
-        joinedOn: now.toISOString().slice(0, 10),
-      })
-      .returning();
-    personId = person.id;
-
-    await opts.db.update(invites).set({ userId: user.id, personId: person.id }).where(eq(invites.id, invite.id));
-    if (invite.applicationId) {
-      await opts.db.insert(applicationEvents).values({ applicationId: invite.applicationId, actorId: user.id, type: "invite_accepted", data: { personId: person.id } });
+    const joined = {
+      userId: user.id,
+      name,
+      role: invite.role,
+      status: "pending" as const,
+      visibility: "hidden" as const,
+      joinedOn: now.toISOString().slice(0, 10),
+    };
+    if (invited) {
+      const [row] = await opts.db
+        .update(people)
+        .set({ ...joined, handle: invited.name === name ? invited.handle : await freeHandle(opts.db, name) })
+        .where(and(eq(people.id, invited.id), eq(people.status, "invited"), isNull(people.userId)))
+        .returning({ id: people.id });
+      if (!row) throw new InviteError("This invite link is no longer valid.", "invalid");
+      personId = row.id;
+    } else {
+      const [person] = await opts.db
+        .insert(people)
+        .values({ ...joined, handle: await freeHandle(opts.db, name), bioIsDraft: false, focusIsDraft: false, sortOrder: 1000 })
+        .returning();
+      personId = person.id;
     }
-    await audit(opts.db, { actorId: user.id, action: "invite.accept", entity: "invite", entityId: invite.id, diff: { personId: person.id, role: "team" } });
-    return { userId: user.id, personId: person.id, email: invite.email };
+
+    await opts.db.update(invites).set({ userId: user.id, personId }).where(eq(invites.id, invite.id));
+    if (invite.applicationId) {
+      await opts.db.insert(applicationEvents).values({ applicationId: invite.applicationId, actorId: user.id, type: "invite_accepted", data: { personId } });
+    }
+    await audit(opts.db, { actorId: user.id, action: "invite.accept", entity: "invite", entityId: invite.id, diff: { personId, role: "team" } });
+    return { userId: user.id, personId: personId!, email: invite.email };
   } catch (err) {
-    if (personId) await opts.db.delete(people).where(eq(people.id, personId)).catch(() => undefined);
+    if (invited) {
+      // Put the invited profile back as it was, so the link can be used again.
+      await opts.db
+        .update(people)
+        .set({ userId: null, status: "invited", visibility: "hidden", name: invited.name, handle: invited.handle, role: invited.role, joinedOn: invited.joinedOn })
+        .where(eq(people.id, invited.id))
+        .catch(() => undefined);
+    } else if (personId) await opts.db.delete(people).where(eq(people.id, personId)).catch(() => undefined);
     // Deleting the user removes its credential, sessions and roles (cascade).
     if (userId) await opts.db.delete(users).where(eq(users.id, userId)).catch(() => undefined);
     await opts.db
       .update(invites)
-      .set({ acceptedAt: null, userId: null, personId: null })
+      .set({ acceptedAt: null, userId: null, personId: invited ? invited.id : null })
       .where(eq(invites.id, invite.id))
       .catch(() => undefined);
     throw err;

@@ -1,10 +1,9 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { applications, people, users } from "@/lib/db/schema";
-import { siteUrl } from "@/lib/site-url";
+import { applications, invites, people } from "@/lib/db/schema";
 import { requireAdmin } from "@/modules/admin/context";
 import { formObject } from "@/modules/admin/form-data";
 import { revalidateContent } from "@/modules/admin/revalidate";
@@ -12,22 +11,16 @@ import { redirect } from "next/navigation";
 import { fail, ok, zodFail, type ActionState } from "@/modules/admin/state";
 import { auditAdmin } from "@/modules/admin/write";
 import { CONTENT_TAGS } from "@/modules/content/source";
-import { sendEmail } from "@/modules/email";
-import { createInvite, revokeInvite } from "./invites";
+import { revokeInvite } from "./invites";
+import { applyLifecycle, LifecycleError, TeamInviteError, type LifecycleAction } from "./lifecycle";
+import { deliverTeamInvite } from "./team-invite";
 
 const id = z.uuid({ error: "Missing id." });
 
-const EMAIL_NOTE: Record<string, string> = {
-  sent: "Invite emailed.",
-  queued: "Invite email queued (daily cap).",
-  skipped: "Email not sent (Resend is not configured): copy the link below.",
-  duplicate: "Invite email already sent today.",
-  failed: "The invite email failed: copy the link below.",
-};
-
 /**
- * "Hire → invite": sends the hired applicant a single-use team invite (72 hours). Any older open
- * invite for the same hire is revoked. The link is shown once here as well, for when email is off.
+ * "Hire → invite": sends the hired applicant a single-use team invite (72 hours), through the
+ * same `deliverTeamInvite` as Admin → Team → Invite member. Any older open invite for the same
+ * hire is revoked. The link is shown once here as well, for when email is off.
  */
 export async function sendTeamInvite(_prev: ActionState, fd: FormData): Promise<ActionState> {
   const ctx = await requireAdmin("/admin/applications");
@@ -38,27 +31,83 @@ export async function sendTeamInvite(_prev: ActionState, fd: FormData): Promise<
   if (app.stage !== "hired") return fail("Move the application to Hired first.");
 
   const role = parsed.data.role || app.jobTitle;
-  const { invite, token } = await createInvite(ctx.db, { email: app.email, name: app.name, role, applicationId: app.id, invitedBy: ctx.actorId });
-  const url = `${siteUrl()}/join?token=${token}`;
-  const [me] = await ctx.db.select({ name: users.name }).from(users).where(eq(users.id, ctx.actorId)).limit(1);
-
-  let status: string;
   try {
-    status = (
-      await sendEmail({
-        template: "team-invite",
-        to: app.email,
-        props: { name: app.name.split(/\s+/)[0], inviterName: me?.name || "The owner", role, url, expiresInDays: 3 },
-        tags: { ref: app.ref },
-      })
-    ).status;
+    const { message } = await deliverTeamInvite(ctx, { email: app.email, name: app.name, role, applicationId: app.id, ref: app.ref });
+    revalidatePath(`/admin/applications/${app.id}`);
+    revalidatePath("/admin/people");
+    return ok(message);
   } catch (err) {
-    status = "failed";
-    console.error(JSON.stringify({ event: "invite.email_failed", error: (err as Error).name }));
+    if (err instanceof TeamInviteError) return fail(err.message);
+    throw err;
   }
-  await auditAdmin(ctx, "invite.create", "invite", invite.id, { applicationId: app.id, role, email: status });
-  revalidatePath(`/admin/applications/${app.id}`);
-  return ok(`${EMAIL_NOTE[status] ?? status} Single-use link, valid 72 hours: ${url}`);
+}
+
+const inviteSchema = z.object({
+  name: z.string().trim().min(1, { error: "Add their name." }).max(120),
+  email: z.email({ error: "Add a valid email address." }).max(200),
+  role: z.string().trim().max(80).default(""),
+});
+
+/** Admin → Team → Invite member: a direct invite that needs no job application. */
+export async function inviteMember(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const ctx = await requireAdmin("/admin/people/invite");
+  const parsed = inviteSchema.safeParse(formObject(fd));
+  if (!parsed.success) return zodFail(parsed.error);
+  try {
+    const { message, personId } = await deliverTeamInvite(ctx, parsed.data);
+    revalidatePath("/admin/people");
+    return ok(message, { id: personId });
+  } catch (err) {
+    if (err instanceof TeamInviteError) return fail("Some fields need a look.", { email: err.message });
+    throw err;
+  }
+}
+
+/** Sends an invited person a fresh link (the old one stops working). */
+export async function resendMemberInvite(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const ctx = await requireAdmin("/admin/people");
+  const parsed = z.object({ id }).safeParse(formObject(fd));
+  if (!parsed.success) return zodFail(parsed.error);
+  const [p] = await ctx.db.select().from(people).where(eq(people.id, parsed.data.id)).limit(1);
+  if (!p || p.status !== "invited") return fail("Only an invited person can get a new invite.");
+  const [last] = await ctx.db.select().from(invites).where(eq(invites.personId, p.id)).orderBy(desc(invites.createdAt)).limit(1);
+  if (!last) return fail("There is no invite for this person. Invite them again from the Team page.");
+  try {
+    const { message } = await deliverTeamInvite(ctx, { email: last.email, name: p.name, role: p.role, applicationId: last.applicationId });
+    revalidatePath(`/admin/people/${p.id}`);
+    return ok(message);
+  } catch (err) {
+    if (err instanceof TeamInviteError) return fail(err.message);
+    throw err;
+  }
+}
+
+const LIFECYCLE_DONE: Record<LifecycleAction, string> = {
+  reject: "Rejected. They have no access and the profile is archived.",
+  suspend: "Suspended. They were signed out everywhere and can't sign in until you reactivate them.",
+  reactivate: "Reactivated. They can sign in to the team hub again.",
+  archive: "Archived. They have no access; the profile and history are kept.",
+  revoke: "Access revoked.",
+};
+
+/** Reject, suspend, reactivate, archive or revoke a member (Admin → Team → a person). */
+export async function memberLifecycle(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const ctx = await requireAdmin("/admin/people");
+  const parsed = z
+    .object({ id, intent: z.enum(["reject", "suspend", "reactivate", "archive", "revoke"], { error: "Unknown action." }) })
+    .safeParse(formObject(fd));
+  if (!parsed.success) return zodFail(parsed.error);
+  try {
+    const r = await applyLifecycle(ctx.db, { personId: parsed.data.id, action: parsed.data.intent, actorId: ctx.actorId });
+    await auditAdmin(ctx, `person.${parsed.data.intent}`, "person", parsed.data.id, r);
+  } catch (err) {
+    if (err instanceof LifecycleError) return fail(err.message);
+    throw err;
+  }
+  revalidateContent(CONTENT_TAGS.people);
+  revalidatePath("/admin/people");
+  revalidatePath(`/admin/people/${parsed.data.id}`);
+  return ok(LIFECYCLE_DONE[parsed.data.intent]);
 }
 
 export async function cancelTeamInvite(_prev: ActionState, fd: FormData): Promise<ActionState> {
@@ -67,8 +116,9 @@ export async function cancelTeamInvite(_prev: ActionState, fd: FormData): Promis
   if (!parsed.success) return zodFail(parsed.error);
   const row = await revokeInvite(ctx.db, parsed.data.inviteId, ctx.actorId);
   if (!row) return fail("This invite is already used, revoked or gone.");
-  await auditAdmin(ctx, "invite.revoke", "invite", row.id, { applicationId: row.applicationId });
+  await auditAdmin(ctx, "invite.revoke", "invite", row.id, { applicationId: row.applicationId, personId: row.personId });
   if (row.applicationId) revalidatePath(`/admin/applications/${row.applicationId}`);
+  if (row.personId) revalidatePath(`/admin/people/${row.personId}`);
   return ok("Invite revoked. The link no longer works.");
 }
 

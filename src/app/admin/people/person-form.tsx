@@ -46,7 +46,9 @@ const VISIBILITY: Option[] = [
 
 const STATUS: Option[] = [
   { value: "active", label: "Active" },
+  { value: "on_leave", label: "On leave: keeps the team hub" },
   { value: "former", label: "Former: signs them out, keeps history" },
+  { value: "archived", label: "Archived: signs them out, hidden" },
 ];
 
 export function PersonForm({ v, disciplines }: { v: PersonFormValues; disciplines: Option[] }) {
@@ -114,7 +116,13 @@ function PersonPanel({ v }: { v: PersonFormValues }) {
     (v.savedStatus === "active" || (v.savedStatus === "former" && v.alumni)) &&
     (v.savedVisibility === "public" || v.savedVisibility === "unlisted") &&
     Boolean(v.handle);
-  const status = v.status === "pending" ? [{ value: "pending", label: "Pending approval" }, ...STATUS] : STATUS;
+  // Invited and pending come from the invite flow: shown when current, never offered otherwise.
+  const status =
+    v.status === "pending"
+      ? [{ value: "pending", label: "Pending approval" }, ...STATUS]
+      : v.status === "invited"
+        ? [{ value: "invited", label: "Invited: not joined yet" }]
+        : STATUS;
   return (
     <aside className="a-card a-side-panel" aria-label="Visibility">
       <div className="a-card-h">

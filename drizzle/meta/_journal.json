@@ -148,6 +148,13 @@
       "when": 1797936926562,
       "tag": "0020_contact_social",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797937359890,
+      "tag": "0021_team_lifecycle",
+      "breakpoints": true
     }
   ]
 }
