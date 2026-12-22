@@ -32,6 +32,7 @@ export default defineConfig({
     // Site CMS edits change shared pages (home, theme), so they run after everything else, and
     // one file at a time: two specs editing and publishing the home draft at once undo each
     // other (cms.admin restores versions and puts the home back).
+    // Publish also puts every site-wide draft live (theme, texts), so specs in parallel ship each other's drafts.
     {
       name: "cms",
       workers: 1,
