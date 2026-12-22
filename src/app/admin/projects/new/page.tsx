@@ -35,6 +35,8 @@ export default async function Page() {
           projectState: "",
           relatedServices: [],
           featured: false,
+          studioTag: "",
+          showStudioTag: true,
           needsReview: false,
         }}
       />

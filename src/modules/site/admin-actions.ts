@@ -22,7 +22,7 @@ import {
 } from "./pages-repo";
 import { dbGetStoredGlobals, dbGetStringOverrides, dbSaveGlobal, dbSaveStrings } from "./site-repo";
 import { slugProblem } from "./slugs";
-import { isStringKey, STRING_DEFS } from "./strings";
+import { isStringKey, STRING_DEFS, stringValueOk } from "./strings";
 import { themeSchema } from "./theme";
 
 /**
@@ -214,7 +214,10 @@ export async function saveStrings(input: unknown): Promise<GlobalSaveResult> {
   if (unknown.length) return { status: "error", message: `Unknown text: ${unknown[0]}` };
   // Saving a default verbatim is the same as no override.
   const clean = Object.fromEntries(
-    Object.entries(r.data).map(([k, v]) => [k, v.trim() === STRING_DEFS[k as keyof typeof STRING_DEFS].default ? "" : v.trim()]),
+    Object.entries(r.data).map(([k, v]) => {
+      const key = k as keyof typeof STRING_DEFS;
+      return [k, v.trim() === STRING_DEFS[key].default || !stringValueOk(key, v.trim()) ? "" : v.trim()];
+    }),
   );
   const before = await dbGetStringOverrides(ctx.db);
   await dbSaveStrings(ctx.db, clean, ctx.actorId);

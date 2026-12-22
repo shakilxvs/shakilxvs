@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BRIEF_LABEL_KEYS } from "@/app/(site)/contact/brief-labels";
 import { ContactPanel } from "@/app/(site)/contact/contact-panel";
+import { HeroArt } from "@/components/tech/hero-art";
 import s from "@/app/(site)/contact/contact.module.css";
 import { ArrowIcon } from "@/components/ui/icons";
 import { pastel } from "@/components/ui/pastel";
@@ -10,6 +11,7 @@ import { getShowPlaceholders, getSiteSettings } from "@/modules/settings";
 import { withoutClosedPortal } from "@/modules/site/globals";
 import { getStrings } from "@/modules/site/site-queries";
 import { pick } from "@/modules/site/strings";
+import { stackKeys } from "@/modules/tech/fields";
 import type { ContactMainProps } from "./contact.defs";
 import type { SectionComponent } from "./types";
 
@@ -24,16 +26,25 @@ const Main: SectionComponent<ContactMainProps> = async ({ props: p, ctx }) => {
   return (
     <section className="bgp hero" aria-labelledby={ctx.id("ct-h")}>
       <div className="w">
-        <h1 id={ctx.id("ct-h")} className="h1" style={{ maxWidth: "12ch", fontSize: "clamp(44px, 7vw, 104px)" }}>
-          {p.lines.map((line, i) => (
-            <span key={i} className="lnw">
-              <span className="ln">{line}</span>
-            </span>
-          ))}
-        </h1>
-        <p className="lead" style={{ marginTop: 32, fontSize: "clamp(18px, 1.5vw, 21px)" }}>
-          {p.lead}
-        </p>
+        <div className={p.art !== "none" ? "htop has-art" : undefined}>
+          <div className="hcopy">
+            <h1 id={ctx.id("ct-h")} className="h1" style={{ maxWidth: "12ch", fontSize: "clamp(44px, 7vw, 104px)" }}>
+              {p.lines.map((line, i) => (
+                <span key={i} className="lnw">
+                  <span className="ln">{line}</span>
+                </span>
+              ))}
+            </h1>
+            <p className="lead" style={{ margin: 0, fontSize: "clamp(18px, 1.5vw, 21px)" }}>
+              {p.lead}
+            </p>
+          </div>
+          {p.art !== "none" ? (
+            <div className="hart">
+              <HeroArt kind={p.art} stack={stackKeys(p.artStack)} />
+            </div>
+          ) : null}
+        </div>
 
         <div className={s.grid}>
           <ContactPanel

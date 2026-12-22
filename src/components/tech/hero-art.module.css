@@ -1,0 +1,39 @@
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Assemble once: each plate group slides in from --dy, one after another (--n). */
+.ly {
+  animation: assemble var(--d3, 700ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1)) both;
+  animation-delay: calc(var(--n, 0) * 110ms);
+}
+@keyframes assemble {
+  from {
+    transform: translateY(var(--dy));
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+/* Pipes and packets appear when the plates have landed. */
+.wire {
+  animation: wire 420ms var(--ease, ease-out) both;
+  animation-delay: 380ms;
+}
+@keyframes wire {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ly,
+  .wire {
+    animation: none;
+  }
+}

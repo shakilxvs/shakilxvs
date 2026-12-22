@@ -18,6 +18,16 @@ export const projectStateField = z
   .default("")
   .transform((s) => s || null);
 
+/**
+ * The "Studio build" tag's wording. Never a sample, placeholder or concept mark: the owner keeps
+ * those words off public pages, and this tag is public.
+ */
+export const studioTagField = str(40)
+  .default("")
+  .refine((v) => !/\b(sample|placeholder|concept)s?\b/i.test(v), {
+    error: "Use plain wording, like “Studio build” or “Own product”: the site never shows sample or concept marks.",
+  });
+
 /** Fields the project editor may set. Anything else in the form is ignored. */
 export const projectSchema = withSeo(z.object({
   id: optionalId,
@@ -41,5 +51,7 @@ export const projectSchema = withSeo(z.object({
   projectState: projectStateField,
   relatedServices: slugList(6),
   featured: checkbox,
+  studioTag: studioTagField,
+  showStudioTag: checkbox,
   needsReview: checkbox,
 }));

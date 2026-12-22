@@ -43,6 +43,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           projectState: r.projectState ?? "",
           relatedServices: r.relatedServices,
           featured: r.featured,
+          studioTag: r.studioTag,
+          showStudioTag: r.showStudioTag,
           needsReview: r.needsReview,
         }}
       />

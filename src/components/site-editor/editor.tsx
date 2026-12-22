@@ -29,7 +29,8 @@ export type EditorProps = {
   theme: Theme;
   strings: Record<string, string>;
   pendingSite: DraftKey[];
-  stringDefs: { key: string; group: string; def: string; hint?: string }[];
+  /** `options`: a choice string (shown as a select named `label`). */
+  stringDefs: { key: string; group: string; def: string; hint?: string; label?: string; options?: readonly { value: string; label: string }[] }[];
   history: { id: string; area: Area; label: string; note: string; at: string; when: string }[];
   testimonials: { rows: TestimonialRow[]; link: string; origin: string };
 };
