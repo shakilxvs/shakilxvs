@@ -48,7 +48,7 @@ export default function ContactReceived({ name, topic, support, reference, facts
   const t = copyFor("contact-received", TEXT);
   const v = { name, topic, reference };
   return (
-    <EmailLayout
+    <EmailLayout illustration={"sent"}
       preview={t(support ? "preview_support" : "preview", v)}
       heading={t(support ? "heading_support" : "heading", v)}
       footerNote={t(support ? "footer_note_support" : "footer_note", v)}

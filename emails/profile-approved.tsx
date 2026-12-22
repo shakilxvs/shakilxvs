@@ -34,7 +34,7 @@ export default function ProfileApproved({ name, what, where, url }: ProfileAppro
   const t = copyFor("profile-approved", TEXT);
   const v = { first: name.split(/\s+/)[0] || name, name, what, where };
   return (
-    <EmailLayout preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
+    <EmailLayout illustration={"profile-approved"} preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
       {paragraphs(t("body", v)).map((p, i) => (
         <P key={i}>{p}</P>
       ))}

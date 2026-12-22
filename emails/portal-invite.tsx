@@ -38,7 +38,7 @@ export default function PortalInvite({ name, inviterName, company, url, expiresI
   const t = copyFor("portal-invite", TEXT);
   const v = { name: name ?? "", inviter: inviterName, company: company ?? "", days: expiresInDays };
   return (
-    <EmailLayout preview={t("preview", v)} heading={t(name ? "heading" : "heading_no_name", v)} footerNote={t("footer_note", v)}>
+    <EmailLayout illustration={"portal"} preview={t("preview", v)} heading={t(name ? "heading" : "heading_no_name", v)} footerNote={t("footer_note", v)}>
       {paragraphs(t("intro", v)).map((p, i) => (
         <P key={i}>{p}</P>
       ))}

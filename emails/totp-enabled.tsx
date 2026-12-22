@@ -45,7 +45,7 @@ export default function TotpEnabled({ name, when, device, securityUrl }: TotpEna
   const t = copyFor("totp-enabled", TEXT);
   const v = { name: name ?? "", when };
   return (
-    <EmailLayout preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
+    <EmailLayout illustration={"shield"} preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
       {paragraphs(t(name ? "intro" : "intro_no_name", v)).map((p, i) => (
         <P key={i}>{p}</P>
       ))}

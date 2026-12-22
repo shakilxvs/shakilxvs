@@ -53,7 +53,7 @@ export default function InvoiceReminder({ clientName, invoiceNumber, amountDue, 
   const t = copyFor("invoice-reminder", TEXT);
   const v = { name: clientName, invoice: invoiceNumber, amount_due: amountDue, due_date: dueDate };
   return (
-    <EmailLayout
+    <EmailLayout illustration={"reminder"}
       preview={t(overdue ? "preview_overdue" : "preview", v)}
       heading={t(overdue ? "heading_overdue" : "heading", v)}
       footerNote={t("footer_note", v)}

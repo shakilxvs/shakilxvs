@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { createHmac } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 import { createEmailSender, EmailInputError, EmailSendError, resendTransport, type OutgoingEmail, type SendEmailInput } from "@/modules/email/send";
@@ -87,7 +88,10 @@ describe("email templates", () => {
     expect(html).not.toContain("#EFECFB"); // no tinted panels
     expect(html.match(/class="sx-btn"/g)?.length ?? 0).toBeLessThanOrEqual(1); // one button at most
     expect(html.match(/class="sx-hl"/g)?.length ?? 0).toBeLessThanOrEqual(1); // one highlight at most
-    if (/magic-link|password-reset|security-alert|totp-enabled|subscribe-confirm/.test(name)) expect(html).not.toContain("/email/illus/");
+    // One small drawing at most, and its PNG exists. Letters the owner writes carry none.
+    const drawings = [...html.matchAll(/\/email\/illus\/([a-z-]+)\.png/g)].map((m) => m[1]!);
+    expect(drawings.length).toBe(/^(announcement|compose)$/.test(name) ? 0 : 1);
+    for (const d of drawings) expect(existsSync(`public/email/illus/${d}.png`)).toBe(true);
     expect(html).toContain("https://shakilxvs.com/icons/icon-192.png"); // logo mark
     expect(html).toMatch(/<html[^>]*lang="en"/);
     expect(html.length).toBeLessThan(102 * 1024); // Gmail clips larger messages

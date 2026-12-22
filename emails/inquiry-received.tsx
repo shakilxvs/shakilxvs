@@ -34,7 +34,7 @@ export default function InquiryReceived({ name, projectType, budget, timeline }:
   const t = copyFor("inquiry-received", TEXT);
   const v = { name };
   return (
-    <EmailLayout preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
+    <EmailLayout illustration={"sent"} preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
       {paragraphs(t("intro", v)).map((p, i) => (
         <P key={i}>{p}</P>
       ))}
