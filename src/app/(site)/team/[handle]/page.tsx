@@ -111,7 +111,7 @@ export default async function ProfilePage({ params }: Props) {
               </a>
               {folio ? (
                 <a href={portfolioUrl(folio)} className="btn bs" data-portfolio-link>
-                  {folio}.shakilxvs.com
+                  {portfolioUrl(folio).replace(/^https?:\/\//, "")}
                 </a>
               ) : null}
             </div>
@@ -254,7 +254,7 @@ export default async function ProfilePage({ params }: Props) {
               </a>
               {folio ? (
                 <a href={portfolioUrl(folio)} className="btn bs" data-portfolio-link>
-                  {folio}.shakilxvs.com
+                  {portfolioUrl(folio).replace(/^https?:\/\//, "")}
                 </a>
               ) : null}
             </div>
