@@ -4,10 +4,11 @@ import { useId, useState } from "react";
 import type { MediaItem } from "@/modules/media/actions";
 import { MediaPicker } from "../media-picker";
 import { useFieldError } from "./editor-form";
+import { CLOUD_BASE } from "@/lib/cloudinary-cloud";
 
 type ImageValue = { path: string; alt: string; width: number; height: number } | null;
 
-const CLOUD = "https://res.cloudinary.com/dot2ulzin/image/upload";
+const CLOUD = CLOUD_BASE;
 
 /** Cloudinary image reference (path, alt, size), chosen from the media library. Sent as JSON. */
 export function ImageField({ name, label, hint, defaultValue }: { name: string; label: string; hint?: string; defaultValue?: ImageValue }) {

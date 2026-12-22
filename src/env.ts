@@ -46,7 +46,7 @@ const schema = z.object({
   /** CMS content source: unset = DB when DATABASE_URL is set; "db" forces it (local PGlite); "seed" forces the seed files. */
   CONTENT_SOURCE: z.enum(["db", "seed"]).optional(),
   /** Cloudinary signed uploads (admin media). Without the key and secret, editors accept pasted Cloudinary URLs. */
-  CLOUDINARY_CLOUD_NAME: z.string().regex(/^[a-z0-9_-]+$/i).default("dot2ulzin"),
+  CLOUDINARY_CLOUD_NAME: z.string().regex(/^[a-z0-9_-]+$/i).default("shakilxvs"),
   CLOUDINARY_API_KEY: z.string().min(1).optional(),
   CLOUDINARY_API_SECRET: z.string().min(1).optional(),
   CLOUDINARY_UPLOAD_FOLDER: z.string().regex(/^[a-z0-9_\-/]+$/i).default("site"),
