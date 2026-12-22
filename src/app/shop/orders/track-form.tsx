@@ -4,12 +4,22 @@ import { startTransition, useActionState, useEffect, useRef, type FormEvent } fr
 import { Honeypot } from "@/components/forms/honeypot";
 import { Turnstile } from "@/components/forms/turnstile";
 import { trackOrderAction, type TrackState } from "@/modules/shop/actions";
+import { defaultsFor, TRACK_KEYS, type TrackLabels } from "../_components/labels";
 import s from "../shop.module.css";
 
 const INITIAL: TrackState = { status: "idle" };
+const DEFAULTS = defaultsFor(TRACK_KEYS);
 
-/** Order number plus the email or phone used at checkout. */
-export function TrackForm({ defaultRef = "", expired = false }: { defaultRef?: string; expired?: boolean }) {
+/** Order number plus the email or phone used at checkout. Labels from Admin → Texts. */
+export function TrackForm({
+  defaultRef = "",
+  expired = false,
+  labels: L = DEFAULTS,
+}: {
+  defaultRef?: string;
+  expired?: boolean;
+  labels?: TrackLabels;
+}) {
   const [state, formAction, pending] = useActionState(trackOrderAction, INITIAL);
   const errRef = useRef<HTMLParagraphElement>(null);
   const fe = state.fieldErrors ?? {};
@@ -27,20 +37,20 @@ export function TrackForm({ defaultRef = "", expired = false }: { defaultRef?: s
 
   return (
     <form className={s.track} onSubmit={onSubmit} noValidate>
-      {expired && state.status === "idle" ? <p className={s.notice}>That link has expired. Enter your details to see the order.</p> : null}
+      {expired && state.status === "idle" ? <p className={s.notice}>{L["shop.track.expired"]}</p> : null}
       {state.status === "error" ? (
         <p ref={errRef} tabIndex={-1} className={s.notice} role="alert">
           {state.message}
         </p>
       ) : null}
       <label className="field" htmlFor="tr-ref">
-        Order number
+        {L["shop.track.ref"]}
         <input
           id="tr-ref"
           name="ref"
           className="input"
           defaultValue={defaultRef}
-          placeholder="SX-7K2P9QXA"
+          placeholder={L["shop.track.ref_placeholder"]}
           autoCapitalize="characters"
           spellCheck={false}
           required
@@ -54,7 +64,7 @@ export function TrackForm({ defaultRef = "", expired = false }: { defaultRef?: s
         ) : null}
       </label>
       <label className="field" htmlFor="tr-contact">
-        Email or phone
+        {L["shop.track.contact"]}
         <input
           id="tr-contact"
           name="contact"
@@ -73,7 +83,7 @@ export function TrackForm({ defaultRef = "", expired = false }: { defaultRef?: s
       <Honeypot />
       <Turnstile />
       <button type="submit" className="btn bp" disabled={pending}>
-        {pending ? "Looking…" : "Find my order"}
+        {pending ? L["shop.track.looking"] : L["shop.track.submit"]}
       </button>
     </form>
   );

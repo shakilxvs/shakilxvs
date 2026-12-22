@@ -3,47 +3,48 @@ import Link from "next/link";
 import { pastel } from "@/components/ui/pastel";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { SITE } from "@/lib/site";
+import { getStrings } from "@/modules/site/site-queries";
 import s from "./pay.module.css";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Pay an invoice",
-  description: "How to pay a shakilxvs invoice: open the pay link from your invoice email, pick a method and upload your proof.",
-  path: "/pay",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getStrings();
+  return pageMetadata({ title: t["pay.meta_title"], description: t["pay.index.meta_description"], path: "/pay" });
+}
 
-export default function PayIndex() {
+/** How to pay an invoice. Words from Admin → Texts (defaults: today's copy). */
+export default async function PayIndex() {
+  const t = await getStrings();
+  const steps = [t["pay.index.step1"], t["pay.index.step2"], t["pay.index.step3"], t["pay.index.step4"], t["pay.index.step5"]];
   return (
     <section className="bgp hero" aria-labelledby="pay-h">
       <div className="w">
         <h1 id="pay-h" className="h1" style={{ maxWidth: "12ch", fontSize: "clamp(44px, 7vw, 96px)" }}>
           <span className="lnw">
-            <span className="ln">Pay an invoice.</span>
+            <span className="ln">{t["pay.index.title"]}</span>
           </span>
         </h1>
         <p className="lead" style={{ marginTop: 28 }}>
-          Every invoice comes with its own pay link. Open it from the email we sent you.
+          {t["pay.index.lead"]}
         </p>
         <div className={s.grid}>
           <section className={s.card} aria-labelledby="pay-how">
             <h2 id="pay-how" className={s.cardTitle}>
-              How it works
+              {t["pay.index.how_title"]}
             </h2>
             <ol style={{ margin: 0, paddingLeft: 22, lineHeight: 1.9 }}>
-              <li>Open the pay link in your invoice email.</li>
-              <li>Pick a method: bank transfer, Wise, Payoneer, bKash or Nagad.</li>
-              <li>Send the amount with the invoice number as the reference.</li>
-              <li>Upload your receipt on the same page.</li>
-              <li>We check our account and email you a receipt.</li>
+              {steps.map((x, i) => (
+                <li key={i}>{x}</li>
+              ))}
             </ol>
           </section>
-          <aside className={`pastel ${s.card}`} style={pastel(3)} aria-label="Lost the link?">
-            <h2 className={s.cardTitle}>Lost the link?</h2>
-            <p style={{ margin: "0 0 18px" }}>Write to us with your invoice number and we&apos;ll send it again.</p>
+          <aside className={`pastel ${s.card}`} style={pastel(3)} aria-label={t["pay.index.lost_title"]}>
+            <h2 className={s.cardTitle}>{t["pay.index.lost_title"]}</h2>
+            <p style={{ margin: "0 0 18px" }}>{t["pay.index.lost_text"]}</p>
             <a className="btn bp" href={`mailto:${SITE.email}`}>
               {SITE.email}
             </a>
             <p style={{ margin: "18px 0 0" }}>
-              Starting something new? <Link href="/contact">Tell us about it</Link>.
+              {t["pay.index.new_project"]} <Link href="/contact">{t["pay.index.new_project_link"]}</Link>.
             </p>
           </aside>
         </div>

@@ -245,3 +245,204 @@ describe("theme fonts", () => {
     expect(css).toContain(`--f-display:"Fraunces","Fraunces Fallback"`);
   });
 });
+
+describe("shop and pay strings (D-022)", () => {
+  const keysIn = (prefix: string) => STRING_KEYS.filter((k) => k.startsWith(prefix));
+  const holes = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+
+  it("registers every shop and pay text under its own group", () => {
+    const groups = (prefix: string) => [...new Set(keysIn(prefix).map((k) => STRING_DEFS[k].group))].sort();
+    expect(groups("shop.")).toEqual(["Shop", "Shop cart", "Shop checkout", "Shop orders", "Shop product"]);
+    expect(groups("pay.")).toEqual(["Pay", "Pay proof"]);
+    expect(keysIn("shop.").length).toBeGreaterThanOrEqual(170);
+    expect(keysIn("pay.").length).toBeGreaterThanOrEqual(110);
+  });
+
+  it("keeps today's wording as the defaults", () => {
+    const expected: Record<string, string> = {
+      "shop.mast.home_aria": "shakilxvs shop, home",
+      "shop.mast.track": "Track an order",
+      "shop.cart_link.aria_empty": "Cart, empty",
+      "shop.cart_link.aria_one": "Cart, {count} item",
+      "shop.foot.cod_note": "Cash on delivery across Bangladesh. Digital goods arrive by email.",
+      "shop.soon.lead": "The shakilxvs shop isn't open yet. Check back later.",
+      "shop.meta.description": "Goods by shakilxvs, released in small Drops. Tees, shoes and digital files. Cash on delivery in Bangladesh.",
+      "shop.filter.all": "All",
+      "shop.drop_number": "Drop {n}",
+      "shop.product.terms_physical": "Cash on delivery. We call or message to confirm before we ship.",
+      "shop.buy.add": "Add to cart",
+      "shop.buy.view_cart": "View cart",
+      "shop.buy.only_left": "Only {count} left",
+      "shop.cart.title": "Cart",
+      "shop.cart.checking": "Checking prices and stock…",
+      "shop.cart.issue.reduced": "Only {stock} of {name} left, so the quantity was lowered.",
+      "shop.cart.checkout": "Checkout",
+      "shop.checkout.name": "Full name",
+      "shop.checkout.phone": "Phone",
+      "shop.checkout.email": "Email",
+      "shop.checkout.line1": "Street address",
+      "shop.checkout.city": "City",
+      "shop.checkout.pay_cod_title": "Cash on delivery",
+      "shop.checkout.submit": "Place order",
+      "shop.checkout.terms_before": "By ordering you agree to our",
+      "shop.checkout.terms_after": ". We use your details only for this order.",
+      "shop.checkout.err.phone": "Add a phone number we can call, e.g. 01700 000000.",
+      "shop.track.err.not_found": "We couldn't find an order with those details. Check the number and the email or phone you used.",
+      "shop.order.thanks": "Thanks, {first}. Your order is in.",
+      "shop.order.sent_to": "We sent a confirmation to {email}. {status}",
+      "pay.meta_title": "Pay an invoice",
+      "pay.index.step2": "Pick a method: bank transfer, Wise, Payoneer, bKash or Nagad.",
+      "pay.hero": "Pay invoice",
+      "pay.unlock.lead": "Type the email this invoice was sent to, so we know it's you.",
+      "pay.status.payment_line": "{amount} by {method} on {date} · receipt {receipt}",
+      "pay.how.reference": "Use {number} as the reference, whichever you choose.",
+      "pay.how.no_methods": "Payment details for {currency} aren't listed yet. Email {email} and we'll send them.",
+      "pay.safe.change_title": "Details don't change by email",
+      "pay.proof.title": "Already paid? Upload proof",
+      "pay.proof.footer": "We check it against our account, then email you. Sending proof doesn't mark the invoice paid.",
+      "pay.proof.err.file_large": "That file is over 4 MB. Try a smaller screenshot.",
+      "pay.proof.err.queue_full": "We already have proof waiting for review. We'll be in touch soon.",
+      "form.common.err.too_long": "Keep it under {max} characters.",
+    };
+    for (const [k, v] of Object.entries(expected)) expect([k, t({}, k)]).toEqual([k, v]);
+  });
+
+  it("mirrors the shared shop and payment words", async () => {
+    const { STATUS_LABEL, STATUS_LINE } = await import("@/modules/shop/status");
+    const { STOCK_LABEL, TYPE_LABEL, dropNumber, priceLabel, closedMetadata, CLOSED_METADATA } = await import("@/modules/shop/display");
+    const { blockedReason } = await import("@/modules/payments/status");
+    for (const [st, label] of Object.entries(STATUS_LABEL)) expect(t({}, `shop.order.status.${st}`)).toBe(label);
+    for (const [st, line] of Object.entries(STATUS_LINE)) expect(t({}, `shop.order.line.${st}`)).toBe(line);
+    for (const [st, label] of Object.entries(STOCK_LABEL)) expect(t({}, `shop.stock.${st}`)).toBe(label);
+    for (const [ty, label] of Object.entries(TYPE_LABEL)) expect(t({}, `shop.type.${ty}`)).toBe(label);
+    expect(blockedReason("submitProof", { status: "paid", paidMinor: 1 })).toBe(t({}, "pay.proof.err.already_paid"));
+    expect(blockedReason("submitProof", { status: "void", paidMinor: 0 })).toBe(t({}, "pay.proof.err.not_open"));
+    expect(blockedReason("submitProof", { status: "sent", paidMinor: 0, pendingProofs: 99 })).toBe(t({}, "pay.proof.err.queue_full"));
+    expect(dropNumber(3)).toBe("Drop 03");
+    expect(dropNumber(3, { "shop.drop_number": "Issue {n}" })).toBe("Issue 03");
+    expect(priceLabel({ pricing: "free", price: 0 }, "BDT", { "shop.free": "Gratis" })).toBe("Gratis");
+    expect(CLOSED_METADATA).toMatchObject({ title: "Opening soon", description: "The shakilxvs shop is opening soon." });
+    expect(closedMetadata({ "shop.meta.closed_title": "Soon" }).title).toBe("Soon");
+  });
+
+  /** Every `{placeholder}` the code fills, per key. The default must hold exactly these. */
+  const FILLED: Record<string, string[]> = {
+    "shop.cart_link.aria_one": ["count"],
+    "shop.cart_link.aria_many": ["count"],
+    "shop.drop_number": ["n"],
+    "shop.media.photo_to_come": ["name"],
+    "shop.media.photo_n": ["n", "name"],
+    "shop.drop.meta_description": ["name"],
+    "shop.drop.pieces_one": ["count"],
+    "shop.drop.pieces_many": ["count"],
+    "shop.drop.grid_aria": ["name"],
+    "shop.product.meta_description": ["name"],
+    "shop.buy.colour_fixed": ["colour"],
+    "shop.buy.only_left": ["count"],
+    "shop.buy.added": ["name"],
+    "shop.cart.each": ["price"],
+    "shop.cart.qty_aria": ["name"],
+    "shop.cart.issue.sold_out": ["name"],
+    "shop.cart.issue.reduced": ["name", "stock"],
+    "shop.checkout.qty": ["qty"],
+    "shop.order.number": ["ref"],
+    "shop.order.thanks": ["first"],
+    "shop.order.sent_to": ["email", "status"],
+    "shop.order.download": ["name"],
+    "shop.order.download_note": ["product"],
+    "shop.order.qty_price": ["price", "qty"],
+    "shop.order.delivery_zone": ["zone"],
+    "pay.steps.send": ["amount"],
+    "pay.invoice.title": ["number"],
+    "pay.invoice.tax": ["rate"],
+    "pay.status.payment_line": ["amount", "date", "method", "receipt"],
+    "pay.status.overdue_title": ["date"],
+    "pay.status.partial": ["amount"],
+    "pay.how.reference": ["number"],
+    "pay.how.no_methods": ["currency", "email"],
+    "pay.copy_aria": ["label"],
+    "pay.copy_prompt": ["label"],
+    "pay.proof.amount": ["currency"],
+    "pay.proof.file_selected": ["name"],
+    "form.common.err.too_long": ["max"],
+  };
+
+  it("has every placeholder the code fills, and no others", () => {
+    for (const [k, vars] of Object.entries(FILLED)) {
+      expect(STRING_KEYS).toContain(k);
+      expect([k, holes(t({}, k))]).toEqual([k, [...vars].sort()]);
+    }
+    // No other shop or pay default has a placeholder the code would leave unfilled.
+    for (const k of [...keysIn("shop."), ...keysIn("pay.")]) if (!(k in FILLED)) expect([k, holes(STRING_DEFS[k].default)]).toEqual([k, []]);
+  });
+
+  it("only fills placeholders the defaults have (source scan)", async () => {
+    const { readFileSync } = await import("node:fs");
+    const files = [
+      "src/app/shop/layout.tsx",
+      "src/app/shop/[slug]/page.tsx",
+      "src/app/shop/drops/[slug]/page.tsx",
+      "src/app/shop/orders/[ref]/page.tsx",
+      "src/app/shop/_components/buy-box.tsx",
+      "src/app/shop/_components/product-media.tsx",
+      "src/app/shop/cart/cart-view.tsx",
+      "src/app/shop/checkout/checkout-form.tsx",
+      "src/app/(site)/pay/[ref]/page.tsx",
+      "src/app/(site)/pay/[ref]/pay-client.tsx",
+      "src/modules/shop/cart.ts",
+      "src/modules/shop/display.ts",
+      "src/modules/shop/checkout-schema.ts",
+      "src/modules/payments/public-schema.ts",
+    ];
+    const call = /(?:fmt\(\w+\["([\w.]+)"\]|\bt\(\w+, "([\w.]+)"), \{([^}]*)\}/g;
+    let seen = 0;
+    for (const f of files) {
+      const src = readFileSync(join(process.cwd(), f), "utf8");
+      for (const m of src.matchAll(call)) {
+        const key = m[1] ?? m[2];
+        // Top-level property names of the vars object (`{ a: f(x, y), b }` → a, b).
+        const vars: string[] = [];
+        let depth = 0;
+        let part = "";
+        for (const ch of `${m[3]},`) {
+          if ("([".includes(ch)) depth++;
+          if (")]".includes(ch)) depth--;
+          if (ch === "," && depth === 0) {
+            const name = part.split(":")[0].trim();
+            if (name) vars.push(name);
+            part = "";
+          } else part += ch;
+        }
+        const have = holes(t({}, key));
+        for (const v of vars) expect([f, key, v, have.includes(v)]).toEqual([f, key, v, true]);
+        seen++;
+      }
+    }
+    expect(seen).toBeGreaterThan(25);
+  });
+
+  it("passes overrides through the shop and pay messages", async () => {
+    const { makeCheckoutSchema, checkoutSchema, makeTrackSchema } = await import("@/modules/shop/checkout-schema");
+    const { makeProofSchema, sentOnProblem } = await import("@/modules/payments/public-schema");
+    const { checkProofFile } = await import("@/modules/payments/proof-file");
+    const bad = { name: "", phone: "12", email: "nope", cart: "[]" };
+    const issues = (r: { success: boolean; error?: { issues: { path: PropertyKey[]; message: string }[] } }) =>
+      Object.fromEntries((r.error?.issues ?? []).map((i) => [String(i.path[0]), i.message]));
+    expect(issues(checkoutSchema.safeParse(bad))).toMatchObject({
+      name: "Add your name.",
+      phone: "Add a phone number we can call, e.g. 01700 000000.",
+      email: "Add a valid email: your receipt and any downloads go there.",
+      cart: "Your cart is empty.",
+    });
+    expect(issues(checkoutSchema.safeParse({ ...bad, note: "x".repeat(501) })).note).toBe("Keep it under 500 characters.");
+    expect(issues(makeCheckoutSchema({ "shop.checkout.err.name": "Name please." }).safeParse(bad)).name).toBe("Name please.");
+    expect(issues(makeTrackSchema({ "shop.track.err.ref": "Bad ref." }).safeParse({ ref: "x", contact: "a@b.co" })).ref).toBe("Bad ref.");
+    expect(issues(makeProofSchema().safeParse({ method: "", amount: "1", sentOn: "2026-01-01", transactionId: "abc", note: "x".repeat(1001) }))).toMatchObject({
+      method: "Pick how you paid.",
+      note: "Keep it under 1,000 characters.",
+    });
+    expect(sentOnProblem("2026-12-23", "2026-12-20", "2026-12-22", { "pay.proof.err.future": "Not yet." })).toBe("Not yet.");
+    expect(await checkProofFile(null)).toMatchObject({ ok: false, message: "Add a screenshot or PDF of the payment." });
+    expect(await checkProofFile(null, { "pay.proof.err.file_missing": "File?" })).toMatchObject({ ok: false, message: "File?" });
+  });
+});
