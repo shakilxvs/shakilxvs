@@ -36,9 +36,9 @@ Master QA of every public route on `next`, run locally on PGlite with seed data 
 | 16 | Every page logged two console warnings: `browsing-topics` and `interest-cohort` are unrecognised Permissions-Policy features | Low | Dropped the two retired features | Fixed |
 | 17 | Assistant lead form and pay proof form logged a "400 Bad Request" console error on every incomplete submit | Low | Field errors are answered with 200 and `ok/status: error`; malformed requests still 400 | Fixed |
 | 18 | Footer: two-line links ("Product Engineering", "Websites & Platforms") ran into the next link on phones | Low | Vertical padding and tighter leading on footer links | Fixed |
-| 20 | Theme and site settings editors sometimes lost their "Theme saved" / "Back to the default." message: the action's refreshed page remounted the editor (new key) before the result was stored | Medium | Editors reset their edits in place on a new revision instead of remounting | Fixed |
-| 21 | "Client login" in the footer and on the contact page led to a portal no client can enter yet | Medium | Shown only once an account with the client role exists (`getClientPortalOpen`, people tag) | Fixed |
-| 19 | "Preloaded but not used" CSS warnings on a few pages (home, privacy) | Low | Next's CSS chunking; no visible effect | Open (framework) |
+| 19 | Theme and site settings editors sometimes lost their "Theme saved" / "Back to the default." message: the action's refreshed page remounted the editor (new key) before the result was stored | Medium | Editors reset their edits in place on a new revision instead of remounting | Fixed |
+| 20 | "Client login" in the footer and on the contact page led to a portal no client can enter yet | Medium | Shown only once an account with the client role exists (`getClientPortalOpen`, people tag) | Fixed |
+| 21 | "Preloaded but not used" CSS warnings on a few pages (home, privacy) | Low | Next's CSS chunking; no visible effect | Open (framework) |
 
 ## Accepted or for the owner
 
