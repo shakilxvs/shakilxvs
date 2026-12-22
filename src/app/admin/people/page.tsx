@@ -4,6 +4,8 @@ import { Reorder } from "@/components/admin/reorder";
 import { EmptyState, PageHead, StatusFilter, StatusPill, fmtDate } from "@/components/admin/ui";
 import { PEOPLE_STATUSES } from "@/lib/db/schema";
 import { requireAdmin } from "@/modules/admin/context";
+import { getSampleSwitches } from "@/modules/samples/live";
+import { LiveStatusPill, ReplaceSampleLink, SampleTag } from "@/components/admin/samples";
 import { adminCountPeople, adminListPeople, type PersonStatus } from "@/modules/people/admin";
 import { movePerson } from "@/modules/people/admin-actions";
 
@@ -13,7 +15,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const { db } = await requireAdmin("/admin/people");
   const sp = await searchParams;
   const status = PEOPLE_STATUSES.includes(sp.status as PersonStatus) ? (sp.status as PersonStatus) : undefined;
-  const [rows, counts] = await Promise.all([adminListPeople(db, status), adminCountPeople(db)]);
+  const [rows, counts, { showSamples }] = await Promise.all([adminListPeople(db, status), adminCountPeople(db), getSampleSwitches(db)]);
   return (
     <>
       <PageHead title="Team" lead="The people on /team, in this order. Saving a visible profile updates the public pages.">
@@ -49,12 +51,20 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                     </td>
                     <td>
                       <Link href={`/admin/people/${r.id}`}>{r.name}</Link>
-                      <span className="a-sub">
-                        {[r.role, r.placeholder ? "Placeholder" : `/team/${r.handle}`].filter(Boolean).join(" · ")}
-                      </span>
+                      {r.sample ? (
+                        <>
+                          <SampleTag />
+                          <ReplaceSampleLink href={`/admin/people/${r.id}`} />
+                        </>
+                      ) : null}
+                      <span className="a-sub">{[r.role, `/team/${r.handle}`].filter(Boolean).join(" · ")}</span>
                     </td>
                     <td>
-                      <StatusPill status={r.visibility} />
+                      {r.sample && !showSamples && r.visibility === "public" ? (
+                        <LiveStatusPill status="published" sample showSamples={false} />
+                      ) : (
+                        <StatusPill status={r.visibility} />
+                      )}
                     </td>
                     <td>
                       <StatusPill status={r.status} />

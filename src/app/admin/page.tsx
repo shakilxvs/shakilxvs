@@ -6,6 +6,7 @@ import { requireAdmin } from "@/modules/admin/context";
 import { describeAction, entityHref, loadDashboard } from "@/modules/admin/dashboard";
 import { variantLabel } from "@/modules/shop/cart";
 import { lowStock, openOrderCount } from "@/modules/shop/admin";
+import { SamplesCard } from "./samples-card";
 
 export const metadata: Metadata = { title: "Overview" };
 
@@ -25,6 +26,11 @@ export default async function Page() {
     { label: "Case studies", href: "/admin/projects", ...d.content.projects },
     { label: "Insights", href: "/admin/posts", ...d.content.posts },
     { label: "LogBook", href: "/admin/log", ...d.content.log },
+    { label: "Testimonials", href: "/admin/testimonials", published: d.live.areas.testimonials.live, draft: d.live.areas.testimonials.draft },
+    { label: "Logos", href: "/admin/logos", published: d.live.areas.logos.live, draft: 0 },
+    { label: "Team", href: "/admin/people", published: d.live.areas.people.live, draft: d.live.areas.people.draft },
+    { label: "Careers", href: "/admin/jobs", published: d.live.areas.jobs.live, draft: d.live.areas.jobs.draft },
+    { label: "Shop products", href: "/admin/shop/products", published: d.live.areas.products.live, draft: d.live.areas.products.draft },
   ];
   return (
     <>
@@ -80,7 +86,7 @@ export default async function Page() {
           <span className="a-hint">{d.openInquiries} open in the pipeline</span>
         </div>
         <div>
-          <span className="a-hint">Published</span>
+          <span className="a-hint">On the live site</span>
           <p className="a-num">{d.published}</p>
           <span className="a-hint">across services, case studies, insights, log</span>
         </div>
@@ -93,7 +99,7 @@ export default async function Page() {
           <span className="a-hint">Team</span>
           <p className="a-num">{d.team}</p>
           <span className="a-hint">
-            active people, {d.openJobs} open {d.openJobs === 1 ? "role" : "roles"}
+            on the Team page, {d.openJobs} open {d.openJobs === 1 ? "role" : "roles"} on Careers
           </span>
         </div>
       </section>
@@ -165,6 +171,8 @@ export default async function Page() {
               </tbody>
             </table>
           </section>
+
+          <SamplesCard live={d.live.samplesLive} total={d.live.samplesTotal} showSamples={d.live.showSamples} />
 
           <section className="a-card" aria-labelledby="activity">
             <div className="a-card-h">

@@ -114,6 +114,16 @@ How someone joins the team:
 
 ---
 
+## 8c. Sample content
+
+- **Published always means on the live site.** The dashboard numbers match what visitors see.
+- Some items are **samples** so the pages are full until your own are in: five team members (stock photos, not real people), some careers roles, LogBook posts and shop items. Each shows a **Sample** badge in the admin, and on the site.
+- **Replace** (beside the badge) opens the item: put in your own content and untick **Sample**.
+- **Remove all samples** is on the dashboard. It hides them all at once; nothing is deleted.
+- **Settings → Show sample content** turns all samples on or off. It starts on.
+
+---
+
 ## 9. "Worked with" logos
 
 The strip on the home, about and work pages.

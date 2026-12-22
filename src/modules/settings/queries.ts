@@ -9,9 +9,18 @@ export function getSiteSettings(): Promise<SiteSettings> {
 }
 
 /**
- * The launch switch for labelled placeholders. Replaces FLAGS.showPlaceholders when the DB is
- * the content source; otherwise it is that flag. Always off on the production deployment, so a
- * labelled placeholder can never show on shakilxvs.com whatever the setting says.
+ * Sample content: publishable items marked `sample` (team members, roles, LogBook posts, shop
+ * products and Drops). Settings → "Show sample content" decides, on every deployment including
+ * production, so the admin counts and the live site always agree (src/modules/samples).
+ */
+export async function getShowSamples(): Promise<boolean> {
+  return (await getSiteSettings()).showPlaceholders;
+}
+
+/**
+ * Labelled empty slots ("[Pay band]", "[Client logo]", draft tags, photo slots in the story).
+ * They follow the same switch on previews but never render on the production deployment, so no
+ * bracketed placeholder text can show on shakilxvs.com. Never use this for sample items.
  */
 export async function getShowPlaceholders(): Promise<boolean> {
   if (placeholdersForcedOff()) return false;

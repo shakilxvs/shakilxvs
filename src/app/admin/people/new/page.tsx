@@ -27,7 +27,7 @@ export default async function Page() {
           photo: null,
           socials: [],
           isFounder: false,
-          placeholder: false,
+          sample: false,
           visibility: "hidden",
           status: "active",
           alumni: false,

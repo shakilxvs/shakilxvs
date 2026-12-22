@@ -212,7 +212,7 @@ export type TestimonialsProps = { title: string; items: { quote: string; name: s
 export const testimonials = defineSection<TestimonialsProps>({
   type: "testimonials",
   label: "Testimonials grid",
-  description: "Several short client quotes. Use only with written permission.",
+  description: "Several short client quotes. Left empty, it shows every published testimonial from Admin → Testimonials. Use only with written permission.",
   fields: [
     { key: "title", label: "Heading", kind: "text", max: 120 },
     {

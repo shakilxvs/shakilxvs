@@ -7,7 +7,8 @@ import { getDb } from "@/lib/db";
 import { contentFromDb } from "@/modules/content/source";
 import { guardSubmission } from "@/modules/forms/guard";
 import { zodFieldErrors } from "@/modules/forms/zod";
-import { getShowPlaceholders } from "@/modules/settings";
+import { getShowSamples } from "@/modules/settings";
+import { placeholdersForcedOff } from "@/modules/settings/queries";
 import { getStrings } from "@/modules/site/site-queries";
 import { cartSchema, priceCart, type CartIssue, type PricedLine } from "./cart";
 import { makeCheckoutSchema, makeTrackSchema } from "./checkout-schema";
@@ -27,12 +28,17 @@ export type PricedCartView = {
   codNote: string;
 };
 
+/** Sample products can be shown, but never sold for real: on production they price as unavailable. */
+async function sellSamples(): Promise<boolean> {
+  return !placeholdersForcedOff() && (await getShowSamples());
+}
+
 /** The cart page and checkout ask the server for current prices and stock (never trusted from the browser). */
 export async function priceCartAction(raw: unknown): Promise<PricedCartView | { closed: true }> {
   if (!contentFromDb() || !(await getShopEnabled())) return { closed: true };
   const parsed = cartSchema.safeParse(raw);
   const lines = parsed.success ? parsed.data : [];
-  const [includeSamples, config, strings] = await Promise.all([getShowPlaceholders(), getShopConfig(), getStrings()]);
+  const [includeSamples, config, strings] = await Promise.all([sellSamples(), getShopConfig(), getStrings()]);
   const catalogue = await dbCatalogueFor(getDb(), lines.map((l) => l.variantId), { includeSamples });
   const cart = priceCart(lines, catalogue, strings);
   return { ...cart, currency: config.currency, zones: config.zones, codNote: config.codNote };
@@ -65,7 +71,7 @@ export async function placeOrderAction(_prev: CheckoutState, fd: FormData): Prom
   const v = parsed.data;
 
   const db = getDb();
-  const [includeSamples, config] = await Promise.all([getShowPlaceholders(), getShopConfig()]);
+  const [includeSamples, config] = await Promise.all([sellSamples(), getShopConfig()]);
   const hasAddress = Boolean(v.line1 && v.city);
   const result = await placeOrder(
     db,

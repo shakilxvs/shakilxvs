@@ -6,7 +6,7 @@ import { ArrowIcon } from "@/components/ui/icons";
 import { pastel } from "@/components/ui/pastel";
 import { SITE } from "@/lib/site";
 import { getClientPortalOpen } from "@/modules/people/client-portal";
-import { getSiteSettings } from "@/modules/settings";
+import { getShowPlaceholders, getSiteSettings } from "@/modules/settings";
 import { withoutClosedPortal } from "@/modules/site/globals";
 import { getStrings } from "@/modules/site/site-queries";
 import { pick } from "@/modules/site/strings";
@@ -14,7 +14,12 @@ import type { ContactMainProps } from "./contact.defs";
 import type { SectionComponent } from "./types";
 
 const Main: SectionComponent<ContactMainProps> = async ({ props: p, ctx }) => {
-  const [settings, strings, portalOpen] = await Promise.all([getSiteSettings(), getStrings(), getClientPortalOpen().catch(() => false)]);
+  const [settings, strings, portalOpen, slots] = await Promise.all([
+    getSiteSettings(),
+    getStrings(),
+    getClientPortalOpen().catch(() => false),
+    getShowPlaceholders(),
+  ]);
   const routes = withoutClosedPortal(p.routes, portalOpen);
   return (
     <section className="bgp hero" aria-labelledby={ctx.id("ct-h")}>
@@ -33,7 +38,7 @@ const Main: SectionComponent<ContactMainProps> = async ({ props: p, ctx }) => {
         <div className={s.grid}>
           <BriefForm
             replyWindow={settings.replyWindow}
-            showPlaceholders={settings.showPlaceholders}
+            showPlaceholders={slots}
             labels={pick(strings, [...BRIEF_LABEL_KEYS])}
           />
 

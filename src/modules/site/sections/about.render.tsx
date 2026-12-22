@@ -1,12 +1,14 @@
 import Link from "next/link";
 import s from "@/app/(site)/about/about.module.css";
+import t from "@/app/(site)/team/team.module.css";
+import { MemberCard } from "@/components/cards/member-card";
 import { PracticeCard } from "@/components/cards/practice-card";
 import { CldImage } from "@/components/ui/cld-image";
 import { pastel, type PastelIndex } from "@/components/ui/pastel";
 import { DraftTag, PhotoSlot } from "@/components/ui/placeholders";
 import { SectionHead } from "@/components/ui/section-head";
 import { SITE } from "@/lib/site";
-import { getFounder } from "@/modules/people";
+import { getFounder, listPeople } from "@/modules/people";
 import { listPractices } from "@/modules/services";
 import { getShowPlaceholders } from "@/modules/settings";
 import type { AboutFounderProps, AboutHeroProps, AboutPrinciplesProps, AboutRemoteProps, AboutStoryProps } from "./about.defs";
@@ -198,6 +200,26 @@ const Founder: SectionComponent<AboutFounderProps> = async ({ props: p, ctx }) =
   );
 };
 
+/** Team members other than the founder (who has the founder note above). Hidden when there are none. */
+const Team: SectionComponent<HeadProps> = async ({ props: p, ctx }) => {
+  const members = (await listPeople()).filter((m) => !m.isFounder);
+  if (!members.length) return null;
+  return (
+    <section className="bgp sec" aria-labelledby={ctx.id("tm-h")}>
+      <div className="w">
+        <SectionHead id={ctx.id("tm-h")} title={p.title} lead={p.lead || undefined} action={action(p.action)} />
+        <ul role="list" className={t.grid}>
+          {members.map((m) => (
+            <li key={m.handle}>
+              <MemberCard person={m} photoLabel={`Photo of ${m.name.split(" ")[0]}`} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+};
+
 const Remote: SectionComponent<AboutRemoteProps> = ({ props: p, ctx }) => (
   <section className="sec" aria-labelledby={ctx.id("jn-h")} style={{ background: "var(--bg2)" }}>
     <div className={`w ${s.two}`}>
@@ -228,5 +250,6 @@ export const renderers: Record<string, SectionComponent<never>> = {
   "about.principles": Principles,
   "about.practices": Practices,
   "about.founder": Founder,
+  "about.team": Team,
   "about.remote": Remote,
 };

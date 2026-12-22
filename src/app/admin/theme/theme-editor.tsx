@@ -163,7 +163,7 @@ export function ThemeEditor({
           </div>
           <div className="a-card-b" data-testid="contrast">
             {!valid ? (
-              <p className="a-err">Every colour needs a 6-digit hex value, e.g. #5b4bc8.</p>
+              <p className="a-err">Every colour needs a 6-digit hex value, e.g. #4f3fd8.</p>
             ) : issues.length ? (
               <ul style={{ margin: 0, paddingLeft: 18 }}>
                 {issues.map((i) => (

@@ -19,6 +19,14 @@ is stored in this repo.
 | `samples/work/analytics-laptop` | Concept: lifecycle growth | https://www.pexels.com/photo/577210/ |
 | `samples/about/studio-table` | About: studio photo (21:9) | https://www.pexels.com/photo/4623208/ |
 | `samples/about/remote-call` | About: team photo (3:2) | https://www.pexels.com/photo/5486096/ |
+| `samples/team/design-lead` | Sample team member: Design lead (4:5, 1200px) | https://www.pexels.com/photo/10953168/ |
+| `samples/team/full-stack-engineer` | Sample team member: Full-stack engineer (4:5, 1200px) | https://www.pexels.com/photo/8498700/ |
+| `samples/team/growth-marketer` | Sample team member: Growth marketer (4:5, 1200px) | https://www.pexels.com/photo/38670596/ |
+| `samples/team/project-manager` | Sample team member: Project manager (4:5, 1200px) | https://www.pexels.com/photo/29995646/ |
+| `samples/team/qa-engineer` | Sample team member: QA engineer (4:5, 1200px) | https://www.pexels.com/photo/40409558/ |
+
+The five team portraits are stock photos of models, not shakilxvs people. The names, roles and
+bios beside them are generic samples marked "Sample" on the site; replace them in Admin → Team.
 
 ## Logo marks (`logos/*.svg`)
 
