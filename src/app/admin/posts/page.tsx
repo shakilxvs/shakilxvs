@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EmptyState, PageHead, StatusFilter, StatusPill, fmtDate } from "@/components/admin/ui";
+import { DeletedNote, EmptyState, ListSearch, PageHead, StatusFilter, StatusPill, fmtDate } from "@/components/admin/ui";
+import { AllCheck, BulkList, RowCheck } from "@/components/admin/records";
 import { CONTENT_STATUSES, type ContentStatus } from "@/lib/db/schema";
 import { requireAdmin } from "@/modules/admin/context";
+import { matchesQuery } from "@/modules/admin/records";
 import { adminCountPosts, adminListPosts } from "@/modules/blog/admin";
 import { adminPracticeOptions } from "@/modules/projects/admin";
 
@@ -12,7 +14,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const { db } = await requireAdmin("/admin/posts");
   const sp = await searchParams;
   const status = CONTENT_STATUSES.includes(sp.status as ContentStatus) ? (sp.status as ContentStatus) : undefined;
-  const [rows, counts, practices] = await Promise.all([adminListPosts(db, status), adminCountPosts(db), adminPracticeOptions(db)]);
+  const q = typeof sp.q === "string" ? sp.q.trim() : "";
+  const [allRows, counts, practices] = await Promise.all([adminListPosts(db, status), adminCountPosts(db), adminPracticeOptions(db)]);
+  const rows = allRows.filter((r) => matchesQuery(q, r.title, r.slug, r.excerpt));
   const practiceName = new Map(practices.map((p) => [p.value, p.label]));
   return (
     <>
@@ -23,13 +27,19 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       </PageHead>
       <div className="a-filters">
         <StatusFilter base="/admin/posts" current={status ?? "all"} options={CONTENT_STATUSES} counts={counts} />
+        <ListSearch base="/admin/posts" q={q} status={status} label="Search insights" placeholder="Title or slug" />
       </div>
+      <DeletedNote show={sp.deleted === "1"} />
+      <BulkList kind="post" noun="insight" nouns="insights" />
       <section className="a-card" aria-label="Insights">
         {rows.length ? (
           <div className="a-tbl-wrap">
             <table className="a-tbl">
               <thead>
                 <tr>
+                  <th className="a-check-col">
+                    <AllCheck kind="post" />
+                  </th>
                   <th>Insight</th>
                   <th>Topic</th>
                   <th>Published on</th>
@@ -40,6 +50,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id}>
+                    <td className="a-check-col">
+                      <RowCheck kind="post" id={r.id} label={r.title || r.slug} />
+                    </td>
                     <td>
                       <Link href={`/admin/posts/${r.id}`}>{r.title}</Link>
                       <span className="a-sub">/insights/{r.slug}</span>
@@ -57,7 +70,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           </div>
         ) : (
           <EmptyState href="/admin/posts/new" cta="New insight">
-            No insights{status ? ` with status “${status}”` : ""} yet.
+            {q ? `Nothing matches “${q}”.` : <>No insights{status ? ` with status “${status}”` : ""} yet.</>}
           </EmptyState>
         )}
       </section>

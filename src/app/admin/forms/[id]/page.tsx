@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { PageHead, fmtDate } from "@/components/admin/ui";
 import { requireAdmin } from "@/modules/admin/context";
+import { DangerZone } from "@/components/admin/records";
+import { deleteForm } from "@/modules/recruitment/form-delete-actions";
 import { adminCopySources, adminGetForm, copySourceOptions } from "@/modules/recruitment/applications-admin";
 import { getStrings } from "@/modules/site/site-queries";
 import { pick } from "@/modules/site/strings";
@@ -42,6 +44,17 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           options: f.options,
           config: f.config,
         }))}
+      />
+      <DangerZone
+        action={deleteForm.bind(null, d.form.id)}
+        confirm={`Delete “${d.form.name}” for good? Applicants keep their answers. This can't be undone.`}
+        blocked={
+          d.form.status === "active"
+            ? "Archive this form to delete it."
+            : d.jobs.length
+              ? `Used by ${d.jobs.map((j) => j.title).join(", ")}. Give those roles another form first.`
+              : null
+        }
       />
     </>
   );

@@ -2,6 +2,7 @@
 
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { APPLICATION_STAGES, applicationEvents, applicationNotes, applications } from "@/lib/db/schema";
 import { SITE } from "@/lib/site";
@@ -239,5 +240,7 @@ export async function archiveApplication(_prev: ActionState, fd: FormData): Prom
   await ctx.db.update(applications).set({ archivedAt: new Date() }).where(eq(applications.id, app.id));
   await auditAdmin(ctx, "application.archive", "application", app.id);
   refresh(app.id);
-  return ok("Archived. It is kept in history.", { redirectTo: "/admin/applications" });
+  // Redirect on the server: the refreshed page swaps this form for Restore and Delete, so a
+  // client-side redirect from the form would never run.
+  redirect("/admin/applications");
 }

@@ -97,7 +97,7 @@ export function ProductForm({ v, drops, currency }: { v: ProductFormValues; drop
           </section>
           <SeoFields v={v.seo} />
         </div>
-        <PublishPanel status={v.status} publicHref={v.slug ? `/shop/${v.slug}` : null} updatedAt={v.updatedAt}>
+        <PublishPanel status={v.status} record={{ kind: "product", id: v.id, noun: "product" }} publicHref={v.slug ? `/shop/${v.slug}` : null} updatedAt={v.updatedAt}>
           {v.sample ? <p className="a-hint" style={{ margin: 0 }}>Sample product: shown only while placeholders are on.</p> : null}
         </PublishPanel>
       </div>

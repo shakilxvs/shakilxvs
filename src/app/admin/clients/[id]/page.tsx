@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHead, StatusPill } from "@/components/admin/ui";
 import { requireAdmin } from "@/modules/admin/context";
+import { DangerZone } from "@/components/admin/records";
+import { deleteClient } from "@/modules/payments/record-actions";
 import { fmtDay } from "@/lib/format";
 import { formatMoney } from "@/modules/payments/money";
 import { asc } from "drizzle-orm";
@@ -128,6 +130,13 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <div style={{ maxWidth: 320, marginTop: 20 }}>
         <ArchiveClient id={c.id} archived={Boolean(c.archivedAt)} />
       </div>
+      {c.archivedAt ? (
+        <DangerZone
+          action={deleteClient.bind(null, c.id)}
+          confirm={`Delete ${c.name} for good? Their portal invite and project links go too. This can't be undone.`}
+          blocked={invoices.length ? "This client has invoices, which are kept as financial records, so the client stays archived." : null}
+        />
+      ) : null}
     </>
   );
 }

@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import type { RecordKind } from "@/modules/admin/records";
+import { RecordActions } from "../records";
 import { StatusPill } from "../ui";
 import { SubmitButton } from "./editor-form";
 
@@ -12,9 +14,12 @@ export function PublishPanel({
   status,
   publicHref,
   updatedAt,
+  record,
   children,
 }: {
   status?: string;
+  /** Saved record: adds Duplicate and Delete. */
+  record?: { kind: RecordKind; id: string; noun: string };
   publicHref?: string | null;
   updatedAt?: string | null;
   children?: React.ReactNode;
@@ -50,6 +55,7 @@ export function PublishPanel({
           </SubmitButton>
         ) : null}
         {children}
+        {status && record?.id ? <RecordActions kind={record.kind} id={record.id} status={status} noun={record.noun} /> : null}
         {status === "published" && publicHref ? (
           <Link href={publicHref} target="_blank" className="a-hint" style={{ textDecoration: "underline" }}>
             View on the site

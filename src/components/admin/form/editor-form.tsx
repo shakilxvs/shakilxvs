@@ -1,7 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { createContext, useActionState, useContext, useEffect, useRef } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { setFlash, useFlash } from "../cms/flash";
+import { createContext, useActionState, useContext, useEffect, useRef, useState } from "react";
 import { IDLE, type ActionState } from "@/modules/admin/state";
 
 type Action = (prev: ActionState, fd: FormData) => Promise<ActionState>;
@@ -39,14 +40,28 @@ export function EditorForm({
   /** The result to show on mount: a form remounted by its own save keeps that save's message. */
   initialState?: ActionState;
 }) {
-  const [state, formAction, pending] = useActionState(action, initialState ?? IDLE);
+  // Editors are keyed by their saved time, so the refresh after a save mounts a fresh copy:
+  // the result is kept under this page + form and shown again by that copy.
+  const flashKey = `${usePathname()}#${id ?? label ?? "form"}`;
+  const [kept] = useFlash<{ state: ActionState; at: number }>(flashKey);
+  // Only right after the save: a page opened again later starts clean.
+  const [flash] = useState(() => (kept && Date.now() - kept.at < 15_000 ? kept.state : null));
+  const [state, formAction, pending] = useActionState(action, flash ?? initialState ?? IDLE);
   const router = useRouter();
   const banner = useRef<HTMLDivElement>(null);
+  const shown = useRef<ActionState | null>(flash);
 
   useEffect(() => {
     if (state.status !== "idle") onState?.(state);
     if (state.status === "ok" && state.redirectTo) router.replace(state.redirectTo);
     else if (state.status !== "idle") banner.current?.focus();
+    // A new result (not the one carried over): refresh so the page shows the saved state
+    // (status, buttons, lists), even when nothing public changed.
+    if (state.status === "ok" && !state.redirectTo && state !== shown.current) {
+      shown.current = state;
+      setFlash(flashKey, { state, at: Date.now() });
+      router.refresh();
+    }
     // onState is a callback prop; re-running for a new identity would repeat the effect.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state, router]);
