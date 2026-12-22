@@ -229,7 +229,7 @@
   .w {
     max-width: calc(1296px + 2 * var(--gut));
     margin: 0 auto;
-    padding: 0 var(--gut);
+    padding-inline: var(--gut);
   }
   .sec {
     padding: clamp(72px, 8.4vw, 120px) 0;
@@ -1563,10 +1563,17 @@
   }
 }
 
-@media (max-width: 760px) {
-  .w {
-    padding: 0 20px;
+/* Phone gutter for .w, in the components layer and side-only, so pt-/pb- utilities on a .w still
+   apply (unlayered it reset the footer's top padding to 0 on phones). */
+@layer components {
+  @media (max-width: 760px) {
+    .w {
+      padding-inline: 20px;
+    }
   }
+}
+
+@media (max-width: 760px) {
   .seg {
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -1590,5 +1597,31 @@
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* iPhone Safari draws date/time inputs as its own pill: it ignores width and min-height and centres
+   the value, so the box overflows the form and sits shorter than its neighbours. */
+@layer components {
+  input.input[type="date"],
+  input.input[type="time"],
+  input.input[type="datetime-local"],
+  input.input[type="month"] {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    min-height: 48px;
+    line-height: 46px;
+  }
+  input.input::-webkit-date-and-time-value {
+    text-align: left;
+    min-height: 1.4em;
+  }
+  input.input::-webkit-datetime-edit {
+    padding: 0;
   }
 }
