@@ -169,6 +169,13 @@
       "when": 1797938541062,
       "tag": "0023_portfolios",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797939230838,
+      "tag": "0024_careers_builder",
+      "breakpoints": true
     }
   ]
 }

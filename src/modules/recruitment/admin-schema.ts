@@ -4,8 +4,8 @@ import { checkbox, isoDate, lines, pairs, required, slug, str } from "@/modules/
 import { optionalId } from "@/modules/admin/publish";
 import { withSeo } from "@/modules/admin/seo-schema";
 
-/** Job editor buttons. Save keeps the status chosen in the select. */
-export const JOB_INTENTS = ["save", "publish", "archive"] as const;
+/** Job editor buttons. Save keeps the status chosen on the Publish tab. */
+export const JOB_INTENTS = ["save", "publish", "close", "archive"] as const;
 export type JobIntent = (typeof JOB_INTENTS)[number];
 
 /** Fields the job editor may set. Anything else in the form is ignored. */
@@ -20,6 +20,7 @@ export const jobSchema = withSeo(z.object({
   remote: z.enum(REMOTE_TYPES, { error: "Pick a work arrangement." }),
   employmentType: z.enum(EMPLOYMENT_TYPES, { error: "Pick an employment type." }),
   summary: str(400),
+  description: str(20000),
   responsibilities: lines(20, 300),
   requirements: lines(20, 300),
   niceToHave: lines(20, 300),
@@ -29,9 +30,4 @@ export const jobSchema = withSeo(z.object({
   postedOn: isoDate,
   validThrough: isoDate,
   sample: checkbox,
-  /** Application form ("" = the default questions). Checked against the forms table on save. */
-  formId: z
-    .union([z.literal(""), z.uuid({ error: "Pick a form from the list." })])
-    .default("")
-    .transform((s) => s || null),
 }));

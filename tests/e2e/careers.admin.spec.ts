@@ -40,9 +40,9 @@ test("apply with the role's questions", async ({ browser }) => {
   await form.getByLabel("Full name").fill(APPLICANT.name);
   await form.getByLabel("Email", { exact: true }).fill(APPLICANT.email);
   await form.getByLabel("Phone number", { exact: true }).fill("+880 1712 345678");
-  await form.getByRole("group", { name: "Gender" }).getByRole("radio", { name: "Female" }).check();
+  await form.getByRole("radiogroup", { name: "Gender" }).getByRole("radio", { name: "Female" }).check();
   await form.getByLabel("City and country").fill("Dhaka, Bangladesh");
-  await form.getByRole("group", { name: "Your English level" }).getByRole("radio", { name: "Fluent" }).check();
+  await form.getByRole("radiogroup", { name: "Your English level" }).getByRole("radio", { name: "Fluent" }).check();
   const devices = form.getByRole("group", { name: "Which devices do you have?" });
   await devices.getByRole("checkbox", { name: "Laptop" }).check();
   await devices.getByRole("checkbox", { name: "Tablet" }).check();
@@ -84,4 +84,37 @@ test("the answers are in admin and in the CSV export", async ({ page }) => {
   expect(mine).toContain('"Laptop, Tablet"');
   expect(mine).toContain('"15,000 BDT"');
   expect(mine).toContain(`"${ROLE.title}"`);
+});
+
+test("Careers lists roles with honest counts and a New role button", async ({ page }) => {
+  await page.goto("/admin/jobs");
+  await expect(page.getByRole("heading", { level: 1, name: "Careers" })).toBeVisible();
+  await expect(page.getByText(/\d+ roles? live on the site/)).toBeVisible();
+  const row = page.locator(".cr-row").filter({ has: page.getByRole("link", { name: ROLE.title, exact: true }) });
+  await expect(row.getByText("Open", { exact: true })).toBeVisible();
+  await expect(row.getByRole("link", { name: /applicants? for/ })).toBeVisible();
+  await page.getByRole("link", { name: "Draft", exact: false }).first().click();
+  await expect(page).toHaveURL(/view=draft/);
+});
+
+test("a new role starts as a draft with the Standard form", async ({ page }) => {
+  await page.goto("/admin/jobs");
+  await page.getByRole("link", { name: "New role" }).first().click();
+  await expect(page.getByRole("heading", { level: 1, name: "New role" })).toBeVisible();
+  await page.getByLabel("Job title").fill("Video Editor (e2e)");
+  await page.getByLabel("Intro").fill("Cut short videos for our clients' social channels.");
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await expect(page).toHaveURL(/\/admin\/jobs\/[0-9a-f-]{36}\?created=1$/);
+  await expect(page.getByText("Role created as a draft, with the Standard application form.")).toBeVisible();
+  await page.getByRole("button", { name: "Edit the form" }).click();
+  await expect(page.getByRole("tab", { name: /^Application form/ })).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator(".fb-card").filter({ hasText: "Phone number" })).toBeVisible();
+  await expect(page.locator(".fb-card").filter({ hasText: "CV" })).toBeVisible();
+
+  // Publish tab: the checklist and the status choice.
+  await page.getByRole("tab", { name: "Publish" }).click();
+  await expect(page.getByRole("radio", { name: /^Draft/ })).toBeChecked();
+  await expect(page.getByText("At least one responsibility")).toBeVisible();
+  await page.getByRole("tab", { name: "Applicants" }).click();
+  await expect(page.getByText("No applications yet.")).toBeVisible();
 });

@@ -141,3 +141,24 @@ export async function adminGetForm(db: Db, id: string) {
 export async function adminFormOptions(db: Db) {
   return db.select({ id: forms.id, name: forms.name }).from(forms).where(eq(forms.status, "active")).orderBy(asc(forms.name));
 }
+
+/** Every active form with its questions and the roles using it (the builder's “copy from”). */
+export async function adminCopySources(db: Db) {
+  const rows = await db.select({ id: forms.id, name: forms.name }).from(forms).where(eq(forms.status, "active")).orderBy(asc(forms.name));
+  if (!rows.length) return [];
+  const ids = rows.map((r) => r.id);
+  const [fieldRows, jobRows] = await Promise.all([
+    db.select().from(formFields).where(inArray(formFields.formId, ids)).orderBy(asc(formFields.sortOrder), asc(formFields.createdAt)),
+    db.select({ formId: jobs.formId, title: jobs.title }).from(jobs).where(inArray(jobs.formId, ids)).orderBy(asc(jobs.title)),
+  ]);
+  return rows
+    .map((r) => ({
+      id: r.id,
+      name: r.name,
+      roles: jobRows.filter((j) => j.formId === r.id).map((j) => j.title),
+      fields: fieldRows
+        .filter((f) => f.formId === r.id)
+        .map((f) => ({ key: f.key, type: f.type, label: f.label, help: f.help, required: f.required, options: f.options ?? [], config: f.config ?? {} })),
+    }))
+    .filter((r) => r.fields.length);
+}

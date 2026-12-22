@@ -149,7 +149,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
     href: "/admin/jobs",
     icon: "M15 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM19 8v6M16 11h6",
     group: "Studio",
-    keywords: "jobs roles recruitment hiring",
+    keywords: "jobs roles recruitment hiring post a job application form builder questions applicants",
     newHref: "/admin/jobs/new",
     newLabel: "New role",
   },

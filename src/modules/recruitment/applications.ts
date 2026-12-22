@@ -4,7 +4,7 @@ import type { Db } from "@/lib/db";
 import { applicationEvents, applicationFiles, applications, type AnswerSnapshot } from "@/lib/db/schema";
 import { fetchAsset } from "@/modules/media/admin-api";
 import { t } from "@/modules/site/strings";
-import { FILE_KINDS, fieldName, fileKind, fileMaxMb, type ApplyCopy, type FormFieldDef, type UploadRef } from "./form-schema";
+import { fieldName, fileFormats, fileMaxMb, fileTypesLabel, type ApplyCopy, type FormFieldDef, type UploadRef } from "./form-schema";
 import { verifyApplicantUpload, type CloudinaryKeys } from "./uploads";
 
 /** Applicant-facing reference, e.g. AP-1A2B3C4D. */
@@ -30,7 +30,7 @@ export function checkUploads(
 ): { ok: true } | { ok: false; field: string } {
   for (const { field, upload } of uploadsIn(fields, answers)) {
     if (!keys) return { ok: false, field: fieldName(field.key) };
-    if (!verifyApplicantUpload(upload, fileKind(field.config), keys, ticketSecret).ok) return { ok: false, field: fieldName(field.key) };
+    if (!verifyApplicantUpload(upload, fileFormats(field.config), keys, ticketSecret).ok) return { ok: false, field: fieldName(field.key) };
   }
   return { ok: true };
 }
@@ -58,8 +58,8 @@ export async function confirmStoredUploads(
     if (!real || real.type !== "authenticated") return { ok: false, field: name, message: t(copy, "apply.err.upload_again") };
     if (real.bytes > fileMaxMb(field.config) * 1024 * 1024) return { ok: false, field: name, message: t(copy, "apply.q.file_big", { label: field.label, n: fileMaxMb(field.config) }) };
     const format = (real.format ?? upload.format).toLowerCase();
-    if (!(FILE_KINDS[fileKind(field.config)].formats as readonly string[]).includes(format)) {
-      return { ok: false, field: name, message: t(copy, "apply.q.file_type", { label: field.label, kinds: FILE_KINDS[fileKind(field.config)].label }) };
+    if (!fileFormats(field.config).includes(format)) {
+      return { ok: false, field: name, message: t(copy, "apply.q.file_type", { label: field.label, kinds: fileTypesLabel(field.config) }) };
     }
     upload.bytes = real.bytes;
     upload.format = format;

@@ -1,85 +1,136 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Reorder } from "@/components/admin/reorder";
-import { EmptyState, PageHead, StatusFilter, fmtDate } from "@/components/admin/ui";
-import { JOB_STATUSES } from "@/lib/db/schema";
+import { EmptyState, PageHead, fmtDate } from "@/components/admin/ui";
 import { requireAdmin } from "@/modules/admin/context";
-import { getSampleSwitches } from "@/modules/samples/live";
-import { LiveStatusPill, ReplaceSampleLink, SampleTag } from "@/components/admin/samples";
-import { adminCountJobs, adminListJobs, type JobStatus } from "@/modules/recruitment/admin";
-import { moveJob } from "@/modules/recruitment/admin-actions";
+import { adminListRoles } from "@/modules/recruitment/admin";
 import { DEPARTMENTS } from "@/modules/recruitment/content";
+import { ROLE_VIEW_LABELS, roleView, statusWords, type RoleView } from "@/modules/recruitment/role-status";
+import { ReplaceSampleLink } from "@/components/admin/samples";
+import { getSampleSwitches } from "@/modules/samples/live";
+import "./careers.css";
 
 export const metadata: Metadata = { title: "Careers" };
 
 const deptName = (slug: string) => DEPARTMENTS.find((d) => d.slug === slug)?.name ?? slug;
 
+type View = Exclude<RoleView, "sample-hidden"> | "all" | "samples";
+
+const VIEWS: { id: View; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "live", label: "Open" },
+  { id: "draft", label: "Draft" },
+  { id: "closed", label: "Closed" },
+  { id: "samples", label: "Samples" },
+  { id: "archived", label: "Archived" },
+];
+
+const TONE: Record<RoleView, string | undefined> = { live: "ok", "sample-hidden": "warn", draft: undefined, closed: undefined, archived: undefined };
+
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { db } = await requireAdmin("/admin/jobs");
   const sp = await searchParams;
-  const status = JOB_STATUSES.includes(sp.status as JobStatus) ? (sp.status as JobStatus) : undefined;
-  const [rows, counts, { showSamples }] = await Promise.all([adminListJobs(db, status), adminCountJobs(db), getSampleSwitches(db)]);
+  const [roles, { showSamples }] = await Promise.all([adminListRoles(db), getSampleSwitches(db)]);
+  const today = new Date().toISOString().slice(0, 10);
+  const rows = roles.map((r) => ({ ...r, view: roleView(r, showSamples) }));
+  /** Which roles a filter shows. Samples are listed whatever their status (archived aside). */
+  const inView = (r: (typeof rows)[number], v: View) =>
+    v === "all" ? r.view !== "archived" : v === "samples" ? r.sample && r.view !== "archived" : r.view === v;
+  const counts: Record<string, number> = Object.fromEntries(VIEWS.map((v) => [v.id, rows.filter((r) => inView(r, v.id)).length]));
+  counts["sample-hidden"] = rows.filter((r) => r.view === "sample-hidden").length;
+  const current: View = VIEWS.some((v) => v.id === sp.view) ? (sp.view as View) : "all";
+  const shown = rows.filter((r) => inView(r, current));
+  const live = counts.live ?? 0;
+
   return (
     <>
-      <PageHead title="Careers" lead="Roles on /careers. Only published roles are listed there, newest first. Publishing updates the public pages.">
-        <Link className="btn bp a-btn" href="/admin/jobs/new">
+      <PageHead
+        title="Careers"
+        lead={
+          <>
+            <strong className="cr-live">
+              {live} {live === 1 ? "role" : "roles"} live on the site
+            </strong>
+            {counts["sample-hidden"] ? ` · ${counts["sample-hidden"]} sample ${counts["sample-hidden"] === 1 ? "role" : "roles"} hidden` : ""}
+            {counts.draft ? ` · ${counts.draft} ${counts.draft === 1 ? "draft" : "drafts"}` : ""}. Open a role to edit its page, build its application form and see who applied.
+          </>
+        }
+      >
+        <Link className="btn bp a-btn cr-new" href="/admin/jobs/new">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
           New role
         </Link>
       </PageHead>
-      <div className="a-filters">
-        <StatusFilter base="/admin/jobs" current={status ?? "all"} options={JOB_STATUSES} counts={counts} />
-      </div>
+
+      <nav className="seg a-filters" aria-label="Show roles">
+        {VIEWS.map((v) => (
+          <Link
+            key={v.id}
+            className="sg"
+            href={v.id === "all" ? "/admin/jobs" : `/admin/jobs?view=${v.id}`}
+            aria-current={current === v.id ? "page" : undefined}
+            style={{ display: "inline-flex", alignItems: "center", gap: 6, textDecoration: "none" }}
+          >
+            {v.label}
+            <span className="a-hint">{counts[v.id]}</span>
+          </Link>
+        ))}
+      </nav>
+
       <section className="a-card" aria-label="Roles">
-        {rows.length ? (
-          <div className="a-tbl-wrap">
-            <table className="a-tbl">
-              <thead>
-                <tr>
-                  <th className="a-num-col">Order</th>
-                  <th>Role</th>
-                  <th>Department</th>
-                  <th>Status</th>
-                  <th>Posted</th>
-                  <th>Updated</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r, i) => (
-                  <tr key={r.id}>
-                    <td className="a-num-col">
-                      {status ? (
-                        r.sortOrder
-                      ) : (
-                        <Reorder label={r.title} first={i === 0} last={i === rows.length - 1} move={moveJob.bind(null, r.id)} />
-                      )}
-                    </td>
-                    <td>
-                      <Link href={`/admin/jobs/${r.id}`}>{r.title}</Link>
-                      {r.sample ? (
-                        <>
-                          <SampleTag />
-                          <ReplaceSampleLink href={`/admin/jobs/${r.id}`} />
-                        </>
-                      ) : null}
-                      <span className="a-sub">/careers/{r.slug}</span>
-                    </td>
-                    <td>{deptName(r.department)}</td>
-                    <td>
-                      <LiveStatusPill status={r.status} sample={r.sample} showSamples={showSamples} />
-                    </td>
-                    <td>{fmtDate(r.postedOn)}</td>
-                    <td>{fmtDate(r.updatedAt)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        {shown.length ? (
+          <ul className="cr-list">
+            {shown.map((r) => {
+              const expired = r.view === "live" && r.validThrough && r.validThrough < today;
+              return (
+                <li key={r.id} className="cr-row">
+                  <div className="cr-main">
+                    <Link href={`/admin/jobs/${r.id}`} className="cr-title">
+                      {r.title}
+                    </Link>
+                    <span className="a-sub">
+                      {deptName(r.department)} · /careers/{r.slug}
+                    </span>
+                    {r.sample ? (
+                      <span className="cr-sample">
+                        <span className="cr-badge" data-tone={r.view === "sample-hidden" ? "warn" : undefined}>
+                          {r.view === "sample-hidden" ? "Sample, hidden on live site" : "Sample, shown while sample content is on"}
+                        </span>
+                        <ReplaceSampleLink href={`/admin/jobs/${r.id}`} />
+                      </span>
+                    ) : null}
+                  </div>
+                  <div className="cr-status">
+                    <span className="a-pill" data-tone={TONE[r.view]}>
+                      {r.view === "closed" ? statusWords(r.status) : ROLE_VIEW_LABELS[r.view]}
+                    </span>
+                    {expired ? <span className="a-hint">Deadline passed {fmtDate(r.validThrough)}</span> : r.validThrough ? <span className="a-hint">Until {fmtDate(r.validThrough)}</span> : null}
+                  </div>
+                  <Link href={`/admin/jobs/${r.id}?tab=applicants`} className="cr-apps">
+                    <strong>{r.total}</strong>
+                    <span>
+                      {r.total === 1 ? "applicant" : "applicants"}
+                      <span className="sr-only"> for {r.title}</span>
+                    </span>
+                    {r.fresh ? <span className="a-pill" data-tone="warn">{r.fresh} new</span> : null}
+                  </Link>
+                  <span className="cr-updated a-hint">Updated {fmtDate(r.updatedAt)}</span>
+                </li>
+              );
+            })}
+          </ul>
         ) : (
           <EmptyState href="/admin/jobs/new" cta="New role">
-            No roles{status ? ` with status “${status.replace(/_/g, " ")}”` : ""} yet.
+            {current === "all" ? "No roles yet. Add the first one: it starts as a draft with a ready-made application form." : "No roles here."}
           </EmptyState>
         )}
       </section>
+      {!showSamples && counts["sample-hidden"] ? (
+        <p className="a-hint" style={{ marginTop: 12 }}>
+          Sample roles are examples that came with the site. Sample content is off in Settings, so the live site hides them. To make one real, open it and untick “Sample listing” on its Publish tab.
+        </p>
+      ) : null}
     </>
   );
 }
