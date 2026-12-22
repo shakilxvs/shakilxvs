@@ -1,9 +1,11 @@
 import { Fragment } from "react";
 import { Mark } from "@/components/brand/logo";
+import { StackStrip } from "@/components/tech/stack-strip";
+import { experienceDates } from "@/modules/people/experience-dates";
 import { CLOUD_BASE } from "@/lib/cloudinary-cloud";
 import { contactHref, contactLabel, visibleLinks, type PortfolioData, type PortfolioImage, type SectionKey } from "./data";
 import { detectPlatform, displayUrl, PlatformIcon } from "./icons";
-import type { FeaturedProject } from "./queries";
+import type { FeaturedProject, PortfolioProfile } from "./queries";
 import { resolveTheme, themeVars } from "./theme";
 import s from "./view.module.css";
 
@@ -13,6 +15,8 @@ export type ViewProps = {
   data: PortfolioData;
   username: string;
   projects: Record<string, FeaturedProject>;
+  /** Skills, technologies, experience and projects from the approved team profile. */
+  profile?: PortfolioProfile | null;
   /** /team/<handle> link target, when the member is listed. */
   teamHref: string | null;
   /** The vCard download address. */
@@ -36,7 +40,7 @@ function Arrow() {
  * One member's link page. Server-rendered on the public route and rendered live in the hub editor,
  * so what members see while editing is exactly what visitors get.
  */
-export function PortfolioView({ data, username, projects, teamHref, vcardHref, siteOrigin, preview, now }: ViewProps) {
+export function PortfolioView({ data, username, projects, profile, teamHref, vcardHref, siteOrigin, preview, now }: ViewProps) {
   const theme = resolveTheme(data.theme);
   const links = visibleLinks(data.links, now);
   const contact = contactHref(data.contact);
@@ -47,6 +51,9 @@ export function PortfolioView({ data, username, projects, teamHref, vcardHref, s
     }
     return [{ id: f.id, title: f.title, note: f.note, href: f.url || null, image: f.image }];
   });
+  // Profile projects that aren't already in "Selected work".
+  const featuredSlugs = new Set(data.featured.flatMap((f) => (f.kind === "project" ? [f.slug] : [])));
+  const more = (profile?.projects ?? []).filter((p) => !p.workSlug || !featuredSlugs.has(p.workSlug));
   const [first, ...rest] = data.name.trim().split(/\s+/);
   const ext = preview ? { target: "_blank", rel: "noopener noreferrer" } : { rel: "noopener" };
   const meta = [data.title, data.location].filter(Boolean);
@@ -185,6 +192,70 @@ export function PortfolioView({ data, username, projects, teamHref, vcardHref, s
         {sections.map((key) => (
           <Fragment key={key}>{blocks[key]}</Fragment>
         ))}
+
+        {profile && (profile.skills.length || profile.technologies.length) ? (
+          <section className={s.about} aria-labelledby={`${username}-skills`}>
+            <h2 id={`${username}-skills`}>Skills</h2>
+            {profile.skills.length ? (
+              <ul className={s.skills} aria-label="Skills">
+                {profile.skills.map((k) => (
+                  <li key={k}>{k}</li>
+                ))}
+              </ul>
+            ) : null}
+            <StackStrip items={profile.technologies} label="Technologies" size="sm" className={s.stack} />
+          </section>
+        ) : null}
+
+        {profile?.experience.length ? (
+          <section className={s.about} aria-labelledby={`${username}-exp`}>
+            <h2 id={`${username}-exp`}>Experience</h2>
+            <ol className={s.timeline}>
+              {profile.experience.map((e, i) => (
+                <li key={`${e.start}-${i}`}>
+                  <span className={s.when}>{experienceDates(e)}</span>
+                  <span className={s.role}>
+                    {e.role}
+                    {e.org ? <span className={s.org}> · {e.org}</span> : null}
+                  </span>
+                  {e.summary ? <span className={s.wnote}>{e.summary}</span> : null}
+                </li>
+              ))}
+            </ol>
+          </section>
+        ) : null}
+
+        {more.length ? (
+          <section className={s.about} aria-labelledby={`${username}-projects`}>
+            <h2 id={`${username}-projects`}>Projects</h2>
+            <ul className={s.plist}>
+              {more.map((p) => {
+                const href = p.workSlug ? `${siteOrigin}/work/${p.workSlug}` : p.url;
+                const inner = (
+                  <>
+                    <span className={s.role}>
+                      {p.title}
+                      {p.year ? <span className={s.org}> · {p.year}</span> : null}
+                    </span>
+                    {p.note ? <span className={s.wnote}>{p.note}</span> : null}
+                  </>
+                );
+                return (
+                  <li key={p.key}>
+                    {href ? (
+                      <a href={href} data-pl={`p:${p.key}`} {...ext}>
+                        {inner}
+                        <Arrow />
+                      </a>
+                    ) : (
+                      <div>{inner}</div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ) : null}
 
         <footer className={s.foot}>
           {teamHref ? (

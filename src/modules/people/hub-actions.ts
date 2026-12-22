@@ -14,6 +14,8 @@ import { parseCloudinaryUrl } from "@/modules/media/cloudinary";
 import { mediaConfig } from "@/modules/media/config";
 import { cloudinaryResponseSignature } from "@/modules/recruitment/uploads";
 import { getMemberProfile } from "./hub";
+import { profileExtrasFields } from "./profile-extras";
+import { notifyProfileSubmitted } from "./profile-notify";
 import { checkHubPhoto } from "./photo-check";
 
 const photoUpload = z.object({
@@ -38,6 +40,7 @@ const schema = z.object({
   location: z.string().trim().max(80).default(""),
   bio: z.string().trim().max(1200, { error: "Keep the bio under 1,200 characters." }).default(""),
   focus: lines(12, 60),
+  ...profileExtrasFields,
   visibility: z.enum(["public", "team", "hidden"], { error: "Pick who can see your profile." }),
   /** "keep", "remove", or a JSON upload result. */
   photo: z.string().max(4000).default("keep"),
@@ -115,6 +118,10 @@ export async function saveMyProfile(_prev: ActionState, fd: FormData): Promise<A
     location: v.location,
     bio: v.bio,
     focus: v.focus,
+    skills: v.skills,
+    technologies: v.technologies,
+    experience: v.experience,
+    projects: v.projects,
     socials,
     photo,
     visibility: v.visibility,
@@ -131,6 +138,8 @@ export async function saveMyProfile(_prev: ActionState, fd: FormData): Promise<A
     entityId: me.id,
     diff: { handle: draft.handle, visibility: draft.visibility, photo: Boolean(photo) },
   });
+  // The member gets a receipt and every admin address an alert (text: Admin → Email → Templates).
+  if (submit) await notifyProfileSubmitted(db, me, draft);
   revalidatePath("/hub");
   revalidatePath("/hub/profile");
   return ok(submit ? "Sent for approval. You'll see it live once the owner approves it." : "Draft saved. Send it for approval when it's ready.");

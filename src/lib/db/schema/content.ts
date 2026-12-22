@@ -225,6 +225,17 @@ export const peopleVisibilityEnum = pgEnum("people_visibility", PEOPLE_VISIBILIT
 export const PEOPLE_STATUSES = ["active", "former", "pending", "invited", "on_leave", "archived"] as const;
 export const peopleStatusEnum = pgEnum("people_status", PEOPLE_STATUSES);
 
+/** One role on a member's experience timeline. Months are "YYYY-MM"; an empty `end` means "now". */
+export type ExperienceEntry = { role: string; org: string; start: string; end: string; summary: string };
+
+/**
+ * A project on a member's profile: one of the studio's published case studies (by slug), or a
+ * free entry (their own work elsewhere).
+ */
+export type ProfileProject =
+  | { kind: "work"; slug: string }
+  | { kind: "free"; title: string; url: string; year: string; summary: string };
+
 /** The fields a member may change from the team hub. Applied to the row on approval. */
 export type PendingProfile = {
   name: string;
@@ -233,6 +244,11 @@ export type PendingProfile = {
   location: string;
   bio: string;
   focus: string[];
+  /** Added later: a draft saved before these existed has none (read through editableProfile). */
+  skills?: string[];
+  technologies?: string[];
+  experience?: ExperienceEntry[];
+  projects?: ProfileProject[];
   socials: { label: string; href: string }[];
   photo: ImageRef | null;
   visibility: "public" | "team" | "hidden";
@@ -254,6 +270,14 @@ export const people = pgTable(
     bioIsDraft: boolean("bio_is_draft").notNull().default(false),
     focus: text("focus").array().notNull().default(sql`'{}'::text[]`),
     focusIsDraft: boolean("focus_is_draft").notNull().default(false),
+    /** Skills, short phrases ("UI design", "API design"). */
+    skills: text("skills").array().notNull().default(sql`'{}'::text[]`),
+    /** Technology keys from src/modules/tech/registry (shown with their logos). */
+    technologies: text("technologies").array().notNull().default(sql`'{}'::text[]`),
+    /** Experience timeline, newest first as entered. */
+    experience: jsonb("experience").$type<ExperienceEntry[]>().notNull().default([]),
+    /** Projects: studio case studies (by slug) and free entries. */
+    projects: jsonb("projects").$type<ProfileProject[]>().notNull().default([]),
     photo: jsonb("photo").$type<ImageRef>(),
     socials: jsonb("socials").$type<{ label: string; href: string }[]>().notNull().default([]),
     isFounder: boolean("is_founder").notNull().default(false),

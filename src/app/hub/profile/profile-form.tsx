@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import type { PendingProfile } from "@/lib/db/schema";
 import { CLOUD_BASE } from "@/lib/cloudinary-cloud";
+import { ProfileExtrasFields, type WorkOption } from "@/components/people/profile-extras-fields";
 import { IDLE, type ActionState } from "@/modules/admin/state";
 import { saveMyProfile } from "@/modules/people/hub-actions";
 
@@ -92,7 +93,7 @@ function PhotoField({ initial, uploads, error }: { initial: PendingProfile["phot
   );
 }
 
-export function ProfileForm({ v, uploads, approved }: { v: PendingProfile; uploads: boolean; approved: boolean }) {
+export function ProfileForm({ v, uploads, approved, work }: { v: Required<PendingProfile>; uploads: boolean; approved: boolean; work: WorkOption[] }) {
   const [state, action, pending] = useActionState<ActionState, FormData>(saveMyProfile, IDLE);
   const banner = useRef<HTMLDivElement>(null);
   const [links, setLinks] = useState(v.socials.length ? v.socials : [{ label: "", href: "" }]);
@@ -148,15 +149,22 @@ export function ProfileForm({ v, uploads, approved }: { v: PendingProfile; uploa
         <Err id="bio-err" msg={e.bio} />
       </label>
       <label className="field">
-        Skills
-        <textarea className="input" name="focus" rows={4} defaultValue={v.focus.join("\n")} aria-invalid={inv("focus")} aria-describedby="focus-hint focus-err" />
+        Focus areas
+        <textarea className="input" name="focus" rows={3} defaultValue={v.focus.join("\n")} aria-invalid={inv("focus")} aria-describedby="focus-hint focus-err" />
         <span id="focus-hint" className="hb-hint">
-          One per line, up to 12.
+          What you work on, e.g. Shopify stores or design systems. One per line, up to 12.
         </span>
         <Err id="focus-err" msg={e.focus} />
       </label>
+      <ProfileExtrasFields
+        initial={{ skills: v.skills, technologies: v.technologies, experience: v.experience, projects: v.projects }}
+        work={work}
+        errors={{ skills: e.skills, technologies: e.technologies, experience: e.experience, projects: e.projects }}
+        hintClass="hb-hint"
+        errorClass="hb-err"
+      />
       <fieldset className="field" style={{ border: 0, padding: 0, margin: 0 }}>
-        <legend style={{ padding: 0, marginBottom: 8 }}>Links</legend>
+        <legend style={{ padding: 0, marginBottom: 8 }}>Social links</legend>
         {links.map((l, i) => (
           <div key={i} className="hb-two" style={{ marginBottom: 8 }}>
             <input className="input" name="linkLabel" defaultValue={l.label} maxLength={40} placeholder="Label, e.g. GitHub" aria-label={`Link ${i + 1} label`} />

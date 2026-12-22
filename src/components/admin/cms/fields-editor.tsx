@@ -7,6 +7,7 @@ import { emptyValues, type Field, type ImageValue, type LinkValue } from "@/modu
 import type { MediaItem } from "@/modules/media/actions";
 import { MediaPicker } from "../media-picker";
 import { ImageAdjust } from "./image-adjust";
+import { usePeopleOptions } from "./people-options";
 
 /**
  * Controlled editor for a Field[] spec (page sections, site globals). The same spec builds the
@@ -176,6 +177,8 @@ function FieldInput({
           </select>
         </Shell>
       );
+    case "person":
+      return <PersonInput id={id} field={f} value={String(value ?? "")} onChange={onChange} error={error} common={common} />;
     case "bool":
       return (
         <label className="a-check">
@@ -224,6 +227,42 @@ function FieldInput({
     case "list":
       return <ListInput field={f} value={(value as Value[]) ?? []} onChange={onChange} errors={errors} path={path} />;
   }
+}
+
+/** A team member picker: the people the editor was given, or a handle field when there are none. */
+function PersonInput({
+  id,
+  field: f,
+  value,
+  onChange,
+  error,
+  common,
+}: {
+  id: string;
+  field: Field;
+  value: string;
+  onChange: (v: unknown) => void;
+  error?: string;
+  common: Record<string, unknown>;
+}) {
+  const people = usePeopleOptions();
+  return (
+    <Shell id={id} field={f} error={error}>
+      {people.length ? (
+        <select {...common} className="input" value={value} onChange={(e) => onChange(e.target.value)}>
+          <option value="">Pick someone</option>
+          {people.some((p) => p.value === value) || !value ? null : <option value={value}>{value} (not on the Team page)</option>}
+          {people.map((p) => (
+            <option key={p.value} value={p.value}>
+              {p.label}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <input {...common} className="input" value={value} maxLength={40} placeholder="Team handle, e.g. shakil" onChange={(e) => onChange(e.target.value)} />
+      )}
+    </Shell>
+  );
 }
 
 function ImageInput({

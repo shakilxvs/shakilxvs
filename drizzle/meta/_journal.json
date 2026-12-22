@@ -232,6 +232,13 @@
       "when": 1797965255689,
       "tag": "0032_editable_seo_email_assistant",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797966916152,
+      "tag": "0033_team_profiles",
+      "breakpoints": true
     }
   ]
 }

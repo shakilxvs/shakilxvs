@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { EditorForm, SubmitButton } from "@/components/admin/form/editor-form";
+import { EditorForm, SubmitButton, useFieldError } from "@/components/admin/form/editor-form";
+import { ProfileExtrasFields, type WorkOption } from "@/components/people/profile-extras-fields";
 import { CheckboxField, LinesField, SelectField, SlugField, TextArea, TextField } from "@/components/admin/form/fields";
 import { ImageField } from "@/components/admin/form/image-field";
 import { PairsField } from "@/components/admin/form/pairs-field";
 import { StatusPill } from "@/components/admin/ui";
-import type { ImageRef, SocialLink } from "@/lib/db/schema";
+import type { ExperienceEntry, ImageRef, ProfileProject, SocialLink } from "@/lib/db/schema";
 import { savePerson } from "@/modules/people/admin-actions";
 
 export type PersonFormValues = {
@@ -24,6 +25,10 @@ export type PersonFormValues = {
   bioIsDraft: boolean;
   focus: string[];
   focusIsDraft: boolean;
+  skills: string[];
+  technologies: string[];
+  experience: ExperienceEntry[];
+  projects: ProfileProject[];
   photo: ImageRef | null;
   socials: SocialLink[];
   isFounder: boolean;
@@ -51,7 +56,26 @@ const STATUS: Option[] = [
   { value: "archived", label: "Archived: signs them out, hidden" },
 ];
 
-export function PersonForm({ v, disciplines }: { v: PersonFormValues; disciplines: Option[] }) {
+/** Skills, technologies, experience and projects, with the admin form kit's field errors. */
+function AdminExtras({ v, work }: { v: PersonFormValues; work: WorkOption[] }) {
+  const errors = {
+    skills: useFieldError("skills"),
+    technologies: useFieldError("technologies"),
+    experience: useFieldError("experience"),
+    projects: useFieldError("projects"),
+  };
+  return (
+    <ProfileExtrasFields
+      initial={{ skills: v.skills, technologies: v.technologies, experience: v.experience, projects: v.projects }}
+      work={work}
+      errors={errors}
+      hintClass="a-hint"
+      errorClass="a-err"
+    />
+  );
+}
+
+export function PersonForm({ v, disciplines, work }: { v: PersonFormValues; disciplines: Option[]; work: WorkOption[] }) {
   return (
     <EditorForm action={savePerson} aria-label={v.id ? `Edit ${v.name}` : "New team member"}>
       <input type="hidden" name="id" value={v.id} />
@@ -77,9 +101,18 @@ export function PersonForm({ v, disciplines }: { v: PersonFormValues; discipline
               <CheckboxField name="bioIsDraft" label="Bio is a draft" hint="A note for you while the person reviews it. Nothing is marked on the site; the bio is left out of search previews until this is off." defaultChecked={v.bioIsDraft} />
               <LinesField name="focus" label="Focus areas" hint="Short phrases. One per line." defaultValue={v.focus} />
               <CheckboxField name="focusIsDraft" label="Focus areas are a draft" hint="A note for you while the person confirms them. Nothing is marked on the site." defaultChecked={v.focusIsDraft} />
+            </div>
+          </section>
+          <section className="a-card" aria-label="Skills, technologies, experience and projects">
+            <div className="a-fields">
+              <AdminExtras v={v} work={work} />
+            </div>
+          </section>
+          <section className="a-card" aria-label="Social links">
+            <div className="a-fields">
               <PairsField
                 name="socials"
-                label="Links"
+                label="Social links"
                 hint="Public profiles, e.g. LinkedIn or GitHub. Use full https:// links."
                 defaultValue={v.socials.map((s) => ({ title: s.label, text: s.href }))}
                 titleLabel="Label"

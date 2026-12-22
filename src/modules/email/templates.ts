@@ -27,6 +27,10 @@ import ShopOrderAlert, { TEXT as ShopOrderAlertText } from "../../../emails/shop
 import ShopOrderPlaced, { TEXT as ShopOrderPlacedText } from "../../../emails/shop-order-placed";
 import ShopOrderStatus, { TEXT as ShopOrderStatusText } from "../../../emails/shop-order-status";
 import SubscribeConfirm, { TEXT as SubscribeConfirmText } from "../../../emails/subscribe-confirm";
+import ProfileApproved, { TEXT as ProfileApprovedText } from "../../../emails/profile-approved";
+import ProfileApprovedAlert, { TEXT as ProfileApprovedAlertText } from "../../../emails/profile-approved-alert";
+import ProfileReviewAlert, { TEXT as ProfileReviewAlertText } from "../../../emails/profile-review-alert";
+import ProfileSubmitted, { TEXT as ProfileSubmittedText } from "../../../emails/profile-submitted";
 import TeamInvite, { TEXT as TeamInviteText } from "../../../emails/team-invite";
 import TotpEnabled, { TEXT as TotpEnabledText } from "../../../emails/totp-enabled";
 
@@ -130,6 +134,30 @@ export const TEMPLATES = {
     text: TeamInviteText,
     subject: (p, t) =>
       t(p.hired ? "subject_hired" : "subject", { name: p.name ?? "", inviter: p.inviterName, role: p.role, days: p.expiresInDays }),
+    category: "team",
+  }),
+  "profile-submitted": define({
+    component: ProfileSubmitted,
+    text: ProfileSubmittedText,
+    subject: (p, t) => t("subject", { first: p.name.split(/\s+/)[0] || p.name, name: p.name, what: p.what }),
+    category: "team",
+  }),
+  "profile-review-alert": define({
+    component: ProfileReviewAlert,
+    text: ProfileReviewAlertText,
+    subject: (p, t) => t("subject", { name: p.name, what: p.what }),
+    category: "team",
+  }),
+  "profile-approved": define({
+    component: ProfileApproved,
+    text: ProfileApprovedText,
+    subject: (p, t) => t("subject", { first: p.name.split(/\s+/)[0] || p.name, name: p.name, what: p.what, where: p.where }),
+    category: "team",
+  }),
+  "profile-approved-alert": define({
+    component: ProfileApprovedAlert,
+    text: ProfileApprovedAlertText,
+    subject: (p, t) => t("subject", { name: p.name, what: p.what, approver: p.approver, where: p.where }),
     category: "team",
   }),
   "portal-invite": define({
