@@ -142,9 +142,16 @@ export async function adminFormOptions(db: Db) {
   return db.select({ id: forms.id, name: forms.name }).from(forms).where(eq(forms.status, "active")).orderBy(asc(forms.name));
 }
 
-/** Every active form with its questions and the roles using it (the builder's “copy from”). */
+/**
+ * The builder's "Start from" list: published templates, and every other active form with its
+ * questions and the roles using it.
+ */
 export async function adminCopySources(db: Db) {
-  const rows = await db.select({ id: forms.id, name: forms.name }).from(forms).where(eq(forms.status, "active")).orderBy(asc(forms.name));
+  const rows = await db
+    .select({ id: forms.id, name: forms.name, template: forms.template })
+    .from(forms)
+    .where(eq(forms.status, "active"))
+    .orderBy(asc(forms.name));
   if (!rows.length) return [];
   const ids = rows.map((r) => r.id);
   const [fieldRows, jobRows] = await Promise.all([
@@ -155,10 +162,27 @@ export async function adminCopySources(db: Db) {
     .map((r) => ({
       id: r.id,
       name: r.name,
+      template: r.template,
       roles: jobRows.filter((j) => j.formId === r.id).map((j) => j.title),
       fields: fieldRows
         .filter((f) => f.formId === r.id)
         .map((f) => ({ key: f.key, type: f.type, label: f.label, help: f.help, required: f.required, options: f.options ?? [], config: f.config ?? {} })),
-    }))
-    .filter((r) => r.fields.length);
+    }));
+}
+
+/** Start-from entries for the builder: templates by name, other forms by the roles using them (or their name). */
+export function copySourceOptions(sources: Awaited<ReturnType<typeof adminCopySources>>, except?: string | null) {
+  return sources
+    .filter((s) => s.id !== except && s.fields.length)
+    .map((s) => ({
+      id: s.id,
+      kind: s.template ? ("template" as const) : ("role" as const),
+      label: s.template || !s.roles.length ? s.name : s.roles.join(", "),
+      fields: s.fields,
+    }));
+}
+
+/** Form templates for Careers → Form templates. */
+export async function adminListTemplates(db: Db) {
+  return (await adminListForms(db)).filter((f) => f.template);
 }

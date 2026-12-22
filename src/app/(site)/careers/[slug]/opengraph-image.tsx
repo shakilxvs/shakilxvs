@@ -1,6 +1,6 @@
 import { OG_CONTENT_TYPE, OG_SIZE, renderOg } from "@/lib/seo/og";
 import { SITE } from "@/lib/site";
-import { getJob, listJobSlugs } from "@/modules/recruitment";
+import { getRolePage, listJobSlugs } from "@/modules/recruitment";
 
 export const alt = `A role at ${SITE.name}`;
 export const size = OG_SIZE;
@@ -14,6 +14,7 @@ export async function generateStaticParams() {
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const job = await getJob(slug);
+  // A paused, filled or closed role keeps its page, so its share card keeps its title too.
+  const job = (await getRolePage(slug))?.job;
   return renderOg({ title: job?.title ?? "Careers", kicker: "Careers", pastel: 3 });
 }

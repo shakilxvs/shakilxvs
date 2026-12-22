@@ -1,6 +1,6 @@
 import "server-only";
 import { eq } from "drizzle-orm";
-import { users } from "@/lib/db/schema";
+import { applications, users } from "@/lib/db/schema";
 import { siteUrl } from "@/lib/site-url";
 import type { AdminContext } from "@/modules/admin/context";
 import { auditAdmin } from "@/modules/admin/write";
@@ -21,6 +21,12 @@ export const INVITE_EMAIL_NOTE: Record<string, string> = {
  * careers "Hire" step). Throws TeamInviteError for an owner address or an existing account.
  * Returns the /join link (shown once in admin, for when email is off) and the email status.
  */
+/** The application's reference (AP-…), for the hire email; undefined if it is gone. */
+async function applicationRef(ctx: AdminContext, id: string): Promise<string | undefined> {
+  const [row] = await ctx.db.select({ ref: applications.ref }).from(applications).where(eq(applications.id, id)).limit(1);
+  return row?.ref;
+}
+
 export async function deliverTeamInvite(
   ctx: AdminContext,
   input: Omit<TeamInviteInput, "invitedBy" | "adminEmails"> & { ref?: string },
@@ -34,7 +40,15 @@ export async function deliverTeamInvite(
       await sendEmail({
         template: "team-invite",
         to: invite.email,
-        props: { name: invite.name.split(/\s+/)[0], inviterName: me?.name || "The owner", role: invite.role, url, expiresInDays: 3 },
+        props: {
+          name: invite.name.split(/\s+/)[0],
+          inviterName: me?.name || "The owner",
+          role: invite.role,
+          url,
+          expiresInDays: 3,
+          // An invite that follows a hire (or a resend of one) congratulates them first.
+          ...(input.applicationId ? { hired: { ref: input.ref ?? (await applicationRef(ctx, input.applicationId)) } } : {}),
+        },
         tags: input.ref ? { ref: input.ref } : undefined,
       })
     ).status;

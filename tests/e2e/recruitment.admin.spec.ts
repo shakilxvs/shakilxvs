@@ -24,7 +24,7 @@ test("build the role's application form in its editor", async ({ page }) => {
 
   // A required single choice.
   await builder.getByRole("button", { name: "Add a field" }).click();
-  await builder.getByRole("group", { name: "Add a field" }).getByRole("button", { name: /^Single choice/ }).click();
+  await builder.getByRole("group", { name: "Add a field" }).getByRole("button", { name: /^Choice buttons/ }).click();
   await builder.getByLabel("Question", { exact: true }).fill("Main tool");
   await builder.getByLabel("Choice 1", { exact: true }).fill("After Effects");
   await builder.getByLabel("Choice 2", { exact: true }).fill("Rive");
@@ -96,8 +96,8 @@ test("review the application and move to Hired", async ({ page }) => {
   await expect(page.getByText("https://example.com/tanvir")).toBeVisible();
 
   const stage = page.getByRole("complementary", { name: "Stage" });
-  await stage.getByRole("button", { name: "Offer", exact: true }).click();
-  await expect(page.getByText("Moved to Offer.")).toBeVisible();
+  await stage.getByRole("button", { name: "Offer sent", exact: true }).click();
+  await expect(page.getByText("Moved to Offer sent.")).toBeVisible();
   await page.getByRole("complementary", { name: "Stage" }).getByRole("button", { name: "Hired", exact: true }).click();
   await expect(page.getByText("Moved to Hired.")).toBeVisible();
 

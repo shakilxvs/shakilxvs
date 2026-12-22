@@ -237,6 +237,27 @@
   .re-note[data-tone="warn"] {
     background: color-mix(in oklab, var(--warn) 12%, var(--surface));
   }
+  .re-start {
+    margin-bottom: 20px;
+  }
+  .re-start-b {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .re-start-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+  }
+  .re-start-now {
+    margin: 0;
+  }
+  @media (max-width: 640px) {
+    .re-start-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
   .re-choices {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -260,6 +281,7 @@
     outline-offset: 2px;
   }
   .re-choice input {
+    flex: none;
     width: 18px;
     height: 18px;
     margin: 2px 0 0;
@@ -311,9 +333,17 @@
     align-items: center;
     gap: 10px;
   }
+  /* The count stays on one line; the buttons wrap under it on a phone. */
+  .re-apps-h {
+    flex-wrap: wrap;
+  }
+  .re-apps-h h2 {
+    white-space: nowrap;
+  }
+  /* Eight stages (seven open plus Hired): two even rows of four, two columns on a phone. */
   .re-pipe {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 10px;
     margin: 0;
     padding: 20px 24px 24px;
@@ -321,6 +351,8 @@
   }
   .re-pipe a {
     display: grid;
+    grid-template-rows: auto 1fr auto;
+    height: 100%;
     gap: 6px;
     padding: 14px 16px;
     border: 1px solid var(--line);
@@ -430,6 +462,60 @@
     min-width: 0;
     min-height: 44px;
     font-size: 15px;
+  }
+  .fb-tpl-btn {
+    flex: none;
+  }
+  .fb-row-acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .fb-tpl {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px 12px;
+    padding: 14px 16px;
+    border-radius: var(--r1);
+    background: var(--accent-soft);
+  }
+  .fb-tpl .input {
+    min-height: 44px;
+    font-size: 15px;
+  }
+  .fb-tpl .a-hint {
+    grid-column: 2 / -1;
+    grid-row: 2;
+    margin: 0;
+  }
+  .fb-tpl-acts {
+    display: flex;
+    gap: 8px;
+  }
+  .fb-group + .fb-group {
+    margin-top: 14px;
+  }
+  .fb-group-h {
+    margin: 0 0 8px;
+    color: var(--ink2);
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .fb-span2 {
+    grid-column: 1 / -1;
+  }
+  .fb-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .fb-inline > .input {
+    flex: 1 1 160px;
+    min-width: 0;
+  }
+  .fb-note {
+    margin: -6px 0 0;
   }
   .fb-fixed {
     display: flex;
@@ -1004,6 +1090,13 @@
       align-items: stretch;
       gap: 6px;
     }
+    .fb-tpl {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .fb-tpl .a-hint {
+      grid-column: 1;
+      grid-row: auto;
+    }
     .fb-frame[data-phone] {
       border-width: 0;
       border-radius: var(--r4, 28px);
@@ -1012,6 +1105,9 @@
     .fb-bar {
       padding: 12px 14px;
       margin-inline: -4px;
+    }
+    .re-pipe {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .re-pipe,
     .re-check {

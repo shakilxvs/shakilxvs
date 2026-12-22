@@ -5,10 +5,10 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, useTransition
 import { ApplicationForm } from "@/components/careers/application-form";
 import type { FieldType } from "@/lib/db/schema";
 import type { ActionState } from "@/modules/admin/state";
-import { CONDITION_SOURCES, MAX_FIELDS, describeCondition, fieldWidth, isChoice, keyFromLabel, type FormFieldDef } from "@/modules/recruitment/form-schema";
+import { CONDITION_SOURCES, MAX_FIELDS, describeCondition, fieldWidth, isChoice, keyFromLabel, takesAnswer, type FormFieldDef } from "@/modules/recruitment/form-schema";
 import { FORM_TEMPLATES } from "@/modules/recruitment/form-templates";
 import { FieldSettings, type Row } from "./field-settings";
-import { ICONS, PALETTE, starter, typeLabel } from "./field-types";
+import { KINDS, KIND_GROUPS, cardTitle, kindById, kindLabel, kindOf, starter } from "./field-types";
 
 export type BuilderField = {
   id?: string;
@@ -22,7 +22,8 @@ export type BuilderField = {
 };
 
 /** Another form to copy questions from (another role's, or one in the library). */
-export type CopySource = { id: string; label: string; fields: BuilderField[] };
+/** A form to start from: a saved template, or another role's form. */
+export type CopySource = { id: string; kind?: "template" | "role"; label: string; fields: BuilderField[] };
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 const RESERVED = new Set(["name", "email", "consent"]);
@@ -48,7 +49,7 @@ function serialize(rows: Row[]): BuilderField[] {
     type: r.type,
     label: r.label.trim(),
     help: r.help.trim(),
-    required: r.type === "section" ? false : r.required,
+    required: takesAnswer(r.type) ? r.required : false,
     options: isChoice(r.type) ? r.options.map((o) => o.trim()).filter(Boolean) : [],
     config: Object.fromEntries(Object.entries(r.config).filter(([, v]) => v !== undefined && v !== "" && !(typeof v === "number" && Number.isNaN(v)))),
   }));
@@ -58,7 +59,7 @@ function serialize(rows: Row[]): BuilderField[] {
 function problems(rows: Row[]): Map<string, string> {
   const out = new Map<string, string>();
   rows.forEach((r, i) => {
-    if (!r.label.trim()) out.set(r.uid, r.type === "section" ? "Add a heading." : "Add the question.");
+    if (r.type === "note" ? !r.help.trim() : !r.label.trim()) out.set(r.uid, r.type === "section" ? "Add a heading." : r.type === "note" ? "Write the text." : "Add the question.");
     else if (isChoice(r.type) && r.options.filter((o) => o.trim()).length < 2) out.set(r.uid, "Add at least two choices.");
     else if (r.config.showIf) {
       const j = rows.findIndex((x) => x.key === r.config.showIf!.field);
@@ -143,9 +144,11 @@ export function FormBuilder({
   extraDirty = false,
   onSaved,
   notice,
+  onSaveTemplate,
+  staged,
 }: {
   fields: BuilderField[];
-  onSave: (fields: BuilderField[]) => Promise<ActionState>;
+  onSave?: (fields: BuilderField[]) => Promise<ActionState>;
   sources?: CopySource[];
   role: string;
   labels?: Partial<Record<string, string>>;
@@ -154,6 +157,13 @@ export function FormBuilder({
   onSaved?: (result: ActionState) => void;
   /** A save result to show on mount: the builder remounts when a save gives the role its own form. */
   notice?: ActionState;
+  /** Saves the questions on screen as a new reusable template. */
+  onSaveTemplate?: (name: string, fields: BuilderField[]) => Promise<ActionState>;
+  /**
+   * The questions are saved with something else (a role not saved yet): the builder reports
+   * every change and shows that thing's own save buttons instead of Save form.
+   */
+  staged?: { onChange: (fields: BuilderField[]) => void; actions: React.ReactNode; note: string };
 }) {
   const router = useRouter();
   const id = useId();
@@ -164,6 +174,8 @@ export function FormBuilder({
   const [phone, setPhone] = useState(false);
   const [state, setState] = useState<ActionState>(() => notice ?? { status: "idle" });
   const [said, setSaid] = useState("");
+  const [naming, setNaming] = useState<string | null>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
   const [pending, start] = useTransition();
   const [saved, setSaved] = useState(() => JSON.stringify(serialize(rows)));
   const listRef = useRef<HTMLOListElement>(null);
@@ -173,6 +185,10 @@ export function FormBuilder({
   const current = useMemo(() => serialize(rows), [rows]);
   const dirty = extraDirty || JSON.stringify(current) !== saved;
   const issues = useMemo(() => problems(rows), [rows]);
+  const report = staged?.onChange;
+  useEffect(() => {
+    report?.(current);
+  }, [current, report]);
 
   // A builder remounted after a save takes focus back to its banner, where the old one left it.
   const carried = useRef(Boolean(notice));
@@ -215,15 +231,16 @@ export function FormBuilder({
   }, []);
   const { drag, offset, handle } = useDrag(listRef, move);
 
-  const add = (type: FieldType) => {
+  const add = (kindId: string) => {
     if (rows.length >= MAX_FIELDS) return;
-    const fresh = starter(type);
-    const row: Row = { uid: uid(), key: "", autoKey: true, type, label: fresh.label, help: "", required: false, options: fresh.options, config: fresh.config };
-    row.key = uniqueKey(typeLabel(type), rows, row.uid);
+    const fresh = starter(kindId);
+    const kind = kindById(kindId);
+    const row: Row = { uid: uid(), key: "", autoKey: true, type: fresh.type, label: fresh.label, help: "", required: false, options: fresh.options, config: fresh.config };
+    row.key = uniqueKey(kind.label, rows, row.uid);
     setRows((list) => [...list, row]);
     setOpen(row.uid);
     setAdding(false);
-    setSaid(`${typeLabel(type)} added at the end.`);
+    setSaid(`${kind.label} added at the end.`);
     requestAnimationFrame(() => {
       document.getElementById(`fb-card-${row.uid}`)?.scrollIntoView({ block: "center", behavior: "smooth" });
       labelRef.current?.focus({ preventScroll: true });
@@ -262,13 +279,7 @@ export function FormBuilder({
   };
 
   const save = () => {
-    if (issues.size) {
-      const first = rows.find((r) => issues.has(r.uid))!;
-      setOpen(first.uid);
-      setState({ status: "error", message: `${issues.size} question${issues.size === 1 ? " needs" : "s need"} a look before saving.` });
-      requestAnimationFrame(() => document.getElementById(`fb-card-${first.uid}`)?.scrollIntoView({ block: "center" }));
-      return;
-    }
+    if (blocked() || !onSave) return;
     start(async () => {
       const res = await onSave(current);
       setState(res);
@@ -282,6 +293,34 @@ export function FormBuilder({
     });
   };
 
+  /** The first question that needs a look, opened and scrolled to; false when all are fine. */
+  const blocked = () => {
+    if (!issues.size) return false;
+    const first = rows.find((r) => issues.has(r.uid))!;
+    setOpen(first.uid);
+    setState({ status: "error", message: `${issues.size} question${issues.size === 1 ? " needs" : "s need"} a look before saving.` });
+    requestAnimationFrame(() => document.getElementById(`fb-card-${first.uid}`)?.scrollIntoView({ block: "center" }));
+    return true;
+  };
+
+  const saveTemplate = () => {
+    if (naming === null || !onSaveTemplate) return;
+    if (!naming.trim()) {
+      nameRef.current?.focus();
+      return;
+    }
+    if (blocked()) return;
+    start(async () => {
+      const res = await onSaveTemplate(naming.trim(), current);
+      setState(res);
+      if (res.status === "ok") {
+        setNaming(null);
+        router.refresh();
+      }
+      requestAnimationFrame(() => banner.current?.focus());
+    });
+  };
+
   const discard = () => {
     if (!window.confirm("Discard your changes to this form?")) return;
     setRows(toRows(JSON.parse(saved) as BuilderField[]));
@@ -289,7 +328,7 @@ export function FormBuilder({
     setState({ status: "idle" });
   };
 
-  const previewFields: FormFieldDef[] = current.map((f) => ({ ...f, label: f.label || (f.type === "section" ? "Untitled heading" : "Untitled question") }));
+  const previewFields: FormFieldDef[] = current.map((f) => ({ ...f, label: f.label || cardTitle(f) }));
 
   return (
     <div className="fb" data-view={view}>
@@ -324,28 +363,84 @@ export function FormBuilder({
               const tpl = FORM_TEMPLATES.find((t) => `t:${t.id}` === v);
               if (tpl) return replaceWith(tpl.fields, `the ${tpl.name} template`);
               const src = sources.find((s) => `s:${s.id}` === v);
-              if (src) replaceWith(src.fields, `the questions from ${src.label}`);
+              if (src) replaceWith(src.fields, src.kind === "template" ? `the ${src.label} template` : `the questions from ${src.label}`);
             }}
           >
             <option value="">A template or another role…</option>
-            <optgroup label="Templates">
+            <optgroup label="Built-in templates">
               {FORM_TEMPLATES.map((t) => (
                 <option key={t.id} value={`t:${t.id}`}>
                   {t.name}: {t.description}
                 </option>
               ))}
             </optgroup>
-            {sources.length ? (
-              <optgroup label="Copy another role’s form">
-                {sources.map((s) => (
-                  <option key={s.id} value={`s:${s.id}`}>
-                    {s.label} ({s.fields.length} question{s.fields.length === 1 ? "" : "s"})
-                  </option>
-                ))}
-              </optgroup>
-            ) : null}
+            {[
+              { kind: "template", label: "Your templates" },
+              { kind: "role", label: "Copy another role’s form" },
+            ].map((g) => {
+              const list = sources.filter((s) => (s.kind ?? "role") === g.kind);
+              return list.length ? (
+                <optgroup key={g.kind} label={g.label}>
+                  {list.map((s) => (
+                    <option key={s.id} value={`s:${s.id}`}>
+                      {s.label} ({s.fields.length} question{s.fields.length === 1 ? "" : "s"})
+                    </option>
+                  ))}
+                </optgroup>
+              ) : null;
+            })}
           </select>
+          {onSaveTemplate && naming === null ? (
+            <button
+              type="button"
+              className="btn bs a-btn a-btn-sm fb-tpl-btn"
+              disabled={!rows.length}
+              title={rows.length ? undefined : "Add a question first"}
+              onClick={() => {
+                setNaming(role && role !== "this role" ? role : "");
+                requestAnimationFrame(() => nameRef.current?.select());
+              }}
+            >
+              Save as template
+            </button>
+          ) : null}
         </div>
+
+        {onSaveTemplate && naming !== null ? (
+          <div className="fb-tpl" role="group" aria-label="Save as a template">
+            <label htmlFor={`${id}-tpl`} className="fb-tools-l">
+              Template name
+            </label>
+            <input
+              ref={nameRef}
+              id={`${id}-tpl`}
+              className="input"
+              value={naming}
+              maxLength={120}
+              placeholder="e.g. Marketing roles"
+              aria-describedby={`${id}-tpl-h`}
+              onChange={(e) => setNaming(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  saveTemplate();
+                }
+                if (e.key === "Escape") setNaming(null);
+              }}
+            />
+            <p id={`${id}-tpl-h`} className="a-hint">
+              Saves a copy of these {rows.length} question{rows.length === 1 ? "" : "s"}. Any role can start from it; changing it later never changes a role.
+            </p>
+            <div className="fb-tpl-acts">
+              <button type="button" className="btn bp a-btn a-btn-sm" disabled={pending} aria-disabled={!naming.trim() || undefined} onClick={saveTemplate}>
+                {pending ? "Saving…" : "Save template"}
+              </button>
+              <button type="button" className="btn bs a-btn a-btn-sm" onClick={() => setNaming(null)}>
+                Cancel
+              </button>
+            </div>
+          </div>
+        ) : null}
 
         <div className="fb-fixed" aria-label="Always asked first">
           <Icon d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0" />
@@ -361,9 +456,9 @@ export function FormBuilder({
               const issue = issues.get(r.uid);
               const src = r.config.showIf ? rows.find((x) => x.key === r.config.showIf!.field) : undefined;
               const meta = [
-                typeLabel(r.type),
-                r.type !== "section" && r.required ? "Required" : null,
-                r.type !== "section" && fieldWidth(r) === "half" ? "Half row" : null,
+                kindLabel(r),
+                takesAnswer(r.type) && r.required ? "Required" : null,
+                takesAnswer(r.type) && fieldWidth(r) === "half" ? "Half row" : null,
                 isChoice(r.type) ? `${r.options.filter((o) => o.trim()).length} choices` : null,
               ].filter(Boolean);
               return (
@@ -374,14 +469,14 @@ export function FormBuilder({
                   data-open={expanded || undefined}
                   data-drag={drag?.from === i || undefined}
                   data-invalid={issue ? "" : undefined}
-                  data-section={r.type === "section" || undefined}
+                  data-section={!takesAnswer(r.type) || undefined}
                   style={drag ? { transform: `translateY(${offset(i)}px)` } : undefined}
                 >
                   <div className="fb-head">
                     <button
                       type="button"
                       className="fb-handle"
-                      aria-label={`Reorder “${r.label || "Untitled question"}”, ${i + 1} of ${rows.length}. Drag, or use the arrow keys.`}
+                      aria-label={`Reorder “${cardTitle(r)}”, ${i + 1} of ${rows.length}. Drag, or use the arrow keys.`}
                       {...handle(i)}
                       onKeyDown={(e) => {
                         if (e.key === "ArrowUp" || e.key === "ArrowDown") {
@@ -396,10 +491,10 @@ export function FormBuilder({
                     </button>
                     <button type="button" className="fb-sum" aria-expanded={expanded} aria-controls={`fb-set-${r.uid}`} onClick={() => setOpen(expanded ? null : r.uid)}>
                       <span className="fb-type" aria-hidden="true">
-                        <Icon d={ICONS[r.type]} />
+                        <Icon d={kindOf(r).icon} />
                       </span>
                       <span className="fb-text">
-                        <span className="fb-label">{r.label || (r.type === "section" ? "Untitled heading" : "Untitled question")}</span>
+                        <span className="fb-label">{cardTitle(r)}</span>
                         <span className="fb-meta">
                           {meta.join(" · ")}
                           {r.config.showIf ? (
@@ -414,10 +509,10 @@ export function FormBuilder({
                       <Icon d={expanded ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"} className="fb-i fb-chev" />
                     </button>
                     <div className="fb-acts">
-                      <button type="button" className="a-icon-btn" onClick={() => duplicate(i)} disabled={rows.length >= MAX_FIELDS} aria-label={`Duplicate “${r.label || "Untitled question"}”`} title="Duplicate">
+                      <button type="button" className="a-icon-btn" onClick={() => duplicate(i)} disabled={rows.length >= MAX_FIELDS} aria-label={`Duplicate “${cardTitle(r)}”`} title="Duplicate">
                         <Icon d="M8 8h12v12H8zM4 16V4h12" />
                       </button>
-                      <button type="button" className="a-icon-btn fb-del" onClick={() => remove(i)} aria-label={`Delete “${r.label || "Untitled question"}”`} title="Delete">
+                      <button type="button" className="a-icon-btn fb-del" onClick={() => remove(i)} aria-label={`Delete “${cardTitle(r)}”`} title="Delete">
                         <Icon d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />
                       </button>
                     </div>
@@ -447,19 +542,26 @@ export function FormBuilder({
                   Cancel
                 </button>
               </div>
-              <div className="fb-grid">
-                {PALETTE.map((p) => (
-                  <button key={p.type} type="button" className="fb-pick" onClick={() => add(p.type)}>
-                    <span className="fb-type" aria-hidden="true">
-                      <Icon d={p.icon} />
-                    </span>
-                    <span>
-                      <strong>{typeLabel(p.type)}</strong>
-                      <span className="a-hint">{p.use}</span>
-                    </span>
-                  </button>
-                ))}
-              </div>
+              {KIND_GROUPS.map((g) => (
+                <div key={g} className="fb-group" role="group" aria-label={g}>
+                  <p className="fb-group-h" aria-hidden="true">
+                    {g}
+                  </p>
+                  <div className="fb-grid">
+                    {KINDS.filter((k) => k.group === g).map((k) => (
+                      <button key={k.id} type="button" className="fb-pick" onClick={() => add(k.id)}>
+                        <span className="fb-type" aria-hidden="true">
+                          <Icon d={k.icon} />
+                        </span>
+                        <span>
+                          <strong>{k.label}</strong>
+                          <span className="a-hint">{k.use}</span>
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
             </div>
           ) : (
             <button type="button" className="fb-add-btn" disabled={rows.length >= MAX_FIELDS} onClick={() => setAdding(true)}>
@@ -497,23 +599,38 @@ export function FormBuilder({
         </div>
       </aside>
 
-      <div className="fb-bar" data-dirty={dirty || undefined}>
+      <div className="fb-bar" data-dirty={(dirty && !staged) || undefined}>
         <span className="fb-bar-t" aria-live="polite">
-          {pending ? "Saving…" : dirty ? "Unsaved changes" : "All changes saved"}
-          <span className="a-hint">
-            {" "}
-            · {rows.length} question{rows.length === 1 ? "" : "s"}
-          </span>
+          {staged ? (
+            <>
+              {rows.length} question{rows.length === 1 ? "" : "s"}
+              <span className="a-hint"> · {staged.note}</span>
+            </>
+          ) : (
+            <>
+              {pending ? "Saving…" : dirty ? "Unsaved changes" : "All changes saved"}
+              <span className="a-hint">
+                {" "}
+                · {rows.length} question{rows.length === 1 ? "" : "s"}
+              </span>
+            </>
+          )}
         </span>
         <span className="sr-only" aria-live="polite">
           {said}
         </span>
-        <button type="button" className="btn bs a-btn" disabled={!dirty || pending} onClick={discard}>
-          Discard
-        </button>
-        <button type="button" className="btn bp a-btn" disabled={!dirty || pending} onClick={save}>
-          Save form
-        </button>
+        {staged ? (
+          staged.actions
+        ) : (
+          <>
+            <button type="button" className="btn bs a-btn" disabled={!dirty || pending} onClick={discard}>
+              Discard
+            </button>
+            <button type="button" className="btn bp a-btn" disabled={!dirty || pending} onClick={save}>
+              Save form
+            </button>
+          </>
+        )}
       </div>
     </div>
   );

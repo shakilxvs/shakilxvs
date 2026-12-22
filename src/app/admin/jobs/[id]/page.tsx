@@ -3,10 +3,11 @@ import { notFound } from "next/navigation";
 import { PageHead, fmtDate } from "@/components/admin/ui";
 import { requireAdmin } from "@/modules/admin/context";
 import { adminGetJob, adminRoleApplicants } from "@/modules/recruitment/admin";
-import { adminCopySources } from "@/modules/recruitment/applications-admin";
+import { adminCopySources, copySourceOptions } from "@/modules/recruitment/applications-admin";
 import { DEPARTMENTS } from "@/modules/recruitment/content";
-import { DEFAULT_FIELDS } from "@/modules/recruitment/form-schema";
-import { roleView } from "@/modules/recruitment/role-status";
+import { DEFAULT_FIELDS, takesAnswer } from "@/modules/recruitment/form-schema";
+import { deadlinePassed, roleView } from "@/modules/recruitment/role-status";
+import { dhakaDay } from "@/lib/format";
 import { getSampleSwitches } from "@/modules/samples/live";
 import { getStrings } from "@/modules/site/site-queries";
 import { pick } from "@/modules/site/strings";
@@ -27,17 +28,17 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
   const own = r.formId ? sources.find((s) => s.id === r.formId) : undefined;
   const fields = own ? own.fields : DEFAULT_FIELDS;
-  const view = roleView(r, showSamples);
+  const today = dhakaDay();
+  const view = roleView(r, showSamples, today);
   const departments = DEPARTMENTS.map((d) => ({ value: d.slug, label: d.name }));
   // Keep a department that is no longer in the list selectable, so a save does not silently change it.
   if (!departments.some((d) => d.value === r.department)) departments.push({ value: r.department, label: r.department });
-  const today = new Date().toISOString().slice(0, 10);
   const checklist: Checklist = [
     { ok: Boolean(r.summary.trim()), text: "An intro of two or three sentences" },
     { ok: r.responsibilities.length > 0, text: "At least one responsibility" },
     { ok: r.requirements.length > 0, text: "At least one requirement" },
-    { ok: fields.some((f) => f.type !== "section"), text: "An application form with questions" },
-    { ok: !r.validThrough || r.validThrough >= today, text: r.validThrough ? `Deadline ${fmtDate(r.validThrough)} is still ahead` : "No deadline, or one still ahead" },
+    { ok: fields.some((f) => takesAnswer(f.type)), text: "An application form with questions" },
+    { ok: !deadlinePassed(r.validThrough, today), text: r.validThrough ? `Deadline ${fmtDate(r.validThrough)} is still ahead` : "No deadline, or one still ahead" },
     { ok: !r.sample, text: "Not marked as a sample (samples stay hidden on the live site)" },
   ];
   const total = Object.values(applicants.stages).reduce((a, b) => a + (b ?? 0), 0);
@@ -57,9 +58,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           isDefault: !own,
           sharedWith: own ? own.roles.filter((t) => t !== r.title) : [],
         }}
-        sources={sources
-          .filter((s) => s.id !== r.formId)
-          .map((s) => ({ id: s.id, label: s.roles.length ? s.roles.join(", ") : s.name, fields: s.fields }))}
+        sources={copySourceOptions(sources, r.formId)}
         applicants={{
           total,
           stages: applicants.stages,

@@ -55,6 +55,9 @@ export const FIELD_TYPES = [
   "yesno",
   "rating",
   "section",
+  "address",
+  "money",
+  "note",
 ] as const;
 export type FieldType = (typeof FIELD_TYPES)[number];
 export const formFieldTypeEnum = pgEnum("form_field_type", FIELD_TYPES);
@@ -75,8 +78,22 @@ export type FieldConfig = {
   max?: number;
   /** text, textarea: character limit. */
   maxLength?: number;
+  /** text, textarea: fewest characters. */
+  minLength?: number;
   /** multiselect: most choices allowed. */
   maxChoices?: number;
+  /** multiselect: fewest choices. */
+  minChoices?: number;
+  /** select: a list of radio buttons or a row of buttons (older forms: buttons). multiselect: also a dropdown. */
+  look?: "list" | "buttons" | "dropdown";
+  /** date: earliest and latest allowed, as YYYY-MM-DD or "today" (the day they apply). */
+  minDate?: string;
+  maxDate?: string;
+  /** address: the full address, or only the city and country. */
+  parts?: "full" | "city";
+  /** money: currencies to pick from (ISO codes) and how often (see MONEY_PERIODS). One of each is shown as fixed text. */
+  currencies?: string[];
+  periods?: string[];
   /** file (older forms): kinds of file accepted. Newer forms use `types`. */
   accept?: "documents" | "images" | "any";
   /** file: accepted file types (see FILE_GROUPS). */
@@ -101,6 +118,8 @@ export const forms = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     name: text("name").notNull(),
     description: text("description").notNull().default(""),
+    /** A reusable template (Careers → Form templates) rather than one role's form. */
+    template: boolean("template").notNull().default(false),
     status: formStatusEnum("status").notNull().default("active"),
     updatedBy: uuid("updated_by").references(() => users.id, { onDelete: "set null" }),
     ...timestamps,
@@ -152,8 +171,8 @@ export type AnswerSnapshot = {
   key: string;
   label: string;
   type: FieldType;
-  /** text-like: string; multiselect: string[]; consent: true; file: file name(s). */
-  value: string | number | boolean | string[] | null;
+  /** text-like: string; multiselect: string[]; consent: true; file: file name(s); address and money: their parts. */
+  value: string | number | boolean | string[] | Record<string, string | number> | null;
 };
 
 export const applications = pgTable(

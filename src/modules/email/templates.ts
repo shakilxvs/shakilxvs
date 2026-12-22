@@ -108,7 +108,7 @@ export const TEMPLATES = {
   }),
   "team-invite": define({
     component: TeamInvite,
-    subject: (p) => `${p.inviterName} invited you to join shakilxvs`,
+    subject: (p) => (p.hired ? `Congratulations: you're joining shakilxvs as ${p.role}` : `${p.inviterName} invited you to join shakilxvs`),
     category: "team",
   }),
   "portal-invite": define({

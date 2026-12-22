@@ -8,6 +8,7 @@ import {
   useId,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { Honeypot } from "@/components/forms/honeypot";
 import { keepFieldsSubmit } from "@/components/forms/keep-fields";
@@ -15,6 +16,12 @@ import { Turnstile } from "@/components/forms/turnstile";
 import { INITIAL_FORM_STATE, type FormState } from "@/modules/forms";
 import {
   YES_NO,
+  addressParts,
+  choiceLook,
+  dateLimit,
+  moneyCurrencies,
+  moneyPeriods,
+  requiredAddressParts,
   fieldName,
   fieldWidth,
   fileAccept,
@@ -92,6 +99,8 @@ export function ApplicationForm({
   // Questions can change under the preview while it is open; re-read what is picked.
   useEffect(() => setAnswers(readAnswers(formRef.current)), [fields]);
   const onBusy = useCallback((d: number) => setBusy((n) => n + d), []);
+  // A control that changes answers without a change event (a multi-select tag removed) re-reads them.
+  const onAnswer = useCallback(() => setAnswers(readAnswers(formRef.current)), []);
 
   const fe = preview ? {} : (state.fieldErrors ?? {});
   const shown = new Set(
@@ -165,6 +174,7 @@ export function ApplicationForm({
             uploads={uploads}
             preview={preview}
             onBusy={onBusy}
+            onAnswer={onAnswer}
             l={l}
           />
         ))}
@@ -324,6 +334,25 @@ const AUTOCOMPLETE: Partial<Record<FormFieldDef["type"], string>> = {
   url: "url",
 };
 
+const localToday = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+const noSubscribe = () => () => {};
+/** The applicant's today (YYYY-MM-DD, local) in the browser; none on the server, whose page may be cached. */
+const useToday = (): string | undefined => useSyncExternalStore(noSubscribe, localToday, () => undefined);
+
+/** A date limit for the picker: a set date at once, "today" only on the client. */
+const dateAttr = (v: string | undefined, today: string | undefined) => (v === "today" ? today : dateLimit(v));
+
+const ADDRESS_AUTOCOMPLETE = {
+  street: "street-address",
+  city: "address-level2",
+  region: "address-level1",
+  postcode: "postal-code",
+  country: "country-name",
+} as const;
+
 function Question({
   f,
   hidden,
@@ -331,6 +360,7 @@ function Question({
   uploads,
   preview,
   onBusy,
+  onAnswer,
   l,
 }: {
   f: FormFieldDef;
@@ -339,9 +369,11 @@ function Question({
   uploads: boolean;
   preview: boolean;
   onBusy: (d: number) => void;
+  onAnswer: () => void;
   l: L;
 }) {
   const id = useId();
+  const today = useToday();
   const name = fieldName(f.key);
   const width = fieldWidth(f);
   const c = f.config ?? {};
@@ -371,16 +403,23 @@ function Question({
       {optional}
     </label>
   );
+  const fewest = (c.minChoices ?? 0) > 1 ? c.minChoices! : 0;
+  const choiceHint =
+    f.type === "multiselect" && (c.maxChoices || fewest) ? (
+      <span className={s.opt}>
+        {" "}
+        {c.maxChoices && fewest
+          ? l("apply.range_choices", { min: fewest, max: c.maxChoices })
+          : c.maxChoices
+            ? l("apply.max_choices", { n: c.maxChoices })
+            : l("apply.min_choices", { n: fewest })}
+      </span>
+    ) : null;
   const groupLabel = (
     <span id={`${id}-l`} className={s.label}>
       {f.label}
       {optional}
-      {f.type === "multiselect" && c.maxChoices ? (
-        <span className={s.opt}>
-          {" "}
-          {l("apply.max_choices", { n: c.maxChoices })}
-        </span>
-      ) : null}
+      {choiceHint}
     </span>
   );
 
@@ -392,6 +431,120 @@ function Question({
           {f.help ? <p className={s.sectionP}>{f.help}</p> : null}
         </div>
       );
+    case "note":
+      return (
+        <div className={`${s.full} ${s.note}`} hidden={hidden}>
+          <p className={s.noteP}>{f.help}</p>
+        </div>
+      );
+    case "address": {
+      const parts = addressParts(c);
+      const must = f.required ? requiredAddressParts(c) : [];
+      return (
+        <Shell
+          width="full"
+          hidden={hidden}
+          group="group"
+          labelledBy={`${id}-l`}
+          describedBy={describedBy}
+          invalid={Boolean(error)}
+          head={
+            <>
+              {groupLabel}
+              {help}
+            </>
+          }
+          foot={err}
+        >
+          <div className={s.addr}>
+            {parts.map((p) => (
+              <div key={p} className={`${s.part} ${p === "street" ? s.partWide : ""}`}>
+                <label htmlFor={`${id}-${p}`} className={s.partLabel}>
+                  {l(`apply.address.${p}`)}
+                  {f.required && !must.includes(p) ? <Optional l={l} /> : null}
+                </label>
+                <input
+                  id={`${id}-${p}`}
+                  name={`${name}.${p}`}
+                  className={`input ${s.input}`}
+                  autoComplete={ADDRESS_AUTOCOMPLETE[p]}
+                  maxLength={p === "postcode" ? 20 : 120}
+                  aria-required={must.includes(p) || undefined}
+                  aria-invalid={error ? true : undefined}
+                  aria-describedby={describedBy}
+                />
+              </div>
+            ))}
+          </div>
+        </Shell>
+      );
+    }
+    case "money": {
+      const currencies = moneyCurrencies(c);
+      const periods = moneyPeriods(c);
+      return (
+        <Shell
+          width={width}
+          hidden={hidden}
+          group="group"
+          labelledBy={`${id}-l`}
+          describedBy={describedBy}
+          invalid={Boolean(error)}
+          head={
+            <>
+              {groupLabel}
+              {help}
+            </>
+          }
+          foot={err}
+        >
+          <div className={s.money}>
+            {currencies.length === 1 ? (
+              <>
+                <input type="hidden" name={`${name}.currency`} value={currencies[0]} />
+                <span className={s.affix} aria-hidden="true">
+                  {currencies[0]}
+                </span>
+              </>
+            ) : null}
+            <input
+              id={id}
+              name={`${name}.amount`}
+              type="text"
+              inputMode="decimal"
+              className={`input ${s.input} ${s.amount}`}
+              aria-label={currencies.length === 1 ? `${l("apply.money.amount")} (${currencies[0]})` : l("apply.money.amount")}
+              placeholder={c.placeholder || undefined}
+              maxLength={20}
+              {...common}
+            />
+            {currencies.length > 1 ? (
+              <select name={`${name}.currency`} className={`input ${s.input} ${s.select} ${s.moneySel}`} aria-label={l("apply.money.currency")} defaultValue={currencies[0]}>
+                {currencies.map((x) => (
+                  <option key={x} value={x}>
+                    {x}
+                  </option>
+                ))}
+              </select>
+            ) : null}
+            {periods.length > 1 ? (
+              <select name={`${name}.period`} className={`input ${s.input} ${s.select} ${s.moneySel}`} aria-label={l("apply.money.period")} defaultValue={periods[0]}>
+                {periods.map((x) => (
+                  <option key={x} value={x}>
+                    {l(`apply.period.${x}`)}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <>
+                <input type="hidden" name={`${name}.period`} value={periods[0]} />
+                <span className={s.affix}>{l(`apply.period.${periods[0]}`)}</span>
+              </>
+            )}
+          </div>
+        </Shell>
+      );
+    }
     case "text":
     case "email":
     case "phone":
@@ -426,8 +579,9 @@ function Question({
                     : undefined
             }
             maxLength={f.type === "text" ? (c.maxLength ?? 300) : undefined}
-            min={f.type === "number" ? c.min : undefined}
-            max={f.type === "number" ? c.max : undefined}
+            minLength={f.type === "text" ? c.minLength : undefined}
+            min={f.type === "number" ? c.min : f.type === "date" ? dateAttr(c.minDate, today) : undefined}
+            max={f.type === "number" ? c.max : f.type === "date" ? dateAttr(c.maxDate, today) : undefined}
             placeholder={
               c.placeholder || (f.type === "url" ? "https://" : undefined)
             }
@@ -453,6 +607,7 @@ function Question({
             name={name}
             className={`input ${s.input}`}
             maxLength={c.maxLength ?? 4000}
+            minLength={c.minLength}
             placeholder={c.placeholder || undefined}
             {...common}
           />
@@ -491,6 +646,28 @@ function Question({
     case "multiselect":
     case "yesno": {
       const multi = f.type === "multiselect";
+      const look = f.type === "yesno" ? "buttons" : choiceLook(f);
+      if (multi && look === "dropdown") {
+        return (
+          <Shell
+            width={width}
+            hidden={hidden}
+            head={
+              <>
+                <label htmlFor={id} className={s.label}>
+                  {f.label}
+                  {optional}
+                  {choiceHint}
+                </label>
+                {help}
+              </>
+            }
+            foot={err}
+          >
+            <MultiPick id={id} name={name} options={f.options} max={c.maxChoices} placeholder={c.placeholder} common={common} onAnswer={onAnswer} l={l} />
+          </Shell>
+        );
+      }
       const choices =
         f.type === "yesno"
           ? YES_NO.map((v) => ({
@@ -514,18 +691,25 @@ function Question({
           }
           foot={err}
         >
-          <div className={s.chips}>
-            {choices.map((o) => (
-              <label key={o.value} className={s.chip}>
-                <input
-                  type={multi ? "checkbox" : "radio"}
-                  name={name}
-                  value={o.value}
-                />
-                {o.text}
-              </label>
-            ))}
-          </div>
+          {look === "list" ? (
+            <div className={s.list}>
+              {choices.map((o) => (
+                <label key={o.value} className={s.listItem}>
+                  <input type={multi ? "checkbox" : "radio"} name={name} value={o.value} />
+                  <span>{o.text}</span>
+                </label>
+              ))}
+            </div>
+          ) : (
+            <div className={s.chips}>
+              {choices.map((o) => (
+                <label key={o.value} className={s.chip}>
+                  <input type={multi ? "checkbox" : "radio"} name={name} value={o.value} />
+                  {o.text}
+                </label>
+              ))}
+            </div>
+          )}
         </Shell>
       );
     }
@@ -625,6 +809,89 @@ function Question({
         </Shell>
       );
   }
+}
+
+/**
+ * Several picks from a long list: a dropdown adds a pick, and each pick shows as a tag with a
+ * remove button. Picks post as plain inputs, so conditions and the server read them like checkboxes.
+ */
+function MultiPick({
+  id,
+  name,
+  options,
+  max,
+  placeholder,
+  common,
+  onAnswer,
+  l,
+}: {
+  id: string;
+  name: string;
+  options: string[];
+  max?: number;
+  placeholder?: string;
+  common: Record<string, unknown>;
+  onAnswer: () => void;
+  l: L;
+}) {
+  const [picked, setPicked] = useState<string[]>([]);
+  const select = useRef<HTMLSelectElement>(null);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    onAnswer();
+  }, [picked, onAnswer]);
+  const left = options.filter((o) => !picked.includes(o));
+  const full = Boolean(max && picked.length >= max);
+  return (
+    <div className={s.multi}>
+      {picked.length ? (
+        <ul className={s.tags} aria-label={`${picked.length} picked`}>
+          {picked.map((o) => (
+            <li key={o} className={s.tag}>
+              <input type="hidden" name={name} value={o} />
+              <span>{o}</span>
+              <button
+                type="button"
+                className={s.tagX}
+                aria-label={l("apply.remove_option", { option: o })}
+                onClick={() => {
+                  setPicked((p) => p.filter((x) => x !== o));
+                  select.current?.focus();
+                }}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6 6 18" />
+                </svg>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <select
+        ref={select}
+        id={id}
+        className={`input ${s.input} ${s.select}`}
+        value=""
+        disabled={!left.length || full}
+        onChange={(e) => {
+          const v = e.target.value;
+          if (v) setPicked((p) => [...p, v]);
+        }}
+        {...common}
+      >
+        <option value="">{picked.length ? l("apply.add_another") : placeholder || l("apply.add_option")}</option>
+        {left.map((o) => (
+          <option key={o} value={o}>
+            {o}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
 }
 
 /** Reads the first bytes to confirm the file is what its name says. */

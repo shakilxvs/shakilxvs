@@ -1,6 +1,7 @@
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/db";
 import { jobs } from "@/lib/db/schema";
+import { CLOSED_STATUSES } from "./role-status";
 import type { Job } from "./types";
 
 export type JobRow = typeof jobs.$inferSelect;
@@ -60,4 +61,16 @@ export function jobToRow(j: Job, order = 0): JobInsert {
 export async function dbListJobs(db: Db): Promise<Job[]> {
   const rows = await db.select().from(jobs).where(eq(jobs.status, "published")).orderBy(desc(jobs.postedOn));
   return rows.map(rowToJob);
+}
+
+export type ClosedJob = { job: Job; status: (typeof CLOSED_STATUSES)[number] };
+
+/** A role that is paused, under review, filled or closed: its page stays up with a notice. */
+export async function dbClosedJob(db: Db, slug: string): Promise<ClosedJob | null> {
+  const [row] = await db
+    .select()
+    .from(jobs)
+    .where(and(eq(jobs.slug, slug), inArray(jobs.status, [...CLOSED_STATUSES])))
+    .limit(1);
+  return row ? { job: rowToJob(row), status: row.status as ClosedJob["status"] } : null;
 }
