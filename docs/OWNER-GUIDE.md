@@ -69,7 +69,9 @@ Light and dark: visitors choose **System, Light or Dark** with the switch on the
 - **Case studies** = the projects at /work.
 - **22 case studies came from the old site. They are drafts marked "needs review".** Check each one (client name, practice, industry, summary), then publish.
 - Results figures stay hidden until a client confirms them. Add only numbers the client agreed to.
-- **Services** = the practices at /services.
+- The old "… Shopify Store" case studies (18 of them) are **archived**: off /work, the sitemap, llms.txt and the assistant. Nothing was deleted. To bring one back, rewrite it around the outcome, then **Publish**.
+- A case study also has: **Our role**, **Public repository**, **Project state** (concept, in progress, live, maintained, archived; this is not the same as publishing), **Challenges**, **Solutions**, a **Gallery** of extra screenshots and **Related services**. Leave any of them empty if you have nothing true to say.
+- **Services** = the practices at /services. Each can have a **Category**, an **Image**, its own **Questions** (the shared questions still show) and **Related projects**.
 
 ---
 
@@ -114,6 +116,16 @@ How someone joins the team:
 - The home page shows six **concept** projects: studio ideas, one per service, each tagged **Concept**. They are not client work. Your client projects are all still in **Work**, just not featured.
 - To change what the home page shows, tick or untick **Featured** on a project in **Work**.
 - Concept covers and the two About photos are **sample photos** (free stock photos). Replace them with your own when you have them.
+
+---
+
+## 8c. Sample content
+
+- **Published always means on the live site.** The dashboard numbers match what visitors see.
+- Some items are **samples** so the pages are full until your own are in: five team members (stock photos, not real people), some careers roles, LogBook posts and shop items. Each shows a **Sample** badge in the admin, and on the site.
+- **Replace** (beside the badge) opens the item: put in your own content and untick **Sample**.
+- **Remove all samples** is on the dashboard. It hides them all at once; nothing is deleted.
+- **Settings → Show sample content** turns all samples on or off. It starts on.
 
 ---
 

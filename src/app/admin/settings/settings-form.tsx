@@ -19,7 +19,7 @@ export function SettingsForm({ v, updatedAt }: { v: SiteSettings; updatedAt?: st
               <CheckboxField
                 name="showPlaceholders"
                 label="Show sample content"
-                hint="Fills empty spots with labelled sample slots (testimonials, LogBook posts, outcome figures) on previews. Never shown on shakilxvs.com: production always hides them."
+                hint="Shows everything marked Sample (team members, roles, LogBook posts, shop products) on the live site, so the pages are full until your own content is in. Turn it off to hide them all at once. Labelled empty slots like [Pay band] appear only on previews, never on shakilxvs.com."
                 defaultChecked={v.showPlaceholders}
               />
               <CheckboxField

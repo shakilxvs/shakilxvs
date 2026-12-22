@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { checkbox, httpUrl, imageRef, required, slug, str, tags } from "@/modules/admin/form-data";
+import { PROJECT_STATES } from "@/lib/db/schema";
+import { checkbox, httpUrl, imageList, imageRef, required, slug, slugList, str, tags } from "@/modules/admin/form-data";
 import { intentField, optionalId } from "@/modules/admin/publish";
 import { withSeo } from "@/modules/admin/seo-schema";
 
@@ -10,6 +11,12 @@ export const practiceField = z
   .min(1, { error: "Pick a practice." })
   .max(80)
   .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, { error: "Pick a practice." });
+
+/** Project state select: one of PROJECT_STATES, or empty for "not stated" (null). */
+export const projectStateField = z
+  .union([z.enum(PROJECT_STATES), z.literal("")], { error: "Pick a state from the list." })
+  .default("")
+  .transform((s) => s || null);
 
 /** Fields the project editor may set. Anything else in the form is ignored. */
 export const projectSchema = withSeo(z.object({
@@ -26,6 +33,13 @@ export const projectSchema = withSeo(z.object({
   tags: tags(20),
   image: imageRef,
   liveUrl: httpUrl,
+  role: str(200).default(""),
+  challenges: str(20000).default(""),
+  solutions: str(20000).default(""),
+  gallery: imageList(24),
+  repoUrl: z.string().default("").pipe(httpUrl),
+  projectState: projectStateField,
+  relatedServices: slugList(6),
   featured: checkbox,
   needsReview: checkbox,
 }));

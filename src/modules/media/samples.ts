@@ -60,6 +60,15 @@ export const SAMPLE_PHOTOS = {
   remote: photo("about/remote-call", 5486096, 1600, 1067, "A laptop showing a video call with teammates in a grid"),
 } satisfies Record<string, SampleAsset>;
 
+/** Sample team portraits, 4:5. Stand-ins for real members; the people they show are not on the team. */
+export const SAMPLE_PORTRAITS = {
+  designLead: photo("team/design-lead", 10953168, 1200, 1500, "Portrait of a smiling woman in a black blazer"),
+  engineer: photo("team/full-stack-engineer", 8498700, 1200, 1500, "Portrait of a smiling man in a white t-shirt"),
+  growth: photo("team/growth-marketer", 38670596, 1200, 1500, "Portrait of a smiling man in a cream sweater"),
+  projectManager: photo("team/project-manager", 29995646, 1200, 1500, "Portrait of a smiling woman in a navy suit"),
+  qa: photo("team/qa-engineer", 40409558, 1200, 1500, "Portrait of a smiling man in a grey shirt"),
+} satisfies Record<string, SampleAsset>;
+
 /** Fictional brand marks for the "Worked with" wall. Name, file slug and drawn width (all 320 high). */
 const LOGOS: [name: string, slug: string, width: number][] = [
   ["Tidewell Freight", "tidewell-freight", 1012],
@@ -87,4 +96,4 @@ export const SAMPLE_LOGOS: (SampleAsset & { name: string })[] = LOGOS.map(([name
 }));
 
 /** Everything the build makes sure exists in Cloudinary. */
-export const SAMPLE_ASSETS: SampleAsset[] = [...SAMPLE_LOGOS, ...Object.values(SAMPLE_PHOTOS)];
+export const SAMPLE_ASSETS: SampleAsset[] = [...SAMPLE_LOGOS, ...Object.values(SAMPLE_PHOTOS), ...Object.values(SAMPLE_PORTRAITS)];

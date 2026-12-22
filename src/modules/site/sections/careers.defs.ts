@@ -64,7 +64,7 @@ export const careersHero = defineSection<CareersHeroProps>({
     hubLabel: "Sample preview of the team hub: a first-week checklist",
     hubTitle: "Team hub",
     hubTag: "Sample",
-    hubWelcome: "Welcome, [name]",
+    hubWelcome: "Welcome back",
     hubSubtitle: "Your first week",
     doneLabel: "Done",
     todayLabel: "Today",

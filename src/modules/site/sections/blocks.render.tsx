@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { CldImage } from "@/components/ui/cld-image";
 import { CtaPanel } from "@/components/ui/cta-panel";
 import { ClientStrip, TestimonialSection } from "@/components/site/showcase";
+import { listTestimonials } from "@/modules/showcase";
 import { Markdown } from "@/components/ui/markdown";
 import { PageHero } from "@/components/ui/page-hero";
 import { pastel } from "@/components/ui/pastel";
@@ -266,8 +267,20 @@ const Stats: SectionComponent<StatsProps> = ({ props: p, ctx }) => {
   );
 };
 
+/** Quotes typed into the section, or, when it has none, every published testimonial from Admin → Testimonials. */
+async function quotesFor(items: TestimonialsProps["items"]): Promise<TestimonialsProps["items"]> {
+  if (items.length) return items;
+  return (await listTestimonials()).map((t) => ({
+    quote: t.quote,
+    name: t.name,
+    role: [t.role, t.company].filter(Boolean).join(", "),
+    photo: null,
+  }));
+}
+
 const Testimonials: SectionComponent<TestimonialsProps> = ({ props: p, ctx }) => {
-  if (!p.items.length) return null;
+  const items = p.items;
+  if (!items.length) return null;
   return (
     <section className="bgp sec" aria-labelledby={ctx.id("tq-h")}>
       <div className="w">
@@ -275,7 +288,7 @@ const Testimonials: SectionComponent<TestimonialsProps> = ({ props: p, ctx }) =>
           {p.title}
         </h2>
         <ul className={s.quotes}>
-          {p.items.map((it, i) => (
+          {items.map((it, i) => (
             <li key={i}>
               <figure>
                 <blockquote>{it.quote}</blockquote>
@@ -342,7 +355,11 @@ export const renderers: Record<string, SectionComponent<never>> = {
   gallery: styled(Gallery, ["title", "grid", "img"]),
   faq: styled(Faq, ["title", "faq", "prose"]),
   stats: styled(Stats, ["title", "stats"]),
-  testimonials: styled(Testimonials, ["title", "quotes"]),
+  // Data first (the section's own quotes, else Admin → Testimonials), so an empty grid renders nothing.
+  testimonials: (async (args) => {
+    const items = await quotesFor(args.props.items);
+    return items.length ? styled(Testimonials, ["title", "quotes"])({ ...args, props: { ...args.props, items } }) : null;
+  }) as SectionComponent<TestimonialsProps>,
   embed: styled(Embed, ["frame"]),
   spacer: styled(Spacer, ["space"]),
 };

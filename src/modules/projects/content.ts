@@ -6,12 +6,14 @@
  * included: none were verified, so case studies show "[Verified figure]" slots instead.
  *
  * The home page features the studio's concept projects (./concepts.ts); these client projects
- * stay in the Work archive, unfeatured.
+ * stay in the Work archive, unfeatured. The legacy store entries are retired (./retired.ts):
+ * seeded as archived rows and left out of the public lists.
  */
 import { CONCEPT_PROJECTS } from "./concepts";
-import type { Project } from "./types";
+import { isRetiredProject } from "./retired";
+import { withProjectDefaults, type Project, type ProjectSeed } from "./types";
 
-const LEGACY_PROJECTS: Project[] = [
+const LEGACY_PROJECTS: ProjectSeed[] = [
   {
     slug: "waypoint-dentistry-website",
     title: "Waypoint Dentistry Website Revamp",
@@ -608,4 +610,8 @@ const LEGACY_PROJECTS: Project[] = [
   }
 ];
 
-export const PROJECTS: Project[] = [...LEGACY_PROJECTS, ...CONCEPT_PROJECTS];
+/** Every seeded project, retired ones included (the seed writes those as archived rows). */
+export const PROJECTS: Project[] = [...LEGACY_PROJECTS.map(withProjectDefaults), ...CONCEPT_PROJECTS];
+
+/** What the public site lists when it reads the seed (no database): retired entries left out. */
+export const PUBLIC_SEED_PROJECTS: Project[] = PROJECTS.filter((p) => !isRetiredProject(p));

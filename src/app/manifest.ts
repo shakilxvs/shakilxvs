@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "A product and technology studio.",
     start_url: "/",
     display: "standalone",
-    background_color: "#FAF8FF",
-    theme_color: "#14112B",
+    background_color: "#F5F4FB",
+    theme_color: "#17133D",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },

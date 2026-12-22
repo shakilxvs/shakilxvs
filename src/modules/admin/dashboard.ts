@@ -1,25 +1,16 @@
 import "server-only";
-import { and, count, desc, eq, isNull, ne, sql } from "drizzle-orm";
+import { and, count, desc, eq, isNull, sql } from "drizzle-orm";
 import type { Db } from "@/lib/db";
-import { auditLog, inquiries, jobs, logPosts, people, posts, projects, services, users } from "@/lib/db/schema";
+import { auditLog, inquiries, users } from "@/lib/db/schema";
+import { loadLiveCounts, type LiveCount } from "@/modules/samples/live";
 
-/** Everything the overview page shows, in one round of parallel queries. */
+/**
+ * Everything the overview page shows, in one round of parallel queries. Content counts are what
+ * the live site shows (src/modules/samples/live.ts), so the dashboard and the site always agree.
+ */
 export async function loadDashboard(db: Db) {
-  const published = (t: typeof services | typeof projects | typeof posts | typeof logPosts) =>
-    db
-      .select({
-        published: sql<number>`count(*) filter (where ${t.status} = 'published')`,
-        draft: sql<number>`count(*) filter (where ${t.status} = 'draft')`,
-      })
-      .from(t);
-
-  const [svc, work, ins, log, team, openJobs, newInq, openInq, recentInq, activity] = await Promise.all([
-    published(services),
-    published(projects),
-    published(posts),
-    published(logPosts),
-    db.select({ n: count() }).from(people).where(and(eq(people.status, "active"), ne(people.visibility, "hidden"))),
-    db.select({ n: count() }).from(jobs).where(eq(jobs.status, "published")),
+  const [live, newInq, openInq, recentInq, activity] = await Promise.all([
+    loadLiveCounts(db),
     db.select({ n: count() }).from(inquiries).where(and(eq(inquiries.status, "new"), isNull(inquiries.archivedAt))),
     db
       .select({ n: count() })
@@ -55,14 +46,17 @@ export async function loadDashboard(db: Db) {
   ]);
 
   const n = (v: unknown) => Number(v ?? 0);
-  const sum = (rows: { published: number; draft: number }[]) => ({ published: n(rows[0]?.published), draft: n(rows[0]?.draft) });
-  const content = { services: sum(svc), projects: sum(work), posts: sum(ins), log: sum(log) };
+  const a = live.areas;
+  const pick = (c: LiveCount) => ({ published: c.live, draft: c.draft, samples: c.samplesLive, hidden: c.samplesHidden });
+  const content = { services: pick(a.services), projects: pick(a.projects), posts: pick(a.posts), log: pick(a.log) };
   return {
     content,
-    published: Object.values(content).reduce((a, c) => a + c.published, 0),
-    drafts: Object.values(content).reduce((a, c) => a + c.draft, 0),
-    team: n(team[0]?.n),
-    openJobs: n(openJobs[0]?.n),
+    /** Every area, as the live site shows it. */
+    live,
+    published: Object.values(content).reduce((x, c) => x + c.published, 0),
+    drafts: Object.values(content).reduce((x, c) => x + c.draft, 0),
+    team: a.people.live,
+    openJobs: a.jobs.live,
     newInquiries: n(newInq[0]?.n),
     openInquiries: n(openInq[0]?.n),
     recentInquiries: recentInq,
@@ -74,6 +68,7 @@ export async function loadDashboard(db: Db) {
 export function describeAction(action: string): string {
   if (action === "role.grant") return "Granted the admin role";
   if (action === "role.revoke") return "Removed a role";
+  if (action === "samples.remove_all") return "Removed all sample content";
   if (action === "shop.open") return "Opened the shop";
   if (action === "shop.close") return "Closed the shop";
   if (action === "shop.settings") return "Edited the shop settings";

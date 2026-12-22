@@ -7,7 +7,7 @@ import { adminCopySources } from "@/modules/recruitment/applications-admin";
 import { DEPARTMENTS } from "@/modules/recruitment/content";
 import { DEFAULT_FIELDS } from "@/modules/recruitment/form-schema";
 import { roleView } from "@/modules/recruitment/role-status";
-import { getShowPlaceholders } from "@/modules/settings/queries";
+import { getSampleSwitches } from "@/modules/samples/live";
 import { getStrings } from "@/modules/site/site-queries";
 import { pick } from "@/modules/site/strings";
 import { RoleEditor, type Checklist } from "../role-editor";
@@ -23,7 +23,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const { db } = await requireAdmin(`/admin/jobs/${id}`);
   const r = await adminGetJob(db, id);
   if (!r) notFound();
-  const [sources, applicants, showSamples, strings] = await Promise.all([adminCopySources(db), adminRoleApplicants(db, r.id), getShowPlaceholders(), getStrings()]);
+  const [sources, applicants, { showSamples }, strings] = await Promise.all([adminCopySources(db), adminRoleApplicants(db, r.id), getSampleSwitches(db), getStrings()]);
 
   const own = r.formId ? sources.find((s) => s.id === r.formId) : undefined;
   const fields = own ? own.fields : DEFAULT_FIELDS;

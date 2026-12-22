@@ -1,5 +1,5 @@
 import { CONTENT_TAGS, readContent } from "@/modules/content/source";
-import { getShowPlaceholders } from "@/modules/settings/queries";
+import { getShowSamples } from "@/modules/settings/queries";
 import { DEPARTMENTS, JOBS } from "./content";
 import { dbListJobs } from "./repo";
 import type { DepartmentCount, EmploymentType, Job, RemoteType } from "./types";
@@ -9,9 +9,9 @@ type Opts = { includeSamples?: boolean };
 /** Open roles: the DB (published) when it is the content source, else the seed. */
 const source = () => readContent({ tag: CONTENT_TAGS.jobs, key: ["list"], db: dbListJobs, seed: () => [...JOBS] });
 
-/** Newest first; samples only while placeholders are shown (unless overridden). */
+/** Newest first; samples only while sample content is on (unless overridden). */
 async function visible(includeSamples?: boolean): Promise<Job[]> {
-  const withSamples = includeSamples ?? (await getShowPlaceholders());
+  const withSamples = includeSamples ?? (await getShowSamples());
   return (await source())
     .filter((j) => withSamples || !j.sample)
     .sort((a, b) => b.postedAt.localeCompare(a.postedAt));

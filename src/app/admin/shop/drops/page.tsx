@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Reorder } from "@/components/admin/reorder";
-import { EmptyState, PageHead, StatusFilter, StatusPill, fmtDate } from "@/components/admin/ui";
+import { EmptyState, PageHead, StatusFilter, fmtDate } from "@/components/admin/ui";
 import { CONTENT_STATUSES, type ContentStatus } from "@/lib/db/schema";
 import { requireAdmin } from "@/modules/admin/context";
+import { getSampleSwitches } from "@/modules/samples/live";
+import { LiveStatusPill, ReplaceSampleLink, SampleTag } from "@/components/admin/samples";
 import { adminCountDrops, adminListDrops } from "@/modules/shop/admin";
 import { moveDrop } from "@/modules/shop/admin-actions";
 import { dropNumber } from "@/modules/shop/display";
@@ -15,7 +17,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const { db } = await requireAdmin("/admin/shop/drops");
   const sp = await searchParams;
   const status = CONTENT_STATUSES.includes(sp.status as ContentStatus) ? (sp.status as ContentStatus) : undefined;
-  const [rows, counts] = await Promise.all([adminListDrops(db, status), adminCountDrops(db)]);
+  const [rows, counts, { showSamples }] = await Promise.all([adminListDrops(db, status), adminCountDrops(db), getSampleSwitches(db)]);
   return (
     <>
       <PageHead title="Drops" lead="Groups of products released together. The newest published Drop leads the shop's front page.">
@@ -50,12 +52,17 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                       <Link href={`/admin/shop/drops/${d.id}`}>
                         {dropNumber(d.number)}: {d.name}
                       </Link>
-                      {d.sample ? <span className="tag" style={{ marginLeft: 8 }}>Sample</span> : null}
+                      {d.sample ? (
+                        <>
+                          <SampleTag />
+                          <ReplaceSampleLink href={`/admin/shop/drops/${d.id}`} />
+                        </>
+                      ) : null}
                       <span className="a-sub">/shop/drops/{d.slug}</span>
                     </td>
                     <td>{products}</td>
                     <td>
-                      <StatusPill status={d.status} />
+                      <LiveStatusPill status={d.status} sample={d.sample} showSamples={showSamples} />
                     </td>
                     <td>{fmtDate(d.updatedAt)}</td>
                   </tr>

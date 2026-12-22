@@ -28,7 +28,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   if (!disciplines.some((d) => d.value === r.discipline)) disciplines.push({ value: r.discipline, label: r.discipline });
   return (
     <>
-      <PageHead title={r.name} lead={r.placeholder ? "Placeholder slot" : `/team/${r.handle}`} />
+      <PageHead title={r.name} lead={r.sample ? `/team/${r.handle} · Sample` : `/team/${r.handle}`} />
       {approved === "1" && r.approvedAt && !r.pendingProfile ? (
         <div role="status" style={{ marginBottom: 20 }}>
           <p className="a-banner" data-tone="ok" style={{ margin: 0 }}>
@@ -102,7 +102,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           photo: r.photo,
           socials: r.socials,
           isFounder: r.isFounder,
-          placeholder: r.placeholder,
+          sample: r.sample,
           visibility: r.visibility,
           status: r.status,
           alumni: r.alumni,

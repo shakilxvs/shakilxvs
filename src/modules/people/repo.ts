@@ -23,7 +23,7 @@ export function rowToPerson(r: PersonRow): PublicPerson {
     ...(r.photo ? { photo: r.photo } : {}),
     socials: r.socials ?? [],
     ...(r.isFounder ? { isFounder: true } : {}),
-    ...(r.placeholder ? { placeholder: true } : {}),
+    ...(r.sample ? { sample: true } : {}),
     ...(r.status === "former" ? { alumni: true } : {}),
     order: r.sortOrder,
     listed: r.status === "active" && r.visibility === "public",
@@ -44,7 +44,7 @@ export function personToRow(p: Person): PersonInsert {
     photo: p.photo ?? null,
     socials: p.socials,
     isFounder: Boolean(p.isFounder),
-    placeholder: Boolean(p.placeholder),
+    sample: Boolean(p.sample),
     visibility: "public",
     status: "active",
     sortOrder: p.order,
@@ -55,7 +55,8 @@ export function personToRow(p: Person): PersonInsert {
  * People who may appear on the site:
  * - active and `public` (listed, with a profile page) or `unlisted` (profile page only);
  * - former members marked alumni, whose profile page stays up with an Alumni marker (never listed).
- * Pending (not yet approved), `team` (hub only), `hidden` and other former people never appear.
+ * Pending (not yet approved), `team` (hub only), `hidden` and other former people never appear,
+ * nor do the retired "[Team member]" slots (`placeholder`).
  */
 export async function dbListPeople(db: Db): Promise<PublicPerson[]> {
   const rows = await db
@@ -64,6 +65,7 @@ export async function dbListPeople(db: Db): Promise<PublicPerson[]> {
     .where(
       and(
         inArray(people.visibility, ["public", "unlisted"]),
+        eq(people.placeholder, false),
         or(eq(people.status, "active"), and(eq(people.status, "former"), eq(people.alumni, true))),
       ),
     )

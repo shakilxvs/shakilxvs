@@ -64,6 +64,12 @@
     color: var(--ink3);
     overflow-wrap: anywhere;
   }
+  .cr-sample {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 2px;
+  }
   .cr-badge {
     display: inline-flex;
     align-items: center;

@@ -61,16 +61,46 @@ export const pairs = (maxItems = 20) =>
       .transform((a) => (a ?? []).filter((p) => p.title || p.text)),
   );
 
-export const imageRef = json(
+/** Question + answer rows, sent by PairsField as {title, text} and stored as {q, a}. */
+export const faqPairs = (maxItems = 12, maxAnswer = 1000) =>
+  json(
+    z
+      .array(z.object({ title: z.string().trim().max(200), text: z.string().trim().max(maxAnswer, { error: `Keep each answer under ${maxAnswer} characters.` }) }))
+      .max(maxItems, { error: `Use at most ${maxItems} questions.` })
+      .nullable()
+      .transform((a) => (a ?? []).filter((p) => p.title || p.text).map((p) => ({ q: p.title, a: p.text }))),
+  ).refine((list) => list.every((f) => f.q && f.a), { error: "Each question needs an answer, and each answer a question." });
+
+const imageObject = z.object({
+  path: z.string().trim().min(1).max(500),
+  alt: z.string().trim().max(300).default(""),
+  width: z.coerce.number().int().min(1).max(20000),
+  height: z.coerce.number().int().min(1).max(20000),
+});
+
+export const imageRef = json(imageObject.nullable());
+
+/** Several image references in order (a gallery), sent as a JSON array. */
+export const imageList = (maxItems = 24) =>
+  json(
+    z
+      .array(imageObject)
+      .max(maxItems, { error: `Use at most ${maxItems} images.` })
+      .nullable()
+      .transform((a) => a ?? []),
+  );
+
+/** Comma-separated slugs (related items) -> unique string[], order kept. */
+export const slugList = (maxItems = 12) =>
   z
-    .object({
-      path: z.string().trim().min(1).max(500),
-      alt: z.string().trim().max(300).default(""),
-      width: z.coerce.number().int().min(1).max(20000),
-      height: z.coerce.number().int().min(1).max(20000),
-    })
-    .nullable(),
-);
+    .string()
+    .default("")
+    .transform((s) => [...new Set(s.split(",").map((t) => t.trim()).filter(Boolean))])
+    .pipe(
+      z
+        .array(z.string().max(80).regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, { error: "Pick from the list." }))
+        .max(maxItems, { error: `Pick at most ${maxItems}.` }),
+    );
 
 export const checkbox = z
   .union([z.literal("on"), z.literal("true"), z.literal("")])

@@ -14,6 +14,8 @@ export function PairsField({
   titleLabel = "Title",
   textLabel = "Text",
   max = 12,
+  titleMax = 120,
+  textMax = 400,
 }: {
   name: string;
   label: string;
@@ -22,6 +24,8 @@ export function PairsField({
   titleLabel?: string;
   textLabel?: string;
   max?: number;
+  titleMax?: number;
+  textMax?: number;
 }) {
   const id = useId();
   const error = useFieldError(name);
@@ -39,8 +43,8 @@ export function PairsField({
       <div className="a-pairs">
         {rows.map((row, i) => (
           <div className="a-pair" key={i}>
-            <input className="input" aria-label={`${titleLabel} ${i + 1}`} placeholder={titleLabel} value={row.title} maxLength={120} onChange={(e) => update(i, "title", e.target.value)} />
-            <input className="input" aria-label={`${textLabel} ${i + 1}`} placeholder={textLabel} value={row.text} maxLength={400} onChange={(e) => update(i, "text", e.target.value)} />
+            <input className="input" aria-label={`${titleLabel} ${i + 1}`} placeholder={titleLabel} value={row.title} maxLength={titleMax} onChange={(e) => update(i, "title", e.target.value)} />
+            <input className="input" aria-label={`${textLabel} ${i + 1}`} placeholder={textLabel} value={row.text} maxLength={textMax} onChange={(e) => update(i, "text", e.target.value)} />
             <button type="button" className="a-icon-btn" aria-label={`Remove row ${i + 1}`} onClick={() => setRows((r) => (r.length > 1 ? r.filter((_, j) => j !== i) : [{ title: "", text: "" }]))}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <path d="M6 6l12 12M18 6L6 18" />

@@ -43,6 +43,17 @@ export const contentStatusEnum = pgEnum("content_status", CONTENT_STATUSES);
 /** Cloudinary image reference: path after `/image/upload/`, plus intrinsic size and alt. */
 export type ImageRef = { path: string; alt: string; width: number; height: number };
 
+/**
+ * Where a project stands in its own life (E5), separate from the publication `status`.
+ * Empty (null) means "not stated": nothing is shown.
+ */
+export const PROJECT_STATES = ["concept", "in_progress", "live", "maintained", "archived"] as const;
+export type ProjectState = (typeof PROJECT_STATES)[number];
+export const projectStateEnum = pgEnum("project_state", PROJECT_STATES);
+
+/** One question and its answer (service FAQs). Same shape as the shared FAQ list in code. */
+export type FaqItem = { q: string; a: string };
+
 // ---------------------------------------------------------------- services (practices)
 
 export const services = pgTable(
@@ -59,6 +70,14 @@ export const services = pgTable(
     deliverables: text("deliverables").array().notNull().default(sql`'{}'::text[]`),
     tools: text("tools").array().notNull().default(sql`'{}'::text[]`),
     serviceTypes: text("service_types").array().notNull().default(sql`'{}'::text[]`),
+    /** Grouping above the service (D3), e.g. "Build". Empty = none. */
+    category: text("category").notNull().default(""),
+    /** Hero image or illustration (D3). */
+    image: jsonb("image").$type<ImageRef>(),
+    /** Questions specific to this service (D3). The shared FAQ list in code still applies. */
+    faqs: jsonb("faqs").$type<FaqItem[]>().notNull().default([]),
+    /** Project slugs to show with this service (D3), in this order. Unknown or unpublished slugs are skipped. */
+    relatedProjects: text("related_projects").array().notNull().default(sql`'{}'::text[]`),
     /** Per-entity search fields (Phase 5c). Empty values fall back to the built-in ones. */
     seo: jsonb("seo").$type<SeoFields>(),
     sortOrder: integer("sort_order").notNull().default(0),
@@ -93,6 +112,20 @@ export const projects = pgTable(
     tags: text("tags").array().notNull().default(sql`'{}'::text[]`),
     image: jsonb("image").$type<ImageRef>(),
     liveUrl: text("live_url"),
+    /** Our / my role on the project (E5). */
+    role: text("role").notNull().default(""),
+    /** The problem, markdown (E5). */
+    challenges: text("challenges").notNull().default(""),
+    /** What was built to solve it, markdown (E5). */
+    solutions: text("solutions").notNull().default(""),
+    /** More screenshots, in order (E5). `image` stays the cover. */
+    gallery: jsonb("gallery").$type<ImageRef[]>().notNull().default([]),
+    /** Public repository, https only (E5). */
+    repoUrl: text("repo_url"),
+    /** Concept, in progress, live… (E5). Null = not stated. Not the publication status. */
+    projectState: projectStateEnum("project_state"),
+    /** Service slugs this project relates to besides its practice (E5), in this order. */
+    relatedServices: text("related_services").array().notNull().default(sql`'{}'::text[]`),
     /** Per-entity search fields (Phase 5c). Empty values fall back to the built-in ones. */
     seo: jsonb("seo").$type<SeoFields>(),
     featured: boolean("featured").notNull().default(false),
@@ -165,7 +198,7 @@ export const logPosts = pgTable(
     duration: text("duration"),
     tags: text("tags").array().notNull().default(sql`'{}'::text[]`),
     featured: boolean("featured").notNull().default(false),
-    /** Labelled sample, shown only while showPlaceholders is on. */
+    /** Sample post: published like any other, marked Sample, shown while sample content is on. */
     sample: boolean("sample").notNull().default(false),
     status: contentStatusEnum("status").notNull().default("draft"),
     publishedAt: timestamp("published_at", { withTimezone: true }),
@@ -216,8 +249,13 @@ export const people = pgTable(
     photo: jsonb("photo").$type<ImageRef>(),
     socials: jsonb("socials").$type<{ label: string; href: string }[]>().notNull().default([]),
     isFounder: boolean("is_founder").notNull().default(false),
-    /** Labelled placeholder slot, shown only while showPlaceholders is on. */
+    /**
+     * Retired: the old "[Team member]" slots. Rows with it set never appear anywhere (migration
+     * 0018 hides them). Use `sample` for stand-in people.
+     */
     placeholder: boolean("placeholder").notNull().default(false),
+    /** Sample person: a normal listed member, marked Sample, shown while sample content is on. */
+    sample: boolean("sample").notNull().default(false),
     /** public: listed with a profile page; unlisted: profile page only; team: team hub only; hidden: nowhere. */
     visibility: peopleVisibilityEnum("visibility").notNull().default("public"),
     status: peopleStatusEnum("status").notNull().default("active"),
@@ -270,7 +308,7 @@ export const jobs = pgTable(
     pay: text("pay"),
     postedOn: date("posted_on", { mode: "string" }),
     validThrough: date("valid_through", { mode: "string" }),
-    /** Prototype sample listing: shown only while showPlaceholders is on, never indexed. */
+    /** Sample listing: published like any other, marked Sample, shown while sample content is on, never indexed. */
     sample: boolean("sample").notNull().default(false),
     /** Application form (forms.id; no FK, see src/modules/recruitment/db-schema.ts). Null = default questions. */
     formId: uuid("form_id"),
@@ -392,7 +430,10 @@ export const siteSettings = pgTable(
   {
     /** Always 1: one row of typed site-wide settings. */
     id: smallint("id").primaryKey().default(1),
-    /** Replaces FLAGS.showPlaceholders when the database is the content source. */
+    /**
+     * "Show sample content": whether sample items (people, jobs, LogBook posts, shop products) show
+     * on the live site. Labelled empty slots also follow it, but only on previews.
+     */
     showPlaceholders: boolean("show_placeholders").notNull().default(true),
     /** e.g. "one working day". Empty = not promised on the site. */
     replyWindow: text("reply_window").notNull().default(""),

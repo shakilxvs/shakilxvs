@@ -356,10 +356,10 @@ function PublishPanel({ v, view, checklist }: { v: JobFormValues; view?: RoleVie
         <div className="a-fields">
           {view === "sample-hidden" ? (
             <p className="re-note" data-tone="warn">
-              This is a sample role that came with the site. It is open in the console, but the live site hides samples. Untick “Sample listing” and save to show it for real.
+              This is a sample role that came with the site. Sample content is off (Settings → Show sample content), so the live site hides it. Untick “Sample listing” and save to show it for real.
             </p>
           ) : null}
-          <CheckboxField name="sample" label="Sample listing" hint="An example role. Hidden on the live site and never indexed." defaultChecked={v.sample} />
+          <CheckboxField name="sample" label="Sample listing" hint="An example role. Shown only while Settings → Show sample content is on, and never indexed." defaultChecked={v.sample} />
         </div>
       </section>
 

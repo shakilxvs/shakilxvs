@@ -5,7 +5,8 @@ import { requireAdmin } from "@/modules/admin/context";
 import { adminListRoles } from "@/modules/recruitment/admin";
 import { DEPARTMENTS } from "@/modules/recruitment/content";
 import { ROLE_VIEW_LABELS, roleView, statusWords, type RoleView } from "@/modules/recruitment/role-status";
-import { getShowPlaceholders } from "@/modules/settings/queries";
+import { ReplaceSampleLink } from "@/components/admin/samples";
+import { getSampleSwitches } from "@/modules/samples/live";
 import "./careers.css";
 
 export const metadata: Metadata = { title: "Careers" };
@@ -28,7 +29,7 @@ const TONE: Record<RoleView, string | undefined> = { live: "ok", "sample-hidden"
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { db } = await requireAdmin("/admin/jobs");
   const sp = await searchParams;
-  const [roles, showSamples] = await Promise.all([adminListRoles(db), getShowPlaceholders()]);
+  const [roles, { showSamples }] = await Promise.all([adminListRoles(db), getSampleSwitches(db)]);
   const today = new Date().toISOString().slice(0, 10);
   const rows = roles.map((r) => ({ ...r, view: roleView(r, showSamples) }));
   /** Which roles a filter shows. Samples are listed whatever their status (archived aside). */
@@ -92,8 +93,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                       {deptName(r.department)} · /careers/{r.slug}
                     </span>
                     {r.sample ? (
-                      <span className="cr-badge" data-tone={r.view === "sample-hidden" ? "warn" : undefined}>
-                        {r.view === "sample-hidden" ? "Sample, hidden on live site" : "Sample, shown while sample content is on"}
+                      <span className="cr-sample">
+                        <span className="cr-badge" data-tone={r.view === "sample-hidden" ? "warn" : undefined}>
+                          {r.view === "sample-hidden" ? "Sample, hidden on live site" : "Sample, shown while sample content is on"}
+                        </span>
+                        <ReplaceSampleLink href={`/admin/jobs/${r.id}`} />
                       </span>
                     ) : null}
                   </div>
@@ -124,7 +128,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       </section>
       {!showSamples && counts["sample-hidden"] ? (
         <p className="a-hint" style={{ marginTop: 12 }}>
-          Sample roles are examples that came with the site. They stay hidden on the live site. To show one, open it and untick “Sample listing” on the Publish tab.
+          Sample roles are examples that came with the site. Sample content is off in Settings, so the live site hides them. To make one real, open it and untick “Sample listing” on its Publish tab.
         </p>
       ) : null}
     </>

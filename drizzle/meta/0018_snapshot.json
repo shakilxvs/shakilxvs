@@ -1,5 +1,5 @@
 {
-  "id": "0bd57390-c26e-41bb-ba25-35f8fb4c11e4",
+  "id": "dc1d48ae-5312-46eb-8683-35fc8f5982a9",
   "prevId": "553787f3-bdc6-4e19-8242-14345320fb4a",
   "version": "7",
   "dialect": "postgresql",
@@ -1230,13 +1230,6 @@
           "notNull": true,
           "default": "''"
         },
-        "description": {
-          "name": "description",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "''"
-        },
         "responsibilities": {
           "name": "responsibilities",
           "type": "text[]",
@@ -1913,6 +1906,13 @@
         },
         "placeholder": {
           "name": "placeholder",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "sample": {
+          "name": "sample",
           "type": "boolean",
           "primaryKey": false,
           "notNull": true,
@@ -10059,11 +10059,7 @@
         "number",
         "date",
         "file",
-        "consent",
-        "dropdown",
-        "yesno",
-        "rating",
-        "section"
+        "consent"
       ]
     },
     "public.form_status": {

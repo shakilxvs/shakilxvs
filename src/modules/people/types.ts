@@ -15,8 +15,8 @@ export type Person = {
   photo?: { path: string; width: number; height: number; alt: string };
   socials: { label: string; href: string }[];
   isFounder?: boolean;
-  /** Labelled placeholder slot shown only while `showPlaceholders` is on. Has no profile page. */
-  placeholder?: boolean;
+  /** Sample person: listed and with a profile page like anyone else, marked Sample, never indexed. */
+  sample?: boolean;
   /** Former member whose profile page stays up, marked as alumni. Never listed. */
   alumni?: boolean;
   order: number;

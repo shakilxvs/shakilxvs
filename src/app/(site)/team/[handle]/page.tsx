@@ -35,6 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: `/team/${p.handle}`,
     type: "profile",
     fileImage: true,
+    noindex: p.sample,
   });
 }
 
@@ -54,14 +55,14 @@ export default async function ProfilePage({ params }: Props) {
     <>
       <JsonLd
         data={[
-          personLd({
+          ...(p.sample ? [] : [personLd({
             name: p.name,
             path,
             jobTitle: p.role,
             image: p.photo ? cldStatic(p.photo.path, "c_fill,g_face,w_800,h_800,f_jpg,q_auto") : undefined,
             description: p.bioIsDraft ? undefined : p.bio,
             sameAs,
-          }),
+          })]),
           breadcrumbLd([
             { name: "Home", path: "/" },
             { name: "Team", path: "/team" },
@@ -77,7 +78,10 @@ export default async function ProfilePage({ params }: Props) {
               <BackIcon />
               Team
             </Link>
-            <span className="tag">{p.alumni ? "Alumni" : p.isFounder ? "Founder" : disciplineName(p.discipline)}</span>
+            <span style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+              <span className="tag">{p.alumni ? "Alumni" : p.isFounder ? "Founder" : disciplineName(p.discipline)}</span>
+              {p.sample ? <span className="tag">Sample</span> : null}
+            </span>
             <h1 id="hero-h" className="h1" aria-label={p.name}>
               <span className="lnw" aria-hidden="true">
                 <span className="ln">{first}</span>

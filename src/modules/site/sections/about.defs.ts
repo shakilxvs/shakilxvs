@@ -122,6 +122,15 @@ export const aboutFounder = defineSection<AboutFounderProps>({
   },
 });
 
+export const aboutTeam = defineSection<HeadProps>({
+  type: "about.team",
+  label: "Team",
+  description: "The team members from Team (founder shown separately), with a link to the full page.",
+  pages: PAGES,
+  fields: headFields,
+  defaults: { title: "The team", lead: "The people who build and run your project.", action: { label: "Meet the team", href: "/team" } },
+});
+
 export type AboutRemoteProps = { title: string; lead: string; action: LinkValue; photo: ImageValue; photoLabel: string; showDraftTag: boolean };
 
 export const aboutRemote = defineSection<AboutRemoteProps>({
@@ -147,7 +156,7 @@ export const aboutRemote = defineSection<AboutRemoteProps>({
   },
 });
 
-export const defs: SectionDef[] = [aboutHero, aboutStory, aboutPrinciples, aboutPractices, aboutFounder, aboutRemote] as SectionDef[];
+export const defs: SectionDef[] = [aboutHero, aboutStory, aboutPrinciples, aboutPractices, aboutFounder, aboutTeam, aboutRemote] as SectionDef[];
 
 export const pages: SystemPageSeed[] = [
   {
@@ -165,6 +174,7 @@ export const pages: SystemPageSeed[] = [
       { type: "about.principles" },
       { type: "about.practices" },
       { type: "about.founder" },
+      { type: "about.team" },
       { type: "logos" },
       { type: "about.remote" },
       { type: "cta", props: { title: "Let's build something useful." } },
