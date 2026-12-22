@@ -12,20 +12,22 @@ export async function getMemberProfile(db: Db, userId: string): Promise<MemberRo
 }
 
 /** What the editor shows: the member's draft if there is one, else the live profile. */
-export function editableProfile(p: MemberRow): PendingProfile {
-  return (
-    p.pendingProfile ?? {
-      name: p.name,
-      handle: p.handle,
-      role: p.role,
-      location: p.location,
-      bio: p.bio,
-      focus: p.focus ?? [],
-      socials: p.socials ?? [],
-      photo: p.photo ?? null,
-      visibility: p.visibility === "public" || p.visibility === "team" ? p.visibility : "public",
-    }
-  );
+export function editableProfile(p: MemberRow): Required<PendingProfile> {
+  const live = { skills: p.skills ?? [], technologies: p.technologies ?? [], experience: p.experience ?? [], projects: p.projects ?? [] };
+  // A draft saved before skills, technologies, experience and projects existed keeps the live ones.
+  if (p.pendingProfile) return { ...live, ...p.pendingProfile };
+  return {
+    name: p.name,
+    handle: p.handle,
+    role: p.role,
+    location: p.location,
+    bio: p.bio,
+    focus: p.focus ?? [],
+    ...live,
+    socials: p.socials ?? [],
+    photo: p.photo ?? null,
+    visibility: p.visibility === "public" || p.visibility === "team" ? p.visibility : "public",
+  };
 }
 
 export type ChecklistItem = { label: string; done: boolean; core?: boolean };
@@ -36,7 +38,9 @@ export function profileChecklist(d: PendingProfile): ChecklistItem[] {
     { label: "Name and role", done: Boolean(d.name && d.role), core: true },
     { label: "Photo", done: Boolean(d.photo) },
     { label: "Short bio", done: d.bio.trim().length >= 40, core: true },
-    { label: "Skills", done: d.focus.length >= 2, core: true },
+    { label: "Skills", done: d.focus.length + (d.skills?.length ?? 0) >= 2, core: true },
+    { label: "Technologies", done: (d.technologies?.length ?? 0) >= 1 },
+    { label: "Experience", done: (d.experience?.length ?? 0) >= 1 },
     { label: "Links", done: d.socials.length >= 1 },
     { label: "Location", done: Boolean(d.location) },
   ];

@@ -23,7 +23,9 @@ export type Field =
   | (FieldBase & { kind: "number"; min?: number; max?: number })
   /** `optional`: may be left empty ("" = not set). */
   | (FieldBase & { kind: "color"; optional?: boolean })
-  | (FieldBase & { kind: "list"; fields: Field[]; max?: number; itemLabel?: string });
+  | (FieldBase & { kind: "list"; fields: Field[]; max?: number; itemLabel?: string })
+  /** A team member, by handle ("" = none). The editor lists the people on the Team page. */
+  | (FieldBase & { kind: "person" });
 
 export type LinkValue = { label: string; href: string };
 /** A rectangle or point on an image, as fractions (0–1) of its width and height. */
@@ -97,6 +99,12 @@ export function schemaForField(f: Field): z.ZodType {
       return z.number().min(f.min ?? -1e9).max(f.max ?? 1e9);
     case "color":
       return f.optional ? hex.or(z.literal("")) : hex;
+    case "person":
+      return z
+        .string()
+        .trim()
+        .max(40)
+        .regex(/^([a-z0-9]+(-[a-z0-9]+)*)?$/, { error: "Pick a team member." });
     case "list":
       // An item saved before a field was added gets that field's empty value, so adding a
       // field to a list never makes old items invalid.

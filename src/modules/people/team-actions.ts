@@ -13,6 +13,7 @@ import { auditAdmin } from "@/modules/admin/write";
 import { CONTENT_TAGS } from "@/modules/content/source";
 import { revokeInvite } from "./invites";
 import { applyLifecycle, LifecycleError, TeamInviteError, type LifecycleAction } from "./lifecycle";
+import { notifyProfileApproved } from "./profile-notify";
 import { deliverTeamInvite } from "./team-invite";
 
 const id = z.uuid({ error: "Missing id." });
@@ -149,6 +150,11 @@ export async function approveProfile(_prev: ActionState, fd: FormData): Promise<
     bioIsDraft: false,
     focus: d.focus,
     focusIsDraft: false,
+    // A draft from before these fields existed leaves the live values as they are.
+    ...(d.skills ? { skills: d.skills } : {}),
+    ...(d.technologies ? { technologies: d.technologies } : {}),
+    ...(d.experience ? { experience: d.experience } : {}),
+    ...(d.projects ? { projects: d.projects } : {}),
     socials: d.socials,
     photo: d.photo,
     visibility: d.visibility,
@@ -165,6 +171,11 @@ export async function approveProfile(_prev: ActionState, fd: FormData): Promise<
     .returning({ id: people.id });
   if (!updated.length) return fail("The member changed their profile since you opened it. Reload the page to review the latest version.");
   await auditAdmin(ctx, "person.approve", "person", p.id, { handle: d.handle, visibility: d.visibility, from: p.status });
+  await notifyProfileApproved(
+    ctx.db,
+    { id: p.id, userId: p.userId, name: d.name, handle: d.handle, visibility: d.visibility },
+    { firstApproval: !p.approvedAt, approverId: ctx.actorId },
+  );
   revalidateContent(CONTENT_TAGS.people);
   revalidatePath(`/admin/people/${p.id}`);
   // The review panel (and its form) goes away once approved, so the person page shows the result.

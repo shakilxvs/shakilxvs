@@ -9,6 +9,8 @@ import {
   featurableProjects,
   getMyPortfolio,
   getPersonForMember,
+  listedOnTeam,
+  portfolioProfile,
   staffDefaultData,
   staffPersonWithoutPage,
   starterPortfolio,
@@ -38,6 +40,8 @@ export default async function Page() {
     mine?.username ?? (defaultLive && person ? person.handle : await suggestUsername(db, person?.handle || session.user.name || session.user.email.split("@")[0]));
   const stats = mine ? await statsSummary(db, mine.id) : null;
   const nonce = (await headers()).get("x-nonce") ?? undefined;
+  // The approved team profile shows on the page while the member is listed on the Team page.
+  const profile = person && listedOnTeam(person) ? portfolioProfile(person, projects) : null;
 
   return (
     <>
@@ -57,6 +61,7 @@ export default async function Page() {
         openBase={portfolioUrl("{u}")}
         siteOrigin={subdomainsLive() ? PRODUCTION_ORIGIN : siteUrl()}
         teamHandle={person?.handle ?? null}
+        profile={profile}
       />
     </>
   );

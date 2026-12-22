@@ -1,3 +1,5 @@
+import type { ExperienceEntry, ProfileProject } from "@/lib/db/schema";
+
 export type Person = {
   /** URL handle: /team/<handle>. */
   handle: string;
@@ -13,6 +15,11 @@ export type Person = {
   /** Focus areas still to be confirmed by the person. */
   focusIsDraft?: boolean;
   photo?: { path: string; width: number; height: number; alt: string };
+  /** Skills, technologies (registry keys), experience and projects. Empty when not filled in. */
+  skills?: string[];
+  technologies?: string[];
+  experience?: ExperienceEntry[];
+  projects?: ProfileProject[];
   socials: { label: string; href: string }[];
   isFounder?: boolean;
   /** Sample person: listed and with a profile page like anyone else, marked Sample, never indexed. */

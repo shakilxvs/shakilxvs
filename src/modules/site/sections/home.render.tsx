@@ -15,12 +15,23 @@ import { stackKeys } from "@/modules/tech/fields";
 import { SITE } from "@/lib/site";
 import { listLatestPosts } from "@/modules/blog";
 import { listLatestLogPosts } from "@/modules/log";
-import { getFounder } from "@/modules/people";
+import { getFounder, listPeople } from "@/modules/people";
+import { MemberCard } from "@/components/cards/member-card";
+import teamCss from "@/app/(site)/team/team.module.css";
 import { listFeaturedProjects } from "@/modules/projects";
 import { getServiceExtras, listPractices } from "@/modules/services";
 import type { LinkValue } from "../fields";
 import { frameFor } from "@/lib/image-frame";
-import { HERO_SPEED_FACTOR, type CountedHeadProps, type FounderOverride, type HeadProps, type HomeFounderProps, type HomeHeroProps, type HomeProcessProps } from "./home.defs";
+import {
+  HERO_SPEED_FACTOR,
+  type CountedHeadProps,
+  type FounderOverride,
+  type HeadProps,
+  type HomeFounderProps,
+  type HomeHeroProps,
+  type HomeProcessProps,
+  type HomeTeamProps,
+} from "./home.defs";
 import type { SectionComponent } from "./types";
 import h from "./home.module.css";
 
@@ -193,6 +204,39 @@ const Founder: SectionComponent<HomeFounderProps> = async ({ props: p, ctx }) =>
   );
 };
 
+/**
+ * Who the home team section shows: the picked people in their order (only those listed on the
+ * Team page), or everyone listed, in the Team order, up to `count`.
+ */
+export async function homeTeamMembers(p: Pick<HomeTeamProps, "members" | "count" | "showFounder">) {
+  const listed = await listPeople();
+  const picked = (p.members ?? []).map((m) => m.person).filter(Boolean);
+  if (picked.length) return [...new Set(picked)].flatMap((h) => listed.filter((x) => x.handle === h));
+  return listed.filter((x) => p.showFounder !== false || !x.isFounder).slice(0, Math.max(2, p.count || 6));
+}
+
+const Team: SectionComponent<HomeTeamProps> = async ({ props: p, ctx }) => {
+  const members = await homeTeamMembers(p);
+  // Shown automatically, one person is just the founder note again: leave it out. People the
+  // owner picked always show.
+  const picked = (p.members ?? []).some((m) => m.person);
+  if (members.length === 0 || (!picked && members.length < 2)) return null;
+  return (
+    <section className="bgp sec" aria-labelledby={ctx.id("tm-h")} data-home-team>
+      <div className="w">
+        <SectionHead id={ctx.id("tm-h")} title={p.title} lead={p.lead || undefined} action={action(p.action)} />
+        <ul role="list" className={teamCss.grid}>
+          {members.map((m) => (
+            <li key={m.handle}>
+              <MemberCard person={m} photoLabel="" />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+};
+
 const Log: SectionComponent<CountedHeadProps> = async ({ props: p, ctx }) => {
   const log = await listLatestLogPosts(p.count);
   return (
@@ -236,6 +280,7 @@ export const renderers: Record<string, SectionComponent<never>> = {
   "home.work": Work,
   "home.process": Process,
   "home.founder": Founder,
+  "home.team": Team,
   "home.log": Log,
   "home.insights": Insights,
 };

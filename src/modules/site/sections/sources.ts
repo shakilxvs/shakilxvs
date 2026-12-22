@@ -24,6 +24,7 @@ export const SECTION_SOURCES: Record<string, Source[]> = {
   "home.work": [S.projects],
   "home.process": [S.services],
   "home.founder": [S.team],
+  "home.team": [S.team],
   "home.log": [S.log],
   "home.insights": [S.posts],
   logos: [S.logos],

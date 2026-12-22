@@ -131,6 +131,8 @@ export const portfolioDataSchema = z.object({
   vcard: z.boolean().default(true),
   /** A "Studio profile" link to /team/<handle> when the member is listed there. */
   teamLink: z.boolean().default(true),
+  /** Skills, technologies, experience and projects from the approved team profile. */
+  showProfile: z.boolean().default(true),
   theme: themeSchema.default(themeSchema.parse({})),
   /** Order and visibility of the blocks below the bio. */
   sections: sectionsSchema,

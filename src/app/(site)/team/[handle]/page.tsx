@@ -15,7 +15,11 @@ import { listLatestPosts } from "@/modules/blog";
 import { disciplineName, getPerson, listPersonHandles } from "@/modules/people";
 import { getPortfolioForHandle } from "@/modules/portfolio/queries";
 import { portfolioUrl } from "@/modules/portfolio/urls";
-import { listFeaturedProjects } from "@/modules/projects";
+import { experienceDates } from "@/modules/people/profile-extras";
+import { detectPlatform, PlatformIcon } from "@/modules/portfolio/icons";
+import { listFeaturedProjects, listProjects, type Project } from "@/modules/projects";
+import type { ProfileProject } from "@/lib/db/schema";
+import { StackStrip } from "@/components/tech/stack-strip";
 import { getSiteSettings, getSocialProfiles } from "@/modules/settings";
 import { getStrings } from "@/modules/site/site-queries";
 import { fmt, type Strings } from "@/modules/site/strings";
@@ -73,8 +77,25 @@ export default async function ProfilePage({ params }: Props) {
   const path = `/team/${p.handle}`;
   const [first, ...rest] = p.name.split(" ");
   const last = rest.join(" ");
-  // The studio's case studies and Insights are the founder's work; other members get theirs in Phase 6.
-  const [projects, posts] = p.isFounder ? await Promise.all([listFeaturedProjects(3), listLatestPosts(3)]) : [[], []];
+  const skills = p.skills ?? [];
+  const technologies = p.technologies ?? [];
+  const experience = p.experience ?? [];
+  const picked = p.projects ?? [];
+  // Projects the person picked (studio case studies by slug, plus free entries). The founder
+  // without picks keeps the studio's featured work; Insights are the founder's writing.
+  const [published, featured, posts] = await Promise.all([
+    picked.some((x) => x.kind === "work") ? listProjects() : Promise.resolve([]),
+    p.isFounder && !picked.length ? listFeaturedProjects(3) : Promise.resolve([]),
+    p.isFounder ? listLatestPosts(3) : Promise.resolve([]),
+  ]);
+  type Shown = Extract<ProfileProject, { kind: "free" }> | { kind: "work"; project: Project };
+  const projects: Shown[] = picked.length
+    ? picked.flatMap((x): Shown[] => {
+        if (x.kind === "free") return [x];
+        const project = published.find((w) => w.slug === x.slug);
+        return project ? [{ kind: "work" as const, project }] : [];
+      })
+    : featured.map((project) => ({ kind: "work" as const, project }));
   const [folio, t, settings, studioProfiles] = await Promise.all([
     getPortfolioForHandle(p.handle),
     getStrings(),
@@ -85,7 +106,7 @@ export default async function ProfilePage({ params }: Props) {
   const sameAs = p.isFounder ? studioProfiles.map((x) => x.href) : p.socials.map((x) => x.href);
   // The bands under the hero alternate tint / page colour by what actually renders, so two bands
   // of one colour never meet with a doubled gap. A member with no posts gets no Writing band.
-  const bands = ["about", ...(projects.length ? ["work"] : []), ...(posts.length ? ["writing"] : [])];
+  const bands = ["about", ...(experience.length ? ["experience"] : []), ...(projects.length ? ["work"] : []), ...(posts.length ? ["writing"] : [])];
   const band = (key: string) => (bands.indexOf(key) % 2 === 0 ? { className: "sec", style: { background: "var(--bg2)" } } : { className: "bgp sec" });
 
   return (
@@ -155,6 +176,7 @@ export default async function ProfilePage({ params }: Props) {
                 {p.socials.map((x) => (
                   <li key={x.href}>
                     <a href={x.href} className={s.sl} rel="me noopener noreferrer" target="_blank">
+                      <PlatformIcon k={detectPlatform(x.href).key} size={18} />
                       {x.label}
                       <span className="sr-only"> {t["case.new_tab"]}</span>
                     </a>
@@ -192,21 +214,76 @@ export default async function ProfilePage({ params }: Props) {
             <div className={s.bx}>
               <p>{p.bio}</p>
             </div>
-            <div className={s.bx}>
-              <h3 className="h3" style={{ fontSize: 22 }}>
-                {t["team.focus_title"]}
-              </h3>
-              <ul className={s.tg}>
-                {p.focus.map((f) => (
-                  <li key={f} className="tag">
-                    {f}
-                  </li>
-                ))}
-              </ul>
-            </div>
+            {p.focus.length || skills.length || technologies.length ? (
+              <div className={s.bx}>
+                {p.focus.length ? (
+                  <>
+                    <h3 className="h3" style={{ fontSize: 22 }}>
+                      {t["team.focus_title"]}
+                    </h3>
+                    <ul className={s.tg}>
+                      {p.focus.map((f) => (
+                        <li key={f} className="tag">
+                          {f}
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                ) : null}
+                {skills.length ? (
+                  <>
+                    <h3 className="h3" style={{ fontSize: 22 }}>
+                      {t["team.skills_title"]}
+                    </h3>
+                    <ul className={s.tg} aria-label={t["team.skills_title"]}>
+                      {skills.map((f) => (
+                        <li key={f} className="tag">
+                          {f}
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                ) : null}
+                {technologies.length ? (
+                  <>
+                    <h3 className="h3" style={{ fontSize: 22 }}>
+                      {t["team.tech_title"]}
+                    </h3>
+                    <StackStrip items={technologies} label={t["team.tech_title"]} />
+                  </>
+                ) : null}
+              </div>
+            ) : null}
           </div>
         </div>
       </section>
+
+      {experience.length ? (
+        <section {...band("experience")} aria-labelledby="ex-h">
+          <div className="w">
+            <div className="shd">
+              <h2 id="ex-h" className="h2">
+                {t["team.experience_title"]}
+              </h2>
+              <p className="lead">{fmt(t["team.experience_lead"], { first })}</p>
+            </div>
+            <ol className={s.tl}>
+              {experience.map((e, i) => (
+                <li key={`${e.role}-${e.start}-${i}`} className={s.tlItem}>
+                  <span className={s.tlDates}>{experienceDates(e, t["team.present"])}</span>
+                  <div className={s.tlBody}>
+                    <h3 className="h3" style={{ fontSize: 22 }}>
+                      {e.role}
+                      {e.org ? <span className={s.tlOrg}> · {e.org}</span> : null}
+                    </h3>
+                    {e.summary ? <p>{e.summary}</p> : null}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      ) : null}
 
       {projects.length ? (
         <section {...band("work")} aria-labelledby="wk-h">
@@ -218,11 +295,30 @@ export default async function ProfilePage({ params }: Props) {
               <p className="lead">{fmt(t["team.work_lead"], { first })}</p>
             </div>
             <ul className="wg sw" role="list">
-              {projects.map((project) => (
-                <li key={project.slug}>
-                  <WorkCard project={project} />
-                </li>
-              ))}
+              {projects.map((x, i) =>
+                x.kind === "work" ? (
+                  <li key={x.project.slug}>
+                    <WorkCard project={x.project} />
+                  </li>
+                ) : (
+                  <li key={`free-${i}`}>
+                    <div className={s.pj}>
+                      {x.year ? <span className="tag">{x.year}</span> : null}
+                      <h3 className="h3" style={{ fontSize: 24 }}>
+                        {x.url ? (
+                          <a href={x.url} rel="noopener noreferrer" target="_blank">
+                            {x.title}
+                            <span className="sr-only"> {t["case.new_tab"]}</span>
+                          </a>
+                        ) : (
+                          x.title
+                        )}
+                      </h3>
+                      {x.summary ? <p>{x.summary}</p> : null}
+                    </div>
+                  </li>
+                ),
+              )}
             </ul>
           </div>
         </section>

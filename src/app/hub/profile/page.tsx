@@ -4,6 +4,7 @@ import { requireRole } from "@/lib/auth/guard";
 import { getDb } from "@/lib/db";
 import { mediaConfig } from "@/modules/media/config";
 import { editableProfile, getMemberProfile } from "@/modules/people/hub";
+import { featurableProjects } from "@/modules/portfolio/queries";
 import { ProfileForm } from "./profile-form";
 
 export const metadata: Metadata = { title: "Your profile" };
@@ -11,7 +12,7 @@ export const metadata: Metadata = { title: "Your profile" };
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const session = await requireRole("team", "/hub/profile");
   const sp = await searchParams;
-  const me = await getMemberProfile(getDb(), session.user.id);
+  const [me, work] = await Promise.all([getMemberProfile(getDb(), session.user.id), featurableProjects()]);
   return (
     <div style={{ maxWidth: 760, display: "flex", flexDirection: "column", gap: 20 }}>
       <Link href="/hub">← Hub</Link>
@@ -35,7 +36,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             </p>
           ) : null}
           <section className="hb-card">
-            <ProfileForm v={editableProfile(me)} uploads={mediaConfig().uploads} approved={Boolean(me.approvedAt)} />
+            <ProfileForm v={editableProfile(me)} uploads={mediaConfig().uploads} approved={Boolean(me.approvedAt)} work={work.map((w) => ({ slug: w.slug, title: w.title }))} />
           </section>
         </>
       )}

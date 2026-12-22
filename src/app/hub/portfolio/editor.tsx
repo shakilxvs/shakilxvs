@@ -14,7 +14,7 @@ import {
   type PortfolioLink,
 } from "@/modules/portfolio/data";
 import { detectPlatform, PlatformIcon } from "@/modules/portfolio/icons";
-import type { FeaturedProject, StatsSummary } from "@/modules/portfolio/queries";
+import type { FeaturedProject, PortfolioProfile, StatsSummary } from "@/modules/portfolio/queries";
 import { FONT_LABELS, PRESET_INFO, resolveTheme, themeWarnings } from "@/modules/portfolio/theme";
 import { checkUsername, normalizeUsername } from "@/modules/portfolio/username";
 import { PortfolioView } from "@/modules/portfolio/view";
@@ -38,6 +38,8 @@ export type EditorProps = {
   openBase: string;
   siteOrigin: string;
   teamHandle: string | null;
+  /** The approved team profile's skills, experience and projects (null: nothing, or not listed). */
+  profile: PortfolioProfile | null;
 };
 
 const CONTACT_TEXT: Record<(typeof CONTACT_KINDS)[number], string> = { none: "No button", email: "Email", whatsapp: "WhatsApp", booking: "Booking link" };
@@ -165,6 +167,7 @@ export function PortfolioEditor(props: EditorProps) {
       data={data}
       username={name || "you"}
       projects={projectMap}
+      profile={data.showProfile ? props.profile : null}
       teamHref={data.teamLink && props.teamHandle ? `${props.siteOrigin}/team/${props.teamHandle}` : null}
       vcardHref="#"
       siteOrigin={props.siteOrigin}
@@ -561,6 +564,12 @@ export function PortfolioEditor(props: EditorProps) {
               <label className={s.check}>
                 <input type="checkbox" checked={data.teamLink} onChange={(e) => set("teamLink", e.target.checked)} />
                 Link to my studio profile
+              </label>
+            ) : null}
+            {props.profile ? (
+              <label className={s.check}>
+                <input type="checkbox" checked={data.showProfile} onChange={(e) => set("showProfile", e.target.checked)} />
+                Show my skills, experience and projects from my team profile
               </label>
             ) : null}
           </Section>
