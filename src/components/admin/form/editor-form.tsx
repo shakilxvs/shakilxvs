@@ -43,7 +43,9 @@ export function EditorForm({
 }) {
   // Editors are keyed by their saved time, so the refresh after a save mounts a fresh copy:
   // the result is kept under this page + form and shown again by that copy.
-  const flashKey = `${usePathname()}#${id ?? label ?? "form"}`;
+  // Not the full label: a save that renames the record changes "Edit <name>", and the
+  // refreshed copy must still find the message ("Saved.") under the same key.
+  const flashKey = `${usePathname()}#${id ?? (label?.startsWith("Edit ") ? "Edit" : label) ?? "form"}`;
   const [kept] = useFlash<{ state: ActionState; at: number }>(flashKey);
   // Only right after the save: a page opened again later starts clean.
   const [flash] = useState(() => (kept && Date.now() - kept.at < 15_000 ? kept.state : null));

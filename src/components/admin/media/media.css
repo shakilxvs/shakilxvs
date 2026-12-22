@@ -552,6 +552,11 @@
     padding-left: 36px;
     font-size: 14.5px;
   }
+  /* In the picker inside an editor form, the kit's `.a-shell .a-fields .input` padding
+     outranks the rule above and the icon sits on the placeholder. */
+  .a-shell .mz-search .input[type="search"] {
+    padding-left: 36px;
+  }
   .mz-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));

@@ -46,6 +46,9 @@ for (const k of KINDS) {
     await page.getByRole("button", { name: "Save draft" }).click();
     await expect(banner(page).filter({ hasText: "Saved." })).toBeVisible();
     await page.waitForLoadState("networkidle");
+    // The rename's refresh remounts the editor: the message must survive it.
+    await expect(page.getByRole("heading", { level: 1, name: `${title} edited` })).toBeVisible();
+    await expect(banner(page).filter({ hasText: "Saved." })).toBeVisible();
     await page.reload();
     await expect(nameBox(page, k)).toHaveValue(`${title} edited`);
 
