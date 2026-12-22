@@ -134,7 +134,6 @@ export const DEFAULT_NAV: NavGlobal = {
     { label: "Services", href: "/services", children: [] },
     { label: "Work", href: "/work", children: [] },
     { label: "About", href: "/about", children: [] },
-    { label: "Team", href: "/team", children: [] },
     { label: "Insights", href: "/insights", children: [] },
     { label: "Log", href: "/log", children: [] },
   ],

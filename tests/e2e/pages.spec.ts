@@ -61,7 +61,61 @@ test("home shows the hero, practices and product preview tabs", async ({ page })
   // Arrow keys move between tabs.
   await page.keyboard.press("ArrowRight");
   await expect(tabs.getByRole("tab", { name: "AI & automation" })).toBeFocused();
+  await expect(tabs.getByRole("tab", { name: "AI & automation" })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("tabpanel")).toContainText("Support inbox");
+});
+
+test("home showcase pins and steps through every slide on scroll", async ({ page }) => {
+  await page.goto("/");
+  const show = page.locator(".hs");
+  await expect(show).toHaveAttribute("data-mode", "scroll");
+  const tabs = page.getByRole("tablist", { name: "What we build" });
+  const tile = page.locator(".hs-pin");
+  const start = await show.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+  const run = await show.evaluate((el: HTMLElement) => el.offsetHeight - (el.querySelector(".hs-pin") as HTMLElement).offsetHeight);
+  const top = await tile.evaluate((el) => parseFloat(getComputedStyle(el).getPropertyValue("--hs-top")));
+  const names = ["Platforms", "Commerce", "AI & automation", "Apps"];
+  for (const [i, name] of names.entries()) {
+    await page.evaluate((y) => window.scrollTo(0, y), start - top + (i / (names.length - 1)) * run);
+    await expect(tabs.getByRole("tab", { name })).toHaveAttribute("aria-selected", "true");
+    // Pinned: the tile holds its place in the viewport while the page scrolls.
+    expect(Math.abs((await tile.evaluate((el) => el.getBoundingClientRect().top)) - top)).toBeLessThan(2);
+  }
+  await expect(page.getByRole("tabpanel")).toContainText("Parcel");
+  // Past the last slide the tile scrolls away with the page.
+  await page.evaluate((y) => window.scrollTo(0, y), start - top + run + 400);
+  expect(await tile.evaluate((el) => el.getBoundingClientRect().top)).toBeLessThan(top - 200);
+  // A tab click scrolls back to its slide.
+  await tabs.getByRole("tab", { name: "Platforms" }).click();
+  await expect(tabs.getByRole("tab", { name: "Platforms" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tabpanel")).toContainText("Ops console");
+});
+
+test("with reduced motion the showcase is plain tabs", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator(".hs")).toHaveAttribute("data-mode", "tabs");
+  expect(await page.locator(".hs-pin").evaluate((el) => getComputedStyle(el).position)).not.toBe("sticky");
+  const y = await page.evaluate(() => window.scrollY);
+  await page.getByRole("tab", { name: "Apps" }).click();
+  await expect(page.getByRole("tab", { name: "Apps" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tabpanel")).toContainText("Parcel");
+  // No jump to a slide position: at most the click's own scroll into view.
+  expect(Math.abs((await page.evaluate(() => window.scrollY)) - y)).toBeLessThan(60);
+});
+
+test("sections blur-fade in once as they enter", async ({ page, isMobile }) => {
+  test.skip(isMobile, "desktop is enough");
+  await page.goto("/");
+  const head = page.locator(".shd.rv").last();
+  await expect(head).toHaveClass(/rv-wait/);
+  await head.scrollIntoViewIfNeeded();
+  await expect(head).not.toHaveClass(/rv-wait/);
+  await expect(head).toHaveCSS("opacity", "1");
+  // Played once: scrolling away and back does not hide it again.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await head.scrollIntoViewIfNeeded();
+  await expect(head).not.toHaveClass(/rv-wait/);
 });
 
 test("nav links reach their pages", async ({ page, isMobile }) => {
