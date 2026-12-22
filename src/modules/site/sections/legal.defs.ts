@@ -3,12 +3,12 @@ import { defineSection, type SectionDef, type SystemPageSeed } from "./types";
 /** Privacy notice and terms of use: a heading block and the legal text as headed markdown parts. */
 const PAGES = ["privacy", "terms"] as const;
 
-export type LegalHeroProps = { kicker: string; title: string; lead: string; updated: string; updatedLabel: string; draftTag: string };
+export type LegalHeroProps = { kicker: string; title: string; lead: string; updated: string; updatedLabel: string };
 
 export const legalHero = defineSection<LegalHeroProps>({
   type: "legal.hero",
   label: "Legal heading",
-  description: "Kicker, title, intro, the “last updated” date and the draft marker.",
+  description: "Kicker, title, intro and the “last updated” date.",
   pages: PAGES,
   fields: [
     { key: "kicker", label: "Kicker", kind: "text", max: 60 },
@@ -16,7 +16,6 @@ export const legalHero = defineSection<LegalHeroProps>({
     { key: "lead", label: "Intro", kind: "textarea", max: 300, rows: 2 },
     { key: "updatedLabel", label: "“Last updated” label", kind: "text", max: 60 },
     { key: "updated", label: "Last updated (YYYY-MM-DD)", kind: "text", max: 10, placeholder: "2026-12-22" },
-    { key: "draftTag", label: "Draft marker (only while sample content is on; empty hides it)", kind: "text", max: 80 },
   ],
   defaults: {
     kicker: "Legal",
@@ -24,7 +23,6 @@ export const legalHero = defineSection<LegalHeroProps>({
     lead: "What we collect, why, and who helps us run this site. Short and plain.",
     updated: "2026-12-22",
     updatedLabel: "Last updated",
-    draftTag: "Draft, needs legal review",
   },
 });
 
@@ -46,7 +44,7 @@ export const legalBody = defineSection<LegalBodyProps>({
       fields: [
         { key: "heading", label: "Heading", kind: "text", max: 120, hint: "End with {#name} to make it linkable as #name." },
         { key: "body", label: "Text", kind: "markdown", max: 12000 },
-        { key: "sampleOnly", label: "Only while sample content is on (a labelled slot to fill)", kind: "bool" },
+        { key: "sampleOnly", label: "Hide this part", kind: "bool" },
       ],
     },
   ],

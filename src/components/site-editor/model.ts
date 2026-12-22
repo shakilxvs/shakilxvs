@@ -50,7 +50,7 @@ export type Selection =
   | { kind: "theme"; group: ThemeGroup }
   | { kind: "texts"; group: string };
 
-export type Panel = "page" | "theme" | "texts" | "site";
+export type Panel = "page" | "theme" | "texts" | "site" | "testimonials";
 
 export const THEME_GROUPS = [
   { id: "light", label: "Colours, light" },

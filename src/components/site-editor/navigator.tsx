@@ -7,6 +7,7 @@ import { DRAFT_LABELS, type DraftKey } from "@/modules/site/drafts";
 import { GLOBAL_KEYS, GLOBALS, type GlobalKey } from "@/modules/site/globals";
 import { sectionDef, sectionTypesFor } from "@/modules/site/sections/registry";
 import { contrastIssues } from "@/modules/site/theme";
+import { TestimonialsManager } from "@/components/admin/cms/testimonials-manager";
 import type { EditorProps } from "./editor";
 import { moveItem } from "./history";
 import { Icon, I } from "./icons";
@@ -24,9 +25,11 @@ type Props = {
   pending: DraftKey[];
   areaErrors: Partial<Record<Area, { path: string; message: string }[]>>;
   setScheme: (s: "light" | "dark") => void;
+  testimonials: EditorProps["testimonials"];
+  onTestimonialsChanged: () => void;
 };
 
-const PANEL_TITLES: Record<Panel, string> = { page: "This page", theme: "Theme", texts: "Texts", site: "Site-wide" };
+const PANEL_TITLES: Record<Panel, string> = { page: "This page", theme: "Theme", texts: "Texts", site: "Site-wide", testimonials: "Testimonials" };
 
 /** A short line that tells two sections of the same type apart (their heading, usually). */
 export function sectionSummary(s: SectionDoc): string {
@@ -48,6 +51,11 @@ export function Navigator(p: Props) {
       {p.panel === "theme" ? <ThemeGroups {...p} /> : null}
       {p.panel === "texts" ? <TextGroups {...p} /> : null}
       {p.panel === "site" ? <SiteAreas {...p} /> : null}
+      {p.panel === "testimonials" ? (
+        <div className="se-nav-pad">
+          <TestimonialsManager {...p.testimonials} onChanged={p.onTestimonialsChanged} />
+        </div>
+      ) : null}
     </aside>
   );
 }

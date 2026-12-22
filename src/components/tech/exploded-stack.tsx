@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { isoClass as s, box, cyl, esc, f, flat, plate, proj, tile } from "./iso";
 import { FlowControl } from "./flow-control";
 import x from "./exploded-stack.module.css";
@@ -63,9 +64,10 @@ function content(kind: LayerKind, k: string[], cx: number, cy: number): string {
 /**
  * The hero drawing: the layers of a product pulled apart like an exploded engineering view, with
  * real logos on each plate and amber packets flowing down the pipes. Plates assemble once on load;
- * packets have a Pause control, stop off-screen, and are off with reduced motion.
+ * packets always play (the owner's choice: no pause button), stop off-screen, and are off with
+ * reduced motion or when `animate` is false (a still frame). `speed` scales the pace (1 = designed).
  */
-export function ExplodedStack({ layers, alt, pauseLabel, playLabel }: { layers: StackLayer[]; alt: string; pauseLabel: string; playLabel: string }) {
+export function ExplodedStack({ layers, alt, animate = true, speed = 1 }: { layers: StackLayer[]; alt: string; animate?: boolean; speed?: number }) {
   const L = layers.slice(0, 5);
   if (!L.length) return null;
   const cx = 200, top = 112;
@@ -99,9 +101,16 @@ export function ExplodedStack({ layers, alt, pauseLabel, playLabel }: { layers: 
   }
 
   return (
-    <figure className={x.fig} data-flow role="img" aria-label={alt}>
+    <figure
+      className={x.fig}
+      data-flow
+      data-still={animate ? undefined : ""}
+      role="img"
+      aria-label={alt}
+      style={speed !== 1 ? ({ "--flow-speed": String(speed) } as CSSProperties) : undefined}
+    >
       <svg viewBox={`0 0 600 ${height}`} className={x.svg} aria-hidden="true" focusable="false" dangerouslySetInnerHTML={{ __html: svg }} />
-      <FlowControl pauseLabel={pauseLabel} playLabel={playLabel} />
+      {animate ? <FlowControl /> : null}
     </figure>
   );
 }

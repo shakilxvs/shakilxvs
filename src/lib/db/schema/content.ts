@@ -463,6 +463,11 @@ export const siteSettings = pgTable(
     announcement: jsonb("announcement").$type<Record<string, unknown>>(),
     errorPages: jsonb("error_pages").$type<Record<string, unknown>>(),
     contact: jsonb("contact").$type<Record<string, unknown>>(),
+    /**
+     * The secret part of the "ask a client for a testimonial" link (/testimonial/<token>).
+     * Empty = the link is off. Regenerating it makes the old link stop working.
+     */
+    testimonialLink: text("testimonial_link").notNull().default(""),
     ...editedBy,
     ...timestamps,
   },
@@ -472,8 +477,10 @@ export const siteSettings = pgTable(
 // ---------------------------------------------------------------- testimonials
 
 /**
- * Client testimonials. Words, name, role and company are stored exactly as the client gave them
- * (never edited or invented). `contactEmail` is private: never rendered or exported to pages.
+ * Client testimonials, only ever from real clients: added by the owner from what a client wrote,
+ * or sent in by the client through the request link (pending until the owner approves). Words are
+ * changed only with the client's agreement (the editor says so). `contactEmail` is private: never
+ * rendered or exported to pages.
  */
 export const testimonials = pgTable(
   "testimonials",
@@ -491,6 +498,13 @@ export const testimonials = pgTable(
     /** The client is known to us (legacy "verified" badge). */
     verified: boolean("verified").notNull().default(false),
     contactEmail: text("contact_email"),
+    /** Optional client photo and company logo (Cloudinary). */
+    photo: jsonb("photo").$type<ImageRef>(),
+    logo: jsonb("logo").$type<ImageRef>(),
+    /** Where the words can be checked (LinkedIn, Clutch, Google review…). Empty = none. */
+    sourceUrl: text("source_url").notNull().default(""),
+    /** Sent in through the request link and not yet approved by the owner (never public). */
+    pending: boolean("pending").notNull().default(false),
     /** Where it came from: "legacy:reviews/<id>", "form", "manual". Unique per source. */
     source: text("source").notNull(),
     featured: boolean("featured").notNull().default(false),

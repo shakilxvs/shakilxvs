@@ -74,9 +74,9 @@ export function PersonForm({ v, disciplines }: { v: PersonFormValues; discipline
           <section className="a-card" aria-label="Profile">
             <div className="a-fields">
               <TextArea name="bio" label="Bio" hint="A few sentences for the profile page." defaultValue={v.bio} rows={5} maxLength={1200} />
-              <CheckboxField name="bioIsDraft" label="Bio is a draft" hint="Marked on the site until the person approves it." defaultChecked={v.bioIsDraft} />
+              <CheckboxField name="bioIsDraft" label="Bio is a draft" hint="A note for you while the person reviews it. Nothing is marked on the site; the bio is left out of search previews until this is off." defaultChecked={v.bioIsDraft} />
               <LinesField name="focus" label="Focus areas" hint="Short phrases. One per line." defaultValue={v.focus} />
-              <CheckboxField name="focusIsDraft" label="Focus areas are a draft" hint="Still to be confirmed by the person." defaultChecked={v.focusIsDraft} />
+              <CheckboxField name="focusIsDraft" label="Focus areas are a draft" hint="A note for you while the person confirms them. Nothing is marked on the site." defaultChecked={v.focusIsDraft} />
               <PairsField
                 name="socials"
                 label="Links"

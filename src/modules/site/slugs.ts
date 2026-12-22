@@ -31,6 +31,7 @@ export const ROUTE_SLUGS = [
   "subscribe",
   "team",
   "terms",
+  "testimonial",
   "two-factor",
   "u",
   "unsubscribe",

@@ -1,7 +1,7 @@
 import { LAYER_KINDS, type LayerKind } from "@/components/tech/layer-kinds";
 import { STATION_KINDS, type StationKind } from "@/components/tech/station-kinds";
 import { stackField, stackOf, type StackValue } from "@/modules/tech/fields";
-import type { Field, LinkValue } from "../fields";
+import type { Field, ImageValue, LinkValue } from "../fields";
 import { defineSection, type SystemPageSeed } from "./types";
 
 const PAGES = ["home"] as const;
@@ -30,9 +30,19 @@ export type HomeHeroProps = {
   tabs: { label: string; url: string; pastel: number; mock: string }[];
   layers: { kind: LayerKind; label: string; sub: string; stack: StackValue }[];
   diagramAlt: string;
-  pauseLabel: string;
-  playLabel: string;
+  /** The packets flowing down the pipes. Off: a still drawing. Reduced motion is always still. */
+  animate: boolean;
+  speed: HeroSpeed;
 };
+
+export const HERO_SPEEDS = [
+  { value: "slow", label: "Slow" },
+  { value: "normal", label: "Normal" },
+  { value: "fast", label: "Fast" },
+] as const;
+export type HeroSpeed = (typeof HERO_SPEEDS)[number]["value"];
+/** How many times faster than the designed pace (2.8 s a trip). */
+export const HERO_SPEED_FACTOR: Record<HeroSpeed, number> = { slow: 0.6, normal: 1, fast: 1.7 };
 
 export const homeHero = defineSection<HomeHeroProps>({
   type: "home.hero",
@@ -72,8 +82,8 @@ export const homeHero = defineSection<HomeHeroProps>({
       ],
     },
     { key: "diagramAlt", label: "Drawing description (for screen readers)", kind: "textarea", max: 300, rows: 2 },
-    { key: "pauseLabel", label: "Pause button text", kind: "text", max: 24 },
-    { key: "playLabel", label: "Play button text", kind: "text", max: 24 },
+    { key: "animate", label: "Animate the drawing", kind: "bool", hint: "Data flows down the pipes. Visitors who ask their device for less motion always see it still." },
+    { key: "speed", label: "Animation speed", kind: "select", options: HERO_SPEEDS },
   ],
   defaults: {
     lines: ["We build the", "software your", "business runs on."],
@@ -95,8 +105,8 @@ export const homeHero = defineSection<HomeHeroProps>({
     ],
     diagramAlt:
       "An exploded view of a product: channels such as Facebook, Instagram and WhatsApp on top, then web and mobile apps, the API, servers in the cloud, and databases at the base, joined by pipes that carry data between them.",
-    pauseLabel: "Pause",
-    playLabel: "Play",
+    animate: true,
+    speed: "normal",
   },
 });
 
@@ -163,22 +173,39 @@ export const homeProcess = defineSection<HomeProcessProps>({
   },
 });
 
-export type HomeFounderProps = { quote: string; action: LinkValue; showDraftTag: boolean };
+/** Who the founder note shows: the Team profile, or a photo, name and role set in the section. */
+export type FounderOverride = { useProfile: boolean; photo: ImageValue; name: string; role: string };
+
+export const founderFields: Field[] = [
+  {
+    key: "useProfile",
+    label: "Use the Team profile",
+    kind: "bool",
+    hint: "On: the photo, name and role come from the founder's Team profile. Off: set them below (anything left empty still comes from Team).",
+  },
+  { key: "photo", label: "Photo", kind: "image", hint: "Portrait, shown at 4:5. Set a focus point on the face." },
+  { key: "name", label: "Name", kind: "text", max: 80 },
+  { key: "role", label: "Role", kind: "text", max: 120, hint: "Shown under the name, e.g. “Founder, Dhaka”." },
+];
+
+export const FOUNDER_DEFAULTS: FounderOverride = { useProfile: true, photo: null, name: "", role: "" };
+
+export type HomeFounderProps = FounderOverride & { quote: string; action: LinkValue };
 
 export const homeFounder = defineSection<HomeFounderProps>({
   type: "home.founder",
   label: "Founder note",
-  description: "Founder photo, a short quote and a link (name and photo come from Team).",
+  description: "Founder photo, a short quote and a link.",
   pages: PAGES,
   fields: [
     { key: "quote", label: "Quote", kind: "textarea", max: 300, rows: 3 },
     { key: "action", label: "Button", kind: "link" },
-    { key: "showDraftTag", label: "Show the “draft” tag (only while sample content is on)", kind: "bool" },
+    ...founderFields,
   ],
   defaults: {
     quote: "We build what small teams use every day, and we stay after launch.",
     action: { label: "About the studio", href: "/about" },
-    showDraftTag: true,
+    ...FOUNDER_DEFAULTS,
   },
 });
 

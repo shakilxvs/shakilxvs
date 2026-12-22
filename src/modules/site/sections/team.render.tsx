@@ -81,7 +81,7 @@ const Directory: SectionComponent<TeamDirectoryProps> = async ({ props: p, ctx }
                     className={s.portrait}
                   />
                 ) : (
-                  <PhotoSlot label={p.portraitLabel.replaceAll("{first}", founder.name.split(" ")[0])} />
+                  <PhotoSlot />
                 )}
                 <div className={s.meta}>
                   <span className="tag" style={{ background: "var(--surface)" }}>
@@ -106,7 +106,7 @@ const Directory: SectionComponent<TeamDirectoryProps> = async ({ props: p, ctx }
 
           {members.map((m) => (
             <li key={m.handle} data-filter={m.discipline}>
-              <MemberCard person={m} photoLabel={p.memberPhotoLabel} />
+              <MemberCard person={m} photoLabel="" />
             </li>
           ))}
         </ul>

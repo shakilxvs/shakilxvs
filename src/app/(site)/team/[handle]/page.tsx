@@ -5,7 +5,7 @@ import { WorkCard } from "@/components/cards/work-card";
 import { JsonLd } from "@/components/seo/json-ld";
 import { CldImage } from "@/components/ui/cld-image";
 import { ArrowCircle, BackIcon } from "@/components/ui/icons";
-import { DraftTag, PhotoSlot } from "@/components/ui/placeholders";
+import { PhotoSlot } from "@/components/ui/placeholders";
 import { cldStatic } from "@/lib/cloudinary-loader";
 import { formatDate } from "@/lib/format";
 import { breadcrumbLd, personLd } from "@/lib/seo/jsonld";
@@ -164,7 +164,6 @@ export default async function ProfilePage({ params }: Props) {
           </div>
           <div className={s.ab}>
             <div className={s.bx}>
-              {p.bioIsDraft ? <DraftTag /> : null}
               <p>{p.bio}</p>
             </div>
             <div className={s.bx}>
@@ -178,7 +177,6 @@ export default async function ProfilePage({ params }: Props) {
                   </li>
                 ))}
               </ul>
-              {p.focusIsDraft ? <DraftTag>{t["team.focus_draft"]}</DraftTag> : null}
             </div>
           </div>
         </div>

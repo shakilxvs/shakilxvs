@@ -2,8 +2,11 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { CldImage } from "@/components/ui/cld-image";
 import { CtaPanel } from "@/components/ui/cta-panel";
-import { ClientStrip, TestimonialSection } from "@/components/site/showcase";
+import { ClientStrip } from "@/components/site/showcase";
+import { cropStep, framedSize } from "@/lib/image-frame";
 import { listTestimonials } from "@/modules/showcase";
+import type { Testimonial as TestimonialRow } from "@/modules/showcase/types";
+import { CarouselNav } from "./carousel-nav";
 import { Markdown } from "@/components/ui/markdown";
 import { PageHero } from "@/components/ui/page-hero";
 import { pastel } from "@/components/ui/pastel";
@@ -36,18 +39,23 @@ const s = {
   logos: "cms-logos",
   quotes: "cms-quotes",
   who: "cms-who",
+  car: "cms-car",
+  carHead: "cms-car-head",
+  src: "cms-src",
+  stars: "cms-stars",
   frame: "cms-frame",
   "space-s": "cms-space-s",
   "space-m": "cms-space-m",
   "space-l": "cms-space-l",
 } as const;
+import type { ImageValue } from "../fields";
 import type { SectionComponent } from "./types";
 
 const linked = (l: { label: string; href: string }) => Boolean(l.label && l.href);
 
 const Logos: SectionComponent<LogosProps> = ({ props: p, ctx }) => {
   // No logos of its own: the shared "Worked with" marks from Admin → Logos (else sample slots).
-  if (!p.logos.length) return <ClientStrip title={p.title} count={p.placeholderCount} />;
+  if (!p.logos.length) return <ClientStrip title={p.title} />;
   return (
     <section className="bgp" aria-labelledby={ctx.id("logos-h")} style={{ padding: "8px 0 clamp(72px, 8vw, 112px)" }}>
       <div className="w">
@@ -57,7 +65,7 @@ const Logos: SectionComponent<LogosProps> = ({ props: p, ctx }) => {
         <ul className={s.logos}>
           {p.logos.map((l, i) => {
             const img = l.image ? (
-              <CldImage path={l.image.path} alt={l.image.alt || l.name} width={l.image.width} height={l.image.height} sizes="160px" />
+              <CldImage path={l.image.path} crop={cropStep(l.image)} alt={l.image.alt || l.name} {...framedSize(l.image)} sizes="160px" />
             ) : (
               <span className="d" style={{ fontWeight: 700, fontSize: 20 }}>
                 {l.name}
@@ -81,37 +89,167 @@ const Logos: SectionComponent<LogosProps> = ({ props: p, ctx }) => {
   );
 };
 
-const Testimonial: SectionComponent<TestimonialProps> = ({ props: p }) => {
-  // No quote of its own: the featured published testimonial from Admin → Testimonials.
-  if (!p.quote) return <TestimonialSection />;
+/** One quote as every testimonial layout shows it. */
+type Quote = {
+  quote: string;
+  name: string;
+  byline: string;
+  photo: ImageValue;
+  logo: ImageValue;
+  sourceUrl: string;
+  rating: number | null;
+};
+
+function fromRow(t: TestimonialRow): Quote {
+  return {
+    quote: t.quote,
+    name: t.name,
+    byline: [t.role, t.company].filter(Boolean).join(", ") || t.project,
+    photo: t.photo,
+    logo: t.logo,
+    sourceUrl: t.sourceUrl,
+    rating: t.rating,
+  };
+}
+
+/** The section's typed quote, else published testimonials (featured first, or featured only). */
+async function quotesForSection(p: TestimonialProps): Promise<Quote[]> {
+  if (p.quote) return [{ quote: p.quote, name: p.name, byline: p.role, photo: p.photo, logo: p.logo, sourceUrl: "", rating: null }];
+  const rows = await listTestimonials();
+  const picked = p.pick === "featured" ? rows.filter((t) => t.featured) : rows;
+  return picked.slice(0, p.layout === "one" ? 1 : Math.max(1, p.count)).map(fromRow);
+}
+
+function Stars({ n }: { n: number | null }) {
+  if (!n) return null;
   return (
-    <section className="bgp sec" aria-label="Client testimonial">
-      <div className="w">
-        <figure className="qt pastel rv" style={pastel(1)}>
-          <span className="qm" aria-hidden="true">
-            &ldquo;
+    <span className={s.stars} role="img" aria-label={`Rated ${n} out of 5`}>
+      {"★".repeat(n)}
+    </span>
+  );
+}
+
+function Source({ href, name }: { href: string; name: string }) {
+  if (!href) return null;
+  const external = /^https?:/i.test(href);
+  return (
+    <a className={s.src} href={href} {...(external ? { target: "_blank", rel: "noopener nofollow" } : {})}>
+      See the original<span className="sr-only"> from {name}</span>
+    </a>
+  );
+}
+
+function Avatar({ photo, size }: { photo: ImageValue; size: number }) {
+  if (!photo) return null;
+  return (
+    <CldImage
+      path={photo.path}
+      crop={cropStep(photo, 1, "c_fill,g_face,ar_1:1")}
+      alt=""
+      width={size * 2}
+      height={size * 2}
+      style={{ width: size, height: size, borderRadius: "50%", objectFit: "cover" }}
+    />
+  );
+}
+
+/** One large quote on a pastel panel. */
+function LargeQuote({ q }: { q: Quote }) {
+  return (
+    <figure className="qt pastel rv" style={pastel(1)}>
+      <span className="qm" aria-hidden="true">
+        &ldquo;
+      </span>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 32 }}>
+        <Stars n={q.rating} />
+        <blockquote
+          className="d"
+          style={{ margin: 0, fontWeight: 700, fontSize: "clamp(26px, 3.2vw, 48px)", lineHeight: 1.14, letterSpacing: "-0.035em", maxWidth: "26ch", whiteSpace: "pre-line" }}
+        >
+          {q.quote}
+        </blockquote>
+        <figcaption style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
+          <Avatar photo={q.photo} size={56} />
+          <span>
+            <strong style={{ display: "block", fontSize: 18 }}>{q.name}</strong>
+            {q.byline ? <span style={{ color: "var(--ink2)" }}>{q.byline}</span> : null}
           </span>
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 32 }}>
-            <blockquote
-              className="d"
-              style={{ margin: 0, fontWeight: 700, fontSize: "clamp(28px, 3.4vw, 50px)", lineHeight: 1.12, letterSpacing: "-0.04em", maxWidth: "24ch" }}
-            >
-              {p.quote}
-            </blockquote>
-            <figcaption style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
-              {p.photo ? (
-                <CldImage path={p.photo.path} crop="c_fill,g_face,ar_1:1" alt="" width={112} height={112} style={{ width: 56, height: 56, borderRadius: "50%" }} />
-              ) : null}
-              <span>
-                <strong style={{ display: "block", fontSize: 18 }}>{p.name}</strong>
-                <span style={{ color: "var(--ink2)" }}>{p.role}</span>
-              </span>
-              {p.logo ? (
-                <CldImage path={p.logo.path} alt={p.logo.alt} width={p.logo.width} height={p.logo.height} style={{ height: 40, width: "auto", marginLeft: 8 }} />
-              ) : null}
-            </figcaption>
+          {q.logo ? (
+            <CldImage
+              path={q.logo.path}
+              crop={cropStep(q.logo)}
+              alt={q.logo.alt}
+              {...framedSize(q.logo)}
+              style={{ height: 40, width: "auto", marginLeft: 8 }}
+            />
+          ) : null}
+          <Source href={q.sourceUrl} name={q.name} />
+        </figcaption>
+      </div>
+    </figure>
+  );
+}
+
+/** A card in the grid and the carousel. */
+function QuoteCard({ q }: { q: Quote }) {
+  return (
+    <figure>
+      <Stars n={q.rating} />
+      <blockquote style={{ whiteSpace: "pre-line" }}>{q.quote}</blockquote>
+      <figcaption className={s.who}>
+        <Avatar photo={q.photo} size={48} />
+        <span>
+          <strong style={{ display: "block", color: "var(--ink)" }}>{q.name}</strong>
+          {q.byline}
+        </span>
+      </figcaption>
+      <Source href={q.sourceUrl} name={q.name} />
+    </figure>
+  );
+}
+
+const Testimonial: SectionComponent<TestimonialProps> = async ({ props: p, ctx }) => {
+  const quotes = await quotesForSection(p);
+  // No published testimonials yet: the section shows nothing (never a made-up quote).
+  if (!quotes.length) return null;
+  if (p.layout === "one" || quotes.length === 1 || p.quote) {
+    return (
+      <section className="bgp sec" aria-label={p.title || "Client testimonial"}>
+        <BlockStyles use={["quoteMeta"]} />
+        <div className="w">
+          <LargeQuote q={quotes[0]} />
+        </div>
+      </section>
+    );
+  }
+  const headId = ctx.id("tm-h");
+  const listId = ctx.id("tm-list");
+  const carousel = p.layout === "carousel";
+  return (
+    <section className="bgp sec" {...(p.title ? { "aria-labelledby": headId } : { "aria-label": "Client testimonials" })}>
+      <BlockStyles use={carousel ? ["title", "quotes", "quoteMeta", "carousel"] : ["title", "quotes", "quoteMeta"]} />
+      <div className="w">
+        {carousel ? (
+          <div className={s.carHead}>
+            {p.title ? (
+              <h2 id={headId} className={`h2 ${s.title}`}>
+                {p.title}
+              </h2>
+            ) : null}
+            <CarouselNav target={listId} label="Move through the testimonials" />
           </div>
-        </figure>
+        ) : p.title ? (
+          <h2 id={headId} className={`h2 ${s.title}`}>
+            {p.title}
+          </h2>
+        ) : null}
+        <ul id={listId} className={carousel ? `${s.quotes} ${s.car}` : s.quotes} {...(carousel ? { tabIndex: 0, "aria-label": p.title || "Client testimonials" } : {})}>
+          {quotes.map((q, i) => (
+            <li key={i}>
+              <QuoteCard q={q} />
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
@@ -164,7 +302,7 @@ const ImageText: SectionComponent<ImageTextProps> = ({ props: p, ctx }) => {
       <div className={p.image ? `w ${s.split}` : "w"} data-side={p.side}>
         {p.image ? (
           <div>
-            <CldImage path={p.image.path} alt={p.image.alt} width={p.image.width} height={p.image.height} sizes="(max-width: 760px) 100vw, 600px" className={s.img} />
+            <CldImage path={p.image.path} crop={cropStep(p.image)} alt={p.image.alt} {...framedSize(p.image)} sizes="(max-width: 760px) 100vw, 600px" className={s.img} />
           </div>
         ) : null}
         <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 20 }}>
@@ -205,9 +343,9 @@ const Gallery: SectionComponent<GalleryProps> = ({ props: p, ctx }) => {
                 <figure>
                   <CldImage
                     path={g.image!.path}
+                    crop={cropStep(g.image!)}
                     alt={g.image!.alt}
-                    width={g.image!.width}
-                    height={g.image!.height}
+                    {...framedSize(g.image!)}
                     sizes={`(max-width: 760px) 50vw, ${Math.round(1200 / p.columns)}px`}
                     className={s.img}
                   />
@@ -273,8 +411,8 @@ async function quotesFor(items: TestimonialsProps["items"]): Promise<Testimonial
   return (await listTestimonials()).map((t) => ({
     quote: t.quote,
     name: t.name,
-    role: [t.role, t.company].filter(Boolean).join(", "),
-    photo: null,
+    role: [t.role, t.company].filter(Boolean).join(", ") || t.project,
+    photo: t.photo,
   }));
 }
 
@@ -293,7 +431,7 @@ const Testimonials: SectionComponent<TestimonialsProps> = ({ props: p, ctx }) =>
               <figure>
                 <blockquote>{it.quote}</blockquote>
                 <figcaption className={s.who}>
-                  {it.photo ? <CldImage path={it.photo.path} crop="c_fill,g_face,ar_1:1" alt="" width={96} height={96} style={{ width: 48, height: 48 }} /> : null}
+                  <Avatar photo={it.photo} size={48} />
                   <span>
                     <strong style={{ display: "block", color: "var(--ink)" }}>{it.name}</strong>
                     {it.role}

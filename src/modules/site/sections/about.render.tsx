@@ -5,24 +5,25 @@ import { MemberCard } from "@/components/cards/member-card";
 import { PracticeCard } from "@/components/cards/practice-card";
 import { CldImage } from "@/components/ui/cld-image";
 import { pastel, type PastelIndex } from "@/components/ui/pastel";
-import { DraftTag, PhotoSlot } from "@/components/ui/placeholders";
+import { PhotoSlot } from "@/components/ui/placeholders";
 import { SectionHead } from "@/components/ui/section-head";
-import { SITE } from "@/lib/site";
-import { getFounder, listPeople } from "@/modules/people";
+import { cropStep } from "@/lib/image-frame";
+import { getFounder as getFounderProfile, listPeople } from "@/modules/people";
 import { listPractices } from "@/modules/services";
-import { getShowPlaceholders } from "@/modules/settings";
 import type { AboutFounderProps, AboutHeroProps, AboutPrinciplesProps, AboutRemoteProps, AboutStoryProps } from "./about.defs";
 import type { ImageValue } from "../fields";
 import type { HeadProps } from "./home.defs";
-import { action } from "./home.render";
+import { action, founderFor, FounderPhoto } from "./home.render";
 import type { SectionComponent } from "./types";
 
-/** A section photo cropped to a fixed frame, in place of the labelled slot. */
+/** A section photo cropped to a fixed frame (around its focus point, when one is set). */
 function Photo({ image, ratio, sizes, className = "", priority = false }: { image: NonNullable<ImageValue>; ratio: string; sizes: string; className?: string; priority?: boolean }) {
+  const [w, h] = ratio.split("/").map((n) => Number(n.trim()));
   return (
     <div className={className} style={{ aspectRatio: ratio, overflow: "hidden", borderRadius: "var(--r3)", background: "var(--tint)" }}>
       <CldImage
         path={image.path}
+        crop={cropStep(image, w / h)}
         alt={image.alt}
         width={image.width}
         height={image.height}
@@ -64,15 +65,14 @@ const Hero: SectionComponent<AboutHeroProps> = ({ props: p, ctx }) => (
       {p.photo ? (
         <Photo image={p.photo} ratio="21 / 9" sizes="(max-width: 1240px) 94vw, 1200px" className={`${s.heroPhoto} up`} priority />
       ) : (
-        <PhotoSlot label={p.photoLabel} ratio="21 / 9" className={`${s.heroPhoto} up`} />
+        <PhotoSlot ratio="21 / 9" className={`${s.heroPhoto} up`} />
       )}
     </div>
   </section>
 );
 
-/** Draft story beats: shown only while sample content is on (years are still slots). */
-const Story: SectionComponent<AboutStoryProps> = async ({ props: p, ctx }) => {
-  if (!(await getShowPlaceholders())) return null;
+/** The studio's story as a timeline. Each beat shows its own year (or the shared year label). */
+const Story: SectionComponent<AboutStoryProps> = ({ props: p, ctx }) => {
   return (
     <section className="sec" aria-labelledby={ctx.id("st-h")} style={{ background: "var(--bg2)" }}>
       <div className="w">
@@ -81,7 +81,6 @@ const Story: SectionComponent<AboutStoryProps> = async ({ props: p, ctx }) => {
             {p.title}
           </h2>
           <div className={s.headAside}>
-            <DraftTag />
             <p className="lead" style={{ marginBottom: 0 }}>
               {p.lead}
             </p>
@@ -90,7 +89,7 @@ const Story: SectionComponent<AboutStoryProps> = async ({ props: p, ctx }) => {
         <ol className={s.story}>
           {p.items.map((beat, i) => (
             <li key={i} className="rv">
-              <div className={s.year}>{p.yearLabel}</div>
+              {beat.year || p.yearLabel ? <div className={s.year}>{beat.year || p.yearLabel}</div> : null}
               <h3 className="h3" style={{ margin: "16px 0 8px", fontSize: 26 }}>
                 {beat.title}
               </h3>
@@ -111,7 +110,6 @@ const Principles: SectionComponent<AboutPrinciplesProps> = ({ props: p, ctx }) =
           {p.title}
         </h2>
         <div className={s.headAside}>
-          <DraftTag />
           <p className="lead" style={{ marginBottom: 0 }}>
             {p.lead}
           </p>
@@ -148,27 +146,13 @@ const Practices: SectionComponent<HeadProps> = async ({ props: p, ctx }) => {
 };
 
 const Founder: SectionComponent<AboutFounderProps> = async ({ props: p, ctx }) => {
-  const founder = await getFounder();
+  const [founder, profile] = await Promise.all([founderFor(p), getFounderProfile()]);
   const first = founder.name.split(" ")[0];
   return (
     <section className="sec" aria-labelledby={ctx.id("fd-h")} style={{ background: "var(--bg2)" }}>
       <div className="w fd">
-        {founder.photo ? (
-          <CldImage
-            path={founder.photo.path}
-            crop="c_fill,g_face,ar_4:5"
-            alt={founder.photo.alt}
-            width={760}
-            height={950}
-            sizes="(max-width: 760px) 220px, (max-width: 1000px) 360px, 380px"
-            className="photo"
-            style={{ width: "100%", height: "auto", borderRadius: "var(--r3)", display: "block" }}
-          />
-        ) : (
-          <PhotoSlot label="Founder photo, 4:5" />
-        )}
+        <FounderPhoto photo={founder.photo} />
         <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 28 }}>
-          {p.showDraftTag ? <DraftTag /> : null}
           <h2
             id={ctx.id("fd-h")}
             className="d"
@@ -178,13 +162,11 @@ const Founder: SectionComponent<AboutFounderProps> = async ({ props: p, ctx }) =
           </h2>
           <p style={{ margin: 0 }}>
             <strong style={{ display: "block", fontSize: 18 }}>{founder.name}</strong>
-            <span style={{ color: "var(--ink2)" }}>
-              {founder.role}, {SITE.location.city}
-            </span>
+            <span style={{ color: "var(--ink2)" }}>{founder.role}</span>
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
             {p.profileLabel ? (
-              <Link href={`/team/${founder.handle}`} className="btn bs">
+              <Link href={`/team/${profile.handle}`} className="btn bs">
                 {p.profileLabel.replaceAll("{first}", first)}
               </Link>
             ) : null}
@@ -224,7 +206,6 @@ const Remote: SectionComponent<AboutRemoteProps> = ({ props: p, ctx }) => (
   <section className="sec" aria-labelledby={ctx.id("jn-h")} style={{ background: "var(--bg2)" }}>
     <div className={`w ${s.two}`}>
       <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 24 }}>
-        {p.showDraftTag ? <DraftTag /> : null}
         <h2 id={ctx.id("jn-h")} className="h2">
           {p.title}
         </h2>
@@ -238,7 +219,7 @@ const Remote: SectionComponent<AboutRemoteProps> = ({ props: p, ctx }) => (
       {p.photo ? (
         <Photo image={p.photo} ratio="3 / 2" sizes="(max-width: 900px) 92vw, 560px" />
       ) : (
-        <PhotoSlot label={p.photoLabel} ratio="3 / 2" />
+        <PhotoSlot ratio="3 / 2" />
       )}
     </div>
   </section>

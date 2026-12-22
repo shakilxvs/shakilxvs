@@ -5,7 +5,9 @@ import type { PageSnapshot, SectionDoc } from "@/lib/db/schema";
 import { cldStatic } from "@/lib/cloudinary-loader";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { SITE } from "@/lib/site";
-import { parseProps } from "./fields";
+import type { CSSProperties } from "react";
+import { parseProps, sectionStyle, type SectionStyle } from "./fields";
+import st from "./section-style.module.css";
 import { getPublishedPage, loadPageForRender } from "./queries";
 import { renderers as blockRenderers } from "./sections/blocks.render";
 import { renderers as socialRenderers } from "./sections/social.render";
@@ -27,7 +29,35 @@ function renderSection(s: SectionDoc, index: number, ctx: Omit<SectionCtx, "inde
   if (!firsts.has(s.type)) firsts.set(s.type, index);
   const first = firsts.get(s.type) === index;
   const C = Component as SectionComponent<Record<string, unknown>>;
-  return <C key={s.id} props={parsed.value} ctx={{ ...ctx, index, id: (base) => (first ? base : `${base}-${index}`) }} />;
+  const out = <C key={s.id} props={parsed.value} ctx={{ ...ctx, index, id: (base) => (first ? base : `${base}-${index}`) }} />;
+  const style = sectionStyle(parsed.value as Record<string, unknown>);
+  return style ? <Styled key={s.id} style={style}>{out}</Styled> : out;
+}
+
+/**
+ * A section with a look set in the editor (background, text colour, spacing, screens, link
+ * name). The wrapper has no box of its own; see section-style.module.css.
+ */
+function Styled({ style, children }: { style: SectionStyle; children: React.ReactNode }) {
+  const vars: Record<string, string> = {};
+  if (style.bg === "custom" && style.bgColor) vars["--sx-custom"] = style.bgColor;
+  if (style.ink) vars["--sx-ink"] = style.ink;
+  const bg = style.bg === "custom" && !style.bgColor ? "" : style.bg;
+  return (
+    <>
+      {style.anchor ? <span id={style.anchor} className={st.anchor} aria-hidden="true" /> : null}
+      <div
+        className={st.s}
+        data-bg={bg || undefined}
+        data-ink={style.ink ? "" : undefined}
+        data-space={style.space || undefined}
+        data-show={style.show || undefined}
+        style={vars as CSSProperties}
+      >
+        {children}
+      </div>
+    </>
+  );
 }
 
 export function Sections({
