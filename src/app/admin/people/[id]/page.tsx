@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHead, StatusPill, fmtDate } from "@/components/admin/ui";
 import { requireAdmin } from "@/modules/admin/context";
-import { adminGetPerson } from "@/modules/people/admin";
+import { adminGetPerson, adminPersonHire } from "@/modules/people/admin";
 import { DISCIPLINES } from "@/modules/people/content";
 import { allowedActions, STATUS_LABEL } from "@/modules/people/lifecycle";
 import { LifecycleForm, ResendInviteForm } from "../lifecycle-forms";
@@ -23,7 +24,7 @@ export const metadata: Metadata = { title: "Edit team member" };
 export default async function Page({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ approved?: string }> }) {
   const [{ id }, { approved }] = await Promise.all([params, searchParams]);
   const { db } = await requireAdmin(`/admin/people/${id}`);
-  const r = await adminGetPerson(db, id);
+  const [r, hire] = await Promise.all([adminGetPerson(db, id), adminPersonHire(db, id)]);
   if (!r) notFound();
   const disciplines = DISCIPLINES.map((d) => ({ value: d.slug, label: d.name }));
   // Keep a discipline that is no longer in the list selectable, so a save does not silently change it.
@@ -111,6 +112,11 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             <p className="a-hint" style={{ marginTop: 0 }}>
               {r.suspendedAt ? `Suspended ${fmtDate(r.suspendedAt, true)}. Can't sign in.` : ACCESS_NOTE[r.status]}
             </p>
+            {hire ? (
+              <p className="a-hint" style={{ marginTop: 0 }}>
+                Hired through careers: <Link href={`/admin/applications/${hire.id}`}>application {hire.ref}</Link> for {hire.jobTitle}, invited {fmtDate(hire.invitedAt, true)}.
+              </p>
+            ) : null}
             {actions.length ? <LifecycleForm id={r.id} actions={actions} invited={r.status === "invited"} /> : null}
             {r.status === "invited" ? (
               <div style={{ marginTop: 12 }}>
