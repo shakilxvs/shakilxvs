@@ -31,6 +31,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           deliverables: r.deliverables,
           tools: r.tools,
           serviceTypes: r.serviceTypes,
+          seo: r.seo,
         }}
       />
     </>

@@ -1,5 +1,7 @@
 "use client";
 
+import { SeoFields } from "@/components/admin/form/seo-fields";
+import type { SeoFields as SeoValue } from "@/lib/db/schema";
 import { useState } from "react";
 import { EditorForm } from "@/components/admin/form/editor-form";
 import { SelectField, SlugField, TextField } from "@/components/admin/form/fields";
@@ -28,6 +30,7 @@ export type ProductFormValues = {
   variants: VariantRow[];
   files: FileRow[];
   sample?: boolean;
+  seo?: SeoValue | null;
 };
 
 /** Product editor: basics, price, photos, then stock (goods) or files (digital). */
@@ -92,6 +95,7 @@ export function ProductForm({ v, drops, currency }: { v: ProductFormValues; drop
               {type === "physical" ? <input type="hidden" name="files" value={JSON.stringify(v.files)} /> : <input type="hidden" name="variants" value="[]" />}
             </div>
           </section>
+          <SeoFields v={v.seo} />
         </div>
         <PublishPanel status={v.status} publicHref={v.slug ? `/shop/${v.slug}` : null} updatedAt={v.updatedAt}>
           {v.sample ? <p className="a-hint" style={{ margin: 0 }}>Sample product: shown only while placeholders are on.</p> : null}

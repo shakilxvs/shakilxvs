@@ -19,6 +19,7 @@ export function rowToPractice(r: ServiceRow): Practice {
     tools: r.tools ?? [],
     serviceTypes: r.serviceTypes ?? [],
     order: r.sortOrder,
+    ...(r.seo ? { seo: r.seo } : {}),
   };
 }
 

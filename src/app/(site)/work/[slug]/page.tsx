@@ -11,6 +11,7 @@ import { InlineText } from "@/components/ui/inline-text";
 import { DraftTag, TestimonialSlot } from "@/components/ui/placeholders";
 import { SectionHead } from "@/components/ui/section-head";
 import { breadcrumbLd } from "@/lib/seo/jsonld";
+import { withEntitySeo } from "@/lib/seo/entity-seo";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { getShowPlaceholders } from "@/modules/settings";
 import { getAdjacentProjects, getProject, listProjectSlugs } from "@/modules/projects";
@@ -29,7 +30,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const project = await getProject((await params).slug);
   if (!project) return {};
-  return pageMetadata({ title: project.title, description: project.summary, path: `/work/${project.slug}`, type: "article" });
+  return pageMetadata(withEntitySeo(project.seo, { title: project.title, description: project.summary, path: `/work/${project.slug}`, type: "article" as const }));
 }
 
 function hostOf(url: string | null, fallback: string) {

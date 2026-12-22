@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withEntitySeo } from "@/lib/seo/entity-seo";
 import { notFound } from "next/navigation";
 import { CldImage } from "@/components/ui/cld-image";
 import { markdownToBlocks } from "@/lib/markdown";
@@ -24,13 +25,15 @@ export async function generateMetadata({ params }: PageProps<"/shop/[slug]">): P
   const p = await getShopProduct(slug);
   if (!p) return { title: "Not found", robots: { index: false } };
   const img = p.media[0];
-  return shopMetadata({
-    title: p.name,
-    description: p.summary || `${p.name} by shakilxvs.`,
-    path: `/${p.slug}`,
-    noindex: p.sample,
-    image: img ? cld(img.path, "c_fill,w_1200,h_630,g_auto") : undefined,
-  });
+  return shopMetadata(
+    withEntitySeo(p.seo, {
+      title: p.name,
+      description: p.summary || `${p.name} by shakilxvs.`,
+      path: `/${p.slug}`,
+      noindex: p.sample,
+      image: img ? cld(img.path, "c_fill,w_1200,h_630,g_auto") : undefined,
+    }),
+  );
 }
 
 export default async function ProductPage({ params }: PageProps<"/shop/[slug]">) {

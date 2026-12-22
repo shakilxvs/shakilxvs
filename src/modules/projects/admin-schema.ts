@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { checkbox, httpUrl, imageRef, required, slug, str, tags } from "@/modules/admin/form-data";
 import { intentField, optionalId } from "@/modules/admin/publish";
+import { withSeo } from "@/modules/admin/seo-schema";
 
 /** Practice (service) slug picked from a select. */
 export const practiceField = z
@@ -11,7 +12,7 @@ export const practiceField = z
   .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, { error: "Pick a practice." });
 
 /** Fields the project editor may set. Anything else in the form is ignored. */
-export const projectSchema = z.object({
+export const projectSchema = withSeo(z.object({
   id: optionalId,
   intent: intentField,
   title: required("a title", 120),
@@ -27,4 +28,4 @@ export const projectSchema = z.object({
   liveUrl: httpUrl,
   featured: checkbox,
   needsReview: checkbox,
-});
+}));

@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { THEME_SCRIPT_HASH, buildCsp, matchesPrefix, NONCE_PREFIXES } from "@/lib/security/csp";
 import { THEME_SCRIPT } from "@/lib/theme/script";
+import { EMBED_HOSTS } from "@/lib/security/embed-hosts";
 
 const directive = (csp: string, name: string) => csp.split("; ").find((d) => d.startsWith(`${name} `)) ?? "";
 
@@ -33,10 +34,17 @@ describe("CSP", () => {
   it("allows Turnstile only on the static public policy", () => {
     const pub = buildCsp();
     expect(directive(pub, "script-src")).toContain("https://challenges.cloudflare.com");
-    expect(directive(pub, "frame-src")).toBe("frame-src https://challenges.cloudflare.com");
+    expect(directive(pub, "frame-src")).toBe(`frame-src https://challenges.cloudflare.com ${EMBED_HOSTS.join(" ")}`);
     const strict = buildCsp({ nonce: "n" });
     expect(strict).not.toContain("challenges.cloudflare.com");
     expect(directive(strict, "frame-src")).toBe("frame-src 'none'");
+  });
+
+  it("lets public pages frame only the page builder's embed hosts", () => {
+    const frame = directive(buildCsp(), "frame-src");
+    for (const host of EMBED_HOSTS) expect(frame).toContain(host);
+    expect(frame).not.toContain("*");
+    expect(directive(buildCsp({ nonce: "n" }), "frame-src")).not.toContain("youtube");
   });
 
   it("allows eval only in development", () => {

@@ -2,6 +2,7 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/db";
 import { siteSettings } from "@/lib/db/schema/content";
 import type { ImageRef } from "@/lib/db/schema/content";
+import type { SeoFields } from "@/lib/db/schema/site";
 import { variantLabel, type SellableVariant } from "./cart";
 import { drops, productVariants, products, shippingZones, shopSettings, type Pricing, type ProductType } from "./schema";
 
@@ -59,6 +60,8 @@ export type ShopProduct = {
   variants: ShopVariant[];
   /** Best state across variants (in > low > out). */
   state: StockState;
+  /** Own search fields (admin); empty = name and summary. */
+  seo?: SeoFields | null;
 };
 
 export type ShopDrop = {
@@ -115,6 +118,7 @@ export async function dbListProducts(db: Db, opts: { includeSamples: boolean; lo
       drop: d && d.status === "published" ? { slug: d.slug, name: d.name, number: d.number } : null,
       variants: vs,
       state,
+      seo: p.seo ?? null,
     };
   });
 }

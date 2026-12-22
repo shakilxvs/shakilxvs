@@ -7,6 +7,7 @@ import { zodFieldErrors } from "@/modules/forms/zod";
 import { guardSubmission } from "@/modules/forms/guard";
 import { recordSubmission } from "@/modules/forms/record";
 import type { FormState } from "@/modules/forms/types";
+import { getStrings } from "@/modules/site/site-queries";
 import { briefFromFormData, briefSchema } from "./schema";
 import { startSubscription } from "@/modules/email/subscribe";
 import { notifyInquiry } from "./notify";
@@ -17,6 +18,7 @@ import { storeInquiry } from "./store";
  * (when the database is the source) saves it to the inbox, then emails a confirmation to the
  * sender and an alert to the admins. A failed save is logged and the
  * sender still gets their confirmation: never lose the confirmation screen over a storage error.
+ * Messages come from Admin → Strings (defaults: today's copy).
  */
 export async function submitBrief(_prev: FormState, formData: FormData): Promise<FormState> {
   const guard = await guardSubmission("contact", formData);
@@ -25,11 +27,10 @@ export async function submitBrief(_prev: FormState, formData: FormData): Promise
 
   const parsed = briefSchema.safeParse(briefFromFormData(formData));
   if (!parsed.success) {
-    return {
-      status: "error",
-      message: "Some answers need a look.",
-      fieldErrors: zodFieldErrors(parsed.error),
-    };
+    const s = await getStrings();
+    const fieldErrors = zodFieldErrors(parsed.error);
+    if (fieldErrors.consent) fieldErrors.consent = s["form.contact.err.consent"];
+    return { status: "error", message: s["form.common.err.fields"], fieldErrors };
   }
   const { ref } = await recordSubmission("contact", parsed.data);
   let inquiryId: string | null = null;

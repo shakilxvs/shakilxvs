@@ -13,6 +13,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   serverExternalPackages: ["@electric-sql/pglite"],
+  // Section renderers share CSS modules across routes; the default merge put every section's CSS
+  // on every page. "graph" weighs bytes against requests per route instead.
+  experimental: { cssChunking: "graph" },
   // Cloudinary resizes and re-encodes images (f_auto, q_auto); no Vercel optimiser quota.
   images: {
     loader: "custom",
@@ -36,6 +39,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: SECURITY_HEADERS },
       ...(indexable || !process.env.VERCEL_ENV ? [] : [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }]),
+      // Theme font files are content-hashed, like next/font's own.
+      { source: "/fonts/theme/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       {
         source: publicPaths,
         headers: [

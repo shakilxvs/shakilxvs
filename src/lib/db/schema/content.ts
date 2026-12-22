@@ -15,6 +15,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { users } from "./auth";
+import type { SeoFields } from "./site";
 
 /**
  * CMS tables (Phase 5). Shapes follow the typed content modules in src/modules/* so the
@@ -58,6 +59,8 @@ export const services = pgTable(
     deliverables: text("deliverables").array().notNull().default(sql`'{}'::text[]`),
     tools: text("tools").array().notNull().default(sql`'{}'::text[]`),
     serviceTypes: text("service_types").array().notNull().default(sql`'{}'::text[]`),
+    /** Per-entity search fields (Phase 5c). Empty values fall back to the built-in ones. */
+    seo: jsonb("seo").$type<SeoFields>(),
     sortOrder: integer("sort_order").notNull().default(0),
     status: contentStatusEnum("status").notNull().default("draft"),
     publishedAt: timestamp("published_at", { withTimezone: true }),
@@ -90,6 +93,8 @@ export const projects = pgTable(
     tags: text("tags").array().notNull().default(sql`'{}'::text[]`),
     image: jsonb("image").$type<ImageRef>(),
     liveUrl: text("live_url"),
+    /** Per-entity search fields (Phase 5c). Empty values fall back to the built-in ones. */
+    seo: jsonb("seo").$type<SeoFields>(),
     featured: boolean("featured").notNull().default(false),
     /** Copy written for the rebuild and not yet approved by the owner. */
     needsReview: boolean("needs_review").notNull().default(false),
@@ -127,6 +132,8 @@ export const posts = pgTable(
     readMinutes: smallint("read_minutes").notNull().default(0),
     publishedOn: date("published_on", { mode: "string" }),
     revisedOn: date("revised_on", { mode: "string" }),
+    /** Per-entity search fields (Phase 5c). Empty values fall back to the built-in ones. */
+    seo: jsonb("seo").$type<SeoFields>(),
     status: contentStatusEnum("status").notNull().default("draft"),
     publishedAt: timestamp("published_at", { withTimezone: true }),
     ...editedBy,
@@ -263,6 +270,8 @@ export const jobs = pgTable(
     sample: boolean("sample").notNull().default(false),
     /** Application form (forms.id; no FK, see src/modules/recruitment/db-schema.ts). Null = default questions. */
     formId: uuid("form_id"),
+    /** Per-entity search fields (Phase 5c). Empty values fall back to the built-in ones. */
+    seo: jsonb("seo").$type<SeoFields>(),
     sortOrder: integer("sort_order").notNull().default(0),
     status: jobStatusEnum("status").notNull().default("draft"),
     publishedAt: timestamp("published_at", { withTimezone: true }),
@@ -395,6 +404,13 @@ export const siteSettings = pgTable(
     showClientLogos: boolean("show_client_logos").notNull().default(true),
     /** Heading above the "Worked with" strip (D-022: public copy is editable in admin). */
     clientLogosTitle: text("client_logos_title").notNull().default("Worked with"),
+    /** Phase 5c site CMS globals. Null = the built-in defaults (src/modules/site/globals.ts, theme.ts). */
+    theme: jsonb("theme").$type<Record<string, unknown>>(),
+    nav: jsonb("nav").$type<Record<string, unknown>>(),
+    footer: jsonb("footer").$type<Record<string, unknown>>(),
+    announcement: jsonb("announcement").$type<Record<string, unknown>>(),
+    errorPages: jsonb("error_pages").$type<Record<string, unknown>>(),
+    contact: jsonb("contact").$type<Record<string, unknown>>(),
     ...editedBy,
     ...timestamps,
   },

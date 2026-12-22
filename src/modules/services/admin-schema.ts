@@ -1,9 +1,10 @@
 import { z } from "zod";
 import { int, lines, pairs, required, slug, str } from "@/modules/admin/form-data";
 import { intentField, optionalId } from "@/modules/admin/publish";
+import { withSeo } from "@/modules/admin/seo-schema";
 
 /** Fields the service editor may set. Anything else in the form is ignored. */
-export const serviceSchema = z.object({
+export const serviceSchema = withSeo(z.object({
   id: optionalId,
   intent: intentField,
   name: required("a name", 80),
@@ -16,4 +17,4 @@ export const serviceSchema = z.object({
   deliverables: lines(20, 120),
   tools: lines(20, 60),
   serviceTypes: lines(12, 80),
-});
+}));

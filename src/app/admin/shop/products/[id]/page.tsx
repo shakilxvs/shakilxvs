@@ -23,6 +23,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         drops={drops.map((d) => ({ value: d.id, label: `${dropNumber(d.number)}: ${d.name}` }))}
         v={{
           id: p.id,
+          seo: p.seo,
           status: p.status,
           updatedAt: fmtDate(p.updatedAt, true),
           name: p.name,

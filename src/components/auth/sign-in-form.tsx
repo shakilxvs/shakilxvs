@@ -103,6 +103,8 @@ export function SignInForm({ next, expired, google = false, googleError }: { nex
             {pending ? "Please wait…" : method === "password" ? "Sign in" : "Email me a link"}
           </button>
           {method === "password" && (
+            // Unchanged plain link; the rule fires only because the CMS /[slug] route matches any one-segment path.
+            // eslint-disable-next-line @next/next/no-html-link-for-pages
             <a href="/forgot-password" className="self-start text-[15px]">
               Forgot your password or setting it for the first time?
             </a>

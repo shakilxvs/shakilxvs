@@ -31,6 +31,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         forms={formOptions}
         v={{
           id: r.id,
+          seo: r.seo,
           status: r.status,
           updatedAt: fmtDate(r.updatedAt, true),
           title: r.title,

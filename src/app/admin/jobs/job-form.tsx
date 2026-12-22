@@ -1,5 +1,7 @@
 "use client";
 
+import { SeoFields } from "@/components/admin/form/seo-fields";
+import type { SeoFields as SeoValue } from "@/lib/db/schema";
 import Link from "next/link";
 import { EditorForm, SubmitButton } from "@/components/admin/form/editor-form";
 import { CheckboxField, LinesField, SelectField, SlugField, TextArea, TextField } from "@/components/admin/form/fields";
@@ -29,6 +31,7 @@ export type JobFormValues = {
   sample: boolean;
   /** Application form id ("" = default questions). */
   formId: string;
+  seo?: SeoValue | null;
 };
 
 type Option = { value: string; label: string };
@@ -117,6 +120,7 @@ export function JobForm({
               <CheckboxField name="sample" label="Sample listing" hint="Shown only while placeholders are on, and never indexed." defaultChecked={v.sample} />
             </div>
           </section>
+          <SeoFields v={v.seo} />
         </div>
         <JobPanel v={v} statuses={statuses} />
       </div>

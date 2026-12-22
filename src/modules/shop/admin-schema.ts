@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { checkbox, int, isoDate, json, required, slug, str } from "@/modules/admin/form-data";
 import { intentField, optionalId } from "@/modules/admin/publish";
+import { seoShape, toSeo } from "@/modules/admin/seo-schema";
 import { CURRENCIES, parseMajor } from "./money";
 import { ORDER_STATUSES, PRICINGS, PRODUCT_TYPES } from "./schema";
 
@@ -68,6 +69,7 @@ export const productSchema = z
       .transform((s) => (s === "" ? null : Number(s))),
     variants: json(z.array(variant).max(40).nullable().transform((a) => a ?? [])),
     files: json(z.array(file).max(10).nullable().transform((a) => a ?? [])),
+    ...seoShape,
   })
   .superRefine((v, ctx) => {
     if (v.pricing === "paid" && !v.price) ctx.addIssue({ code: "custom", path: ["price"], message: "Add a price above zero, or make it free." });
@@ -80,7 +82,12 @@ export const productSchema = z
     const combos = v.variants.map((x) => `${x.size.toLowerCase()}|${x.colour.toLowerCase()}`);
     if (new Set(combos).size !== combos.length) ctx.addIssue({ code: "custom", path: ["variants"], message: "Two rows have the same size and colour." });
   })
-  .transform((v) => ({ ...v, price: v.pricing === "free" ? 0 : (v.price ?? 0), compareAt: v.pricing === "free" ? null : v.compareAt }));
+  .transform(({ seoTitle, seoDescription, seoImage, seoNoindex, ...v }) => ({
+    ...v,
+    seo: toSeo({ seoTitle, seoDescription, seoImage, seoNoindex }),
+    price: v.pricing === "free" ? 0 : (v.price ?? 0),
+    compareAt: v.pricing === "free" ? null : v.compareAt,
+  }));
 
 export const dropSchema = z.object({
   id: optionalId,

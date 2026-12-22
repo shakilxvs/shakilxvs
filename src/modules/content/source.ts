@@ -31,6 +31,10 @@ export const CONTENT_TAGS = {
   shop: "content:shop",
   assistant: "content:assistant",
   showcase: "content:showcase",
+  /** Page builder: published page snapshots (Phase 5c). */
+  pages: "content:pages",
+  /** Site globals: nav, footer, theme, announcement, error pages, microcopy strings. */
+  site: "content:site",
 } as const;
 
 export type ContentTag = (typeof CONTENT_TAGS)[keyof typeof CONTENT_TAGS];

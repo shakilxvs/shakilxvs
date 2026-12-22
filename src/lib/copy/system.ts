@@ -1,8 +1,8 @@
 /**
- * Public copy for system pages and built-in sections, in one place (D-022: public copy is
- * never scattered through components). The site CMS (Phase 5c, microcopy strings) moves these
- * into the database; until then, edit them here. Seed values for DB-backed fields also come
- * from here (e.g. the "Worked with" heading, editable in /admin/settings).
+ * Default copy for system pages and built-in sections, in one place (D-022: public copy is
+ * never scattered through components). On the public site the 404/500 text is edited in
+ * Admin → Site → Error pages (seeded from here); app/error.tsx and global-error.tsx, which run
+ * outside the site layout, read these directly. The "Worked with" heading seeds /admin/settings.
  */
 export const SYSTEM_COPY = {
   clientStripTitle: "Worked with",
