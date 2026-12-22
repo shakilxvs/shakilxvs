@@ -6,6 +6,7 @@ import { createEmailSender, type EmailSender, type SendEmailInput, type SendResu
 import { createDbEmailStore, type EmailStore } from "./store";
 import { lookupSuppression } from "./suppressions";
 import { DEFAULT_EMAIL_BRAND, setEmailBrand, type EmailBrand } from "../../../emails/_components/brand";
+import { setEmailCopy, type CopyOverrides } from "../../../emails/_components/copy";
 import { renderTemplate, type RenderedEmail, type TemplateName, type TemplateProps } from "./templates";
 
 /**
@@ -50,6 +51,7 @@ export function getEmailSender(): EmailSender {
     store: emailStore(),
     suppression: (hash) => lookupSuppression(getDb(), hash),
     brand: loadEmailBrand,
+    copy: loadEmailCopy,
     // Local dev, or a Preview deployment that opted in to bootstrap the first admin password
     // without Resend (D-017). Links only, never addresses; never in production.
     devLinks: (e.NODE_ENV === "development" && !e.VERCEL) || (e.VERCEL_ENV === "preview" && e.EMAIL_PREVIEW_LINKS === "1"),
@@ -95,9 +97,24 @@ export async function loadEmailBrand(): Promise<EmailBrand> {
   };
 }
 
-/** Renders a template with the live footer settings (admin previews). */
-export async function renderEmail<N extends TemplateName>(name: N, props: TemplateProps<N>): Promise<RenderedEmail> {
+/** The owner's wording for system emails, cached with the content and refreshed on save. */
+export async function loadEmailCopy(): Promise<CopyOverrides> {
+  const [{ readContent, CONTENT_TAGS }, { listEmailCopy }] = await Promise.all([import("@/modules/content/source"), import("./copy-store")]);
+  return readContent({ tag: CONTENT_TAGS.email, key: ["email-copy", "v1"], db: listEmailCopy, seed: () => ({}) });
+}
+
+/**
+ * Renders a template with the live footer settings and wording (admin previews). `draft`
+ * previews unsaved wording for one template without storing it.
+ */
+export async function renderEmail<N extends TemplateName>(
+  name: N,
+  props: TemplateProps<N>,
+  draft?: { template: string; copy: Record<string, string> },
+): Promise<RenderedEmail> {
   setEmailBrand(await loadEmailBrand().catch(() => DEFAULT_EMAIL_BRAND));
+  const saved = await loadEmailCopy().catch((): CopyOverrides => ({}));
+  setEmailCopy(draft ? { ...saved, [draft.template]: draft.copy } : saved);
   return renderTemplate(name, props);
 }
 

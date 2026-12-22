@@ -6,9 +6,22 @@ import { Honeypot } from "@/components/forms/honeypot";
 import { Turnstile } from "@/components/forms/turnstile";
 import { BackIcon } from "@/components/ui/icons";
 import { INITIAL_FORM_STATE, type FormState } from "@/modules/forms";
-import { BRIEF_STEPS, BUDGETS, EMPTY_BRIEF, PROJECT_TYPES, SCOPES, TIMELINES, validateBriefStep, type BriefValues } from "@/modules/inquiries";
+import {
+  BRIEF_STEP_KEYS,
+  BRIEF_STEPS,
+  BUDGET_KEYS,
+  BUDGETS,
+  EMPTY_BRIEF,
+  PROJECT_TYPES,
+  SCOPE_KEYS,
+  SCOPES,
+  TIMELINE_IDS,
+  TIMELINES,
+  validateBriefStep,
+  type BriefValues,
+} from "@/modules/inquiries";
 import { submitBrief } from "@/modules/inquiries/actions";
-import { fmt } from "@/modules/site/strings";
+import { fmt, linkGaps } from "@/modules/site/strings";
 import { BRIEF_LABEL_DEFAULTS, type BriefLabels } from "./brief-labels";
 import s from "./contact.module.css";
 
@@ -99,14 +112,14 @@ export function BriefForm({
     e.preventDefault();
     if (pending) return;
     if (step < STEP_COUNT) {
-      const message = validateBriefStep(step, v);
+      const message = validateBriefStep(step, v, L);
       if (message) setError({ message, focusId: focusTarget(step, v) });
       else go(step + 1);
       return;
     }
     // Review: every earlier step must still pass, and consent is required.
     for (let n = 1; n < STEP_COUNT; n++) {
-      const message = validateBriefStep(n, v);
+      const message = validateBriefStep(n, v, L);
       if (message) {
         go(n);
         setError({ message, focusId: focusTarget(n, v) });
@@ -134,18 +147,27 @@ export function BriefForm({
     (window as { turnstile?: { reset: () => void } }).turnstile?.reset();
   }
 
-  const typeLabel = PROJECT_TYPES.find((t) => t.value === v.type)?.label ?? "Not chosen";
+  // What visitors read for a stored choice: its text from Admin → Texts, else the value itself.
+  const word = (key: string | undefined, fallback: string) => (key && L[key]) || fallback;
+  const chosenType = PROJECT_TYPES.find((t) => t.value === v.type);
+  const typeLabel = chosenType ? word(`form.contact.type.${chosenType.value}`, chosenType.label) : L["form.contact.review.not_chosen"];
+  const scopeLabel = (x: string) => word(SCOPE_KEYS[x as keyof typeof SCOPE_KEYS], x);
+  const budgetLabel = (x: string) => word(BUDGET_KEYS[x as keyof typeof BUDGET_KEYS], x);
+  const timelineId = (x: string) => TIMELINE_IDS[x as keyof typeof TIMELINE_IDS];
+  const timelineLabel = (x: string) => word(timelineId(x) && `form.contact.timeline.${timelineId(x)}`, x);
+  const notSpecified = L["form.contact.review.not_specified"];
+  const deadline = v.deadline.trim() ? `\n${fmt(L["form.contact.review.deadline"], { deadline: v.deadline.trim() })}` : "";
   const summary: [string, string, number][] = [
-    ["Project type", typeLabel, 1],
-    ["Scope", v.scope.length ? v.scope.join(", ") : "Not specified", 2],
-    ["Budget", v.budget ? `${v.budget} USD` : "Not specified", 2],
-    ["Start", `${v.timeline || "Not specified"}${v.deadline.trim() ? `\nDeadline: ${v.deadline.trim()}` : ""}`, 3],
-    ["Contact", [v.name.trim(), v.email.trim(), v.company.trim()].filter(Boolean).join("\n"), 4],
-    ["Message", v.message.trim() || "None added", 4],
+    [L["form.contact.review.type"], typeLabel, 1],
+    [L["form.contact.review.scope"], v.scope.length ? v.scope.map(scopeLabel).join(", ") : notSpecified, 2],
+    [L["form.contact.review.budget"], v.budget ? fmt(L["form.contact.review.budget_value"], { budget: budgetLabel(v.budget) }) : notSpecified, 2],
+    [L["form.contact.review.start"], `${v.timeline ? timelineLabel(v.timeline) : notSpecified}${deadline}`, 3],
+    [L["form.contact.review.contact"], [v.name.trim(), v.email.trim(), v.company.trim()].filter(Boolean).join("\n"), 4],
+    [L["form.contact.review.message"], v.message.trim() || L["form.contact.review.no_message"], 4],
   ];
   const describedBy = error ? ERR_ID : undefined;
   const nameInvalid = step === 4 && !!error && !v.name.trim();
-  const emailInvalid = step === 4 && !!error && validateBriefStep(4, { ...v, name: "x" }) !== "";
+  const emailInvalid = step === 4 && !!error && validateBriefStep(4, { ...v, name: "x" }, L) !== "";
   const firstName = v.name.trim().split(/\s+/)[0];
 
   return (
@@ -158,10 +180,10 @@ export function BriefForm({
             </svg>
           </span>
           <h2 ref={sentRef} tabIndex={-1} className={s.stq} style={{ margin: 0, fontSize: "clamp(34px, 3.6vw, 52px)" }}>
-            {firstName ? fmt(L["form.contact.success.title"], { first: firstName }) : "Thanks."}
+            {firstName ? fmt(L["form.contact.success.title"], { first: firstName }) : L["form.contact.success.title_anon"]}
           </h2>
           <p className="lead" style={{ margin: 0 }}>
-            {fmt(L["form.contact.success.reply_to"], { email: v.email.trim() || "your inbox" })}
+            {fmt(L["form.contact.success.reply_to"], { email: v.email.trim() || L["form.contact.success.inbox"] })}
           </p>
           {server.ref ? (
             <p style={{ margin: 0, color: "var(--ink2)" }}>
@@ -171,7 +193,7 @@ export function BriefForm({
             </p>
           ) : null}
           {replyWindow ? (
-            <p style={{ margin: 0, color: "var(--ink2)" }}>We reply within {replyWindow}.</p>
+            <p style={{ margin: 0, color: "var(--ink2)" }}>{fmt(L["form.contact.reply_window"], { window: replyWindow })}</p>
           ) : showPlaceholders ? (
             <span className="tag">[Reply window]</span>
           ) : null}
@@ -188,12 +210,12 @@ export function BriefForm({
 
       <form onSubmit={onSubmit} noValidate hidden={sent} aria-label={L["form.contact.aria"]}>
         <ol className={s.progress} aria-label={L["form.contact.progress_aria"]}>
-          {BRIEF_STEPS.map((label, i) => {
+          {BRIEF_STEPS.map((fallback, i) => {
             const n = i + 1;
             return (
-              <li key={label} className={n < step ? s.done : undefined} aria-current={n === step ? "step" : undefined}>
+              <li key={fallback} className={n < step ? s.done : undefined} aria-current={n === step ? "step" : undefined}>
                 <span className={s.bar} />
-                <span className={s.progressLabel}>{label}</span>
+                <span className={s.progressLabel}>{L[BRIEF_STEP_KEYS[i]] || fallback}</span>
               </li>
             );
           })}
@@ -222,8 +244,8 @@ export function BriefForm({
                 >
                   <Tick />
                   <span>
-                    <span className={s.optTitle}>{t.label}</span>
-                    <span className={s.optHint}>{t.hint}</span>
+                    <span className={s.optTitle}>{word(`form.contact.type.${t.value}`, t.label)}</span>
+                    <span className={s.optHint}>{word(`form.contact.type_hint.${t.value}`, t.hint)}</span>
                   </span>
                 </button>
               ))}
@@ -250,7 +272,7 @@ export function BriefForm({
                     aria-pressed={on}
                     onClick={() => update({ scope: on ? v.scope.filter((x) => x !== scope) : [...v.scope, scope] })}
                   >
-                    {scope}
+                    {scopeLabel(scope)}
                   </button>
                 );
               })}
@@ -269,7 +291,7 @@ export function BriefForm({
                   aria-describedby={describedBy}
                   onClick={() => update({ budget })}
                 >
-                  {budget}
+                  {budgetLabel(budget)}
                 </button>
               ))}
             </div>
@@ -294,8 +316,8 @@ export function BriefForm({
                 >
                   <Tick />
                   <span>
-                    <span className={s.optTitle}>{t.value}</span>
-                    <span className={s.optHint}>{t.hint}</span>
+                    <span className={s.optTitle}>{timelineLabel(t.value)}</span>
+                    <span className={s.optHint}>{word(`form.contact.timeline_hint.${timelineId(t.value)}`, t.hint)}</span>
                   </span>
                 </button>
               ))}
@@ -407,17 +429,12 @@ export function BriefForm({
                 }}
               />
               <label htmlFor="brief-consent">
-                {around(L["form.contact.consent"], "privacy notice", (m) => (
-                  <Link href="/privacy">{m}</Link>
-                ))}
+                <ConsentLabel before={L["form.contact.consent_before"]} link={L["form.contact.privacy_link"]} after={L["form.contact.consent_after"]} />
               </label>
             </div>
             <div className={s.consent} style={{ borderTop: 0, paddingTop: 0, marginTop: 14 }}>
               <input id="brief-updates" type="checkbox" name="updates" value="on" />
-              <label htmlFor="brief-updates">
-                Optional: also send me occasional studio updates. We&apos;ll email a link to confirm first, and every update
-                has a one-click unsubscribe.
-              </label>
+              <label htmlFor="brief-updates">{L["form.contact.opt_in"]}</label>
             </div>
           </div>
         ) : null}
@@ -472,11 +489,24 @@ export function BriefForm({
           ) : null}
           <span className={s.note}>{fmt(L["form.contact.step_counter"], { n: step, total: STEP_COUNT })}</span>
           <button type="submit" className="btn bp" disabled={pending}>
-            {step < STEP_COUNT ? L["form.common.continue"] : pending ? "Sending..." : L["form.contact.submit"]}
+            {step < STEP_COUNT ? L["form.common.continue"] : pending ? L["form.contact.sending"] : L["form.contact.submit"]}
           </button>
         </div>
       </form>
     </div>
+  );
+}
+
+/** The consent sentence: before, the privacy link, after (Admin → Texts). No link text: no link. */
+function ConsentLabel({ before, link, after }: { before: string; link: string; after: string }) {
+  if (!link) return <>{`${before}${after}`}</>;
+  const [lead, tail] = linkGaps(before, after);
+  return (
+    <>
+      {lead}
+      <Link href="/privacy">{link}</Link>
+      {tail}
+    </>
   );
 }
 

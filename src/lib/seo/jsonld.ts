@@ -54,7 +54,7 @@ export function organizationLd(
       ? {
           hasOfferCatalog: {
             "@type": "OfferCatalog",
-            name: `${SITE.name} services`,
+            name: `${facts.name || SITE.name} services`,
             url: abs("/services"),
             itemListElement: services.map((s) => ({
               "@type": "Offer",
@@ -77,11 +77,12 @@ export function offeredServices(practices: readonly { slug: string; name: string
   return practices.map((p) => ({ slug: p.slug, name: p.name, description: p.lead }));
 }
 
-export function websiteLd(): Json {
+/** The site itself; `name` is the studio name from Admin → Settings → Search and sharing. */
+export function websiteLd(facts: Pick<OrgFacts, "name"> = {}): Json {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: SITE.name,
+    name: facts.name || SITE.name,
     url: siteUrl(),
     publisher: { "@id": ORG_ID() },
   };
@@ -141,6 +142,8 @@ export function jobPostingLd(j: {
   employmentType: string;
   remote: boolean;
   location?: string;
+  /** The hiring organisation's name (Admin → Settings). */
+  orgName?: string;
 }): Json {
   return {
     "@context": "https://schema.org",
@@ -151,7 +154,7 @@ export function jobPostingLd(j: {
     datePosted: j.datePosted,
     ...(j.validThrough ? { validThrough: j.validThrough } : {}),
     employmentType: j.employmentType,
-    hiringOrganization: { "@type": "Organization", name: SITE.name, sameAs: siteUrl(), logo: abs("/icons/icon-512.png") },
+    hiringOrganization: { "@type": "Organization", name: j.orgName || SITE.name, sameAs: siteUrl(), logo: abs("/icons/icon-512.png") },
     ...(j.remote
       ? { jobLocationType: "TELECOMMUTE", applicantLocationRequirements: { "@type": "Country", name: "Worldwide" } }
       : {

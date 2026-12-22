@@ -8,7 +8,7 @@ import { guardSubmission } from "@/modules/forms/guard";
 import { recordSubmission } from "@/modules/forms/record";
 import type { FormState } from "@/modules/forms/types";
 import { getStrings } from "@/modules/site/site-queries";
-import { briefFromFormData, briefSchema } from "./schema";
+import { briefFromFormData, makeBriefSchema } from "./schema";
 import { startSubscription } from "@/modules/email/subscribe";
 import { notifyInquiry } from "./notify";
 import { storeInquiry } from "./store";
@@ -25,12 +25,10 @@ export async function submitBrief(_prev: FormState, formData: FormData): Promise
   if (!guard.ok) return { status: "error", message: guard.message };
   if (guard.bot) return { status: "success", ref: "OK" };
 
-  const parsed = briefSchema.safeParse(briefFromFormData(formData));
+  const s = await getStrings();
+  const parsed = makeBriefSchema(s).safeParse(briefFromFormData(formData));
   if (!parsed.success) {
-    const s = await getStrings();
-    const fieldErrors = zodFieldErrors(parsed.error);
-    if (fieldErrors.consent) fieldErrors.consent = s["form.contact.err.consent"];
-    return { status: "error", message: s["form.common.err.fields"], fieldErrors };
+    return { status: "error", message: s["form.common.err.fields"], fieldErrors: zodFieldErrors(parsed.error) };
   }
   const { ref } = await recordSubmission("contact", parsed.data);
   let inquiryId: string | null = null;

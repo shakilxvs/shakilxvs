@@ -43,6 +43,7 @@ The left sidebar has everything (on a phone, tap the menu button at the top left
 | Change colours, fonts, heading sizes, corner roundness | Site editor → **Theme** (the preview changes as you pick) |
 | Change the default search title and description, socials, reply window, contact email | **Settings** |
 | Change the studio facts page (`/identity`) | Site editor → page **Identity**: the name, summary, time zone, row labels and **More facts**. The founder, city, services, email and profiles on it come from **People**, **Site → Contact**, **Services** and **Settings**, so they always match the rest of the site |
+| Change the studio name and description search engines read, extra profiles, the site-wide share card or image | **Settings** → Search and sharing |
 
 How the site editor works (`/admin/editor`; the old Pages, Site, Texts and Theme screens open it):
 1. Pick a page at the top. The big preview is the real page.
@@ -229,7 +230,7 @@ Then press **Open the shop**.
 
 **Email** (sidebar) has five tabs:
 - **Activity**: every email sent, its status, and how much of the free limit is used (100 a day, 3,000 a month).
-- **Templates**: see every email the site sends. "Send test to me".
+- **Templates**: see every email the site sends, and change its words (subject, text, button) with a live preview. "Shared footer" adds a line to every email. "Use the built-in text" puts an email back. "Send test to me".
 - **Compose**: email a client, a lead, a team member or an applicant.
 - **Broadcasts**: newsletters. Write a draft, then Send. It is queued and goes out within the daily limit.
 - **Suppressions**: addresses that bounced or complained. They get no more mail.
@@ -241,6 +242,8 @@ Newsletter: people sign up in the site footer and must click a confirm link. Onl
 ## 15. The AI assistant ("Ask shakilxvs")
 
 - **Assistant** (sidebar): turn it on or off, set the daily limit, edit all its wording, and read or delete chats.
+- **What it can use**: untick a content type (for example Team profiles) or single pages to keep them out of its answers. They stay on the site.
+- **Provider**: shows which AI provider and model are set and whether each setting is there (never the key itself). "Check connection" sends one tiny test request.
 - It only answers from what's published on your site. Project requests go to **Inquiries**.
 - **It costs nothing.** Without an AI key it answers with site search. With the free Cloudflare key it writes short answers, up to the daily limit.
 

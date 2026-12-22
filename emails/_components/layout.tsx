@@ -16,6 +16,19 @@ import {
 } from "@react-email/components";
 import { Fragment, type ReactNode } from "react";
 import { brand, DARK_CSS, emailBrand, MOBILE_CSS, fontStack, logoUrl, siteOrigin } from "./brand";
+import { copyFor, defineCopy } from "./copy";
+
+/** The footer and button-fallback words every email shares (Email → Templates → Shared footer). */
+export const LAYOUT_COPY = defineCopy({
+  unsubscribe_before: { label: "Before the unsubscribe link", default: "Don't want these?", hint: "Announcements only." },
+  unsubscribe: { label: "Unsubscribe link", default: "Unsubscribe" },
+  unsubscribe_after: { label: "After the unsubscribe link", default: ". It takes one click." },
+  privacy: { label: "Privacy link", default: "Privacy" },
+  raw_link: { label: "Under a button", default: "If the button doesn't work, paste this link into your browser:" },
+  footer_extra: { label: "Extra footer line", default: "", hint: "Shown in every email, above the company name. Empty = none.", multiline: true },
+});
+
+const layoutText = () => copyFor("_layout", LAYOUT_COPY);
 
 type LayoutProps = {
   /** Inbox preview line (the preheader, shown after the subject). Empty hides it. */
@@ -40,6 +53,8 @@ export function EmailLayout({ preview, heading, children, footerNote, unsubscrib
   const origin = siteOrigin();
   const b = emailBrand();
   const host = origin.replace(/^https?:\/\//, "");
+  const t = layoutText();
+  const extra = t("footer_extra");
   return (
     <Html lang="en" dir="ltr">
       <Head>
@@ -100,13 +115,14 @@ export function EmailLayout({ preview, heading, children, footerNote, unsubscrib
             {footerNote ? <Small>{footerNote}</Small> : null}
             {unsubscribeUrl ? (
               <Small>
-                Don&apos;t want these?{" "}
+                {t("unsubscribe_before")}{" "}
                 <Link href={unsubscribeUrl} className="sx-muted" style={footerLink}>
-                  Unsubscribe
+                  {t("unsubscribe")}
                 </Link>
-                . It takes one click.
+                {t("unsubscribe_after")}
               </Small>
             ) : null}
+            {extra ? <Small>{lines(extra.split(/\r?\n/))}</Small> : null}
             <Text className="sx-ink" style={{ margin: "10px 0 2px", color: brand.ink, fontSize: "13px", lineHeight: "20px", fontWeight: 600 }}>
               {b.company}
               {b.tagline ? <span className="sx-muted" style={{ color: brand.muted, fontWeight: 400 }}>{` · ${b.tagline}`}</span> : null}
@@ -145,7 +161,7 @@ export function EmailLayout({ preview, heading, children, footerNote, unsubscrib
               </Link>
               {"   "}
               <Link href={`${origin}/privacy`} className="sx-muted" style={footerLink}>
-                Privacy
+                {t("privacy")}
               </Link>
             </Small>
           </Section>
@@ -209,7 +225,7 @@ export function Cta({ href, children }: { href: string; children: string }) {
 export function RawLink({ href }: { href: string }) {
   return (
     <Small>
-      If the button doesn&apos;t work, paste this link into your browser:{" "}
+      {layoutText()("raw_link")}{" "}
       <Link href={href} className="sx-link" style={{ color: brand.violet, wordBreak: "break-all" }}>
         {href}
       </Link>

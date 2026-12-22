@@ -5,10 +5,13 @@ import { mediaConfig } from "@/modules/media/config";
 import { privateDownloadUrl } from "@/modules/shop/files";
 import { digitalAssets, orderItems, orders } from "@/modules/shop/schema";
 import { verifyToken } from "@/modules/shop/tokens";
+import { getStrings } from "@/modules/site/site-queries";
 
 export const dynamic = "force-dynamic";
 
-function page(status: number, message: string) {
+/** A plain-text answer; its words from Admin → Texts (Shop orders). */
+async function page(status: number, key: "expired" | "not_found" | "unavailable" | "not_set_up") {
+  const message = (await getStrings())[`shop.download.err.${key}`];
   return new Response(message, { status, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
 }
 
@@ -20,9 +23,9 @@ function page(status: number, message: string) {
 export async function GET(_req: Request, ctx: RouteContext<"/api/shop/download/[token]">) {
   const { token } = await ctx.params;
   const subject = verifyToken(env().authSecret, "download", decodeURIComponent(token));
-  if (!subject) return page(410, "This download link has expired. Open your order from the email to get a fresh one.");
+  if (!subject) return page(410, "expired");
   const [itemId, assetId] = subject.split(":");
-  if (!/^[0-9a-f-]{36}$/i.test(itemId ?? "") || !/^[0-9a-f-]{36}$/i.test(assetId ?? "")) return page(404, "Download not found.");
+  if (!/^[0-9a-f-]{36}$/i.test(itemId ?? "") || !/^[0-9a-f-]{36}$/i.test(assetId ?? "")) return page(404, "not_found");
 
   const db = getDb();
   const [row] = await db
@@ -32,11 +35,11 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/shop/download/[
     .innerJoin(digitalAssets, and(eq(digitalAssets.id, assetId), eq(digitalAssets.productId, orderItems.productId)))
     .where(eq(orderItems.id, itemId))
     .limit(1);
-  if (!row || row.asset.archived) return page(404, "Download not found.");
-  if (!row.item.grantedAt || row.status === "cancelled" || row.status === "returned") return page(403, "This download is not available for this order.");
+  if (!row || row.asset.archived) return page(404, "not_found");
+  if (!row.item.grantedAt || row.status === "cancelled" || row.status === "returned") return page(403, "unavailable");
 
   const cfg = mediaConfig();
-  if (!cfg.apiKey || !cfg.apiSecret) return page(503, "Downloads are not set up yet. Reply to your order email and we'll send the file.");
+  if (!cfg.apiKey || !cfg.apiSecret) return page(503, "not_set_up");
   const url = privateDownloadUrl({
     cloud: cfg.cloud,
     apiKey: cfg.apiKey,

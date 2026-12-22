@@ -24,7 +24,7 @@ export default async function Page() {
           content source.
         </p>
       )}
-      <SettingsForm key={meta?.updatedAt.toISOString() ?? "seed"} v={v} updatedAt={meta ? fmtDate(meta.updatedAt, true) : undefined} />
+      <SettingsForm version={meta?.updatedAt.toISOString() ?? "seed"} v={v} updatedAt={meta ? fmtDate(meta.updatedAt, true) : undefined} />
     </>
   );
 }

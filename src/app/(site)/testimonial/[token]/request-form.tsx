@@ -5,10 +5,28 @@ import { Honeypot } from "@/components/forms/honeypot";
 import { Turnstile } from "@/components/forms/turnstile";
 import { INITIAL_FORM_STATE } from "@/modules/forms";
 import { submitTestimonial } from "@/modules/showcase/request-actions";
+import { fmt } from "@/modules/site/strings";
 import s from "./request.module.css";
 
 /** Name, email (private), role, company, their words, an optional rating and permission to publish. */
-export type RequestLabels = { quote: string; consent: string; send: string; thanksTitle: string; thanksText: string; name: string; email: string };
+export type RequestLabels = {
+  quote: string;
+  consent: string;
+  send: string;
+  thanksTitle: string;
+  thanksText: string;
+  name: string;
+  email: string;
+  neverShown: string;
+  role: string;
+  company: string;
+  rating: string;
+  optional: string;
+  ratingNone: string;
+  /** "{n} of 5" */
+  ratingN: string;
+  sending: string;
+};
 
 export function RequestForm({ token, labels: L }: { token: string; labels: RequestLabels }) {
   const [state, formAction, pending] = useActionState(submitTestimonial, INITIAL_FORM_STATE);
@@ -58,21 +76,21 @@ export function RequestForm({ token, labels: L }: { token: string; labels: Reque
         </div>
         <div>
           <label className={s.label} htmlFor="tr-email">
-            {L.email} <span className={s.opt}>(never shown)</span>
+            {L.email} <span className={s.opt}>{L.neverShown}</span>
           </label>
           <input {...field("email")} className={s.input} type="email" inputMode="email" autoComplete="email" maxLength={200} required />
           {err("email")}
         </div>
         <div>
           <label className={s.label} htmlFor="tr-role">
-            Role <span className={s.opt}>(optional)</span>
+            {L.role} <span className={s.opt}>{L.optional}</span>
           </label>
           <input {...field("role")} className={s.input} type="text" autoComplete="organization-title" maxLength={120} />
           {err("role")}
         </div>
         <div>
           <label className={s.label} htmlFor="tr-company">
-            Company <span className={s.opt}>(optional)</span>
+            {L.company} <span className={s.opt}>{L.optional}</span>
           </label>
           <input {...field("company")} className={s.input} type="text" autoComplete="organization" maxLength={120} />
           {err("company")}
@@ -86,15 +104,15 @@ export function RequestForm({ token, labels: L }: { token: string; labels: Reque
       {err("quote")}
 
       <label className={s.label} htmlFor="tr-rating" style={{ marginTop: 20 }}>
-        Rating <span className={s.opt}>(optional)</span>
+        {L.rating} <span className={s.opt}>{L.optional}</span>
       </label>
       <select {...field("rating")} className={s.input} defaultValue="">
-        <option value="">No rating</option>
-        <option value="5">5 of 5</option>
-        <option value="4">4 of 5</option>
-        <option value="3">3 of 5</option>
-        <option value="2">2 of 5</option>
-        <option value="1">1 of 5</option>
+        <option value="">{L.ratingNone}</option>
+        {[5, 4, 3, 2, 1].map((n) => (
+          <option key={n} value={String(n)}>
+            {fmt(L.ratingN, { n })}
+          </option>
+        ))}
       </select>
       {err("rating")}
 
@@ -116,7 +134,7 @@ export function RequestForm({ token, labels: L }: { token: string; labels: Reque
       </div>
       <div className={s.foot}>
         <button type="submit" className="btn bp" disabled={pending}>
-          {pending ? "Sending…" : L.send}
+          {pending ? L.sending : L.send}
         </button>
       </div>
     </form>

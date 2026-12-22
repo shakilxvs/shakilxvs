@@ -21,8 +21,9 @@ export type FooterGlobal = {
 export type ContactGlobal = { city: string; country: string; phone: string; address: string };
 export type AnnouncementGlobal = { enabled: boolean; text: string; link: LinkValue; tone: "accent" | "deep" };
 export type ErrorPagesGlobal = {
-  notFound: { kicker: string; lines: string[]; lead: string; home: string; links: LinkValue[] };
-  serverError: { kicker: string; lines: string[]; lead: string; retry: string; home: string };
+  notFound: { kicker: string; lines: string[]; lead: string; home: string; links: LinkValue[]; metaTitle: string; linksLabel: string };
+  /** `reference` holds `{digest}`; `contact` is the Contact button. */
+  serverError: { kicker: string; lines: string[]; lead: string; retry: string; home: string; reference: string; contact: string };
 };
 
 /** Where the shop link goes. Rendered only while the shop is on (Settings → Shop), as the shop's home URL. */
@@ -111,6 +112,8 @@ export const ERROR_FIELDS: Field[] = [
       { key: "lead", label: "Intro", kind: "textarea", max: 300, rows: 2 },
       { key: "home", label: "Home button", kind: "text", max: 40 },
       linkList("links", "Suggested pages", 6),
+      { key: "metaTitle", label: "Browser tab title", kind: "text", max: 80, hint: "Empty uses “Page not found”." },
+      { key: "linksLabel", label: "Links name for screen readers", kind: "text", max: 60, hint: "Names the row of buttons. Empty uses “Suggested pages”." },
     ],
   },
   {
@@ -125,6 +128,14 @@ export const ERROR_FIELDS: Field[] = [
       { key: "lead", label: "Intro", kind: "textarea", max: 300, rows: 2 },
       { key: "retry", label: "Retry button", kind: "text", max: 40 },
       { key: "home", label: "Home button", kind: "text", max: 40 },
+      {
+        key: "reference",
+        label: "Reference sentence",
+        kind: "text",
+        max: 200,
+        hint: "After the intro when the error has a code; {digest} is the code. Used by the error page outside the site's own layout (shop, account) when it can read these words.",
+      },
+      { key: "contact", label: "Contact button", kind: "text", max: 40, hint: "On that same page, next to the home button." },
     ],
   },
 ];
@@ -196,6 +207,8 @@ export const DEFAULT_ERRORS: ErrorPagesGlobal = {
     lead: SYSTEM_COPY.notFound.lead,
     home: SYSTEM_COPY.notFound.home,
     links: SYSTEM_COPY.notFound.links.map(([label, href]) => ({ label, href })),
+    metaTitle: SYSTEM_COPY.notFound.metaTitle,
+    linksLabel: SYSTEM_COPY.notFound.linksLabel,
   },
   serverError: {
     kicker: SYSTEM_COPY.error.kicker,
@@ -203,6 +216,8 @@ export const DEFAULT_ERRORS: ErrorPagesGlobal = {
     lead: SYSTEM_COPY.error.lead,
     retry: SYSTEM_COPY.error.retry,
     home: SYSTEM_COPY.error.home,
+    reference: SYSTEM_COPY.error.referenceText,
+    contact: SYSTEM_COPY.error.contact,
   },
 };
 
@@ -248,11 +263,23 @@ export function parseGlobal(key: GlobalKey, input: unknown) {
   return { ok: true as const, value };
 }
 
+/**
+ * Error pages saved before a field existed: each page's stored words over its defaults, so a new
+ * field (the 404 tab title, the 500 reference sentence) starts from its default, not empty.
+ */
+function withErrorDefaults(stored: object): object {
+  const s = stored as Partial<Record<keyof ErrorPagesGlobal, unknown>>;
+  const page = <P extends keyof ErrorPagesGlobal>(p: P) =>
+    s[p] && typeof s[p] === "object" && !Array.isArray(s[p]) ? { ...DEFAULT_ERRORS[p], ...(s[p] as object) } : s[p];
+  return { ...stored, ...("notFound" in s ? { notFound: page("notFound") } : {}), ...("serverError" in s ? { serverError: page("serverError") } : {}) };
+}
+
 /** A stored global over its defaults. Anything invalid falls back to the default. */
 export function resolveGlobal<K extends GlobalKey>(key: K, stored: unknown): (typeof GLOBALS)[K]["defaults"] {
   const g = GLOBALS[key];
   if (!stored || typeof stored !== "object") return g.defaults;
-  const r = parseProps(g.fields, toEditable(key, g.defaults), toEditable(key, { ...g.defaults, ...(stored as object) }));
+  const own = key === "errorPages" ? withErrorDefaults(stored) : stored;
+  const r = parseProps(g.fields, toEditable(key, g.defaults), toEditable(key, { ...g.defaults, ...own }));
   return (r.ok ? fromEditable(key, r.value as Record<string, unknown>) : g.defaults) as (typeof GLOBALS)[K]["defaults"];
 }
 

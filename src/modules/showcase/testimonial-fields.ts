@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { parseProps, type Field, type ImageValue } from "@/modules/site/fields";
+import { t } from "@/modules/site/strings";
 
 /**
  * One testimonial as the owner edits it (site editor → Testimonials, /admin/testimonials).
@@ -76,19 +77,24 @@ export function parseTestimonial(input: unknown): { ok: true; value: Testimonial
   return { ok: true, value: { ...rest, rating: rating ? Number(rating) : null } };
 }
 
-/** What a client sends through the request link. No uploads: the owner adds a photo after. */
-export const requestSchema = z.object({
-  name: z.string().trim().min(1, { error: "Add your name." }).max(80),
-  email: z.email({ error: "Add a valid email, so we can check it was you." }).max(200),
-  role: z.string().trim().max(120).default(""),
-  company: z.string().trim().max(120).default(""),
-  quote: z.string().trim().min(20, { error: "Write a sentence or two (at least 20 characters)." }).max(1200),
-  rating: z
-    .string()
-    .default("")
-    .refine((v) => v === "" || /^[1-5]$/.test(v), { error: "Pick a rating from 1 to 5, or none." }),
-  consent: z.literal("on", { error: "Tick the box so we may publish your words." }),
-});
+/** What a client sends through the request link, messages from `s` (Admin → Texts). No uploads: the owner adds a photo after. */
+export function makeRequestSchema(s: Partial<Record<string, string>> = {}) {
+  return z.object({
+    name: z.string().trim().min(1, { error: t(s, "testimonial_request.err.name") }).max(80),
+    email: z.email({ error: t(s, "testimonial_request.err.email") }).max(200),
+    role: z.string().trim().max(120).default(""),
+    company: z.string().trim().max(120).default(""),
+    quote: z.string().trim().min(20, { error: t(s, "testimonial_request.err.quote") }).max(1200),
+    rating: z
+      .string()
+      .default("")
+      .refine((v) => v === "" || /^[1-5]$/.test(v), { error: t(s, "testimonial_request.err.rating") }),
+    consent: z.literal("on", { error: t(s, "testimonial_request.err.consent") }),
+  });
+}
+
+/** The request schema with the default messages. */
+export const requestSchema = makeRequestSchema();
 
 export type RequestInput = z.infer<typeof requestSchema>;
 

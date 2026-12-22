@@ -6,9 +6,13 @@ import { Honeypot } from "@/components/forms/honeypot";
 import { Turnstile } from "@/components/forms/turnstile";
 import { INITIAL_FORM_STATE } from "@/modules/forms";
 import { submitGeneralApplication } from "@/modules/recruitment/actions";
+import { linkGaps, t } from "@/modules/site/strings";
 import s from "./careers.module.css";
 
 type Option = { value: string; label: string };
+/** `careers.general.*` from Admin → Texts (General application); missing keys show the defaults. */
+type Labels = Partial<Record<string, string>>;
+type L = (key: string, vars?: Record<string, string | number>) => string;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -19,22 +23,25 @@ export function GeneralApplication({
   disciplines,
   replyWindow = "",
   showPlaceholders = false,
+  labels = {},
 }: {
   disciplines: Option[];
   replyWindow?: string;
   showPlaceholders?: boolean;
+  labels?: Labels;
 }) {
+  const l: L = (key, vars) => t(labels, key, vars);
   // Remounting the form resets the action state for "Send another".
   const [round, setRound] = useState(0);
   const sentNote = replyWindow
-    ? `We reply within ${replyWindow}.`
+    ? l("careers.general.reply_window", { window: replyWindow })
     : showPlaceholders
-      ? "We reply within [Reply window]."
-      : "We read every application.";
-  return <ApplicationForm key={round} disciplines={disciplines} sentNote={sentNote} onReset={() => setRound((r) => r + 1)} />;
+      ? l("careers.general.reply_window", { window: "[Reply window]" })
+      : l("careers.general.read_every");
+  return <ApplicationForm key={round} l={l} disciplines={disciplines} sentNote={sentNote} onReset={() => setRound((r) => r + 1)} />;
 }
 
-function ApplicationForm({ disciplines, sentNote, onReset }: { disciplines: Option[]; sentNote: string; onReset: () => void }) {
+function ApplicationForm({ l, disciplines, sentNote, onReset }: { l: L; disciplines: Option[]; sentNote: string; onReset: () => void }) {
   const [state, action, pending] = useActionState(submitGeneralApplication, INITIAL_FORM_STATE);
   const [v, setV] = useState(EMPTY);
   const [tried, setTried] = useState(false);
@@ -46,10 +53,10 @@ function ApplicationForm({ disciplines, sentNote, onReset }: { disciplines: Opti
   }, [sent]);
 
   const missing = [
-    !v.name.trim() && "name",
-    !EMAIL_RE.test(v.email.trim()) && "email",
-    !v.cvUrl.trim() && "CV link",
-    !v.consent && "consent",
+    !v.name.trim() && l("careers.general.missing.name"),
+    !EMAIL_RE.test(v.email.trim()) && l("careers.general.missing.email"),
+    !v.cvUrl.trim() && l("careers.general.missing.cv"),
+    !v.consent && l("careers.general.missing.consent"),
   ].filter(Boolean) as string[];
   const blocked = missing.length > 0;
   const fe = state.fieldErrors ?? {};
@@ -67,19 +74,21 @@ function ApplicationForm({ disciplines, sentNote, onReset }: { disciplines: Opti
   });
 
   if (sent) {
-    const first = v.name.trim().split(" ")[0] || "there";
+    const first = v.name.trim().split(" ")[0] || l("careers.general.sent.there");
     return (
       <div className={s.sent} role="status">
-        <span className="pill p-ok">Sent</span>
+        <span className="pill p-ok">{l("careers.general.sent.pill")}</span>
         <h3 ref={sentRef} tabIndex={-1} className="h2" style={{ fontSize: "clamp(32px, 3.4vw, 48px)" }}>
-          Application sent.
+          {l("careers.general.sent.title")}
         </h3>
         <p className="lead" style={{ margin: 0 }}>
-          Thanks, {first}. {sentNote}
+          {l("careers.general.sent.text", { first, note: sentNote })}
         </p>
-        {state.ref && state.ref !== "OK" ? <p style={{ margin: 0, color: "var(--ink2)" }}>Reference {state.ref}</p> : null}
+        {state.ref && state.ref !== "OK" ? (
+          <p style={{ margin: 0, color: "var(--ink2)" }}>{l("careers.general.sent.reference", { ref: state.ref })}</p>
+        ) : null}
         <button type="button" className="btn bs" onClick={onReset}>
-          Send another
+          {l("careers.general.sent.again")}
         </button>
       </div>
     );
@@ -89,7 +98,7 @@ function ApplicationForm({ disciplines, sentNote, onReset }: { disciplines: Opti
     <form
       className={`${s.fm} ${s.fmPlain}`}
       action={action}
-      aria-label="General application"
+      aria-label={l("careers.general.aria")}
       noValidate
       onSubmit={(e) => {
         if (blocked || pending) {
@@ -100,7 +109,7 @@ function ApplicationForm({ disciplines, sentNote, onReset }: { disciplines: Opti
     >
       <Honeypot />
       <div className="field">
-        <label htmlFor="ga-name">Name</label>
+        <label htmlFor="ga-name">{l("careers.general.name")}</label>
         <input
           id="ga-name"
           name="name"
@@ -114,7 +123,7 @@ function ApplicationForm({ disciplines, sentNote, onReset }: { disciplines: Opti
         {err("name")}
       </div>
       <div className="field">
-        <label htmlFor="ga-email">Email</label>
+        <label htmlFor="ga-email">{l("careers.general.email")}</label>
         <input
           id="ga-email"
           name="email"
@@ -131,7 +140,7 @@ function ApplicationForm({ disciplines, sentNote, onReset }: { disciplines: Opti
 
       <fieldset className={`${s.fieldset} ${s.full}`}>
         <legend className={s.legend}>
-          Discipline <span style={{ color: "var(--ink3)", fontWeight: 500 }}>Optional</span>
+          {l("careers.general.discipline")} <span style={{ color: "var(--ink3)", fontWeight: 500 }}>{l("careers.general.optional")}</span>
         </legend>
         <div className={s.chips}>
           {disciplines.map((d) => (
@@ -151,16 +160,16 @@ function ApplicationForm({ disciplines, sentNote, onReset }: { disciplines: Opti
       </fieldset>
 
       <div className={`field ${s.full}`}>
-        <label htmlFor="ga-cv">Link to your CV</label>
+        <label htmlFor="ga-cv">{l("careers.general.cv")}</label>
         <span id="ga-cv-help" className={s.help}>
-          A PDF on Google Drive, Dropbox or similar. Check the link opens without a sign-in.
+          {l("careers.general.cv_help")}
         </span>
         <input
           id="ga-cv"
           name="cvUrl"
           type="url"
           inputMode="url"
-          placeholder="https://"
+          placeholder={l("careers.general.url_placeholder")}
           className={`input ${s.input}`}
           required
           value={v.cvUrl}
@@ -172,14 +181,14 @@ function ApplicationForm({ disciplines, sentNote, onReset }: { disciplines: Opti
 
       <div className={`field ${s.full}`}>
         <label htmlFor="ga-link">
-          Portfolio, GitHub or LinkedIn <span style={{ color: "var(--ink3)", fontWeight: 500 }}>Optional</span>
+          {l("careers.general.portfolio")} <span style={{ color: "var(--ink3)", fontWeight: 500 }}>{l("careers.general.optional")}</span>
         </label>
         <input
           id="ga-link"
           name="portfolioUrl"
           type="url"
           inputMode="url"
-          placeholder="https://"
+          placeholder={l("careers.general.url_placeholder")}
           className={`input ${s.input}`}
           value={v.portfolioUrl}
           onChange={set("portfolioUrl")}
@@ -190,7 +199,7 @@ function ApplicationForm({ disciplines, sentNote, onReset }: { disciplines: Opti
 
       <div className={`field ${s.full}`}>
         <label htmlFor="ga-note">
-          What would you like to work on? <span style={{ color: "var(--ink3)", fontWeight: 500 }}>Optional</span>
+          {l("careers.general.note")} <span style={{ color: "var(--ink3)", fontWeight: 500 }}>{l("careers.general.optional")}</span>
         </label>
         <textarea id="ga-note" name="note" className={`input ${s.input}`} maxLength={4000} value={v.note} onChange={set("note")} {...aria("note")} />
         {err("note")}
@@ -205,10 +214,7 @@ function ApplicationForm({ disciplines, sentNote, onReset }: { disciplines: Opti
             onChange={(e) => setV((x) => ({ ...x, consent: e.target.checked }))}
             {...aria("consent")}
           />
-          <span>
-            I agree that shakilxvs may store my application for this and future roles. Read the{" "}
-            <Link href="/privacy">privacy notice</Link>.
-          </span>
+          <ConsentText before={l("careers.general.consent_before")} link={l("careers.general.privacy_link")} after={l("careers.general.consent_after")} />
         </label>
         {err("consent")}
       </div>
@@ -219,16 +225,29 @@ function ApplicationForm({ disciplines, sentNote, onReset }: { disciplines: Opti
 
       <div className={`${s.full} ${s.actions}`}>
         <button type="submit" className="btn bp" aria-disabled={blocked || pending}>
-          {pending ? "Sending..." : "Send application"}
+          {pending ? l("careers.general.sending") : l("careers.general.submit")}
         </button>
         <span aria-live="polite" style={{ color: state.status === "error" ? "var(--danger)" : "var(--ink2)" }}>
           {state.status === "error" && state.message
             ? state.message
             : blocked
-              ? `${tried ? "Still needed" : "Needed"}: ${missing.join(", ")}.`
-              : "Ready to send."}
+              ? l(tried ? "careers.general.still_needed" : "careers.general.needed", { fields: missing.join(", ") })
+              : l("careers.general.ready")}
         </span>
       </div>
     </form>
+  );
+}
+
+/** The consent sentence around its privacy link (no link text: no link). */
+function ConsentText({ before, link, after }: { before: string; link: string; after: string }) {
+  if (!link) return <span>{`${before}${after}`}</span>;
+  const [lead, tail] = linkGaps(before, after);
+  return (
+    <span>
+      {lead}
+      <Link href="/privacy">{link}</Link>
+      {tail}
+    </span>
   );
 }

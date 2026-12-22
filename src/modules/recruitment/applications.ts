@@ -59,7 +59,7 @@ export async function confirmStoredUploads(
     if (real.bytes > fileMaxMb(field.config) * 1024 * 1024) return { ok: false, field: name, message: t(copy, "apply.q.file_big", { label: field.label, n: fileMaxMb(field.config) }) };
     const format = (real.format ?? upload.format).toLowerCase();
     if (!fileFormats(field.config).includes(format)) {
-      return { ok: false, field: name, message: t(copy, "apply.q.file_type", { label: field.label, kinds: fileTypesLabel(field.config) }) };
+      return { ok: false, field: name, message: t(copy, "apply.q.file_type", { label: field.label, kinds: fileTypesLabel(field.config, copy) }) };
     }
     upload.bytes = real.bytes;
     upload.format = format;

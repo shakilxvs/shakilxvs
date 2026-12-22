@@ -12,6 +12,7 @@ const G = SYSTEM_COPY.globalError;
    "Back home" is a full load, and next/link put a copy of the router link in a chunk every page loads. */
 
 /** Last-resort 500 when the root layout itself fails. Renders its own document. */
+// Built-in words only: this replaces the whole document, so no site data (or edited copy) is loaded.
 export default function GlobalError({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
   return (
     <html lang="en">

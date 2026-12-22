@@ -3,17 +3,20 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumbLd } from "@/lib/seo/jsonld";
 import { CmsPage, cmsMetadata } from "@/modules/site/cms-page";
 import { renderers } from "@/modules/site/sections/contact.render";
+import { getStrings } from "@/modules/site/site-queries";
 
-export function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata(): Promise<Metadata> {
+  const s = await getStrings();
   return cmsMetadata("contact", {
-    title: "Start a project",
-    description: "Tell us what you're building. Five short steps, then we reply with clear next steps.",
+    title: s["contact.meta.title"],
+    description: s["contact.meta.description"],
     path: "/contact",
   });
 }
 
 /** Contact: copy and side panel come from the page builder (Admin → Pages → Contact). */
-export default function ContactPage() {
+export default async function ContactPage() {
+  const s = await getStrings();
   return (
     <CmsPage
       slug="contact"
@@ -21,8 +24,8 @@ export default function ContactPage() {
       before={
         <JsonLd
           data={breadcrumbLd([
-            { name: "Home", path: "/" },
-            { name: "Contact", path: "/contact" },
+            { name: s["contact.crumb.home"], path: "/" },
+            { name: s["contact.crumb.contact"], path: "/contact" },
           ])}
         />
       }

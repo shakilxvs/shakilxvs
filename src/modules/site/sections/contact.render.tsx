@@ -1,16 +1,16 @@
 import Link from "next/link";
-import { BRIEF_LABEL_KEYS } from "@/app/(site)/contact/brief-labels";
+import { briefLabels } from "@/app/(site)/contact/brief-labels";
 import { ContactPanel } from "@/app/(site)/contact/contact-panel";
 import { HeroArt } from "@/components/tech/hero-art";
 import s from "@/app/(site)/contact/contact.module.css";
 import { ArrowIcon } from "@/components/ui/icons";
 import { pastel } from "@/components/ui/pastel";
 import { SITE } from "@/lib/site";
+import { localizeRoutes } from "@/modules/inquiries/route-copy";
 import { getClientPortalOpen } from "@/modules/people/client-portal";
 import { getShowPlaceholders, getSiteSettings } from "@/modules/settings";
 import { withoutClosedPortal } from "@/modules/site/globals";
 import { getStrings } from "@/modules/site/site-queries";
-import { pick } from "@/modules/site/strings";
 import { stackKeys } from "@/modules/tech/fields";
 import type { ContactMainProps } from "./contact.defs";
 import type { SectionComponent } from "./types";
@@ -50,7 +50,8 @@ const Main: SectionComponent<ContactMainProps> = async ({ props: p, ctx }) => {
           <ContactPanel
             replyWindow={settings.replyWindow}
             showPlaceholders={slots}
-            labels={pick(strings, [...BRIEF_LABEL_KEYS])}
+            labels={briefLabels(strings)}
+            routes={localizeRoutes(strings)}
           />
 
           <aside aria-label={p.asideLabel} style={{ display: "flex", flexDirection: "column", gap: 24 }}>

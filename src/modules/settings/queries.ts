@@ -1,14 +1,29 @@
 import "server-only";
 import { CONTENT_TAGS, readContent } from "@/modules/content/source";
 import { seedSettings, type SiteSettings } from "./defaults";
+import { orgFacts, resolveSeoDefaults, shareCardText, type SeoOrg, type SeoDefaults } from "./seo";
 import { dbGetSettings } from "./repo";
 import { socialProfilesFrom, type SocialProfile } from "./social";
 import { SITE } from "@/lib/site";
 
 /** Public site settings (DB row when the database is the content source, else the seed). */
-export function getSiteSettings(): Promise<SiteSettings> {
-  return readContent({ tag: CONTENT_TAGS.settings, key: ["site"], db: dbGetSettings, seed: seedSettings });
+export async function getSiteSettings(): Promise<SiteSettings> {
+  const s = await readContent({ tag: CONTENT_TAGS.settings, key: ["site"], db: dbGetSettings, seed: seedSettings });
+  // The data cache outlives deploys: an entry written by an older build may lack newer fields.
+  return { ...seedSettings(), ...s, seoDefaults: resolveSeoDefaults(s.seoDefaults) };
 }
+
+/** Search and sharing defaults, resolved: the owner's values over the studio facts. */
+export async function getSeoDefaults(): Promise<{ seo: SeoDefaults; org: SeoOrg; share: { title: string; kicker: string }; title: string; description: string }> {
+  const settings = await getSiteSettings().catch(() => seedSettings());
+  const profiles = socialProfilesFrom(settings.socials, SITE.socials);
+  const seo = settings.seoDefaults;
+  const org = orgFacts(seo, { socials: profiles.map((p) => p.href), seoDescription: settings.seoDescription });
+  return { seo, org, share: shareCardText(seo), title: settings.seoTitle || org.name, description: settings.seoDescription || BUILT_IN_DESCRIPTION };
+}
+
+/** The root layout's description before any was set in admin. */
+export const BUILT_IN_DESCRIPTION = "shakilxvs is a product and technology studio. Founded by Shakil Ahmed.";
 
 /**
  * Sample content: publishable items marked `sample` (team members, roles, LogBook posts, shop

@@ -40,7 +40,7 @@ export function ShopHeader({ open, drops, t }: { open: boolean; drops: ShopDrop[
   const mark = (
     <span aria-hidden="true" className={`inline-flex items-center ${c.brand}`}>
       <Logo size="sm" />
-      {open ? <span className={c.shop}>shop</span> : null}
+      {open ? <span className={c.shop}>{t["shop.mast.wordmark"]}</span> : null}
     </span>
   );
   return (
@@ -104,7 +104,7 @@ export async function ShopFooter({ open, drops, config, t }: { open: boolean; dr
                 <span className="sr-only">{t["shop.mast.home_aria"]}</span>
                 <span aria-hidden="true" className="inline-flex items-center gap-2.5">
                   <Logo size="sm" />
-                  <span className={c.shop}>shop</span>
+                  <span className={c.shop}>{t["shop.mast.wordmark"]}</span>
                 </span>
               </ShopLink>
               <p className={c.footNote}>{config?.codNote || t["shop.foot.cod_note"]}</p>

@@ -25,9 +25,9 @@ export async function submitContact(_prev: FormState, formData: FormData): Promi
   if (guard.bot) return { status: "success", ref: "OK" };
 
   const { route, values } = contactFromFormData(formData);
-  const parsed = parseContact(route, values);
+  const s = await getStrings();
+  const parsed = parseContact(route, values, s);
   if (!parsed.ok) {
-    const s = await getStrings();
     if (parsed.unknownRoute) return { status: "error", message: s["form.common.err.generic"] };
     return { status: "error", message: s["form.common.err.fields"], fieldErrors: zodFieldErrors(parsed.error) };
   }

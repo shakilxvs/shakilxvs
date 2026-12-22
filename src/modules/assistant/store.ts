@@ -2,6 +2,7 @@ import { and, desc, eq, gte, lt, sql } from "drizzle-orm";
 import type { Db } from "@/lib/db";
 import { dhakaDay } from "@/lib/format";
 import { DEFAULT_COPY, resolveCopy, type AssistantCopy } from "./copy";
+import { NO_EXCLUDE, resolveExclude, type AssistantExclude } from "./exclude";
 import { assistantConversations, assistantSettings, assistantUsage, type AssistantTurn } from "./schema";
 
 /**
@@ -16,10 +17,12 @@ export type AssistantSettings = {
   logConversations: boolean;
   retentionDays: number;
   copy: AssistantCopy;
+  /** Content types and pages the assistant may not answer from. */
+  exclude: AssistantExclude;
 };
 
-/** The switches the settings form edits (the text has its own form). */
-export type AssistantSwitches = Omit<AssistantSettings, "copy">;
+/** The switches the settings form edits (the text and the exclusions have their own forms). */
+export type AssistantSwitches = Omit<AssistantSettings, "copy" | "exclude">;
 
 export const DEFAULT_SETTINGS: AssistantSettings = {
   enabled: true,
@@ -28,6 +31,7 @@ export const DEFAULT_SETTINGS: AssistantSettings = {
   logConversations: true,
   retentionDays: 30,
   copy: DEFAULT_COPY,
+  exclude: NO_EXCLUDE,
 };
 
 /** Bounds the admin form also enforces. The cap never goes above what the free tiers cover. */
@@ -48,6 +52,7 @@ export async function getAssistantSettings(db: Db): Promise<AssistantSettings> {
     logConversations: row.logConversations,
     retentionDays: row.retentionDays,
     copy: resolveCopy(row.copy),
+    exclude: resolveExclude(row.exclude),
   };
 }
 
@@ -68,6 +73,15 @@ export async function saveAssistantCopy(db: Db, copy: AssistantCopy, actorId: st
     .insert(assistantSettings)
     .values({ id: 1, copy: value, updatedBy: actorId })
     .onConflictDoUpdate({ target: assistantSettings.id, set: { copy: value, updatedBy: actorId, updatedAt: new Date() } });
+}
+
+/** Saves what the assistant may not use (pass NO_EXCLUDE to allow everything). */
+export async function saveAssistantExclude(db: Db, exclude: AssistantExclude, actorId: string | null) {
+  const value = resolveExclude(exclude) as unknown as Record<string, unknown>;
+  await db
+    .insert(assistantSettings)
+    .values({ id: 1, exclude: value, updatedBy: actorId })
+    .onConflictDoUpdate({ target: assistantSettings.id, set: { exclude: value, updatedBy: actorId, updatedAt: new Date() } });
 }
 
 /**

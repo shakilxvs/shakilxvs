@@ -2,6 +2,8 @@ import "server-only";
 import { headers } from "next/headers";
 import { getDb } from "@/lib/db";
 import { contentFromDb } from "@/modules/content/source";
+import { getStrings } from "@/modules/site/site-queries";
+import { t } from "@/modules/site/strings";
 import { rateLimit, rateLimitDb, type RateLimitResult } from "./rate-limit";
 import { verifyTurnstile } from "./turnstile";
 
@@ -58,19 +60,23 @@ export async function guardSubmission(
   const rl = await limit(`form:${form}:${ip}`);
   if (!rl.ok) {
     const minutes = Math.max(1, Math.ceil(rl.retryAfterSec / 60));
-    return {
-      ok: false,
-      message: `Too many attempts. Please try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`,
-    };
+    const s = await guardCopy();
+    const span = t(s, minutes === 1 ? "form.common.minutes_one" : "form.common.minutes_many", { n: minutes });
+    return { ok: false, message: t(s, "form.common.err.rate_limit", { minutes: span }) };
   }
 
   // One-field forms on every page (newsletter) skip Turnstile: double opt-in and the limit cover them.
   if (opts.turnstile === false) return { ok: true };
   const ts = await verifyTurnstile(formData.get(TURNSTILE_FIELD) as string | null, ip);
-  if (!ts.ok)
-    return {
-      ok: false,
-      message: "We could not confirm you are human. Please reload the page and try again.",
-    };
+  if (!ts.ok) return { ok: false, message: t(await guardCopy(), "form.common.err.turnstile") };
   return { ok: true };
+}
+
+/** Admin → Texts (Forms). Read only when a check fails; the defaults stand in if it can't be read. */
+async function guardCopy(): Promise<Partial<Record<string, string>>> {
+  try {
+    return await getStrings();
+  } catch {
+    return {};
+  }
 }
