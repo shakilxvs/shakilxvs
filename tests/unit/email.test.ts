@@ -59,6 +59,7 @@ describe("email templates", () => {
         "shop-order-alert",
         "shop-order-placed",
         "shop-order-status",
+        "subscribe-confirm",
         "team-invite",
         "totp-enabled",
       ].sort(),
@@ -220,11 +221,11 @@ describe("daily free-tier guard", () => {
     expect(await sender.send(announcement(3))).toEqual({ status: "duplicate", id: null });
 
     // Same day: nothing drains.
-    expect(await sender.drainQueue()).toEqual({ sent: 0, failed: 0, waiting: 2 });
+    expect(await sender.drainQueue()).toEqual({ sent: 0, failed: 0, waiting: 2, suppressed: 0 });
 
     // 24 hours later the window has room again.
     clock = new Date("2026-12-23T09:30:00Z");
-    expect(await sender.drainQueue()).toEqual({ sent: 2, failed: 0, waiting: 0 });
+    expect(await sender.drainQueue()).toEqual({ sent: 2, failed: 0, waiting: 0, suppressed: 0 });
     expect(queue).toHaveLength(0); // address and props are gone once sent
     expect(logs.every((l) => l.status === "sent")).toBe(true);
     expect(sent.slice(3).map((e) => e.subject)).toEqual(["News 3", "Your shakilxvs sign-in link"]);

@@ -11,6 +11,37 @@ export const brand = {
   tint: "#EFECFB",
 } as const;
 
+/** Dark palette for clients that honour prefers-color-scheme (Apple Mail, iOS, some Outlook). */
+export const dark = {
+  paper: "#0F0D20",
+  card: "#1C1838",
+  ink: "#F3F1FF",
+  muted: "#C4BFDD",
+  line: "#2E2950",
+  tint: "#25204A",
+  link: "#B9AFFF",
+  violet: "#9D90F2",
+} as const;
+
+/** The media query the dark styles sit in. */
+export const DARK_MEDIA = "@media (prefers-color-scheme: dark)";
+
+/**
+ * Class-based dark overrides. Inline styles stay the light default, so clients without media
+ * queries see light. React Email's Body repeats its background on an inner <td>, hence the
+ * child selector.
+ */
+export const DARK_CSS = `${DARK_MEDIA}{
+.sx-body,.sx-body>table>tbody>tr>td{background-color:${dark.paper}!important}
+.sx-card{background-color:${dark.card}!important;border-color:${dark.line}!important}
+.sx-ink{color:${dark.ink}!important}
+.sx-muted{color:${dark.muted}!important}
+.sx-tint{background-color:${dark.tint}!important}
+.sx-link{color:${dark.link}!important}
+.sx-btn{background-color:${dark.violet}!important;color:${brand.ink}!important}
+.sx-rule{border-color:${dark.line}!important}
+}`;
+
 export const fontStack =
   "-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif";
 

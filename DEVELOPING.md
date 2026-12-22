@@ -14,6 +14,7 @@ CONTENT_SOURCE=db ADMIN_EMAILS=you@example.com npm run dev            # http://l
 - Stop `npm run dev` before `db:local` or `admin:grant`: PGlite allows one process per data folder.
 - Public pages read the seed files (`src/modules/<name>/content.ts`) unless `CONTENT_SOURCE=db` or `DATABASE_URL` is set; then they read the CMS tables edited in `/admin`.
 - `/admin` needs the admin role, an email on `ADMIN_EMAILS`, and TOTP 2FA (set up at `/account/two-factor` on first sign-in).
+- `/admin/email` is the email center: activity and usage against the Resend free tier (100 a day, 3,000 a month), template previews, compose, broadcasts to opted-in people and suppressions. `EMAIL_SINK=1` (local and e2e only, ignored on Vercel) accepts mail without sending it, so queue and broadcast flows can be tried without a key.
 
 | Script | What it does |
 |---|---|

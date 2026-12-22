@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { getShopEnabled } from "@/modules/shop/queries";
 import { shopHomeHref } from "@/modules/shop/urls";
+import { NewsletterForm } from "./newsletter-form";
 
 const COLUMNS = [
   {
@@ -61,6 +62,7 @@ export async function SiteFooter() {
             <p className="m-0 max-w-[44ch] text-[17px] text-on-deep2">
               A product and technology studio in Dhaka, working worldwide.
             </p>
+            <NewsletterForm />
           </div>
           <div className="grid grid-cols-[.8fr_1.25fr_.9fr] gap-8 max-[640px]:grid-cols-2">
             {columns.map((col) => (

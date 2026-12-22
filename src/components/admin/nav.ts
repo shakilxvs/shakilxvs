@@ -9,6 +9,8 @@ export type AdminNavItem = {
   keywords?: string;
   /** "New" shortcut for the command palette. */
   newHref?: string;
+  /** Breadcrumb labels for sub-pages that aren't "new" or an edit (e.g. tabs). */
+  sections?: Record<string, string>;
 };
 
 export const ADMIN_NAV: AdminNavItem[] = [
@@ -32,6 +34,14 @@ export const ADMIN_NAV: AdminNavItem[] = [
     icon: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1M16 4a3.5 3.5 0 0 1 0 7M19 14a4 4 0 0 1 3 4v2",
     keywords: "customers billing accounts",
     newHref: "/admin/clients/new",
+  },
+  {
+    label: "Email",
+    href: "/admin/email",
+    icon: "M3 6h18v12H3zM3 7l9 6 9-6",
+    keywords: "email center resend templates broadcasts newsletter subscribers suppressions unsubscribe compose quota",
+    newHref: "/admin/email/broadcasts/new",
+    sections: { templates: "Templates", compose: "Compose", broadcasts: "Broadcasts", suppressions: "Suppressions" },
   },
   {
     label: "Services",

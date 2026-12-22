@@ -43,6 +43,13 @@
       "when": 1797899384557,
       "tag": "0005_people",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797901131688,
+      "tag": "0006_email_center",
+      "breakpoints": true
     }
   ]
 }

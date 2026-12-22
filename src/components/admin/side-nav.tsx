@@ -38,7 +38,7 @@ export function Crumbs() {
   const pathname = usePathname();
   const item = navItemFor(pathname);
   const rest = item && pathname !== item.href ? pathname.slice(item.href.length + 1).split("/")[0] : "";
-  const leaf = rest === "new" ? "New" : rest ? "Edit" : null;
+  const leaf = (rest && item?.sections?.[rest]) || (rest === "new" ? "New" : rest ? "Edit" : null);
   return (
     <nav aria-label="Breadcrumb" className="a-crumb">
       <Link href="/admin" className="a-hm">

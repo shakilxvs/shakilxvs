@@ -20,10 +20,20 @@ import ShopDownloadReady from "../../../emails/shop-download-ready";
 import ShopOrderAlert from "../../../emails/shop-order-alert";
 import ShopOrderPlaced from "../../../emails/shop-order-placed";
 import ShopOrderStatus from "../../../emails/shop-order-status";
+import SubscribeConfirm from "../../../emails/subscribe-confirm";
 import TeamInvite from "../../../emails/team-invite";
 import TotpEnabled from "../../../emails/totp-enabled";
 
-export type EmailCategory = "auth" | "security" | "inquiry" | "team" | "recruitment" | "billing" | "shop" | "announcement";
+export type EmailCategory =
+  | "auth"
+  | "security"
+  | "inquiry"
+  | "team"
+  | "recruitment"
+  | "billing"
+  | "shop"
+  | "announcement"
+  | "subscription";
 
 // Props come from the component's parameter only; PreviewProps and subject() must not narrow them.
 type TemplateComponent<P> = ((props: P) => ReactElement) & { PreviewProps: NoInfer<P> };
@@ -161,6 +171,11 @@ export const TEMPLATES = {
     component: Announcement,
     subject: (p) => p.heading,
     category: "announcement",
+  }),
+  "subscribe-confirm": define({
+    component: SubscribeConfirm,
+    subject: () => "Confirm your shakilxvs subscription",
+    category: "subscription",
   }),
 };
 

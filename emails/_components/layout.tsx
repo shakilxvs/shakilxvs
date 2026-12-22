@@ -15,7 +15,7 @@ import {
   Text,
 } from "@react-email/components";
 import { Fragment, type ReactNode } from "react";
-import { brand, fontStack, logoUrl, siteOrigin } from "./brand";
+import { brand, DARK_CSS, fontStack, logoUrl, siteOrigin } from "./brand";
 
 type LayoutProps = {
   /** Inbox preview line (shown after the subject). */
@@ -24,18 +24,21 @@ type LayoutProps = {
   children: ReactNode;
   /** Optional extra line in the footer, e.g. why the reader got this email. */
   footerNote?: string;
+  /** One-click unsubscribe page (broadcasts). Shown as a footer link. */
+  unsubscribeUrl?: string;
 };
 
 /** Shared frame for every shakilxvs email: logo, white card on paper, quiet footer. */
-export function EmailLayout({ preview, heading, children, footerNote }: LayoutProps) {
+export function EmailLayout({ preview, heading, children, footerNote, unsubscribeUrl }: LayoutProps) {
   const origin = siteOrigin();
   return (
     <Html lang="en" dir="ltr">
       <Head>
-        <meta name="color-scheme" content="light" />
-        <meta name="supported-color-schemes" content="light" />
+        <meta name="color-scheme" content="light dark" />
+        <meta name="supported-color-schemes" content="light dark" />
+        <style dangerouslySetInnerHTML={{ __html: DARK_CSS }} />
       </Head>
-      <Body style={{ backgroundColor: brand.paper, margin: 0, padding: "32px 0", fontFamily: fontStack }}>
+      <Body className="sx-body" style={{ backgroundColor: brand.paper, margin: 0, padding: "32px 0", fontFamily: fontStack }}>
         <Preview>{preview}</Preview>
         <Container style={{ maxWidth: "560px", padding: "0 16px" }}>
           <Section style={{ paddingBottom: "20px" }}>
@@ -46,13 +49,14 @@ export function EmailLayout({ preview, heading, children, footerNote }: LayoutPr
                 </Link>
               </Column>
               <Column style={{ verticalAlign: "middle", paddingLeft: "10px" }}>
-                <Text style={{ margin: 0, color: brand.ink, fontSize: "17px", fontWeight: 600, letterSpacing: "-0.01em" }}>
+                <Text className="sx-ink" style={{ margin: 0, color: brand.ink, fontSize: "17px", fontWeight: 600, letterSpacing: "-0.01em" }}>
                   shakilxvs
                 </Text>
               </Column>
             </Row>
           </Section>
           <Section
+            className="sx-card"
             style={{
               backgroundColor: brand.white,
               border: `1px solid ${brand.line}`,
@@ -66,6 +70,7 @@ export function EmailLayout({ preview, heading, children, footerNote }: LayoutPr
             />
             <Heading
               as="h1"
+              className="sx-ink"
               style={{ margin: "0 0 16px", color: brand.ink, fontSize: "22px", lineHeight: "30px", fontWeight: 600 }}
             >
               {heading}
@@ -74,9 +79,18 @@ export function EmailLayout({ preview, heading, children, footerNote }: LayoutPr
           </Section>
           <Section style={{ padding: "20px 4px 0" }}>
             {footerNote ? <Small>{footerNote}</Small> : null}
+            {unsubscribeUrl ? (
+              <Small>
+                Don&apos;t want these?{" "}
+                <Link href={unsubscribeUrl} className="sx-muted" style={{ color: brand.muted, textDecoration: "underline" }}>
+                  Unsubscribe
+                </Link>
+                . It takes one click.
+              </Small>
+            ) : null}
             <Small>
               shakilxvs · A product and technology studio ·{" "}
-              <Link href={origin} style={{ color: brand.muted, textDecoration: "underline" }}>
+              <Link href={origin} className="sx-muted" style={{ color: brand.muted, textDecoration: "underline" }}>
                 {origin.replace(/^https?:\/\//, "")}
               </Link>
             </Small>
@@ -88,11 +102,19 @@ export function EmailLayout({ preview, heading, children, footerNote }: LayoutPr
 }
 
 export function P({ children }: { children: ReactNode }) {
-  return <Text style={{ margin: "0 0 16px", color: brand.ink, fontSize: "15px", lineHeight: "24px" }}>{children}</Text>;
+  return (
+    <Text className="sx-ink" style={{ margin: "0 0 16px", color: brand.ink, fontSize: "15px", lineHeight: "24px" }}>
+      {children}
+    </Text>
+  );
 }
 
 export function Small({ children }: { children: ReactNode }) {
-  return <Text style={{ margin: "0 0 8px", color: brand.muted, fontSize: "13px", lineHeight: "20px" }}>{children}</Text>;
+  return (
+    <Text className="sx-muted" style={{ margin: "0 0 8px", color: brand.muted, fontSize: "13px", lineHeight: "20px" }}>
+      {children}
+    </Text>
+  );
 }
 
 /** Primary call to action. Always followed in the text by the raw link for clients that block buttons. */
@@ -101,6 +123,7 @@ export function Cta({ href, children }: { href: string; children: string }) {
     <Section style={{ margin: "8px 0 20px" }}>
       <Button
         href={href}
+        className="sx-btn"
         style={{
           backgroundColor: brand.violet,
           color: brand.white,
@@ -124,7 +147,7 @@ export function RawLink({ href }: { href: string }) {
   return (
     <Small>
       If the button doesn&apos;t work, paste this link into your browser:{" "}
-      <Link href={href} style={{ color: brand.violet, wordBreak: "break-all" }}>
+      <Link href={href} className="sx-link" style={{ color: brand.violet, wordBreak: "break-all" }}>
         {href}
       </Link>
     </Small>
@@ -136,14 +159,16 @@ export function Facts({ items }: { items: ReadonlyArray<readonly [label: string,
   const shown = items.filter((i): i is readonly [string, string] => Boolean(i[1]));
   if (shown.length === 0) return null;
   return (
-    <Section style={{ backgroundColor: brand.tint, borderRadius: "10px", padding: "14px 16px", margin: "4px 0 20px" }}>
+    <Section className="sx-tint" style={{ backgroundColor: brand.tint, borderRadius: "10px", padding: "14px 16px", margin: "4px 0 20px" }}>
       {shown.map(([label, value]) => (
         <Row key={label}>
           <Column style={{ width: "38%", verticalAlign: "top", padding: "4px 0" }}>
-            <Text style={{ margin: 0, color: brand.muted, fontSize: "13px", lineHeight: "20px" }}>{label}</Text>
+            <Text className="sx-muted" style={{ margin: 0, color: brand.muted, fontSize: "13px", lineHeight: "20px" }}>
+              {label}
+            </Text>
           </Column>
           <Column style={{ verticalAlign: "top", padding: "4px 0" }}>
-            <Text style={{ margin: 0, color: brand.ink, fontSize: "14px", lineHeight: "20px", fontWeight: 600 }}>
+            <Text className="sx-ink" style={{ margin: 0, color: brand.ink, fontSize: "14px", lineHeight: "20px", fontWeight: 600 }}>
               {value}
             </Text>
           </Column>
@@ -157,7 +182,7 @@ export function Facts({ items }: { items: ReadonlyArray<readonly [label: string,
 export function Quote({ children }: { children: string }) {
   return (
     <Section style={{ borderLeft: `3px solid ${brand.violet}`, padding: "2px 0 2px 14px", margin: "0 0 20px" }}>
-      <Text style={{ margin: 0, color: brand.ink, fontSize: "14px", lineHeight: "22px", whiteSpace: "pre-wrap" }}>
+      <Text className="sx-ink" style={{ margin: 0, color: brand.ink, fontSize: "14px", lineHeight: "22px", whiteSpace: "pre-wrap" }}>
         {children.split("\n").map((line, i) => (
           <Fragment key={i}>
             {i > 0 ? <br /> : null}
@@ -170,5 +195,5 @@ export function Quote({ children }: { children: string }) {
 }
 
 export function Divider() {
-  return <Hr style={{ border: "none", borderTop: `1px solid ${brand.line}`, margin: "8px 0 20px" }} />;
+  return <Hr className="sx-rule" style={{ border: "none", borderTop: `1px solid ${brand.line}`, margin: "8px 0 20px" }} />;
 }
