@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { autoConfirm } from "./support/confirm";
 
 // Every hiring status from the Publish tab, seen from the public site: only an open role takes
 // applications; paused, under review, filled and closed roles keep their page with a notice and
@@ -26,7 +27,7 @@ async function setStatus(page: Page, label: string, pill = label) {
 }
 
 test("the owner opens a role, then pauses, fills and closes it; the public page follows", async ({ page, browser }) => {
-  page.on("dialog", (d) => d.accept());
+  await autoConfirm(page);
   await page.goto("/admin/jobs/new");
   await page.getByLabel("Job title").fill(ROLE.title);
   await page.getByLabel("Intro").fill("Design the studio's client sites.");
@@ -88,7 +89,7 @@ test("the owner opens a role, then pauses, fills and closes it; the public page 
 });
 
 test("past its deadline an open role leaves the list, says when it closed, and refuses applications", async ({ page, browser }) => {
-  page.on("dialog", (d) => d.accept());
+  await autoConfirm(page);
   await page.goto("/admin/jobs?view=draft");
   await page.getByRole("link", { name: ROLE.title, exact: true }).click();
   await page.getByRole("tab", { name: "Details" }).click();

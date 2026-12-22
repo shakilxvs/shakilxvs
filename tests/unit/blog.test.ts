@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { markdownToBlocks, stripInline } from "@/lib/markdown";
 import {
   getPost,
   listLatestPosts,
@@ -72,9 +73,11 @@ describe("blog queries", () => {
   it("flattens a post to plain text", async () => {
     const post = (await listPosts())[0];
     const text = postText(post);
-    for (const b of post.blocks) {
-      const sample = "text" in b ? b.text : b.items[0];
+    // The seed body is markdown; its plain text keeps every heading and paragraph, without syntax.
+    for (const b of markdownToBlocks(post.body)) {
+      const sample = stripInline("text" in b ? b.text : b.items[0]);
       expect(text).toContain(sample);
     }
+    expect(text).not.toMatch(/^#+ |\*\*/m);
   });
 });

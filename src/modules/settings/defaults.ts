@@ -13,7 +13,7 @@ export type SiteSettings = {
   socials: SocialLink[];
   seoTitle: string;
   seoDescription: string;
-  /** "Worked with" strip on/off (client_logos). */
+  /** "Worked with" strip on/off (client_logos). Off until the owner adds real client logos. */
   showClientLogos: boolean;
   /** Heading above that strip. */
   clientLogosTitle: string;
@@ -30,7 +30,7 @@ export function seedSettings(): SiteSettings {
     socials: SITE.socials.map((s) => ({ label: s.label, href: s.href })),
     seoTitle: "",
     seoDescription: "",
-    showClientLogos: true,
+    showClientLogos: false,
     clientLogosTitle: SYSTEM_COPY.clientStripTitle,
     seoDefaults: { ...EMPTY_SEO_DEFAULTS },
   };

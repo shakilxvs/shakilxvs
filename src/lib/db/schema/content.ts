@@ -225,6 +225,17 @@ export const peopleVisibilityEnum = pgEnum("people_visibility", PEOPLE_VISIBILIT
 export const PEOPLE_STATUSES = ["active", "former", "pending", "invited", "on_leave", "archived"] as const;
 export const peopleStatusEnum = pgEnum("people_status", PEOPLE_STATUSES);
 
+/** One role on a member's experience timeline. Months are "YYYY-MM"; an empty `end` means "now". */
+export type ExperienceEntry = { role: string; org: string; start: string; end: string; summary: string };
+
+/**
+ * A project on a member's profile: one of the studio's published case studies (by slug), or a
+ * free entry (their own work elsewhere).
+ */
+export type ProfileProject =
+  | { kind: "work"; slug: string }
+  | { kind: "free"; title: string; url: string; year: string; summary: string };
+
 /** The fields a member may change from the team hub. Applied to the row on approval. */
 export type PendingProfile = {
   name: string;
@@ -233,6 +244,11 @@ export type PendingProfile = {
   location: string;
   bio: string;
   focus: string[];
+  /** Added later: a draft saved before these existed has none (read through editableProfile). */
+  skills?: string[];
+  technologies?: string[];
+  experience?: ExperienceEntry[];
+  projects?: ProfileProject[];
   socials: { label: string; href: string }[];
   photo: ImageRef | null;
   visibility: "public" | "team" | "hidden";
@@ -254,6 +270,14 @@ export const people = pgTable(
     bioIsDraft: boolean("bio_is_draft").notNull().default(false),
     focus: text("focus").array().notNull().default(sql`'{}'::text[]`),
     focusIsDraft: boolean("focus_is_draft").notNull().default(false),
+    /** Skills, short phrases ("UI design", "API design"). */
+    skills: text("skills").array().notNull().default(sql`'{}'::text[]`),
+    /** Technology keys from src/modules/tech/registry (shown with their logos). */
+    technologies: text("technologies").array().notNull().default(sql`'{}'::text[]`),
+    /** Experience timeline, newest first as entered. */
+    experience: jsonb("experience").$type<ExperienceEntry[]>().notNull().default([]),
+    /** Projects: studio case studies (by slug) and free entries. */
+    projects: jsonb("projects").$type<ProfileProject[]>().notNull().default([]),
     photo: jsonb("photo").$type<ImageRef>(),
     socials: jsonb("socials").$type<{ label: string; href: string }[]>().notNull().default([]),
     isFounder: boolean("is_founder").notNull().default(false),
@@ -318,7 +342,7 @@ export const jobs = pgTable(
     pay: text("pay"),
     postedOn: date("posted_on", { mode: "string" }),
     validThrough: date("valid_through", { mode: "string" }),
-    /** Sample listing: published like any other, Sample badge in the admin only, shown while sample content is on, never indexed. */
+    /** Sample listing: seeded as a draft; once published, Sample badge in the admin only, shown while sample content is on, never indexed. */
     sample: boolean("sample").notNull().default(false),
     /** Application form (forms.id; no FK, see src/modules/recruitment/db-schema.ts). Null = default questions. */
     formId: uuid("form_id"),
@@ -465,7 +489,8 @@ export const siteSettings = pgTable(
     /** Shop on/off (Phase 7b). Off: the shop link appears nowhere and the shop shows "opening soon". */
     shopEnabled: boolean("shop_enabled").notNull().default(false),
     /** "Worked with" strip on the home and about pages (client_logos). Off: the strip is hidden. */
-    showClientLogos: boolean("show_client_logos").notNull().default(true),
+    /** The "Worked with" wall. Off by default: it shows only marks the owner adds in Admin → Logos. */
+    showClientLogos: boolean("show_client_logos").notNull().default(false),
     /** Heading above the "Worked with" strip (D-022: public copy is editable in admin). */
     clientLogosTitle: text("client_logos_title").notNull().default("Worked with"),
     /** Phase 5c site CMS globals. Null = the built-in defaults (src/modules/site/globals.ts, theme.ts). */
@@ -544,7 +569,8 @@ export const testimonials = pgTable(
 
 /**
  * The "Worked with" strip. A mark is a logo image when one is in our Cloudinary, else the name
- * set as a monochrome wordmark. Seeded from real case-study clients only.
+ * set as a monochrome wordmark. Only marks the owner adds: nothing is seeded, and rows holding a
+ * sample logo (samples/ in Cloudinary) are never shown (src/modules/showcase/repo.ts).
  */
 export const clientLogos = pgTable(
   "client_logos",

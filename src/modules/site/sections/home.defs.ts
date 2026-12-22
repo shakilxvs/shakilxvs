@@ -209,6 +209,44 @@ export const homeFounder = defineSection<HomeFounderProps>({
   },
 });
 
+export type HomeTeamProps = HeadProps & {
+  /** Picked people in order. Empty: everyone on the Team page, in the Team order. */
+  members: { person: string }[];
+  /** How many to show when nobody is picked. */
+  count: number;
+  /** Include the founder (when nobody is picked). */
+  showFounder: boolean;
+};
+
+export const homeTeam = defineSection<HomeTeamProps>({
+  type: "home.team",
+  label: "Team",
+  description: "Introduces the team: pick people and their order, or show everyone on the Team page. With nobody picked, it stays hidden until two or more people are listed.",
+  pages: PAGES,
+  fields: [
+    ...headFields,
+    {
+      key: "members",
+      label: "People",
+      kind: "list",
+      max: 12,
+      itemLabel: "Person",
+      hint: "Shown in this order. Leave empty to show everyone on the Team page, in the Team order. Only people listed on the Team page appear.",
+      fields: [{ key: "person", label: "Person", kind: "person" }],
+    },
+    { key: "count", label: "How many (when nobody is picked)", kind: "number", min: 2, max: 12 },
+    { key: "showFounder", label: "Include the founder (when nobody is picked)", kind: "bool" },
+  ],
+  defaults: {
+    title: "The team",
+    lead: "The people who design, build and look after what we make.",
+    action: { label: "Meet the team", href: "/team" },
+    members: [],
+    count: 6,
+    showFounder: true,
+  },
+});
+
 export const homeLog = defineSection<CountedHeadProps>({
   type: "home.log",
   label: "LogBook strip",
@@ -237,7 +275,7 @@ export const homeInsights = defineSection<CountedHeadProps>({
   },
 });
 
-export const homeDefs = [homeHero, homePractices, homeWork, homeProcess, homeFounder, homeLog, homeInsights];
+export const homeDefs = [homeHero, homePractices, homeWork, homeProcess, homeFounder, homeTeam, homeLog, homeInsights];
 
 export const homePage: SystemPageSeed = {
   slug: "home",
@@ -256,6 +294,7 @@ export const homePage: SystemPageSeed = {
     { type: "testimonial" },
     { type: "home.process" },
     { type: "home.founder" },
+    { type: "home.team" },
     { type: "home.log" },
     { type: "home.insights" },
     { type: "cta" },

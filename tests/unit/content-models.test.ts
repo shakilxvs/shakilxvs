@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PROJECT_STATES } from "@/lib/db/schema";
+import { markdownToDoc, serializeDoc } from "@/lib/rich-text";
 import { projectSchema } from "@/modules/projects/admin-schema";
 import { PROJECTS, PUBLIC_SEED_PROJECTS } from "@/modules/projects/content";
 import { CONCEPT_PROJECTS, isConcept } from "@/modules/projects/concepts";
@@ -38,10 +39,11 @@ describe("project editor schema (E5 fields)", () => {
       }),
     );
     expect(r.success).toBe(true);
+    // Long text is stored as the sanitized rich-text document, whatever was sent (here: plain text).
     expect(r.data).toMatchObject({
       role: "Design and build",
-      challenges: "Bookings came in by phone.",
-      solutions: "An online booking flow.",
+      challenges: serializeDoc(markdownToDoc("Bookings came in by phone.")),
+      solutions: serializeDoc(markdownToDoc("An online booking flow.")),
       gallery: [img(1), img(2)],
       repoUrl: "https://github.com/example/clinic",
       projectState: "maintained",
@@ -143,8 +145,8 @@ describe("DB ↔ type mappers", () => {
     } as ProjectRow;
     expect(rowToProject(row)).toMatchObject({
       role: "Design and build",
-      challenges: ["First problem.", "Second problem."],
-      solutions: ["The fix."],
+      challenges: "First problem.\n\nSecond problem.",
+      solutions: "The fix.",
       gallery: [img(1)],
       repoUrl: "https://github.com/example/x",
       projectState: "live",
@@ -153,11 +155,11 @@ describe("DB ↔ type mappers", () => {
   });
 
   it("round-trips a project through its row", () => {
-    const p = { ...PROJECTS[0], role: "Build", challenges: ["A.", "B."], solutions: ["C."], gallery: [img(2)], repoUrl: "https://x.dev/r", projectState: "concept" as const, relatedServices: ["ai-automation"] };
+    const p = { ...PROJECTS[0], role: "Build", challenges: "A.\n\nB.", solutions: "C.", gallery: [img(2)], repoUrl: "https://x.dev/r", projectState: "concept" as const, relatedServices: ["ai-automation"] };
     const row = projectToRow(p);
     expect(row).toMatchObject({ role: "Build", challenges: "A.\n\nB.", solutions: "C.", gallery: [img(2)], repoUrl: "https://x.dev/r", projectState: "concept", relatedServices: ["ai-automation"] });
     const back = rowToProject({ ...row, id: "x", seo: null, updatedBy: null, createdAt: new Date(), updatedAt: new Date() } as ProjectRow);
-    expect(back).toMatchObject({ role: "Build", challenges: ["A.", "B."], solutions: ["C."], gallery: [img(2)], repoUrl: "https://x.dev/r", projectState: "concept", relatedServices: ["ai-automation"] });
+    expect(back).toMatchObject({ role: "Build", challenges: "A.\n\nB.", solutions: "C.", gallery: [img(2)], repoUrl: "https://x.dev/r", projectState: "concept", relatedServices: ["ai-automation"] });
   });
 
   it("maps the new service columns both ways", () => {
@@ -170,7 +172,7 @@ describe("DB ↔ type mappers", () => {
 
   it("leaves the new fields empty in the seeds (no invented client facts)", () => {
     for (const p of PROJECTS) {
-      expect(p).toMatchObject({ role: "", challenges: [], solutions: [], gallery: [], repoUrl: null, projectState: null, relatedServices: [] });
+      expect(p).toMatchObject({ role: "", challenges: "", solutions: "", gallery: [], repoUrl: null, projectState: null, relatedServices: [] });
     }
     for (const p of PRACTICES) expect(p).toMatchObject({ category: "", image: null, faqs: [], relatedProjects: [] });
   });

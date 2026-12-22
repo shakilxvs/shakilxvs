@@ -28,12 +28,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       <ShopTabs current="Orders" />
       <div className="a-filters" style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center" }}>
         <StatusFilter base="/admin/shop/orders" current={status ?? "all"} options={ORDER_STATUSES} counts={counts} />
-        <form method="get" action="/admin/shop/orders" role="search" style={{ display: "flex", gap: 8 }}>
+        <form method="get" action="/admin/shop/orders" role="search" style={{ display: "flex", gap: 8, flex: "1 1 280px", minWidth: 0, maxWidth: 480 }}>
           {status ? <input type="hidden" name="status" value={status} /> : null}
           <label className="sr-only" htmlFor="order-q">
             Search orders
           </label>
-          <input id="order-q" className="input" type="search" name="q" defaultValue={q} placeholder="Order number, name, email or phone" style={{ minWidth: 280 }} />
+          <input id="order-q" className="input" type="search" name="q" defaultValue={q} placeholder="Order number, name, email or phone" style={{ flex: 1, minWidth: 0 }} />
           <button type="submit" className="btn bs a-btn">
             Search
           </button>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { confirmThenSubmit } from "@/components/admin/controls/confirm";
 import { EditorForm, useFormPending } from "@/components/admin/form/editor-form";
 import { TextArea, TextField } from "@/components/admin/form/fields";
 import { previewDoc } from "@/modules/email/preview";
@@ -21,9 +22,12 @@ function Buttons({ changed }: { changed: boolean }) {
         value="reset"
         className="btn bs a-btn"
         disabled={pending || !changed}
-        onClick={(e) => {
-          if (!window.confirm("Go back to the built-in text for this email? Your wording for it is removed.")) e.preventDefault();
-        }}
+        onClick={confirmThenSubmit({
+          title: "Go back to the built-in text for this email?",
+          body: "Your wording for it is removed.",
+          confirmLabel: "Use the built-in text",
+          tone: "danger",
+        })}
       >
         Use the built-in text
       </button>

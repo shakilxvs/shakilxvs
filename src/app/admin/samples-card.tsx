@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmThenSubmit } from "@/components/admin/controls/confirm";
 import Link from "next/link";
 import { EditorForm, useFormPending } from "@/components/admin/form/editor-form";
 import { removeAllSamplesAction } from "@/modules/samples/admin-actions";
@@ -11,10 +12,12 @@ function RemoveButton({ total }: { total: number }) {
       type="submit"
       className="btn bs a-btn"
       disabled={pending}
-      onClick={(e) => {
-        const msg = `Take all ${total} sample ${total === 1 ? "item" : "items"} off the site? Nothing is deleted: posts, roles and products are archived, sample people are hidden.`;
-        if (!window.confirm(msg)) e.preventDefault();
-      }}
+      onClick={confirmThenSubmit({
+        title: `Take all ${total} sample ${total === 1 ? "item" : "items"} off the site?`,
+        body: "Nothing is deleted: posts, roles and products are archived, sample people are hidden.",
+        confirmLabel: "Remove samples",
+        tone: "default",
+      })}
     >
       {pending ? "Working…" : "Remove all samples"}
     </button>

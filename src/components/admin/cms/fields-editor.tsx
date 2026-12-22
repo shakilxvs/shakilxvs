@@ -5,8 +5,11 @@ import { CLOUD_BASE } from "@/lib/cloudinary-cloud";
 import { cropStep } from "@/lib/image-frame";
 import { emptyValues, type Field, type ImageValue, type LinkValue } from "@/modules/site/fields";
 import type { MediaItem } from "@/modules/media/actions";
+import { CharCount } from "../controls/char-count";
+import { RichTextInput } from "../form/markdown-field";
 import { MediaPicker } from "../media-picker";
 import { ImageAdjust } from "./image-adjust";
+import { usePeopleOptions } from "./people-options";
 
 /**
  * Controlled editor for a Field[] spec (page sections, site globals). The same spec builds the
@@ -48,7 +51,9 @@ export function FieldsEditor({
 function Shell({ id, field, error, children }: { id: string; field: Field; error?: string; children: React.ReactNode }) {
   return (
     <div className="field">
-      <label htmlFor={id}>{field.label}</label>
+      <label id={`${id}-label`} htmlFor={field.kind === "markdown" ? undefined : id}>
+        {field.label}
+      </label>
       {field.hint ? (
         <span id={`${id}-hint`} className="a-hint">
           {field.hint}
@@ -98,22 +103,29 @@ function FieldInput({
           />
         </Shell>
       );
-    case "textarea":
     case "markdown":
       return (
         <Shell id={id} field={f} error={error}>
-          <textarea
-            {...common}
-            className="input"
-            rows={f.kind === "textarea" ? (f.rows ?? 3) : 10}
+          <RichTextInput
             value={String(value ?? "")}
-            maxLength={f.max ?? (f.kind === "markdown" ? 40000 : 4000)}
-            onChange={(e) => onChange(e.target.value)}
-            style={f.kind === "markdown" ? { fontFamily: "ui-monospace, monospace", fontSize: 14 } : undefined}
+            onChange={onChange}
+            labelId={`${id}-label`}
+            describedBy={common["aria-describedby"]}
+            invalid={Boolean(error)}
+            maxLength={f.max ?? 40000}
           />
-          {f.kind === "markdown" ? <span className="a-hint">Markdown: ## heading, - list, **bold**, [link](/path).</span> : null}
         </Shell>
       );
+    case "textarea": {
+      const text = String(value ?? "");
+      const max = f.max ?? 4000;
+      return (
+        <Shell id={id} field={f} error={error}>
+          <textarea {...common} className="input" style={{ "--rows": f.rows ?? 3 } as React.CSSProperties} rows={f.rows ?? 3} value={text} maxLength={max} onChange={(e) => onChange(e.target.value)} />
+          <CharCount length={text.length} max={max} />
+        </Shell>
+      );
+    }
     case "lines":
       return (
         <Shell id={id} field={f} error={error}>
@@ -176,6 +188,8 @@ function FieldInput({
           </select>
         </Shell>
       );
+    case "person":
+      return <PersonInput id={id} field={f} value={String(value ?? "")} onChange={onChange} error={error} common={common} />;
     case "bool":
       return (
         <label className="a-check">
@@ -224,6 +238,42 @@ function FieldInput({
     case "list":
       return <ListInput field={f} value={(value as Value[]) ?? []} onChange={onChange} errors={errors} path={path} />;
   }
+}
+
+/** A team member picker: the people the editor was given, or a handle field when there are none. */
+function PersonInput({
+  id,
+  field: f,
+  value,
+  onChange,
+  error,
+  common,
+}: {
+  id: string;
+  field: Field;
+  value: string;
+  onChange: (v: unknown) => void;
+  error?: string;
+  common: Record<string, unknown>;
+}) {
+  const people = usePeopleOptions();
+  return (
+    <Shell id={id} field={f} error={error}>
+      {people.length ? (
+        <select {...common} className="input" value={value} onChange={(e) => onChange(e.target.value)}>
+          <option value="">Pick someone</option>
+          {people.some((p) => p.value === value) || !value ? null : <option value={value}>{value} (not on the Team page)</option>}
+          {people.map((p) => (
+            <option key={p.value} value={p.value}>
+              {p.label}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <input {...common} className="input" value={value} maxLength={40} placeholder="Team handle, e.g. shakil" onChange={(e) => onChange(e.target.value)} />
+      )}
+    </Shell>
+  );
 }
 
 function ImageInput({

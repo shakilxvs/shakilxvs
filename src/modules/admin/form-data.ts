@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { slugify } from "@/lib/markdown";
+import { RICH_LIMITS, isEmptyDoc, richTextLength, serializeDoc, toDoc } from "@/lib/rich-text";
 
 /**
  * Zod helpers for FormData sent by the admin form kit (src/components/admin/form).
@@ -9,6 +10,34 @@ import { slugify } from "@/lib/markdown";
 export const str = (max = 200) => z.string().trim().max(max, { error: `Keep it under ${max} characters.` });
 export const required = (label: string, max = 200) =>
   z.string().trim().min(1, { error: `Add ${label}.` }).max(max, { error: `Keep it under ${max} characters.` });
+
+/**
+ * A rich-text field (the editor in src/components/admin/form/markdown-field.tsx). Accepts the
+ * editor's document JSON or legacy markdown and trusts neither: the value is rebuilt through the
+ * whitelist sanitizer and stored as document JSON ("" when empty). `max` counts characters the
+ * way the editor's counter does, so the two always agree.
+ */
+export const richText = (label: string, max = 20_000, opts: { required?: boolean } = {}) =>
+  z
+    .string()
+    .nullish()
+    .transform((value, ctx) => {
+      const s = value ?? "";
+      if (s.length > RICH_LIMITS.maxJson) {
+        ctx.addIssue({ code: "custom", message: `Keep ${label} shorter.` });
+        return z.NEVER;
+      }
+      const doc = toDoc(s);
+      if (richTextLength(doc) > max) {
+        ctx.addIssue({ code: "custom", message: `Keep it under ${max} characters.` });
+        return z.NEVER;
+      }
+      if (opts.required && isEmptyDoc(doc)) {
+        ctx.addIssue({ code: "custom", message: `Add ${label}.` });
+        return z.NEVER;
+      }
+      return serializeDoc(doc);
+    });
 
 /** A textarea with one item per line -> string[]. */
 export const lines = (maxItems = 40, maxLen = 300) =>

@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { autoConfirm } from "./support/confirm";
 
 // The owner posts a role from scratch in the console: a new role, its own application form with
 // radio buttons, checkboxes, a number, an address and a file upload, then opens it. A visitor
@@ -33,7 +34,7 @@ async function openApply(page: Page) {
 }
 
 test("the owner builds a new role and its form from scratch, then opens it", async ({ page }) => {
-  page.on("dialog", (d) => d.accept());
+  await autoConfirm(page);
   await page.goto("/admin/jobs");
   await page.getByRole("link", { name: "New role" }).first().click();
   await expect(page.getByRole("heading", { level: 1, name: "New role" })).toBeVisible();

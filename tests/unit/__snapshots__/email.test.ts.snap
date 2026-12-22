@@ -802,6 +802,130 @@ shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
 }
 `;
 
+exports[`email templates > profile-approved renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "Approved: your profile changes | shakilxvs",
+  "text": "shakilxvs
+
+Approved: your profile changes
+
+Good news, Rafi: the owner approved your profile changes. It's live at shakilxvs.com/team/rafi.
+
+You can update it any time from the team hub. Changes go live after approval.
+
+View your profile https://shakilxvs.com/team/rafi
+
+If the button doesn't work, paste this link into your browser: https://shakilxvs.com/team/rafi
+
+You're getting this because your shakilxvs team profile was approved.
+
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+}
+`;
+
+exports[`email templates > profile-approved-alert renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "Approved: Rafi Hasan's profile changes",
+  "text": "shakilxvs
+
+Approved: Rafi Hasan's profile changes
+
+Shakil Ahmed approved Rafi Hasan's profile changes. It's live at shakilxvs.com/team/rafi.
+
+Open in admin https://shakilxvs.com/admin/people/preview
+
+If the button doesn't work, paste this link into your browser: https://shakilxvs.com/admin/people/preview
+
+Admin record. Every admin address gets one when a profile is approved.
+
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+}
+`;
+
+exports[`email templates > profile-review-alert renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "Rafi Hasan sent profile changes for approval",
+  "text": "shakilxvs
+
+Rafi Hasan sent profile changes for approval
+
+Review what changed, then approve it or send it back with a note. Nothing is public until you approve it.
+
+Member
+
+Rafi Hasan
+
+Profile
+
+/team/rafi
+
+Changed
+
+Skills, Technologies, Experience
+
+Review in admin https://shakilxvs.com/admin/people/preview
+
+If the button doesn't work, paste this link into your browser: https://shakilxvs.com/admin/people/preview
+
+Admin alert. Approve or send back from Admin → Team.
+
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+}
+`;
+
+exports[`email templates > profile-submitted renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "We have your profile changes | shakilxvs",
+  "text": "shakilxvs
+
+Thanks, Rafi. We have your profile changes.
+
+The owner will review your profile changes soon, and we'll email you when it's live.
+
+You can keep editing in the team hub. Sending it again replaces what's waiting.
+
+Open the team hub https://shakilxvs.com/hub/profile
+
+If the button doesn't work, paste this link into your browser: https://shakilxvs.com/hub/profile
+
+You're getting this because you sent your shakilxvs team profile for approval.
+
+shakilxvs · A product and technology studio.
+
+Dhaka, Bangladesh
+
+hey@shakilxvs.com
+
+LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+
+shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+}
+`;
+
 exports[`email templates > security-alert renders on-brand HTML and a plain-text version 1`] = `
 {
   "subject": "Security alert: new sign-in | shakilxvs",

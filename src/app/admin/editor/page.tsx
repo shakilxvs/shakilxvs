@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { fmtDate } from "@/components/admin/ui";
+import { PeopleOptionsProvider } from "@/components/admin/cms/people-options";
 import { SiteEditor, type EditorProps } from "@/components/site-editor/editor";
+import { listPeople } from "@/modules/people";
 import { siteUrl } from "@/lib/site-url";
 import { requireAdmin } from "@/modules/admin/context";
 import { adminGetTestimonialLink, adminTestimonialRows } from "@/modules/showcase/admin";
@@ -50,6 +52,8 @@ export default async function Page({ searchParams }: PageProps<"/admin/editor">)
   }
 
   const [pageRevs, ...siteRevs] = await Promise.all([dbListRevisions(db, "page", page.id), ...DRAFT_KEYS.map((k) => dbListRevisions(db, "site", k))]);
+  // People a "person" field can pick: everyone on the Team page (samples marked).
+  const people = (await listPeople({ includeSamples: true })).map((p) => ({ value: p.handle, label: `${p.name}${p.role ? `, ${p.role}` : ""}${p.sample ? " (sample)" : ""}` }));
   const history: EditorProps["history"] = [
     ...pageRevs.map((r) => ({ id: r.id, area: "page" as const, label: page.draft.title, note: r.note, at: r.createdAt.toISOString(), when: fmtDate(r.createdAt, true) })),
     ...siteRevs.flatMap((list, i) =>
@@ -60,42 +64,44 @@ export default async function Page({ searchParams }: PageProps<"/admin/editor">)
   const site = Object.fromEntries(GLOBAL_KEYS.map((k) => [k, editableGlobal(k, k in drafts ? drafts[k] : stored[k])])) as EditorProps["site"];
 
   return (
-    <SiteEditor
-      // A different page is a fresh editor (undo history is per page visit).
-      key={page.id}
-      panel={panel}
-      pages={rows.map((r) => ({
-        id: r.id,
-        slug: r.slug,
-        title: r.title,
-        path: pagePath(r.slug),
-        kind: r.kind as "system" | "custom",
-        unpublished: r.status !== "published" || r.dirty,
-      }))}
-      page={{
-        id: page.id,
-        slug: page.slug,
-        path: pagePath(page.slug),
-        kind: page.kind as "system" | "custom",
-        live: page.status === "published",
-        dirty: page.dirty || page.status !== "published",
-        draft: page.draft,
-      }}
-      site={site}
-      theme={resolveTheme("theme" in drafts ? drafts.theme : stored.theme)}
-      strings={("strings" in drafts ? drafts.strings : overrides) as Record<string, string>}
-      pendingSite={Object.keys(drafts).filter(isDraftKey)}
-      stringDefs={Object.entries(STRING_DEFS)
-        .filter(([, d]) => !("retired" in d))
-        .map(([key, d]) => ({
-          key,
-          group: d.group,
-          def: d.default,
-          hint: "hint" in d ? (d.hint as string) : undefined,
-          ...("options" in d ? { label: d.label, options: d.options } : {}),
+    <PeopleOptionsProvider value={people}>
+      <SiteEditor
+        // A different page is a fresh editor (undo history is per page visit).
+        key={page.id}
+        panel={panel}
+        pages={rows.map((r) => ({
+          id: r.id,
+          slug: r.slug,
+          title: r.title,
+          path: pagePath(r.slug),
+          kind: r.kind as "system" | "custom",
+          unpublished: r.status !== "published" || r.dirty,
         }))}
-      history={history}
-      testimonials={{ rows: testimonialRows, link: testimonialLink, origin: siteUrl() }}
-    />
+        page={{
+          id: page.id,
+          slug: page.slug,
+          path: pagePath(page.slug),
+          kind: page.kind as "system" | "custom",
+          live: page.status === "published",
+          dirty: page.dirty || page.status !== "published",
+          draft: page.draft,
+        }}
+        site={site}
+        theme={resolveTheme("theme" in drafts ? drafts.theme : stored.theme)}
+        strings={("strings" in drafts ? drafts.strings : overrides) as Record<string, string>}
+        pendingSite={Object.keys(drafts).filter(isDraftKey)}
+        stringDefs={Object.entries(STRING_DEFS)
+          .filter(([, d]) => !("retired" in d))
+          .map(([key, d]) => ({
+            key,
+            group: d.group,
+            def: d.default,
+            hint: "hint" in d ? (d.hint as string) : undefined,
+            ...("options" in d ? { label: d.label, options: d.options } : {}),
+          }))}
+        history={history}
+        testimonials={{ rows: testimonialRows, link: testimonialLink, origin: siteUrl() }}
+      />
+    </PeopleOptionsProvider>
   );
 }

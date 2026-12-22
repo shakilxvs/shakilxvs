@@ -73,9 +73,13 @@ test("the appearance menu sits in the top bar, left of search, and switches the 
 
 test("Ctrl K opens search; it finds an area and the renamed case studies", async ({ page }) => {
   await page.goto("/admin");
-  await page.keyboard.press("Control+k");
   const box = page.getByRole("combobox", { name: "Search" });
-  await expect(box).toBeFocused();
+  // The shortcut listener attaches on hydration, so under load a press right after goto can
+  // land first. Pressing again is safe: the handler only opens the dialog when it is closed.
+  await expect(async () => {
+    await page.keyboard.press("Control+k");
+    await expect(box).toBeFocused({ timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
   await box.fill("case stud");
   await expect(page.getByRole("option", { name: /Case studies/ })).toBeVisible();
   await expect(page.getByRole("option", { name: /New case study/ })).toBeVisible();

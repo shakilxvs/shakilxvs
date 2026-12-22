@@ -1,3 +1,4 @@
+import { contentToPlainText } from "@/lib/rich-text";
 import { CONTENT_TAGS, readContent } from "@/modules/content/source";
 import { POSTS } from "./content";
 import { dbListPosts } from "./repo";
@@ -50,5 +51,5 @@ export async function listPostTopics(): Promise<{ practice: string; count: numbe
 
 /** Plain text of a post, for llms.txt and search snippets. */
 export function postText(post: Post): string {
-  return post.blocks.map((b) => ("text" in b ? b.text : b.items.join(" "))).join("\n\n");
+  return contentToPlainText(post.body);
 }

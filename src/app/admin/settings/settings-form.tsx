@@ -24,13 +24,13 @@ export function SettingsForm({ v, updatedAt, version }: { v: SiteSettings; updat
               <CheckboxField
                 name="showPlaceholders"
                 label="Show sample content"
-                hint="Shows everything marked Sample (team members, roles, LogBook posts, shop products) on the live site, so the pages are full until your own content is in. Turn it off to hide them all at once. Labelled empty slots like [Pay band] appear only on previews, never on shakilxvs.com."
+                hint="Shows published items marked Sample (team members, LogBook posts, shop products, and any sample role you publish) on the live site, so the pages are full until your own content is in. Sample roles start as drafts. Turn it off to hide them all at once. Labelled empty slots like [Pay band] appear only on previews, never on shakilxvs.com."
                 defaultChecked={v.showPlaceholders}
               />
               <CheckboxField
                 name="showClientLogos"
                 label="Show the “Worked with” strip"
-                hint="The client marks on the home, about and work pages. Edit the list in Logos."
+                hint="The client marks on the home, about and work pages. Off until you add real client logos in Logos; it never shows sample logos."
                 defaultChecked={v.showClientLogos}
               />
               <TextField

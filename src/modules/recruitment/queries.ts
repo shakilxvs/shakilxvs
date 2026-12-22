@@ -1,15 +1,16 @@
 import { CONTENT_TAGS, readContent } from "@/modules/content/source";
 import { getShowSamples } from "@/modules/settings/queries";
 import { isStringKey, t } from "@/modules/site/strings";
-import { DEPARTMENTS, JOBS } from "./content";
+import { DEPARTMENTS, JOBS, seedJobStatus } from "./content";
 import { dbClosedJob, dbListJobs } from "./repo";
 import { deadlinePassed, type RoleNotice } from "./role-status";
 import type { DepartmentCount, EmploymentType, Job, RemoteType } from "./types";
 
 type Opts = { includeSamples?: boolean };
 
-/** Open roles: the DB (published) when it is the content source, else the seed. */
-const source = () => readContent({ tag: CONTENT_TAGS.jobs, key: ["list"], db: dbListJobs, seed: () => [...JOBS] });
+/** Open roles: the DB (published) when it is the content source, else the seed roles that start published (none: samples are drafts). */
+const source = () =>
+  readContent({ tag: CONTENT_TAGS.jobs, key: ["list"], db: dbListJobs, seed: () => JOBS.filter((j) => seedJobStatus(j) === "published") });
 
 /** Newest first; samples only while sample content is on (unless overridden). */
 async function visible(includeSamples?: boolean): Promise<Job[]> {

@@ -1,0 +1,121 @@
+.extras {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.set {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.set > legend {
+  padding: 0;
+  margin-bottom: 8px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 4px 0 10px;
+  border-radius: 6px;
+  background: var(--surface, #fff);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-weight: 600;
+  font-size: 14px;
+}
+.iconBtn {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.iconBtn:hover:not(:disabled) {
+  background: var(--bg2, rgba(0, 0, 0, 0.06));
+}
+.iconBtn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.search {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.searchLabel {
+  font-weight: 600;
+  font-size: 14px;
+}
+.matches {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.match {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.match:hover,
+.match:focus-visible {
+  background: var(--bg2, rgba(0, 0, 0, 0.06));
+}
+.match > span:nth-child(3) {
+  margin-left: auto;
+}
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.rowActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (max-width: 640px) {
+  .two {
+    grid-template-columns: 1fr;
+  }
+}

@@ -26,12 +26,12 @@ describe("concept projects", () => {
       expect(p.liveUrl).toBeNull();
       // Honest, but no public "concept" mark (owner, 2026-12-22): plain slug, studio-exploration copy.
       expect(p.slug).not.toMatch(/concept/i);
-      expect(p.body[0]).toMatch(/^A studio exploration\./);
-      const publicText = [p.title, p.summary, p.industry, ...p.body, ...p.stack, p.image.alt, ...p.tags.filter((t) => !isConcept({ tags: [t] }))];
+      expect(p.body).toMatch(/^A studio exploration\./);
+      const publicText = [p.title, p.summary, p.industry, p.body, ...p.stack, p.image.alt, ...p.tags.filter((t) => !isConcept({ tags: [t] }))];
       for (const text of publicText) expect(text).not.toMatch(/concept/i);
       expect(isSamplePath(p.image.path)).toBe(true);
       expect(p.image.alt.length).toBeGreaterThan(20);
-      expect(p.body.join(" ")).not.toMatch(/\d+\s?%/); // no invented metrics
+      expect(p.body).not.toMatch(/\d+\s?%/); // no invented metrics
     }
   });
 
@@ -73,9 +73,8 @@ describe("sample assets", () => {
     expect(cld(samplePath(SAMPLE_PHOTOS.studio))).toBe("https://res.cloudinary.com/shakilxvs/image/upload/v1/samples/about/studio-table.webp");
   });
 
-  it("seeds the wall with the sample marks, unlinked", () => {
-    expect(CLIENT_MARKS.map((m) => m.name)).toEqual(SAMPLE_LOGOS.map((l) => l.name));
-    expect(CLIENT_MARKS.every((m) => m.href === "" && isSamplePath(m.logo?.path))).toBe(true);
+  it("seeds no marks on the wall: it shows only logos the owner adds", () => {
+    expect(CLIENT_MARKS).toEqual([]);
     expect(isSamplePath("v1776414006/portfolio/media/x.png")).toBe(false);
     expect(isSamplePath(null)).toBe(false);
   });

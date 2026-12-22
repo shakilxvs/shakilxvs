@@ -101,7 +101,7 @@ How someone joins the team:
 - **Post a role:** Careers → **New role**. Under **Start from**, keep it blank (the Standard questions), **Copy a role** (its page and form; never its applicants) or **Use a form template**. Fill in the **Details** tab (title, intro, full description, responsibilities, what we provide, requirements, pay, deadline), then build the questions on the **Application form** tab before you save. **Save draft** keeps it off the site; **Save and open** puts it on /careers taking applications.
 - **Status** (Publish tab): **Draft** (not on the site), **Open** (listed and taking applications), **Paused**, **Under review**, **Filled** or **Closed**. Only Open takes applications. Paused, Under review, Filled and Closed roles leave the /careers list, but their page stays up with a short notice instead of the Apply button ("Hiring for this role is paused for now", "This role has been filled", and so on), so old links still make sense. **Archive** (More card) hides a role everywhere. Every status keeps its applicants. The notices' wording is in **Texts → Apply page**.
 - **Deadline:** the Application deadline on the Details tab shows beside the Apply button. When that day ends (Dhaka time) the role leaves the list, its page says "Applications for this role closed on …", and the form stops taking applications. In the console it shows as **Deadline passed**; move or clear the date to open it again.
-- **The list** shows each role as Open, Draft, Deadline passed or its closed status (Paused, Under review, Filled, Closed), with its applicant count. The Closed filter includes every role not taking applications. The top line counts only roles that are really on the live site. Roles marked **Sample** came with the site as examples and stay hidden on the live site; untick "Sample listing" on the Publish tab to make one real.
+- **The list** shows each role as Open, Draft, Deadline passed or its closed status (Paused, Under review, Filled, Closed), with its applicant count. The Closed filter includes every role not taking applications. The top line counts only roles that are really on the live site. Roles marked **Sample** came with the site as examples. They are made-up jobs, so they start as **Draft** and never take applications until you publish one (Publish tab → **Open**); untick "Sample listing" there to make one real.
 - **Application form tab:** the questions applicants answer, with a live preview beside them (switch to a phone-sized preview with the phone button). Press **Add a field** and pick one:
   - Text and numbers: short text, long text, email, phone, number, money (an amount with the currency and how often, for example 45,000 BDT per month), date, link, address (street, city, region, postcode and country, or only city and country).
   - Choices: radio buttons, checkboxes, choice buttons, multi-choice buttons, dropdown, multi-select dropdown, yes or no, rating scale.
@@ -136,7 +136,7 @@ How someone joins the team:
 ## 8c. Sample content
 
 - **Published always means on the live site.** The dashboard numbers match what visitors see.
-- Some items are **samples** so the pages are full until your own are in: five team members (stock photos, not real people), some careers roles, LogBook posts and shop items. Each shows a **Sample** badge in the admin only. The public site never says sample or placeholder: visitors see them as normal items.
+- Some items are **samples** so the pages are full until your own are in: five team members (stock photos, not real people), LogBook posts and shop items. The six sample careers roles start as drafts: they are made-up jobs, so they stay off the site until you publish one. Each shows a **Sample** badge in the admin only. The public site never says sample or placeholder: visitors see them as normal items.
 - **Replace** (beside the badge) opens the item: put in your own content and untick **Sample**.
 - **Remove all samples** is on the dashboard. It hides them all at once; nothing is deleted.
 - **Settings → Show sample content** turns all samples on or off. It starts on.
@@ -147,15 +147,14 @@ How someone joins the team:
 
 The strip on the home, about and work pages.
 
-**Right now these are 12 sample marks**: made-up brands, drawn for the site. The site shows them with no label, so replace them with real logos (or hide them) before you rely on this strip.
+**The strip is off for now.** It shows only logos you add: the 12 made-up sample brands that came with the site are hidden for good (they read as clients we never had), and the list labels them **Sample, never shown**.
 
-1. **Logos** → open a mark (or **New mark**).
-2. Pick the logo from Media. Use only the client's real logo, and only if they're happy to be named.
-3. Untick **Show on the site** to hide a mark. Hide every sample mark once your real ones are in.
+1. **Logos** → **New mark** (or open one).
+2. Upload or pick the client's logo. Use only a real client's logo, and only if they're happy to be named. With no logo the name shows as a text mark.
+3. Untick **Show on the site** to hide a mark.
+4. Turn the strip on in **Settings** → **Show the “Worked with” strip**. You change its heading there too.
 
 The old text-only client names are still there, hidden. Tick **Show on the site** to bring one back.
-
-Turn the whole strip on or off, and change its heading, in **Settings**.
 
 ---
 
@@ -275,7 +274,7 @@ This undoes code only. Your content in the admin is not changed. The old site (b
 Content:
 - [ ] Review and publish the **22 draft case studies** (Case studies).
 - [ ] Pick the **featured testimonial** and check the published ones.
-- [ ] Replace the **"Worked with" text placeholders** with real logos, or hide clients who shouldn't be named.
+- [ ] Add real client logos in **Logos**, then turn the **"Worked with" strip** on in Settings (it is off until then).
 - [ ] Add **verified results** to case studies.
 - [ ] Put your real **payment details** in Payments → Methods.
 - [ ] Fill in the **Terms** (governing law), **About** timeline years, and **Careers** pay and benefits. Those lines stay hidden until filled.

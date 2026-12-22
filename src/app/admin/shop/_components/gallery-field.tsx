@@ -7,6 +7,9 @@ import { cld } from "@/lib/cloudinary-loader";
 
 type Img = { path: string; alt: string; width: number; height: number };
 
+/** Most photos a product takes. */
+const MAX = 12;
+
 /** Product photos in order (the first is the grid photo). Picked from the media library. Sent as JSON. */
 export function GalleryField({ defaultValue }: { defaultValue: Img[] }) {
   const error = useFieldError("media");
@@ -62,16 +65,28 @@ export function GalleryField({ defaultValue }: { defaultValue: Img[] }) {
           No photos yet. The shop shows a coloured tile with the name until you add one.
         </p>
       )}
-      {items.length < 12 ? (
+      {items.length < MAX ? (
         <button type="button" className="btn bs a-btn a-btn-sm" style={{ alignSelf: "flex-start" }} onClick={() => setOpen(true)}>
-          Add photo
+          Add photos
         </button>
       ) : null}
       {error ? <p className="a-err">{error}</p> : null}
       <MediaPicker
         open={open}
+        multiple
+        max={Math.max(1, MAX - items.length)}
         onClose={() => setOpen(false)}
-        onPick={(it) => setItems((xs) => [...xs, { path: it.path, alt: it.alt, width: it.width ?? 1600, height: it.height ?? 2000 }])}
+        // Several at once, in the order they were chosen; a photo already here isn't added twice.
+        onPickMany={(picked) =>
+          setItems((xs) =>
+            [
+              ...xs,
+              ...picked
+                .filter((it, i) => !xs.some((x) => x.path === it.path) && picked.findIndex((p) => p.path === it.path) === i)
+                .map((it) => ({ path: it.path, alt: it.alt, width: it.width ?? 1600, height: it.height ?? 2000 })),
+            ].slice(0, MAX),
+          )
+        }
       />
     </fieldset>
   );

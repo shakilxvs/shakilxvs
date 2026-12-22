@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/admin/controls/confirm";
 import { useId, useRef, useState } from "react";
 import { MediaPicker } from "@/components/admin/media-picker";
 import { EditorForm, SubmitButton } from "@/components/admin/form/editor-form";
@@ -8,6 +9,7 @@ import type { PaymentMethodConfig } from "@/lib/db/schema/content";
 import { savePaymentMethods } from "@/modules/payments/admin-actions";
 import { fieldsToText, MAX_METHODS, textToFields } from "@/modules/payments/methods";
 import { PAY_ICONS, payIconPath } from "@/modules/payments/pay-icons";
+import { Toggle } from "@/components/admin/controls/toggle";
 
 type Edit = Omit<PaymentMethodConfig, "steps" | "fields"> & {
   steps: string;
@@ -138,10 +140,7 @@ function Method({
           </div>
         </div>
         <div style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>
-          <label className="a-check">
-            <input type="checkbox" checked={m.enabled} onChange={(e) => set({ enabled: e.target.checked })} />
-            <span>Shown to payers</span>
-          </label>
+          <Toggle label="Shown to payers" checked={m.enabled} onChange={(on) => set({ enabled: on })} />
           {(["USD", "BDT"] as const).map((c) => (
             <label key={c} className="a-check">
               <input type="checkbox" checked={m.currencies.includes(c)} onChange={(e) => cur(c, e.target.checked)} />
@@ -225,8 +224,8 @@ function DeleteButton({ name, remove }: { name: string; remove: () => void }) {
       type="button"
       className="btn bs a-btn a-btn-sm"
       aria-label={`Delete ${name}`}
-      onClick={() => {
-        if (window.confirm(`Delete ${name}? Old proofs keep its name. Archive it instead to keep it for later.`)) remove();
+      onClick={async () => {
+        if (await confirmDialog({ title: `Delete ${name}?`, body: "Old proofs keep its name. Archive it instead to keep it for later.", confirmLabel: "Delete", tone: "danger" })) remove();
       }}
     >
       Delete

@@ -18,7 +18,7 @@ test("role page heading, payment button and a form error are edited in Texts", a
   const ctx = await anonymous(browser);
   const visitor = await ctx.newPage();
   await expect(async () => {
-    await visitor.goto("/careers/senior-full-stack-engineer");
+    await visitor.goto("/careers/social-media-marketing");
     await expect(visitor.getByRole("heading", { level: 2, name: "About this role" })).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: 20_000 });
 

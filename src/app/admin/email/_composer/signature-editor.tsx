@@ -7,6 +7,7 @@ import { previewSignature, saveSignatureAction } from "@/modules/email/composer-
 import { isLibraryImage } from "@/modules/email/rich";
 import { PreviewPane } from "./preview";
 import type { SignatureValues } from "./signature-values";
+import { Toggle } from "@/components/admin/controls/toggle";
 
 type LinkRow = SignatureValues["links"][number];
 
@@ -89,10 +90,9 @@ export function SignatureEditor({ initial }: { initial: SignatureValues }) {
           <Rows name="links" label="Links" hint="Up to 4, e.g. Book a call or Portfolio." max={4} rows={v.links} onChange={(r) => set("links", r)} />
           <Rows name="socials" label="Social profiles" hint="Up to 8. Shown as a row of names under the signature." max={8} rows={v.socials} onChange={(r) => set("socials", r)} />
 
-          <label className="ec-check ec-wide">
-            <input type="checkbox" name="isDefault" checked={v.isDefault} onChange={(e) => set("isDefault", e.target.checked)} />
-            <span>Use as the default for new emails</span>
-          </label>
+          <div className="ec-wide">
+            <Toggle name="isDefault" label="Use as the default for new emails" checked={v.isDefault} onChange={(on) => set("isDefault", on)} />
+          </div>
         </div>
         <div className="ec-actions">
           <Save />

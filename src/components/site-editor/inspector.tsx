@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { errorMap, FieldsEditor, type Errors } from "@/components/admin/cms/fields-editor";
+import { confirmDialog } from "@/components/admin/controls/confirm";
 import type { PageSnapshot, SectionDoc } from "@/lib/db/schema";
 import type { SectionProblem } from "@/modules/site/admin-schema";
 import { deletePage, discardPageDraft, unpublishPage } from "@/modules/site/admin-actions";
@@ -257,7 +258,13 @@ function PageSettings(p: Props & { back: () => void }) {
               type="button"
               className="btn bs a-btn a-btn-sm"
               disabled={pending}
-              onClick={() => confirm("Throw away every unpublished change to this page? The live page stays as it is.") && act(() => discardPageDraft(p.page.id), p.reload)}
+              onClick={() =>
+                void confirmDialog({
+                  title: "Throw away every unpublished change to this page?",
+                  body: "The live page stays as it is.",
+                  confirmLabel: "Discard changes",
+                }).then((yes) => yes && act(() => discardPageDraft(p.page.id), p.reload))
+              }
             >
               Discard unpublished changes
             </button>
@@ -274,7 +281,11 @@ function PageSettings(p: Props & { back: () => void }) {
               type="button"
               className="btn bs a-btn a-btn-sm se-danger"
               disabled={pending}
-              onClick={() => confirm(`Delete ${p.page.path}? It comes off the site. A copy stays in History.`) && act(() => deletePage(p.page.id), () => void p.go("/admin/editor"))}
+              onClick={() =>
+                void confirmDialog(`Delete ${p.page.path}? It comes off the site. A copy stays in History.`).then(
+                  (yes) => yes && act(() => deletePage(p.page.id), () => void p.go("/admin/editor")),
+                )
+              }
             >
               Delete page
             </button>

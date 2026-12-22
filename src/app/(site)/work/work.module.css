@@ -157,6 +157,60 @@
   line-height: 1.65;
   color: var(--ink2);
 }
+/* Rich-text blocks in a case study (headings, lists, quotes, tables, pictures). */
+.body h2,
+.body h3,
+.body h4 {
+  margin: 8px 0 -4px;
+  color: var(--ink);
+  font: 700 clamp(21px, 2vw, 24px) / 1.3 var(--font-display, var(--font-sans));
+  letter-spacing: -0.01em;
+}
+.body h3 {
+  font-size: clamp(18px, 1.6vw, 20px);
+}
+.body h4 {
+  font-size: 17px;
+}
+.body ul,
+.body ol {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding-left: 1.3em;
+  font-size: clamp(17px, 1.4vw, 19px);
+  line-height: 1.6;
+  color: var(--ink2);
+}
+.body li::marker {
+  color: var(--accent);
+}
+.body li > p {
+  font-size: inherit;
+}
+.body blockquote {
+  margin: 0;
+  padding-left: 18px;
+  border-left: 3px solid var(--accent);
+  font-size: clamp(17px, 1.4vw, 19px);
+  line-height: 1.6;
+  color: var(--ink);
+}
+.body a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.body strong {
+  color: var(--ink);
+}
+.body code {
+  padding: 0.1em 0.35em;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  font-size: 0.9em;
+}
 
 /* Results slots. */
 .stats {

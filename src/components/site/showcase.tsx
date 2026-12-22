@@ -11,8 +11,8 @@ import s from "./showcase.module.css";
 
 /**
  * "Worked with": a ruled wall of monochrome client marks (a logo from our Cloudinary, else the
- * name as a wordmark). Sample marks carry no public label (the sample flag is admin-only).
- * With no marks the section renders nothing, so it never shows empty.
+ * name as a wordmark). Only marks the owner adds in Admin → Logos; sample logos never show.
+ * Off until switched on in Settings; with no marks the section renders nothing, never an empty wall.
  * Items come from /admin/logos; the heading from the page's "Logo strip" section, else /admin/settings.
  * Rendered by that section (src/modules/site/sections/blocks.render.tsx) when it has no logos of its own.
  */

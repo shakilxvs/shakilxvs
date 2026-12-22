@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DateInput } from "@/components/admin/controls/date-input";
+import { Field } from "@/components/admin/controls/field";
+import { Select } from "@/components/admin/controls/select";
 import { EmptyState, PageHead } from "@/components/admin/ui";
 import { requireAdmin } from "@/modules/admin/context";
 import { AUDIT_PAGE_SIZE, auditFilterOptions, auditQuery, listAudit, parseAuditFilters } from "@/modules/audit/queries";
@@ -35,48 +38,26 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       </PageHead>
 
       <form className="a-filters" action="/admin/audit" aria-label="Filter the audit log">
-        <label className="field" style={{ flex: "1 1 200px" }}>
-          Who
-          <select className="input" name="actor" defaultValue={filters.actor ?? ""}>
-            <option value="">Anyone</option>
-            <option value="system">System (no signed-in user)</option>
-            {options.actors.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.email}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="field" style={{ flex: "1 1 200px" }}>
-          Action
-          <select className="input" name="action" defaultValue={filters.action ?? ""}>
-            <option value="">Any action</option>
-            {options.actions.map((a) => (
-              <option key={a} value={a}>
-                {a}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="field" style={{ flex: "1 1 160px" }}>
-          Record type
-          <select className="input" name="entity" defaultValue={filters.entity ?? ""}>
-            <option value="">Any</option>
-            {options.entities.map((e) => (
-              <option key={e} value={e}>
-                {e}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="field" style={{ flex: "0 1 170px" }}>
-          From
-          <input className="input" type="date" name="from" defaultValue={filters.from ?? ""} />
-        </label>
-        <label className="field" style={{ flex: "0 1 170px" }}>
-          To
-          <input className="input" type="date" name="to" defaultValue={filters.to ?? ""} />
-        </label>
+        <Field id="au-actor" label="Who" style={{ flex: "1 1 160px" }}>
+          <Select
+            id="au-actor"
+            name="actor"
+            defaultValue={filters.actor ?? ""}
+            options={[{ value: "", label: "Anyone" }, { value: "system", label: "System (no signed-in user)" }, ...options.actors.map((a) => ({ value: a.id, label: a.email }))]}
+          />
+        </Field>
+        <Field id="au-action" label="Action" style={{ flex: "1 1 160px" }}>
+          <Select id="au-action" name="action" defaultValue={filters.action ?? ""} options={[{ value: "", label: "Any action" }, ...options.actions.map((a) => ({ value: a, label: a }))]} />
+        </Field>
+        <Field id="au-entity" label="Record type" style={{ flex: "1 1 140px" }}>
+          <Select id="au-entity" name="entity" defaultValue={filters.entity ?? ""} options={[{ value: "", label: "Any" }, ...options.entities.map((e) => ({ value: e, label: e }))]} />
+        </Field>
+        <Field id="au-from" label="From" style={{ flex: "0 1 150px" }}>
+          <DateInput id="au-from" name="from" defaultValue={filters.from ?? ""} />
+        </Field>
+        <Field id="au-to" label="To" style={{ flex: "0 1 150px" }}>
+          <DateInput id="au-to" name="to" defaultValue={filters.to ?? ""} />
+        </Field>
         <div style={{ display: "flex", gap: 8, alignSelf: "flex-end" }}>
           <button type="submit" className="btn bp a-btn">
             Filter

@@ -1,0 +1,735 @@
+/*
+ * Rich-text editor (admin). Theme tokens only, so light and dark follow html[data-theme].
+ * Tiptap's own CSS injection is off (the admin CSP has no inline <style>); the ProseMirror
+ * base rules it would add are at the end of this file.
+ */
+
+.rt {
+  position: relative;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r1);
+  background: var(--surface);
+  transition:
+    border-color var(--d1) var(--ease),
+    box-shadow var(--d1) var(--ease);
+}
+.rt:has(.rt-content:focus) {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.rt[data-invalid] {
+  border-color: var(--danger);
+}
+
+/* ---------- Toolbar (sticky under the admin top bar) ---------- */
+.rt-head {
+  position: sticky;
+  top: var(--rt-sticky-top, 64px);
+  z-index: 6;
+  border-bottom: 1px solid var(--line);
+  border-radius: calc(var(--r1) - 1.5px) calc(var(--r1) - 1.5px) 0 0;
+  background: var(--surface);
+}
+.rt-tb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  min-height: 46px;
+  padding: 6px;
+}
+.rt-grp {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.rt-grp + .rt-grp {
+  margin-left: 3px;
+  padding-left: 5px;
+  border-left: 1px solid var(--line);
+}
+.rt-grp-end {
+  margin-left: auto;
+}
+.rt-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink2);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background var(--d1) var(--ease),
+    color var(--d1) var(--ease);
+}
+.rt-btn:hover:not([aria-disabled="true"]) {
+  background: var(--bg2);
+  color: var(--ink);
+}
+.rt-btn[aria-pressed="true"],
+.rt-btn[aria-expanded="true"],
+.rt-btn[data-on] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.rt-btn[aria-disabled="true"] {
+  opacity: 0.38;
+  cursor: default;
+}
+.rt-btn:focus-visible,
+.rt-act:focus-visible,
+.rt-link-open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.rt-chev {
+  display: inline-flex;
+  margin-right: -3px;
+  color: var(--ink3);
+}
+.rt-color-bar {
+  position: absolute;
+  left: 8px;
+  right: 19px;
+  bottom: 5px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+/*
+ * Tooltips: hover and keyboard focus, never on touch. The bubble only exists while shown, so a
+ * hidden one can never widen the page on a narrow screen.
+ */
+.rt-btn[data-tip]:is(:hover, :focus-visible):not([aria-expanded="true"])::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 50%;
+  z-index: 50;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: var(--ink);
+  color: var(--surface);
+  font: 600 12px/1.2 var(--font-sans);
+  white-space: pre;
+  pointer-events: none;
+  translate: -50% 0;
+  animation: rt-tip var(--d1) var(--ease) 350ms both;
+}
+.rt-grp:first-child .rt-btn[data-tip]::after {
+  left: 0;
+  translate: none;
+}
+.rt-grp-end .rt-btn[data-tip]::after {
+  left: auto;
+  right: 0;
+  translate: none;
+}
+@keyframes rt-tip {
+  from {
+    opacity: 0;
+  }
+}
+@media (hover: none) {
+  .rt-btn[data-tip]::after {
+    display: none;
+  }
+}
+
+/* ---------- Menus and popovers ---------- */
+.rt-menu-wrap {
+  position: relative;
+  display: inline-flex;
+}
+.rt-pop {
+  z-index: 40;
+  border: 1px solid var(--line);
+  border-radius: var(--r1);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--sh1);
+}
+.rt-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 190px;
+  padding: 4px;
+}
+.rt-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink);
+  font: 500 14px/1.3 var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+}
+.rt-menu-item:hover,
+.rt-menu-item:focus {
+  background: var(--bg2);
+  outline: none;
+}
+.rt-menu-item:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.rt-menu-item[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
+}
+.rt-menu-item svg {
+  color: var(--ink2);
+}
+.rt-menu-check {
+  display: inline-flex;
+  margin-left: auto;
+  color: var(--accent);
+}
+.rt-swatch {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin: 2px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 22%, transparent);
+}
+
+.rt-link {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(360px, calc(100vw - 32px));
+  padding: 12px;
+}
+.rt-link-label {
+  font: 600 13px/1.2 var(--font-sans);
+  color: var(--ink2);
+}
+.rt-link-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rt-link-foot {
+  justify-content: space-between;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.rt-link-open {
+  color: var(--accent);
+  font: 600 13px/1.2 var(--font-sans);
+  text-underline-offset: 3px;
+}
+.rt-link-err {
+  margin: 0;
+  color: var(--danger);
+  font: 500 13px/1.4 var(--font-sans);
+}
+
+/* Phones: menus and the link box open as a sheet at the bottom of the screen. */
+@media (max-width: 560px) {
+  .rt-menu,
+  .rt-link {
+    position: fixed;
+    top: auto;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+    max-height: 60vh;
+    overflow: auto;
+  }
+  .rt-menu-item {
+    padding: 11px 12px;
+  }
+}
+
+.rt-input {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 14.5px/1 var(--font-sans);
+}
+.rt-input::placeholder {
+  color: var(--ink3);
+}
+.rt-input:focus-visible {
+  border-color: var(--accent);
+  outline: 3px solid var(--accent-soft);
+}
+.rt-input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+.rt-act {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 13px/1 var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.rt-act:hover {
+  background: var(--bg2);
+}
+.rt-act-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.rt-act-primary:hover {
+  background: color-mix(in srgb, var(--accent) 88%, var(--ink));
+}
+.rt-act-danger {
+  color: var(--danger);
+}
+
+/* Contextual bars: table and picture tools appear under the toolbar when they apply. */
+.rt-ctx {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+.rt-ctx-label {
+  font: 600 13px/1 var(--font-sans);
+  color: var(--ink2);
+}
+.rt-alt {
+  max-width: 380px;
+}
+
+/* ---------- Slash menu ---------- */
+.rt-slash-host {
+  z-index: 60;
+}
+.rt-slash {
+  width: min(290px, calc(100vw - 24px));
+  max-height: 320px;
+  overflow: auto;
+  padding: 4px;
+}
+.rt-slash-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.rt-slash-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.rt-slash-item[aria-selected="true"] {
+  background: var(--accent-soft);
+}
+.rt-slash-ic {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink2);
+}
+.rt-slash-tx {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.rt-slash-label {
+  color: var(--ink);
+  font: 600 14px/1.25 var(--font-sans);
+}
+.rt-slash-hint {
+  color: var(--ink3);
+  font: 400 12.5px/1.25 var(--font-sans);
+}
+.rt-slash-empty {
+  margin: 0;
+  padding: 8px 10px;
+  color: var(--ink3);
+  font: 400 13.5px/1.3 var(--font-sans);
+}
+
+/* ---------- Text ---------- */
+.rt-content {
+  min-height: 240px;
+  padding: 18px 20px 28px;
+  outline: none;
+  color: var(--ink);
+  font: 400 16px/1.7 var(--font-sans);
+  overflow-wrap: break-word;
+}
+.rt-field[data-size="lg"] .rt-content {
+  min-height: 420px;
+}
+.rt-content > * + * {
+  margin-top: 0.75em;
+}
+.rt-content p,
+.rt-content h2,
+.rt-content h3,
+.rt-content h4,
+.rt-content ul,
+.rt-content ol,
+.rt-content blockquote,
+.rt-content figure {
+  margin-bottom: 0;
+}
+.rt-content > :first-child {
+  margin-top: 0;
+}
+/* Paragraphs keep the shared rhythm above; a heading sits closer to the text it introduces. */
+.rt-content :is(h2, h3, h4) + * {
+  margin-top: 0.45em;
+}
+.rt-content h2,
+.rt-content h3,
+.rt-content h4 {
+  margin: 1.2em 0 0;
+  color: var(--ink);
+  font-family: var(--font-display, var(--font-sans));
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.rt-content h2 {
+  font-size: 23px;
+  line-height: 1.25;
+}
+.rt-content h3 {
+  font-size: 19px;
+  line-height: 1.3;
+}
+.rt-content h4 {
+  font-size: 16.5px;
+  line-height: 1.35;
+}
+.rt-content > h2:first-child,
+.rt-content > h3:first-child,
+.rt-content > h4:first-child {
+  margin-top: 0;
+}
+.rt-content ul,
+.rt-content ol {
+  padding-left: 1.4em;
+}
+.rt-content ul {
+  list-style: disc;
+}
+.rt-content ol {
+  list-style: decimal;
+}
+.rt-content li + li {
+  margin-top: 0.3em;
+}
+.rt-content li::marker {
+  color: var(--accent);
+}
+.rt-content li > p + * {
+  margin-top: 0.4em;
+}
+.rt-content blockquote {
+  margin-left: 0;
+  margin-right: 0;
+  padding-left: 14px;
+  border-left: 3px solid var(--accent);
+  color: var(--ink2);
+}
+.rt-content blockquote > * + * {
+  margin-top: 0.5em;
+}
+.rt-content a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rt-content code {
+  padding: 0.1em 0.35em;
+  border-radius: 5px;
+  background: var(--bg2);
+  font: 0.88em/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.rt-content hr {
+  height: 0;
+  margin: 1.1em 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+}
+.rt-content img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+  border-radius: var(--r1);
+}
+.rt-content .ProseMirror-selectednode {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.rt-content hr.ProseMirror-selectednode {
+  outline-offset: 6px;
+}
+.rt-content p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--ink3);
+  pointer-events: none;
+}
+.rt-content .suggestion {
+  border-radius: 4px;
+  background: var(--accent-soft);
+}
+
+/* Tables */
+.rt-content .tableWrapper {
+  margin-top: 0.75em;
+  overflow-x: auto;
+}
+.rt-content table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.rt-content th,
+.rt-content td {
+  position: relative;
+  min-width: 80px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  vertical-align: top;
+  text-align: left;
+}
+.rt-content th {
+  background: var(--bg2);
+  font-weight: 600;
+}
+.rt-content th > * + *,
+.rt-content td > * + * {
+  margin-top: 0.4em;
+}
+.rt-content .selectedCell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  pointer-events: none;
+}
+
+/* ---------- Footer ---------- */
+.rt-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 31px;
+  padding: 5px 12px;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 calc(var(--r1) - 1.5px) calc(var(--r1) - 1.5px);
+  color: var(--ink3);
+  font: 400 12.5px/1.3 var(--font-sans);
+}
+.rt-foot kbd {
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--ink2);
+  font: 600 11.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.rt-count {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rt-count-near {
+  color: var(--warn);
+  font-weight: 600;
+}
+.rt-notice {
+  margin: 0;
+  color: var(--danger);
+  font: 500 13px/1.4 var(--font-sans);
+}
+.rt-notice:not(:empty) {
+  padding: 6px 12px 8px;
+}
+@media (max-width: 480px) {
+  .rt-foot-tip {
+    display: none;
+  }
+  .rt-content {
+    padding: 14px 14px 24px;
+  }
+  .rt-grp + .rt-grp {
+    margin-left: 0;
+    padding-left: 2px;
+    border-left: 0;
+  }
+}
+
+/* ---------- Loading placeholder: the editor's footprint ---------- */
+.rt-skeleton .rt-tb,
+.rt-skeleton .rt-content,
+.rt-skeleton .rt-foot {
+  background: linear-gradient(90deg, transparent 0, color-mix(in srgb, var(--bg2) 70%, transparent) 50%, transparent 100%) 0 0 / 200% 100%;
+  animation: rt-shimmer 1.4s linear infinite;
+}
+@keyframes rt-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rt-skeleton .rt-tb,
+  .rt-skeleton .rt-content,
+  .rt-skeleton .rt-foot {
+    animation: none;
+  }
+  .rt,
+  .rt-btn {
+    transition: none;
+  }
+  .rt-btn[data-tip]::after {
+    animation-duration: 1ms;
+  }
+}
+
+/* Read-only rendering in the admin (e.g. a sent broadcast): same type as the editor. */
+.rt-prose {
+  color: var(--ink);
+  font: 400 15.5px/1.7 var(--font-sans);
+}
+.rt-prose > * {
+  margin: 0;
+}
+.rt-prose > * + * {
+  margin-top: 0.75em;
+}
+.rt-prose h2,
+.rt-prose h3,
+.rt-prose h4 {
+  font-family: var(--font-display, var(--font-sans));
+  font-weight: 700;
+}
+.rt-prose h2 {
+  font-size: 21px;
+}
+.rt-prose h3 {
+  font-size: 18px;
+}
+.rt-prose h4 {
+  font-size: 16px;
+}
+.rt-prose ul,
+.rt-prose ol {
+  padding-left: 1.4em;
+}
+.rt-prose blockquote {
+  padding-left: 14px;
+  border-left: 3px solid var(--accent);
+  color: var(--ink2);
+}
+.rt-prose a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+/* ---------- ProseMirror base (what Tiptap would inject) ---------- */
+.rt .ProseMirror {
+  position: relative;
+  word-wrap: break-word;
+  white-space: pre-wrap;
+  white-space: break-spaces;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0;
+}
+.rt .ProseMirror [contenteditable="false"] {
+  white-space: normal;
+}
+.rt .ProseMirror [contenteditable="false"] [contenteditable="true"] {
+  white-space: pre-wrap;
+}
+.rt img.ProseMirror-separator {
+  display: inline !important;
+  width: 0 !important;
+  height: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+}
+.rt .ProseMirror-gapcursor {
+  display: none;
+  position: absolute;
+  margin: 0;
+  pointer-events: none;
+}
+.rt .ProseMirror-gapcursor::after {
+  content: "";
+  display: block;
+  position: absolute;
+  top: -2px;
+  width: 20px;
+  border-top: 1px solid var(--ink);
+  animation: rt-cursor-blink 1.1s steps(2, start) infinite;
+}
+@keyframes rt-cursor-blink {
+  to {
+    visibility: hidden;
+  }
+}
+.rt .ProseMirror-focused .ProseMirror-gapcursor {
+  display: block;
+}
+.rt .ProseMirror-hideselection *::selection {
+  background: transparent;
+}
+.rt .ProseMirror-hideselection * {
+  caret-color: transparent;
+}
+
+/* Compact: inside panels (the site editor's inspector), where the page itself doesn't scroll. */
+.rt-field[data-size="sm"] {
+  --rt-sticky-top: 0px;
+}
+.rt-field[data-size="sm"] .rt-content {
+  min-height: 140px;
+}

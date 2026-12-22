@@ -1,7 +1,8 @@
 import { desc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/db";
 import { posts } from "@/lib/db/schema";
-import { blocksToMarkdown, markdownToBlocks, readingMinutes } from "@/lib/markdown";
+import { readingMinutes } from "@/lib/markdown";
+import { contentToPlainText } from "@/lib/rich-text";
 import type { Post } from "./types";
 
 export type PostRow = typeof posts.$inferSelect;
@@ -18,10 +19,10 @@ export function rowToPost(r: PostRow): Post {
     tags: r.tags ?? [],
     publishedAt: r.publishedOn ?? (r.publishedAt ? r.publishedAt.toISOString().slice(0, 10) : today()),
     ...(r.revisedOn ? { updatedAt: r.revisedOn } : {}),
-    readMinutes: r.readMinutes > 0 ? r.readMinutes : readingMinutes(r.body),
+    readMinutes: r.readMinutes > 0 ? r.readMinutes : readingMinutes(contentToPlainText(r.body)),
     cover: r.cover ?? null,
     author: r.author,
-    blocks: markdownToBlocks(r.body),
+    body: r.body,
     ...(r.seo ? { seo: r.seo } : {}),
   };
 }
@@ -33,7 +34,7 @@ export function postToRow(p: Post): PostInsert {
     excerpt: p.excerpt,
     practice: p.practice,
     tags: p.tags,
-    body: blocksToMarkdown(p.blocks),
+    body: p.body,
     cover: p.cover,
     author: p.author,
     readMinutes: p.readMinutes,

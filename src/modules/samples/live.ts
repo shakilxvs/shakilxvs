@@ -3,6 +3,7 @@ import { and, eq, inArray, sql, type SQL } from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import type { Db } from "@/lib/db";
 import { clientLogos, jobs, logPosts, people, posts, projects, services, siteSettings, testimonials } from "@/lib/db/schema";
+import { ownerMark } from "@/modules/showcase/repo";
 import { drops, products } from "@/modules/shop/schema";
 
 /**
@@ -42,8 +43,8 @@ export async function getSampleSwitches(db: Db): Promise<{ showSamples: boolean;
     .from(siteSettings)
     .where(eq(siteSettings.id, 1))
     .limit(1);
-  // No row yet: the column defaults (samples on, shop closed, logos on).
-  return s ?? { showSamples: true, shopEnabled: false, showClientLogos: true };
+  // No row yet: the column defaults (samples on, shop closed, logo wall off).
+  return s ?? { showSamples: true, shopEnabled: false, showClientLogos: false };
 }
 
 const n = (v: unknown) => Number(v ?? 0);
@@ -77,7 +78,7 @@ export async function loadLiveCounts(db: Db): Promise<LiveCounts> {
     countTable(db, posts, pub(posts.status), drf(posts.status), null),
     countTable(db, logPosts, pub(logPosts.status), drf(logPosts.status), logPosts.sample),
     countTable(db, testimonials, pub(testimonials.status), drf(testimonials.status), null),
-    countTable(db, clientLogos, sql`${clientLogos.visible}`, null, null),
+    countTable(db, clientLogos, sql`${clientLogos.visible} and ${ownerMark}`, null, null),
     countTable(db, people, listed, eq(people.status, "pending"), people.sample),
     countTable(db, jobs, pub(jobs.status), drf(jobs.status), jobs.sample),
     countTable(db, products, pub(products.status), drf(products.status), products.sample),

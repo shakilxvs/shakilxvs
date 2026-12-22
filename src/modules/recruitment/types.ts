@@ -22,7 +22,7 @@ export type Job = {
   remote: RemoteType;
   employmentType: EmploymentType;
   summary: string;
-  /** Longer description (Markdown) after the intro. Optional in the seed. */
+  /** Longer description after the intro: rich text (document JSON) or legacy markdown. Optional in the seed. */
   description?: string;
   responsibilities: string[];
   requirements: string[];
@@ -35,7 +35,7 @@ export type Job = {
   /** ISO date. */
   postedAt: string;
   validThrough?: string;
-  /** Prototype sample listing: shown only while `showPlaceholders` is on, never indexed. */
+  /** Fictional sample listing: seeded as a draft; once the owner publishes it, shown while sample content is on, never indexed. */
   sample?: boolean;
   /** Own search fields (admin); empty = the built-in title and description. */
   seo?: SeoFields | null;

@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/admin/controls/confirm";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
 import { ApplicationForm } from "@/components/careers/application-form";
@@ -257,13 +258,13 @@ export function FormBuilder({
     setSaid(`${src.label || "Question"} duplicated.`);
   };
 
-  const remove = (i: number) => {
+  const remove = async (i: number) => {
     const r = rows[i];
     const dependents = rows.filter((x) => x.config.showIf?.field === r.key);
     const ask = dependents.length
       ? `Delete “${r.label || "this question"}”? ${dependents.map((d) => `“${d.label}”`).join(", ")} ${dependents.length === 1 ? "depends" : "depend"} on it and will always show.`
       : `Delete “${r.label || "this question"}”?`;
-    if (!window.confirm(ask)) return;
+    if (!(await confirmDialog({ title: ask, confirmLabel: "Delete", tone: "danger" }))) return;
     setRows((list) =>
       list
         .filter((x) => x.uid !== r.uid)
@@ -272,8 +273,8 @@ export function FormBuilder({
     setSaid(`${r.label || "Question"} deleted.`);
   };
 
-  const replaceWith = (next: BuilderField[], what: string) => {
-    if (rows.length && !window.confirm(`Replace the ${rows.length} question${rows.length === 1 ? "" : "s"} here with ${what}? Nothing is saved until you save.`)) return;
+  const replaceWith = async (next: BuilderField[], what: string) => {
+    if (rows.length && !(await confirmDialog({ title: `Replace the ${rows.length} question${rows.length === 1 ? "" : "s"} here with ${what}?`, body: "Nothing is saved until you save.", confirmLabel: "Replace" }))) return;
     setRows(toRows(next.map((f) => ({ ...f, id: undefined }))));
     setOpen(null);
     setSaid(`Questions replaced with ${what}.`);
@@ -322,8 +323,8 @@ export function FormBuilder({
     });
   };
 
-  const discard = () => {
-    if (!window.confirm("Discard your changes to this form?")) return;
+  const discard = async () => {
+    if (!(await confirmDialog("Discard your changes to this form?"))) return;
     setRows(toRows(JSON.parse(saved) as BuilderField[]));
     setOpen(null);
     setState({ status: "idle" });

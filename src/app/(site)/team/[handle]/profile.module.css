@@ -151,6 +151,69 @@
   text-wrap: pretty;
 }
 
+/* Experience timeline */
+.tl {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.tlItem {
+  display: grid;
+  grid-template-columns: minmax(160px, 220px) 1fr;
+  gap: 24px;
+  padding: 28px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.tlDates {
+  color: var(--ink2);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.tlBody {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tlBody p {
+  margin: 0;
+  color: var(--ink2);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.tlOrg {
+  color: var(--ink2);
+  font-weight: 500;
+}
+
+/* A project from outside the studio (no case study page). */
+.pj {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  height: 100%;
+  padding: clamp(24px, 3vw, 32px);
+  border-radius: var(--r3);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.pj p {
+  margin: 0;
+  color: var(--ink2);
+  line-height: 1.6;
+}
+
+.pj a {
+  color: var(--ink) !important;
+}
+
 /* Tablet: the portrait stays beside the copy (stacked, it sat half-width with the right side empty). */
 @media (max-width: 1000px) {
   .pf {
@@ -169,6 +232,11 @@
 }
 
 @media (max-width: 760px) {
+  .tlItem {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 22px 0;
+  }
   .wr {
     padding: 22px 0;
   }

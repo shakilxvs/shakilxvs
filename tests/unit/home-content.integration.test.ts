@@ -126,7 +126,7 @@ describe("0016_home_content migration", () => {
     expect(featured).toEqual(["legacy:reviews/shopify"]);
   });
 
-  it("then lets the insert-missing seed add the concepts and sample marks", async () => {
+  it("then lets the insert-missing seed add the concepts, and no sample marks reach the wall", async () => {
     await seedOldState();
     await runMigration();
     await seedContent(db);
@@ -135,6 +135,7 @@ describe("0016_home_content migration", () => {
     expect(home.every((p) => p.tags.includes("Concept"))).toBe(true);
     const marks = await dbListClientMarks(db);
     expect(marks.find((m) => m.name === "Waypoint Dentistry")).toBeUndefined();
-    expect(marks.filter((m) => m.logo?.path.startsWith("v1/samples/logos/"))).toHaveLength(12);
+    // The seed adds no marks, and the wall never lists a sample logo (0034, ownerMark).
+    expect(marks.filter((m) => m.logo?.path.startsWith("v1/samples/"))).toHaveLength(0);
   });
 });

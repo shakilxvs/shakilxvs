@@ -129,3 +129,10 @@
     min-width: 40px;
   }
 }
+
+@layer components {
+  .a-search .a-search-sel {
+    flex: 0 1 240px;
+    min-width: 180px;
+  }
+}

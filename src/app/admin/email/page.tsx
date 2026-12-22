@@ -7,6 +7,9 @@ import { getEmailSender } from "@/modules/email";
 import { CRITICAL_RESERVE } from "@/modules/email/send";
 import { EMAIL_STATUSES } from "@/modules/email/schema";
 import { DrainForm } from "./forms";
+import { DateInput } from "@/components/admin/controls/date-input";
+import { Field } from "@/components/admin/controls/field";
+import { Select } from "@/components/admin/controls/select";
 
 export const metadata: Metadata = { title: "Activity" };
 
@@ -54,36 +57,18 @@ export default async function Page({ searchParams }: PageProps<"/admin/email">) 
           <span className="a-hint">Addresses are stored only as a hash and domain.</span>
         </div>
         <form className="a-filters" method="get" action="/admin/email" aria-label="Filter the email log" style={{ padding: "16px 22px", margin: 0 }}>
-          <label className="field" style={{ margin: 0 }}>
-            <span>Template</span>
-            <select className="input" name="template" defaultValue={template}>
-              <option value="">All templates</option>
-              {templates.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="field" style={{ margin: 0 }}>
-            <span>Status</span>
-            <select className="input" name="status" defaultValue={status ?? ""}>
-              <option value="">Any status</option>
-              {EMAIL_STATUSES.map((s) => (
-                <option key={s} value={s}>
-                  {statusLabel(s)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="field" style={{ margin: 0 }}>
-            <span>From</span>
-            <input className="input" type="date" name="from" defaultValue={from} />
-          </label>
-          <label className="field" style={{ margin: 0 }}>
-            <span>To</span>
-            <input className="input" type="date" name="to" defaultValue={to} />
-          </label>
+          <Field id="el-tpl" label="Template" style={{ margin: 0 }}>
+            <Select id="el-tpl" name="template" defaultValue={template ?? ""} options={[{ value: "", label: "All templates" }, ...templates.map((t) => ({ value: t, label: t }))]} />
+          </Field>
+          <Field id="el-status" label="Status" style={{ margin: 0 }}>
+            <Select id="el-status" name="status" defaultValue={status ?? ""} options={[{ value: "", label: "Any status" }, ...EMAIL_STATUSES.map((s) => ({ value: s, label: statusLabel(s) }))]} />
+          </Field>
+          <Field id="el-from" label="From" style={{ margin: 0 }}>
+            <DateInput id="el-from" name="from" defaultValue={from ?? ""} />
+          </Field>
+          <Field id="el-to" label="To" style={{ margin: 0 }}>
+            <DateInput id="el-to" name="to" defaultValue={to ?? ""} />
+          </Field>
           <div style={{ display: "flex", gap: 8, alignItems: "end" }}>
             <button className="btn bs a-btn" type="submit">
               Filter

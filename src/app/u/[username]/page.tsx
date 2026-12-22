@@ -60,6 +60,7 @@ export default async function Page({ params }: Props) {
         data={p.data}
         username={p.username}
         projects={p.projects}
+        profile={p.profile}
         teamHref={p.teamHandle ? `${origin}/team/${p.teamHandle}` : null}
         vcardHref={portfolioUrl(p.username, "/vcard")}
         siteOrigin={origin}

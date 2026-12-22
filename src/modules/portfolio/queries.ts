@@ -4,9 +4,9 @@ import { unstable_cache } from "next/cache";
 import { getUserRoles } from "@/lib/auth/queries";
 import type { Db } from "@/lib/db";
 import { getDb } from "@/lib/db";
-import { people, users } from "@/lib/db/schema";
+import { people, users, type ExperienceEntry, type ProfileProject } from "@/lib/db/schema";
 import { PRODUCTION_ORIGIN } from "@/lib/site-url";
-import { contentCacheScope, contentFromDb } from "@/modules/content/source";
+import { CONTENT_TAGS, contentCacheScope, contentFromDb } from "@/modules/content/source";
 import { listFeaturedProjects, listProjects, type Project } from "@/modules/projects";
 import { PORTFOLIO_TAG, portfolioTag } from "./cache";
 import { portfolioDataSchema, type PortfolioData } from "./data";
@@ -18,12 +18,44 @@ export type PortfolioRow = typeof portfolios.$inferSelect;
 /** A featured project, resolved from the studio's case studies. */
 export type FeaturedProject = { slug: string; title: string; summary: string; image: Project["image"] };
 
+/** The approved team profile's extras, ready to show (work items resolved to their case study). */
+export type PortfolioProfile = {
+  skills: string[];
+  technologies: string[];
+  experience: ExperienceEntry[];
+  projects: { key: string; title: string; note: string; year: string; workSlug: string | null; url: string | null }[];
+};
+
+/** The profile block for a portfolio: null when there is nothing to show. Unknown work slugs are dropped. */
+export function portfolioProfile(
+  row: { skills: string[]; technologies: string[]; experience: ExperienceEntry[]; projects: ProfileProject[] },
+  work: readonly FeaturedProject[],
+): PortfolioProfile | null {
+  const bySlug = new Map(work.map((p) => [p.slug, p]));
+  const projects = row.projects.flatMap((p, i): PortfolioProfile["projects"] => {
+    if (p.kind === "work") {
+      const w = bySlug.get(p.slug);
+      return w ? [{ key: `w:${w.slug}`, title: w.title, note: w.summary, year: "", workSlug: w.slug, url: null }] : [];
+    }
+    return [{ key: `f:${i}`, title: p.title, note: p.summary, year: p.year, workSlug: null, url: p.url || null }];
+  });
+  const out = { skills: row.skills, technologies: row.technologies, experience: row.experience, projects };
+  return out.skills.length || out.technologies.length || out.experience.length || out.projects.length ? out : null;
+}
+
+/** True when the person is on the Team page (active, public or unlisted). */
+export function listedOnTeam(p: { status: string | null; visibility: string | null }): boolean {
+  return p.status === "active" && (p.visibility === "public" || p.visibility === "unlisted");
+}
+
 export type PublicPortfolio = {
   username: string;
   data: PortfolioData;
   /** /team/<handle> when the member is listed there and wants the link. */
   teamHandle: string | null;
   projects: Record<string, FeaturedProject>;
+  /** From the team profile, when the member is listed there and shows it. */
+  profile: PortfolioProfile | null;
   updatedAt: string;
 };
 
@@ -34,7 +66,16 @@ export async function featurableProjects(): Promise<FeaturedProject[]> {
 
 async function loadPublic(db: Db, username: string): Promise<PublicPortfolio | null> {
   const [row] = await db
-    .select({ p: portfolios, handle: people.handle, visibility: people.visibility, status: people.status })
+    .select({
+      p: portfolios,
+      handle: people.handle,
+      visibility: people.visibility,
+      status: people.status,
+      skills: people.skills,
+      technologies: people.technologies,
+      experience: people.experience,
+      profileProjects: people.projects,
+    })
     .from(portfolios)
     .leftJoin(people, eq(people.id, portfolios.personId))
     .where(and(eq(portfolios.username, username), eq(portfolios.published, true), isNull(portfolios.disabledAt)))
@@ -43,21 +84,29 @@ async function loadPublic(db: Db, username: string): Promise<PublicPortfolio | n
   const parsed = portfolioDataSchema.safeParse(row.p.data);
   if (!parsed.success) return null;
   const data = parsed.data;
-  const listed = row.handle && row.status === "active" && (row.visibility === "public" || row.visibility === "unlisted");
+  const listed = Boolean(row.handle) && listedOnTeam(row);
+  const extras = { skills: row.skills ?? [], technologies: row.technologies ?? [], experience: row.experience ?? [], projects: row.profileProjects ?? [] };
+  const { projects, profile } = await resolveFeatured(data, listed && data.showProfile ? extras : null);
   return {
     username: row.p.username,
     data,
     teamHandle: data.teamLink && listed ? row.handle : null,
-    projects: await resolveFeatured(data),
+    projects,
+    profile,
     updatedAt: row.p.updatedAt.toISOString(),
   };
 }
 
-async function resolveFeatured(data: PortfolioData): Promise<Record<string, FeaturedProject>> {
+/** The featured case studies, and the team profile block when it shows (one read of the case studies). */
+async function resolveFeatured(
+  data: PortfolioData,
+  extras: Parameters<typeof portfolioProfile>[0] | null,
+): Promise<{ projects: Record<string, FeaturedProject>; profile: PortfolioProfile | null }> {
   const wanted = new Set(data.featured.flatMap((f) => (f.kind === "project" ? [f.slug] : [])));
+  const work = wanted.size || extras?.projects.some((p) => p.kind === "work") ? await featurableProjects() : [];
   const projects: Record<string, FeaturedProject> = {};
-  if (wanted.size) for (const p of await featurableProjects()) if (wanted.has(p.slug)) projects[p.slug] = p;
-  return projects;
+  for (const p of work) if (wanted.has(p.slug)) projects[p.slug] = p;
+  return { projects, profile: extras ? portfolioProfile(extras, work) : null };
 }
 
 /** The owner's page before they save one: built from their team profile, live at <handle>. */
@@ -65,11 +114,13 @@ async function loadStaffDefault(db: Db, username: string): Promise<PublicPortfol
   const person = await staffPersonWithoutPage(db, username);
   if (!person) return null;
   const data = await staffDefaultData(person);
+  const { projects, profile } = await resolveFeatured(data, data.showProfile ? person : null);
   return {
     username,
     data,
     teamHandle: data.teamLink ? person.handle : null,
-    projects: await resolveFeatured(data),
+    projects,
+    profile,
     updatedAt: person.updatedAt.toISOString(),
   };
 }
@@ -80,7 +131,8 @@ export async function getPublicPortfolio(username: string): Promise<PublicPortfo
   if (name !== username || !checkUsername(name).ok || !contentFromDb()) return null;
   try {
     const cached = unstable_cache(() => loadPublic(getDb(), name), [contentCacheScope(), "portfolio", name], {
-      tags: [PORTFOLIO_TAG, portfolioTag(name)],
+      // The people and projects tags: the approved profile (skills, experience…) shows here too.
+      tags: [PORTFOLIO_TAG, portfolioTag(name), CONTENT_TAGS.people, CONTENT_TAGS.projects],
       // A default page follows the team profile; saved pages are revalidated on save.
       revalidate: 300,
     });
@@ -142,6 +194,12 @@ export type PersonLite = {
   socials: { label: string; href: string }[];
   isFounder: boolean;
   updatedAt: Date;
+  status: string;
+  visibility: string;
+  skills: string[];
+  technologies: string[];
+  experience: ExperienceEntry[];
+  projects: ProfileProject[];
 };
 
 const PERSON_COLS = {
@@ -156,6 +214,12 @@ const PERSON_COLS = {
   socials: people.socials,
   isFounder: people.isFounder,
   updatedAt: people.updatedAt,
+  status: people.status,
+  visibility: people.visibility,
+  skills: people.skills,
+  technologies: people.technologies,
+  experience: people.experience,
+  projects: people.projects,
 };
 
 /** The member's team profile row, linked by account. */

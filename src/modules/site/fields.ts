@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { RICH_LIMITS, isRichDoc, richTextLength, serializeDoc, toDoc } from "@/lib/rich-text";
 
 /**
  * Field specs: one description drives both the admin editor (which input to show) and the
@@ -9,7 +10,7 @@ type FieldBase = { key: string; label: string; hint?: string };
 export type Field =
   | (FieldBase & { kind: "text"; max?: number; required?: boolean; placeholder?: string })
   | (FieldBase & { kind: "textarea"; max?: number; rows?: number })
-  /** Markdown body (## h2, lists, links…), rendered by the site's markdown renderer. */
+  /** Rich text (the admin's editor; document JSON, or markdown in older content), rendered by Markdown. */
   | (FieldBase & { kind: "markdown"; max?: number })
   /** One string per line, e.g. headline lines. */
   | (FieldBase & { kind: "lines"; max?: number })
@@ -23,7 +24,9 @@ export type Field =
   | (FieldBase & { kind: "number"; min?: number; max?: number })
   /** `optional`: may be left empty ("" = not set). */
   | (FieldBase & { kind: "color"; optional?: boolean })
-  | (FieldBase & { kind: "list"; fields: Field[]; max?: number; itemLabel?: string });
+  | (FieldBase & { kind: "list"; fields: Field[]; max?: number; itemLabel?: string })
+  /** A team member, by handle ("" = none). The editor lists the people on the Team page. */
+  | (FieldBase & { kind: "person" });
 
 export type LinkValue = { label: string; href: string };
 /** A rectangle or point on an image, as fractions (0–1) of its width and height. */
@@ -71,6 +74,28 @@ const image = z
 
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, { error: "Use a 6-digit hex colour, e.g. #4f3fd8." });
 
+/**
+ * A rich-text field: the editor's document JSON or (older content and defaults) markdown.
+ * Documents are rebuilt through the whitelist sanitizer, so stored or posted JSON can only hold
+ * safe links, this site's images and theme colours; `max` counts characters the way the editor
+ * does. Markdown passes through as before, to the same renderer.
+ */
+function richField(label: string, max: number) {
+  return z.string().transform((value, ctx) => {
+    if (!isRichDoc(value)) {
+      if (value.length > max) ctx.addIssue({ code: "custom", message: `Keep ${label.toLowerCase()} under ${max} characters.` });
+      return value;
+    }
+    if (value.length > RICH_LIMITS.maxJson) {
+      ctx.addIssue({ code: "custom", message: `Keep ${label.toLowerCase()} shorter.` });
+      return z.NEVER;
+    }
+    const doc = toDoc(value);
+    if (richTextLength(doc) > max) ctx.addIssue({ code: "custom", message: `Keep ${label.toLowerCase()} under ${max} characters.` });
+    return serializeDoc(doc);
+  });
+}
+
 export function schemaForField(f: Field): z.ZodType {
   switch (f.kind) {
     case "text": {
@@ -80,7 +105,7 @@ export function schemaForField(f: Field): z.ZodType {
     case "textarea":
       return z.string().trim().max(f.max ?? 4000);
     case "markdown":
-      return z.string().max(f.max ?? 40000);
+      return richField(f.label, f.max ?? 40000);
     case "lines":
       return z.array(z.string().trim().max(200)).max(f.max ?? 12);
     case "url":
@@ -97,6 +122,12 @@ export function schemaForField(f: Field): z.ZodType {
       return z.number().min(f.min ?? -1e9).max(f.max ?? 1e9);
     case "color":
       return f.optional ? hex.or(z.literal("")) : hex;
+    case "person":
+      return z
+        .string()
+        .trim()
+        .max(40)
+        .regex(/^([a-z0-9]+(-[a-z0-9]+)*)?$/, { error: "Pick a team member." });
     case "list":
       // An item saved before a field was added gets that field's empty value, so adding a
       // field to a list never makes old items invalid.

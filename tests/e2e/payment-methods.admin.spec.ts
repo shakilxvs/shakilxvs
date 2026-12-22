@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
+import { autoConfirm } from "./support/confirm";
 
 // Admin → Payments → Payment methods: add, edit, reorder, hide, archive, restore and delete a
 // method, and the private /payment page shows exactly the methods that are shown to payers.
@@ -26,7 +27,7 @@ test("payment methods: add, edit, reorder, hide, archive, restore, delete; /paym
   test.slow(); // six saves and five fresh visitors
   const stamp = Date.now().toString(36);
   const name = `E2E Wallet ${stamp}`;
-  page.on("dialog", (d) => void d.accept());
+  await autoConfirm(page);
 
   await page.goto("/admin/payments/methods");
   await expect(page.getByRole("heading", { level: 1, name: "Payment methods" })).toBeVisible();

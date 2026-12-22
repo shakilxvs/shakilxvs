@@ -6,6 +6,7 @@ import { CldImage } from "@/components/ui/cld-image";
 import { CtaPanel } from "@/components/ui/cta-panel";
 import { keepDash } from "@/components/cards/post-card";
 import { BackIcon } from "@/components/ui/icons";
+import { RichContent } from "@/components/ui/rich-content";
 import { cldStatic } from "@/lib/cloudinary-loader";
 import { formatDate } from "@/lib/format";
 import { articleLd, breadcrumbLd } from "@/lib/seo/jsonld";
@@ -16,7 +17,6 @@ import { getFounder } from "@/modules/people";
 import { practiceName, practicePastel } from "@/modules/services";
 import { getStrings } from "@/modules/site/site-queries";
 import { InsightCard } from "../_components/insight-card";
-import { PostBody } from "../_components/post-body";
 import styles from "../insights.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -138,7 +138,7 @@ export default async function InsightPage({ params }: Props) {
         <div className="w">
           <div className={styles.col}>
             <div className={styles.prose}>
-              <PostBody blocks={post.blocks} />
+              <RichContent value={post.body} />
               {post.tags.length ? (
                 <ul className={styles.postTags} aria-label={t["insight.tags_aria"]}>
                   {post.tags.map((tag) => (

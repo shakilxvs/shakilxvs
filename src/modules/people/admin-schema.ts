@@ -2,6 +2,7 @@ import { z } from "zod";
 import { PEOPLE_STATUSES, PEOPLE_VISIBILITY } from "@/lib/db/schema";
 import { checkbox, imageRef, isoDate, lines, pairs, required, slug, str } from "@/modules/admin/form-data";
 import { optionalId } from "@/modules/admin/publish";
+import { profileExtrasFields } from "./profile-extras";
 /** Social links arrive as PairsField rows (title = label, text = link). */
 const socials = pairs(12)
   .refine((rows) => rows.every((r) => r.title && /^(https:\/\/|mailto:)\S+$/.test(r.text)), {
@@ -22,6 +23,7 @@ export const personSchema = z.object({
   bioIsDraft: checkbox,
   focus: lines(12, 80),
   focusIsDraft: checkbox,
+  ...profileExtrasFields,
   photo: imageRef,
   socials,
   isFounder: checkbox,

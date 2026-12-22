@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmThenSubmit } from "@/components/admin/controls/confirm";
 import { useId } from "react";
 import { EditorForm, useFieldError, useFormPending } from "@/components/admin/form/editor-form";
 import { CheckboxField, SelectField, TextArea, TextField } from "@/components/admin/form/fields";
@@ -27,9 +28,11 @@ function StageButton({ to, from, previous, label }: { to: ApplicationStage; from
       className={`btn ${on ? "bp" : "bs"} a-btn a-btn-sm`}
       aria-current={on ? "step" : undefined}
       disabled={pending || on || !allowed}
-      onClick={(e) => {
-        if ((to === "rejected" || to === "withdrawn") && !window.confirm(`Mark as ${STAGE_LABELS[to].toLowerCase()}? You can restore it later.`)) e.preventDefault();
-      }}
+      onClick={
+        to === "rejected" || to === "withdrawn"
+          ? confirmThenSubmit({ title: `Mark as ${STAGE_LABELS[to].toLowerCase()}?`, body: "You can restore it later.", confirmLabel: STAGE_LABELS[to] })
+          : undefined
+      }
     >
       {label ?? STAGE_LABELS[to]}
     </button>
@@ -205,7 +208,7 @@ export function InterviewForm({ id }: { id: string }) {
       <input type="hidden" name="id" value={id} />
       <div className="a-fields" style={{ padding: 0 }}>
         <TextField name="when" label="When" hint="Date, time and time zone, as the applicant should read it." required />
-        <TextField name="durationMinutes" label="Minutes" type="number" defaultValue="45" required />
+        <TextField name="durationMinutes" label="Minutes" type="number" min={5} max={480} step={5} defaultValue="45" required />
         <SelectField
           name="format"
           label="Format"
@@ -249,9 +252,7 @@ function ArchiveButton() {
       className="btn bs a-btn"
       disabled={pending}
       style={{ width: "100%" }}
-      onClick={(e) => {
-        if (!window.confirm("Archive this application? It leaves the lists but is kept, with its timeline.")) e.preventDefault();
-      }}
+      onClick={confirmThenSubmit("Archive this application? It leaves the lists but is kept, with its timeline.")}
     >
       Archive
     </button>

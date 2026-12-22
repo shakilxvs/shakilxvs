@@ -9,15 +9,6 @@ export type ProjectInsert = typeof projects.$inferInsert;
 
 const EMPTY_IMAGE: ProjectImage = { path: "", alt: "", width: 1600, height: 1000 };
 
-/** Case-study body: markdown paragraphs, separated by blank lines. */
-export function bodyToParagraphs(md: string): string[] {
-  return md
-    .replace(/\r\n?/g, "\n")
-    .split(/\n\s*\n/)
-    .map((p) => p.replace(/\s*\n\s*/g, " ").trim())
-    .filter(Boolean);
-}
-
 export function rowToProject(r: ProjectRow): Project {
   return {
     slug: r.slug,
@@ -26,14 +17,14 @@ export function rowToProject(r: ProjectRow): Project {
     practice: r.practice,
     industry: r.industry,
     summary: r.summary,
-    body: bodyToParagraphs(r.body),
+    body: r.body,
     stack: r.stack ?? [],
     tags: r.tags ?? [],
     image: r.image ?? EMPTY_IMAGE,
     liveUrl: r.liveUrl,
     role: r.role,
-    challenges: bodyToParagraphs(r.challenges),
-    solutions: bodyToParagraphs(r.solutions),
+    challenges: r.challenges,
+    solutions: r.solutions,
     gallery: r.gallery ?? [],
     repoUrl: r.repoUrl,
     projectState: r.projectState,
@@ -57,14 +48,14 @@ export function projectToRow(p: Project): ProjectInsert {
     practice: p.practice,
     industry: p.industry,
     summary: p.summary,
-    body: p.body.join("\n\n"),
+    body: p.body,
     stack: p.stack,
     tags: p.tags,
     image: p.image,
     liveUrl: p.liveUrl,
     role: p.role,
-    challenges: p.challenges.join("\n\n"),
-    solutions: p.solutions.join("\n\n"),
+    challenges: p.challenges,
+    solutions: p.solutions,
     gallery: p.gallery,
     repoUrl: p.repoUrl,
     projectState: p.projectState,

@@ -1,13 +1,18 @@
 import { Heading, Link, Section, Text } from "@react-email/components";
 import { Fragment } from "react";
 import { markdownToBlocks, parseInline } from "../../src/lib/markdown";
+import { parseRichDoc } from "../../src/lib/rich-text/sanitize";
 import { brand } from "./brand";
+import { RichDocEmail } from "./rich-doc";
 
 /**
- * The CMS markdown subset (src/lib/markdown.ts) as email elements. Text is always escaped by
+ * A CMS long-text value as email elements: a rich-text document (re-sanitized, rendered by
+ * RichDocEmail) or the legacy markdown subset (src/lib/markdown.ts). Text is always escaped by
  * React; links are limited to http(s), mailto and site paths by parseInline/safeHref.
  */
 export function Markdown({ source }: { source: string }) {
+  const doc = parseRichDoc(source);
+  if (doc) return <RichDocEmail doc={doc} />;
   return (
     <>
       {markdownToBlocks(source).map((b, i) => {
