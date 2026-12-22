@@ -25,35 +25,57 @@ export default async function Page() {
           Invoices
         </h2>
         {view.invoices.length ? (
+          // On phones each invoice stacks (number, amount and due date, status, pay link) so the
+          // pay link never hides behind a sideways scroll. The explicit roles keep the table's
+          // semantics when its display changes.
           <div className="relative overflow-x-auto">
-            <table className="w-full border-collapse text-left text-[15px]">
-              <thead>
-                <tr className="border-b border-line text-[13px] text-ink3">
-                  <th className="py-2 pr-4 font-semibold">Invoice</th>
-                  <th className="py-2 pr-4 font-semibold">Amount</th>
-                  <th className="py-2 pr-4 font-semibold">Due</th>
-                  <th className="py-2 pr-4 font-semibold">Status</th>
-                  <th className="py-2 font-semibold">
+            <table role="table" className="w-full border-collapse text-left text-[15px] max-[560px]:block">
+              <thead role="rowgroup" className="max-[560px]:sr-only">
+                <tr role="row" className="border-b border-line text-[13px] text-ink3">
+                  <th role="columnheader" className="py-2 pr-4 font-semibold">
+                    Invoice
+                  </th>
+                  <th role="columnheader" className="py-2 pr-4 font-semibold">
+                    Amount
+                  </th>
+                  <th role="columnheader" className="py-2 pr-4 font-semibold">
+                    Due
+                  </th>
+                  <th role="columnheader" className="py-2 pr-4 font-semibold">
+                    Status
+                  </th>
+                  <th role="columnheader" className="py-2 font-semibold">
                     <span className="sr-only">Pay link</span>
                   </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup" className="max-[560px]:block">
                 {view.invoices.map((i) => {
                   const due = i.totalMinor - i.paidMinor;
                   return (
-                    <tr key={i.id} className="border-b border-line last:border-0">
-                      <td className="min-w-[11rem] py-3 pr-4">
+                    <tr
+                      key={i.id}
+                      role="row"
+                      className="border-b border-line last:border-0 max-[560px]:grid max-[560px]:grid-cols-2 max-[560px]:gap-x-4 max-[560px]:gap-y-1 max-[560px]:py-4"
+                    >
+                      <td role="cell" className="min-w-[11rem] py-3 pr-4 max-[560px]:col-span-2 max-[560px]:min-w-0 max-[560px]:p-0">
                         <span className="font-semibold whitespace-nowrap">{i.number}</span>
                         {i.title ? <span className="block text-[13px] text-ink3">{i.title}</span> : null}
                       </td>
-                      <td className="py-3 pr-4 whitespace-nowrap">
+                      <td role="cell" className="py-3 pr-4 whitespace-nowrap max-[560px]:p-0">
                         {formatMoney(i.totalMinor, i.currency)}
                         {i.paidMinor > 0 && due > 0 ? <span className="block text-[13px] text-ink3">{formatMoney(due, i.currency)} left</span> : null}
                       </td>
-                      <td className="py-3 pr-4 whitespace-nowrap">{fmtDay(i.dueDate)}</td>
-                      <td className="py-3 pr-4 whitespace-nowrap">{STATUS_LABELS[i.status]}</td>
-                      <td className="py-3 text-right whitespace-nowrap">
+                      <td role="cell" className="py-3 pr-4 whitespace-nowrap max-[560px]:p-0 max-[560px]:text-right">
+                        <span aria-hidden="true" className="min-[561px]:hidden">
+                          Due{" "}
+                        </span>
+                        {fmtDay(i.dueDate)}
+                      </td>
+                      <td role="cell" className="py-3 pr-4 whitespace-nowrap max-[560px]:col-span-2 max-[560px]:p-0 max-[560px]:text-[13px] max-[560px]:text-ink3">
+                        {STATUS_LABELS[i.status]}
+                      </td>
+                      <td role="cell" className="py-3 text-right whitespace-nowrap max-[560px]:col-span-2 max-[560px]:p-0 max-[560px]:pt-2 max-[560px]:text-left">
                         {i.status === "void" ? null : (
                           // Plain links to public pages: a full load gives them their own CSP (the
                           // portal's nonce policy would block their styles and embeds).
