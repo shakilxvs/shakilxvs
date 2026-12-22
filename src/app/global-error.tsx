@@ -1,6 +1,8 @@
 "use client";
 
 import { SYSTEM_COPY } from "@/lib/copy/system";
+// The root layout's font CSS rides along with globals.css, so both stay in one CSS file (see _fonts).
+import "./_fonts";
 import "./globals.css";
 
 const C = SYSTEM_COPY.error;
