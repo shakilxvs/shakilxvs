@@ -63,11 +63,11 @@ describe("sample assets", () => {
     expect(new Set(ids).size).toBe(ids.length);
     for (const a of SAMPLE_ASSETS) {
       expect(a.publicId.startsWith("samples/")).toBe(true);
-      expect(samplePath(a)).toMatch(/^v1\/samples\/[\w/-]+\.(jpg|svg)$/);
+      expect(samplePath(a)).toMatch(/^v1\/samples\/[\w/-]+\.(webp|svg)$/);
       expect(a.alt.trim()).not.toBe("");
       if ("url" in a.source) expect(a.source.url).toContain(`w=${a.width}&h=${a.height}`);
     }
-    expect(cld(samplePath(SAMPLE_PHOTOS.studio))).toBe("https://res.cloudinary.com/shakilxvs/image/upload/v1/samples/about/studio-table.jpg");
+    expect(cld(samplePath(SAMPLE_PHOTOS.studio))).toBe("https://res.cloudinary.com/shakilxvs/image/upload/v1/samples/about/studio-table.webp");
   });
 
   it("seeds the wall with the sample marks, unlinked", () => {
@@ -90,18 +90,17 @@ describe("sample assets", () => {
 });
 
 describe("sample upload step", () => {
-  it("runs only on Vercel builds with upload keys", () => {
+  it("runs on every deployed build with upload keys, with no flag to set", () => {
     const keys = { CLOUDINARY_API_KEY: "k", CLOUDINARY_API_SECRET: "s" };
     expect(sampleAssetsGate({ ...keys, VERCEL_ENV: "production" }).run).toBe(true);
     expect(sampleAssetsGate({ ...keys, VERCEL_ENV: "preview" }).run).toBe(true);
     expect(sampleAssetsGate({ ...keys }).run).toBe(false);
     expect(sampleAssetsGate({ VERCEL_ENV: "production" }).reason).toBe("no Cloudinary upload keys");
-    expect(sampleAssetsGate({ ...keys, VERCEL_ENV: "production", SAMPLE_ASSETS: "0" }).run).toBe(false);
   });
 
   it("signs a no-overwrite upload with a fixed public id", () => {
     const a = SAMPLE_PHOTOS.studio;
-    const form = uploadForm(a, "https://example.com/x.jpg", "key", "secret", 1700000000);
+    const form = uploadForm(a, "https://example.com/x.webp", "key", "secret", 1700000000);
     expect(form.get("public_id")).toBe(a.publicId);
     expect(form.get("overwrite")).toBe("false");
     expect(form.get("signature")).toBe(signParams({ overwrite: "false", public_id: a.publicId, timestamp: 1700000000 }, "secret"));

@@ -100,23 +100,19 @@ if (!work.run) {
   console.info("[work-migrate] OK");
 }
 
-// Sample images (src/modules/media/samples.ts): upload any missing from Cloudinary `samples/`.
-// Already-present assets are left alone, so after the first run this is a few HEAD requests.
+// Sample images (src/modules/media/samples.ts): upload any missing from Cloudinary `samples/`
+// (fixed public ids, never overwritten). Safe on every build; a failure only warns.
 const samples = sampleAssetsGate(process.env);
 if (!samples.run) {
-  console.info(`[sample-assets] skipped (${samples.reason})`);
+  console.info(`[samples] skipped (${samples.reason})`);
 } else {
   const report = await ensureSampleAssets({
     cloud: process.env.CLOUDINARY_CLOUD_NAME || "shakilxvs",
     apiKey: process.env.CLOUDINARY_API_KEY!,
     apiSecret: process.env.CLOUDINARY_API_SECRET!,
-  });
-  console.info(`[sample-assets] ${report.present} present, ${report.uploaded.length} uploaded`);
-  for (const f of report.failed) console.error(`[sample-assets] ${f.publicId}: ${f.reason}`);
-  if (report.failed.length) {
-    console.error("[sample-assets] FAILED, stopping the build (set SAMPLE_ASSETS=0 to skip)");
-    process.exit(1);
-  }
+  }).catch((err: unknown) => ({ present: 0, uploaded: [], failed: [{ publicId: "*", reason: err instanceof Error ? err.message : String(err) }] }));
+  console.info(`[samples] uploaded ${report.uploaded.length}, existing ${report.present}`);
+  for (const f of report.failed) console.warn(`[samples] WARNING: ${f.publicId} not uploaded (${f.reason}); the build continues`);
 }
 
 const build = spawnSync("npx", ["next", "build"], { stdio: "inherit", env: process.env });

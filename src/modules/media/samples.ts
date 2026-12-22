@@ -5,7 +5,8 @@ import type { ImageRef } from "@/lib/db/schema";
  * under `samples/`, so the site never hotlinks a stock host. The production build uploads any
  * that are missing (src/modules/media/sample-upload.ts), so nothing here needs a manual step.
  *
- * Photos are from Pexels (free to use, no attribution required: https://www.pexels.com/license/).
+ * Photos are from Pexels (free to use, no attribution required: https://www.pexels.com/license/),
+ * fetched as 1600px-wide WebP. Sources and licences: assets/samples/CREDITS.md.
  * Logo marks are fictional brands drawn for this site from open-licence (OFL) fonts in
  * assets/samples/logos. They are not any real company's logo.
  */
@@ -16,7 +17,7 @@ const VERSION = "v1";
 export type SampleAsset = {
   /** Cloudinary public id, always under `samples/`. */
   publicId: string;
-  format: "jpg" | "svg";
+  format: "webp" | "svg";
   /** Where the upload reads from: a repo file, or a remote https URL Cloudinary fetches. */
   source: { file: string } | { url: string };
   width: number;
@@ -39,24 +40,24 @@ export function isSamplePath(path: string | null | undefined): boolean {
   return Boolean(path && /^(v\d+\/)?samples\//.test(path));
 }
 
-/** Pexels serves a fixed crop, so the stored size is exact. */
+/** Pexels serves a fixed crop as WebP, so the stored size is exact (each about 250 KB or less). */
 function pexels(id: number, width: number, height: number) {
-  return `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=${width}&h=${height}`;
+  return `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&fit=crop&fm=webp&w=${width}&h=${height}`;
 }
 
 function photo(publicId: string, id: number, width: number, height: number, alt: string): SampleAsset {
-  return { publicId: `${SAMPLE_PREFIX}${publicId}`, format: "jpg", source: { url: pexels(id, width, height) }, width, height, alt };
+  return { publicId: `${SAMPLE_PREFIX}${publicId}`, format: "webp", source: { url: pexels(id, width, height) }, width, height, alt };
 }
 
 export const SAMPLE_PHOTOS = {
-  warehouse: photo("work/warehouse-aisle", 4483610, 2000, 1500, "A long warehouse aisle lined with orange pallet racking and boxed stock"),
-  homeware: photo("work/ceramic-vases", 33126633, 2000, 1500, "Two speckled ceramic vases, cream glaze over a sandy base, on a wooden table"),
-  support: photo("work/support-desk", 7709089, 2000, 1500, "A support agent in a headset working at a laptop in a bright office"),
-  courier: photo("work/courier-scan", 7362883, 2000, 1500, "A courier in a van checking a parcel label against a phone"),
-  roaster: photo("work/coffee-roaster", 4820850, 2000, 1500, "A coffee roaster at work beside a grinder and a row of kraft coffee bags"),
-  analytics: photo("work/analytics-laptop", 577210, 2000, 1500, "A laptop on a sofa showing a dashboard of charts"),
-  studio: photo("about/studio-table", 4623208, 2520, 1080, "A small team around a shared table with laptops and coffee, talking through a design"),
-  remote: photo("about/remote-call", 5486096, 1800, 1200, "A laptop showing a video call with teammates in a grid"),
+  warehouse: photo("work/warehouse-aisle", 4483610, 1600, 1200, "A long warehouse aisle lined with orange pallet racking and boxed stock"),
+  homeware: photo("work/ceramic-vases", 33126633, 1600, 1200, "Two speckled ceramic vases, cream glaze over a sandy base, on a wooden table"),
+  support: photo("work/support-desk", 7709089, 1600, 1200, "A support agent in a headset working at a laptop in a bright office"),
+  courier: photo("work/courier-scan", 7362883, 1600, 1200, "A courier in a van checking a parcel label against a phone"),
+  roaster: photo("work/coffee-roaster", 4820850, 1600, 1200, "A coffee roaster at work beside a grinder and a row of kraft coffee bags"),
+  analytics: photo("work/analytics-laptop", 577210, 1600, 1200, "A laptop on a sofa showing a dashboard of charts"),
+  studio: photo("about/studio-table", 4623208, 1600, 686, "A small team around a shared table with laptops and coffee, talking through a design"),
+  remote: photo("about/remote-call", 5486096, 1600, 1067, "A laptop showing a video call with teammates in a grid"),
 } satisfies Record<string, SampleAsset>;
 
 /** Fictional brand marks for the "Worked with" wall. Name, file slug and drawn width (all 320 high). */

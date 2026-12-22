@@ -7,15 +7,15 @@ import { SAMPLE_ASSETS, samplePath, type SampleAsset } from "./samples";
  * Makes sure every sample asset (./samples.ts) exists in our Cloudinary. Run by the Vercel build
  * (scripts/vercel-build.ts) with the build's own CLOUDINARY_API_* variables, so no key leaves
  * Vercel. Idempotent: an asset already delivered is left alone, and uploads never overwrite.
+ * Safe on every deployed build: no flag to set, and a failure is only a warning.
  */
 
 type Fetch = typeof fetch;
 
 export type SampleUploadReport = { present: number; uploaded: string[]; failed: { publicId: string; reason: string }[] };
 
-/** Runs on Vercel builds that have upload keys. SAMPLE_ASSETS=0 skips it. */
+/** Runs on deployed (Vercel) builds that have upload keys. */
 export function sampleAssetsGate(env: Record<string, string | undefined>): { run: boolean; reason: string } {
-  if (env.SAMPLE_ASSETS === "0") return { run: false, reason: "SAMPLE_ASSETS=0" };
   if (env.VERCEL_ENV !== "production" && env.VERCEL_ENV !== "preview") return { run: false, reason: `VERCEL_ENV=${env.VERCEL_ENV ?? "unset"}` };
   if (!env.CLOUDINARY_API_KEY || !env.CLOUDINARY_API_SECRET) return { run: false, reason: "no Cloudinary upload keys" };
   return { run: true, reason: "" };
@@ -44,7 +44,7 @@ async function exists(f: Fetch, url: string): Promise<boolean> {
 async function fileFor(a: SampleAsset, root: string, read: (p: string) => Promise<Buffer>): Promise<string> {
   if ("url" in a.source) return a.source.url;
   const bytes = await read(path.join(root, a.source.file));
-  const mime = a.format === "svg" ? "image/svg+xml" : "image/jpeg";
+  const mime = a.format === "svg" ? "image/svg+xml" : "image/webp";
   return `data:${mime};base64,${bytes.toString("base64")}`;
 }
 
