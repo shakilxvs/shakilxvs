@@ -1,13 +1,13 @@
 import { getSessionCookie } from "better-auth/cookies";
 import { NextResponse, type NextRequest } from "next/server";
-import { PROTECTED_PREFIXES, buildCsp, matchesPrefix } from "@/lib/security/csp";
+import { EDITOR_PREVIEW_PREFIX, PROTECTED_PREFIXES, buildCsp, matchesPrefix } from "@/lib/security/csp";
 import { SHOP_PREFIX, isShopHost, stripShopPrefix } from "@/modules/shop/urls";
 
 const PORTFOLIO_PAGE = /^\/u\/([a-z][a-z0-9-]{2,29})\/?$/;
 const PORTFOLIO_PROXY_HEADER = "x-portfolio-proxy";
 
 /** Dynamic areas that get the per-request nonce CSP (kept in step with the matcher below). */
-const NONCE_AREAS = ["/admin", "/hub", "/portal", "/account", "/sign-in", "/two-factor", "/forgot-password", "/reset-password"];
+const NONCE_AREAS = ["/admin", "/hub", "/portal", "/account", EDITOR_PREVIEW_PREFIX, "/sign-in", "/two-factor", "/forgot-password", "/reset-password"];
 
 /**
  * Runs only where needed (see matcher); public pages stay static on the CDN.
@@ -63,6 +63,7 @@ export function proxy(request: NextRequest) {
     dev: process.env.NODE_ENV === "development",
     preview: process.env.VERCEL_ENV === "preview",
     upgrade: process.env.VERCEL === "1",
+    editorFrame: matchesPrefix(pathname, [EDITOR_PREVIEW_PREFIX]),
   });
 
   const requestHeaders = new Headers(request.headers);
@@ -80,6 +81,7 @@ export const config = {
     "/hub/:path*",
     "/portal/:path*",
     "/account/:path*",
+    "/preview/:path*",
     "/sign-in/:path*",
     "/two-factor/:path*",
     "/forgot-password/:path*",

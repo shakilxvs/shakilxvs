@@ -1,17 +1,10 @@
 import { expect, test } from "@playwright/test";
+import { setText } from "./support/editor";
 
-// The apply page's wording is in Texts (D-022). Runs in the "cms" project, after the other
+// The apply page's wording is in Texts (D-022), edited in the site editor. Runs in the "cms" project, after the other
 // specs, because it changes a label they click; the text is put back at the end.
 
 const APPLY = "/careers/social-media-marketing/apply";
-
-async function setText(page: import("@playwright/test").Page, key: string, value: string) {
-  await page.goto("/admin/strings");
-  await page.getByRole("searchbox", { name: "Search texts" }).fill(key);
-  await page.locator(`input[data-string-key="${key}"]`).fill(value);
-  await page.getByRole("button", { name: /^Save 1 change$/ }).click();
-  await expect(page.getByRole("button", { name: "Saved" })).toBeVisible();
-}
 
 test("apply page wording is edited in Texts", async ({ page, browser }) => {
   await setText(page, "apply.submit", "Send my application");

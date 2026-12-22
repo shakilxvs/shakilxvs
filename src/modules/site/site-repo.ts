@@ -1,6 +1,7 @@
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/db";
-import { siteSettings, siteStrings } from "@/lib/db/schema";
+import { siteDrafts, siteSettings, siteStrings } from "@/lib/db/schema";
+import { isDraftKey, type DraftKey, type SiteDrafts } from "./drafts";
 import { GLOBAL_KEYS, type GlobalKey } from "./globals";
 
 export type StoredGlobals = Record<GlobalKey | "theme", unknown>;
@@ -48,4 +49,31 @@ export async function dbSaveStrings(db: Db, changes: Record<string, string>, act
           .onConflictDoUpdate({ target: siteStrings.key, set: { value, updatedBy: actorId, updatedAt: new Date() } });
     }
   });
+}
+
+/* ---------- Visual editor drafts (site_drafts) ---------- */
+
+/** Every unpublished site-wide area, keyed by area. Unknown keys are ignored. */
+export async function dbGetSiteDrafts(db: Db): Promise<SiteDrafts> {
+  const rows = await db.select({ key: siteDrafts.key, value: siteDrafts.value }).from(siteDrafts);
+  return Object.fromEntries(rows.filter((r) => isDraftKey(r.key)).map((r) => [r.key, r.value])) as SiteDrafts;
+}
+
+export async function dbSaveSiteDraft(db: Db, key: DraftKey, value: unknown, actorId: string | null) {
+  await db
+    .insert(siteDrafts)
+    .values({ key, value, updatedBy: actorId })
+    .onConflictDoUpdate({ target: siteDrafts.key, set: { value, updatedBy: actorId, updatedAt: new Date() } });
+}
+
+export async function dbDeleteSiteDrafts(db: Db, keys: readonly DraftKey[]) {
+  if (keys.length) await db.delete(siteDrafts).where(inArray(siteDrafts.key, [...keys]));
+}
+
+/** Replaces every string override with `overrides` (the strings draft is the whole map). */
+export async function dbReplaceStrings(db: Db, overrides: Record<string, string>, actorId: string | null) {
+  const live = await dbGetStringOverrides(db);
+  const changes: Record<string, string> = Object.fromEntries(Object.keys(live).map((k) => [k, ""]));
+  Object.assign(changes, overrides);
+  await dbSaveStrings(db, changes, actorId);
 }

@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 import { LEGACY_REDIRECTS, REMOVED_FEATURE_REDIRECTS } from "./src/lib/legacy-redirects";
-import { NONCE_PREFIXES, SECURITY_HEADERS, buildCsp } from "./src/lib/security/csp";
+import { EDITOR_PREVIEW_PREFIX, FRAME_DENY, FRAME_SAMEORIGIN, NONCE_PREFIXES, SECURITY_HEADERS, buildCsp } from "./src/lib/security/csp";
 
 const dev = process.env.NODE_ENV === "development";
 // Preview and development deployments are never indexed (robots.ts also disallows them).
@@ -8,6 +8,8 @@ const indexable = process.env.VERCEL_ENV === "production";
 
 // Every path except the nonce-protected areas, whose CSP the proxy sets per request.
 const publicPaths = `/:path((?!${NONCE_PREFIXES.map((p) => p.slice(1)).join("|")}).*)`;
+// Every path except the editor's preview, which the admin frames (same origin only).
+const unframedPaths = `/:path((?!${EDITOR_PREVIEW_PREFIX.slice(1)}(?:/|$)).*)`;
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -38,6 +40,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: SECURITY_HEADERS },
+      { source: unframedPaths, headers: [FRAME_DENY] },
+      { source: `${EDITOR_PREVIEW_PREFIX}/:path*`, headers: [FRAME_SAMEORIGIN] },
       ...(indexable || !process.env.VERCEL_ENV ? [] : [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }]),
       // Private payment-methods page: shared by link only, never indexed or archived.
       { source: "/payment", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }] },
