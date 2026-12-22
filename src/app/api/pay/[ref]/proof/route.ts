@@ -8,7 +8,7 @@ import { accessCookieName, hasAccess } from "@/modules/payments/access";
 import { methodsFor } from "@/modules/payments/methods";
 import { MAX_MINOR, parseAmount } from "@/modules/payments/money";
 import { notifyProofReceived } from "@/modules/payments/notify";
-import { checkProofFile, MAX_PROOF_BYTES, uploadProof, type StoredProof } from "@/modules/payments/proof-file";
+import { checkProofFile, deleteProof, MAX_PROOF_BYTES, uploadProof, type StoredProof } from "@/modules/payments/proof-file";
 import { proofSchema, sentOnProblem, type ProofResponse } from "@/modules/payments/public-schema";
 import { getPaymentMethods, getPublicInvoice } from "@/modules/payments/queries";
 import { isInvoiceRef } from "@/modules/payments/ref";
@@ -28,14 +28,46 @@ const fail = (message: string, status = 400, fieldErrors?: Record<string, string
  * This only records a claim: the invoice moves to "proof received" and the owner is alerted.
  * Nothing here can mark an invoice paid (see submitProof).
  */
+/** The proof file plus room for the form fields. */
+const MAX_BODY_BYTES = MAX_PROOF_BYTES + 64 * 1024;
+
+/** Reads a request body, giving up as soon as it passes `max` bytes. */
+async function readCapped(stream: ReadableStream<Uint8Array> | null, max: number): Promise<Uint8Array<ArrayBuffer> | "too-large"> {
+  if (!stream) return new Uint8Array(new ArrayBuffer(0));
+  const reader = stream.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > max) {
+      await reader.cancel().catch(() => undefined);
+      return "too-large";
+    }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(new ArrayBuffer(size));
+  let at = 0;
+  for (const c of chunks) {
+    out.set(c, at);
+    at += c.byteLength;
+  }
+  return out;
+}
+
 export async function POST(req: NextRequest, { params }: { params: Promise<{ ref: string }> }) {
   const { ref } = await params;
   if (!isInvoiceRef(ref)) return fail("This pay link isn't valid.", 404);
-  if (Number(req.headers.get("content-length") ?? 0) > MAX_PROOF_BYTES + 64 * 1024) return fail("That file is over 4 MB. Try a smaller screenshot.", 413, { file: "That file is over 4 MB." });
+  const tooLarge = () => fail("That file is over 4 MB. Try a smaller screenshot.", 413, { file: "That file is over 4 MB." });
+  if (Number(req.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) return tooLarge();
 
+  // A chunked body has no length up front, so read it with a cap: nothing large is buffered.
+  const body = await readCapped(req.body, MAX_BODY_BYTES);
+  if (body === "too-large") return tooLarge();
   let fd: FormData;
   try {
-    fd = await req.formData();
+    fd = await new Response(body, { headers: { "content-type": req.headers.get("content-type") ?? "" } }).formData();
   } catch {
     return fail("We couldn't read that upload. Please try again.");
   }
@@ -113,6 +145,15 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ ref
   try {
     await submitProof({ db, actorId: null, ip, userAgent: req.headers.get("user-agent")?.slice(0, 300) ?? null }, proof);
   } catch (err) {
+    // The claim was refused (e.g. a parallel upload filled the queue): don't keep an orphaned
+    // copy of someone's payment screenshot that no record points to.
+    if (stored && cfg.apiKey && cfg.apiSecret) {
+      const s = { cloud: cfg.cloud, apiKey: cfg.apiKey, apiSecret: cfg.apiSecret, folder: cfg.folder };
+      const publicId = stored.publicId;
+      after(async () => {
+        if (!(await deleteProof(s, publicId))) console.error(JSON.stringify({ event: "payment.proof_cleanup_failed", invoice: inv.number }));
+      });
+    }
     if (err instanceof PaymentError) return fail(err.message, 409);
     throw err;
   }

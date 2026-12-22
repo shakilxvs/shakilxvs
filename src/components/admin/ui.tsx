@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LIST_CAP } from "@/lib/admin-lists";
 
 /** Page title row: title, optional lead and actions on the right. */
 export function PageHead({ title, lead, children }: { title: string; lead?: React.ReactNode; children?: React.ReactNode }) {
@@ -113,7 +114,6 @@ export function StatusFilter({
           className="sg"
           href={s === "all" ? base : `${base}?status=${s}`}
           aria-current={current === s ? "page" : undefined}
-          aria-pressed={current === s}
           style={{ display: "inline-flex", alignItems: "center", gap: 6, textDecoration: "none" }}
         >
           {s === "all" ? "All" : statusLabel(s)}
@@ -134,4 +134,14 @@ export function fmtDate(d: Date | string | null | undefined, withTime = false) {
     ...(withTime ? { hour: "2-digit", minute: "2-digit" } : {}),
     timeZone: "Asia/Dhaka",
   }).format(date);
+}
+
+/** Says when a list hit LIST_CAP, so older rows aren't silently missing. */
+export function ListCapNote({ shown }: { shown: number }) {
+  if (shown < LIST_CAP) return null;
+  return (
+    <p className="a-hint" role="status" style={{ margin: "0 0 12px" }}>
+      Showing the newest {LIST_CAP}. Search or filter to find older ones.
+    </p>
+  );
 }

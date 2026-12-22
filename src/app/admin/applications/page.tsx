@@ -59,10 +59,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
 
       <div className="a-filters">
         <nav className="seg" aria-label="View">
-          <Link className="sg" href={href({ ...keep, stage })} aria-current={view === "list" ? "page" : undefined} aria-pressed={view === "list"}>
+          <Link className="sg" href={href({ ...keep, stage })} aria-current={view === "list" ? "page" : undefined}>
             List
           </Link>
-          <Link className="sg" href={href({ ...keep, view: "board" })} aria-current={view === "board" ? "page" : undefined} aria-pressed={view === "board"}>
+          <Link className="sg" href={href({ ...keep, view: "board" })} aria-current={view === "board" ? "page" : undefined}>
             Board
           </Link>
         </nav>
@@ -94,11 +94,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
       {view === "list" ? (
         <div className="a-filters">
           <nav className="seg" aria-label="Filter by stage">
-            <Link className="sg" href={href(keep)} aria-current={!stage ? "page" : undefined} aria-pressed={!stage}>
+            <Link className="sg" href={href(keep)} aria-current={!stage ? "page" : undefined}>
               All <span className="a-hint">{total}</span>
             </Link>
             {APPLICATION_STAGES.map((s) => (
-              <Link key={s} className="sg" href={href({ ...keep, stage: s })} aria-current={stage === s ? "page" : undefined} aria-pressed={stage === s}>
+              <Link key={s} className="sg" href={href({ ...keep, stage: s })} aria-current={stage === s ? "page" : undefined}>
                 {STAGE_LABELS[s]} <span className="a-hint">{counts[s] ?? 0}</span>
               </Link>
             ))}
@@ -107,7 +107,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
       ) : null}
 
       {view === "board" ? (
-        <section className="a-board" aria-label="Pipeline board">
+        <section className="a-board" aria-label="Pipeline board" tabIndex={0}>
           {BOARD_STAGES.map((s) => {
             const col = rows.filter((r) => r.stage === s);
             return (

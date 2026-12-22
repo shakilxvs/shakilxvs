@@ -1,5 +1,6 @@
 import "server-only";
 import { and, asc, count, desc, eq, ilike, isNotNull, isNull, or, type SQL } from "drizzle-orm";
+import { LIST_CAP } from "@/lib/admin-lists";
 import type { Db } from "@/lib/db";
 import { inquiries, inquiryNotes, users, type INQUIRY_STATUSES } from "@/lib/db/schema";
 
@@ -36,7 +37,7 @@ export async function adminListInquiries(db: Db, opts: { status?: InquiryStatus;
     .from(inquiries)
     .where(and(...where))
     .orderBy(desc(inquiries.createdAt))
-    .limit(500);
+    .limit(LIST_CAP);
 }
 
 export async function adminGetInquiry(db: Db, id: string) {

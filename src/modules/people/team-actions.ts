@@ -1,6 +1,6 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { applications, people, users } from "@/lib/db/schema";
@@ -77,11 +77,16 @@ export async function cancelTeamInvite(_prev: ActionState, fd: FormData): Promis
 /** Puts the member's submitted profile live (and, for a new member, makes them active). */
 export async function approveProfile(_prev: ActionState, fd: FormData): Promise<ActionState> {
   const ctx = await requireAdmin("/admin/people");
-  const parsed = z.object({ id }).safeParse(formObject(fd));
+  const parsed = z.object({ id, pendingAt: z.iso.datetime().optional() }).safeParse(formObject(fd));
   if (!parsed.success) return zodFail(parsed.error);
   const [p] = await ctx.db.select().from(people).where(eq(people.id, parsed.data.id)).limit(1);
   if (!p) return fail("This person no longer exists.");
-  if (!p.pendingProfile) return fail("There are no changes waiting for approval.");
+  // Only a submitted profile, exactly as it was when the review opened: a member's later save
+  // (or an unsent draft) must never be published without being seen.
+  if (!p.pendingProfile || !p.pendingAt) return fail("There are no changes waiting for approval.");
+  if (!parsed.data.pendingAt || new Date(parsed.data.pendingAt).getTime() !== p.pendingAt.getTime()) {
+    return fail("The member changed their profile since you opened it. Reload the page to review the latest version.");
+  }
   const d = p.pendingProfile;
   const [clash] = await ctx.db.select({ id: people.id }).from(people).where(eq(people.handle, d.handle)).limit(1);
   if (clash && clash.id !== p.id) return fail(`The handle “${d.handle}” is taken. Ask for changes.`);
@@ -103,7 +108,12 @@ export async function approveProfile(_prev: ActionState, fd: FormData): Promise<
     approvedAt: new Date(),
     updatedBy: ctx.actorId,
   };
-  await ctx.db.update(people).set(values).where(eq(people.id, p.id));
+  const updated = await ctx.db
+    .update(people)
+    .set(values)
+    .where(and(eq(people.id, p.id), eq(people.pendingAt, p.pendingAt)))
+    .returning({ id: people.id });
+  if (!updated.length) return fail("The member changed their profile since you opened it. Reload the page to review the latest version.");
   await auditAdmin(ctx, "person.approve", "person", p.id, { handle: d.handle, visibility: d.visibility, from: p.status });
   revalidateContent(CONTENT_TAGS.people);
   revalidatePath(`/admin/people/${p.id}`);

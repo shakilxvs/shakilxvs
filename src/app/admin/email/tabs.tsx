@@ -18,7 +18,7 @@ export function EmailTabs() {
       {TABS.map(([label, href]) => {
         const on = href === "/admin/email" ? path === href : path === href || path.startsWith(`${href}/`);
         return (
-          <Link key={href} className="sg" href={href} aria-current={on ? "page" : undefined} aria-pressed={on} style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }}>
+          <Link key={href} className="sg" href={href} aria-current={on ? "page" : undefined} style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }}>
             {label}
           </Link>
         );

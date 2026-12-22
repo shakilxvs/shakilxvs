@@ -4,6 +4,7 @@ import { asc, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { z } from "zod";
+import { env } from "@/env";
 import { getAuth } from "@/lib/auth";
 import { TASK_PRIORITIES, TASK_STATUSES, workBusinesses, workTaskAssignees } from "@/lib/db/schema";
 import { siteUrl } from "@/lib/site-url";
@@ -39,6 +40,7 @@ import {
   updateBusiness,
   updateMember,
   updateTask,
+  usersWhoCanSee,
   WorkError,
   type MemberAccess,
   type WorkActor,
@@ -253,7 +255,8 @@ export async function addCommentAction(_prev: ActionState, fd: FormData): Promis
   if (!p.success) return zodFail(p.error);
   return run(async (a) => {
     const c = await addComment(a, p.data.taskId, p.data.body);
-    const assignees = (await a.db.select({ id: workTaskAssignees.userId }).from(workTaskAssignees).where(eq(workTaskAssignees.taskId, p.data.taskId))).map((r) => r.id);
+    const assigned = (await a.db.select({ id: workTaskAssignees.userId }).from(workTaskAssignees).where(eq(workTaskAssignees.taskId, p.data.taskId))).map((r) => r.id);
+    const assignees = await usersWhoCanSee(a.db, assigned, c.business, env().ADMIN_EMAILS);
     if (assignees.length) after(() => notifyComment(deps(a), a.viewer, assignees, c.task, c.business, { id: c.id, body: p.data.body }));
     return ok("Comment posted.", { id: c.id });
   });

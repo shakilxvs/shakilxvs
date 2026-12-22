@@ -28,9 +28,12 @@ export function toMajor(minor: number): string {
   return minor % 100 === 0 ? String(minor / 100) : (minor / 100).toFixed(2);
 }
 
-/** "1,200.5" -> 120050. Returns null for anything that is not a non-negative amount. */
+/** Prices and order totals are Postgres integers (minor units): stay well under 2^31 - 1. */
+export const MAX_ORDER_MINOR = 2_000_000_000;
+
+/** "1,200.5" -> 120050. Returns null for anything that is not a non-negative amount up to 9,999,999.99. */
 export function parseMajor(input: string): number | null {
   const s = input.replace(/[,\s]/g, "");
-  if (!/^\d{1,9}(\.\d{1,2})?$/.test(s)) return null;
+  if (!/^\d{1,7}(\.\d{1,2})?$/.test(s)) return null;
   return Math.round(Number(s) * 100);
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EmptyState, PageHead, fmtDate } from "@/components/admin/ui";
+import { EmptyState, PageHead, fmtDate, ListCapNote } from "@/components/admin/ui";
 import { requireAdmin } from "@/modules/admin/context";
 import { listClients } from "@/modules/payments/queries";
 
@@ -27,10 +27,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       </PageHead>
       <div className="a-filters">
         <nav className="seg" aria-label="Filter clients">
-          <Link className="sg" href="/admin/clients" aria-current={!archived ? "page" : undefined} aria-pressed={!archived} style={{ textDecoration: "none" }}>
+          <Link className="sg" href="/admin/clients" aria-current={!archived ? "page" : undefined} style={{ textDecoration: "none" }}>
             Active
           </Link>
-          <Link className="sg" href="/admin/clients?view=archived" aria-current={archived ? "page" : undefined} aria-pressed={archived} style={{ textDecoration: "none" }}>
+          <Link className="sg" href="/admin/clients?view=archived" aria-current={archived ? "page" : undefined} style={{ textDecoration: "none" }}>
             Archived
           </Link>
         </nav>
@@ -42,6 +42,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           </button>
         </form>
       </div>
+      <ListCapNote shown={rows.length} />
       <section className="a-card" aria-label="Clients">
         {rows.length ? (
           <div className="a-tbl-wrap">

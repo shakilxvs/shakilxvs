@@ -87,6 +87,25 @@ export async function loadViewer(db: Db, user: { id: string; name: string; email
   };
 }
 
+/**
+ * The subset of `userIds` who can still see `business` right now. Assignments outlive access
+ * changes (access set to none, member disabled, task moved), so every email about a task goes
+ * through this: nobody hears about a business they can no longer open.
+ */
+export async function usersWhoCanSee(db: Db, userIds: string[], business: BusinessRef, adminEmails: readonly string[]): Promise<string[]> {
+  if (!userIds.length) return [];
+  const people = await db.select({ id: users.id, name: users.name, email: users.email }).from(users).where(inArray(users.id, userIds));
+  const admins = new Set(
+    (await db.select({ id: roles.userId }).from(roles).where(and(inArray(roles.userId, userIds), eq(roles.role, "admin")))).map((r) => r.id),
+  );
+  const out: string[] = [];
+  for (const u of people) {
+    const owner = admins.has(u.id) && adminEmails.includes(u.email.trim().toLowerCase());
+    if (canSeeBusiness(await loadViewer(db, u, owner), business)) out.push(u.id);
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------- activity
 
 export type ActivityEvent = {

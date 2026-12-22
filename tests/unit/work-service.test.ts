@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
 import { createPgliteDb, type Db } from "@/lib/db/client";
 import { migratePglite } from "@/lib/db/migrate";
-import { roles, users, workActivityLog, workCategories, workReminderRuns, workTaskAttachments, workTaskComments, workTasks } from "@/lib/db/schema";
+import { roles, users, workActivityLog, workCategories, workReminderRuns, workTaskAttachments, workTaskComments, workTasks, workBusinesses } from "@/lib/db/schema";
 import type { SendEmailInput } from "@/modules/email/send";
 import { DEFAULT_CATEGORIES } from "@/modules/work/constants";
 import { runWorkSweep } from "@/modules/work/reminders";
@@ -19,7 +19,9 @@ import {
   setAssignees,
   setBusinessArchived,
   setMemberActive,
+  updateMember,
   updateTask,
+  usersWhoCanSee,
   WorkError,
   type TaskInput,
   type WorkActor,
@@ -173,6 +175,21 @@ describe("task lifecycle with permissions", () => {
     expect(bob.viewer.active).toBe(false);
     await fail(addComment(bob, taskId, "Hi"), /no longer exists/);
     await setMemberActive(ownerA, bobId, true);
+  });
+
+  it("task emails only reach assignees who can still see the business", async () => {
+    const [biz] = await db.select().from(workBusinesses).where(eq(workBusinesses.id, acme));
+    const all = [ownerId, aliceId, bobId];
+    const admins = ["owner@example.com"];
+    expect((await usersWhoCanSee(db, all, biz, admins)).sort()).toEqual([...all].sort());
+    // Bob is disabled, Alice loses access to Acme: assignments stay, emails stop.
+    await setMemberActive(ownerA, bobId, false);
+    await updateMember(ownerA, aliceId, { name: "Alice", access: { [acme]: "none" } });
+    expect(await usersWhoCanSee(db, all, biz, admins)).toEqual([ownerId]);
+    // An admin role without an allow-listed email isn't the owner.
+    expect(await usersWhoCanSee(db, [ownerId], biz, [])).toEqual([]);
+    await setMemberActive(ownerA, bobId, true);
+    await updateMember(ownerA, aliceId, { name: "Alice", access: { [acme]: "write" } });
   });
 });
 

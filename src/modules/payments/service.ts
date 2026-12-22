@@ -1,9 +1,9 @@
-import { and, asc, count, eq, inArray, isNull, lt, max, sql, sum } from "drizzle-orm";
+import { and, asc, count, eq, inArray, isNull, lt, sql, sum } from "drizzle-orm";
 import type { Db } from "@/lib/db";
 import { clients, invoiceItems, invoices, paymentSubmissions, payments } from "@/lib/db/schema";
 import { audit } from "@/modules/audit";
 import { computeTotals, formatMoney, MAX_TOTAL_MINOR, type Currency } from "./money";
-import { invoiceNumber, newInvoiceRef, numberSeq, receiptNumber } from "./ref";
+import { invoiceNumber, newInvoiceRef, receiptNumber } from "./ref";
 import { blockedReason, deriveStatus, dhakaToday, OPEN_STATUSES, type InvoiceStatus } from "./status";
 export { REJECT_REASONS } from "./status";
 
@@ -95,9 +95,18 @@ export type InvoiceInput = {
   items: ItemInput[];
 };
 
+const TOO_LARGE = "That total is too large for one invoice.";
+
 function totalsFor(input: InvoiceInput) {
-  const t = computeTotals(input.items, input.discountMinor, input.taxRateBp);
-  if (t.totalMinor > MAX_TOTAL_MINOR || t.subtotalMinor > MAX_TOTAL_MINOR) throw new PaymentError("That total is too large for one invoice.");
+  let t: ReturnType<typeof computeTotals>;
+  try {
+    t = computeTotals(input.items, input.discountMinor, input.taxRateBp);
+  } catch (err) {
+    // A huge quantity x price leaves safe-integer range before the total check below can run.
+    if (err instanceof RangeError) throw new PaymentError(TOO_LARGE);
+    throw err;
+  }
+  if (t.totalMinor > MAX_TOTAL_MINOR || t.subtotalMinor > MAX_TOTAL_MINOR) throw new PaymentError(TOO_LARGE);
   return t;
 }
 
@@ -116,6 +125,17 @@ async function writeItems(tx: Tx, invoiceId: string, items: ItemInput[]) {
   );
 }
 
+/**
+ * Highest sequence in a "XX-0042" column, compared as a number: a text max() would rank
+ * "SX-9999" above "SX-10000" and hand out the same number again after #9999.
+ */
+async function highestSeq(tx: Tx, column: typeof invoices.number | typeof payments.receiptNumber): Promise<number> {
+  const [m] = await tx
+    .select({ n: sql<string | null>`max(case when ${column} ~ '^[A-Z]{2}-[0-9]+$' then substring(${column} from 4)::bigint end)` })
+    .from(column.table);
+  return Number(m?.n ?? 0);
+}
+
 /** Creates a draft with the next invoice number and a fresh unguessable ref. */
 export async function createInvoice(a: Actor, input: InvoiceInput): Promise<{ id: string; number: string }> {
   const [client] = await a.db.select({ id: clients.id }).from(clients).where(eq(clients.id, input.clientId)).limit(1);
@@ -124,8 +144,7 @@ export async function createInvoice(a: Actor, input: InvoiceInput): Promise<{ id
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       return await a.db.transaction(async (tx) => {
-        const [m] = await tx.select({ n: max(invoices.number) }).from(invoices);
-        const number = invoiceNumber(numberSeq(m?.n) + 1);
+        const number = invoiceNumber((await highestSeq(tx, invoices.number)) + 1);
         const { items, ...rest } = input;
         const [row] = await tx
           .insert(invoices)
@@ -283,8 +302,10 @@ export async function submitProof(a: Actor, input: ProofInput, now = new Date())
 // ---------------------------------------------------------------- admin review
 
 async function nextReceipt(tx: Tx): Promise<string> {
-  const [m] = await tx.select({ n: max(payments.receiptNumber) }).from(payments);
-  return receiptNumber(numberSeq(m?.n) + 1);
+  // Two verifications at once would read the same highest number: take turns for the rest of
+  // the transaction (the lock ends with it).
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtext('payments.receipt_number'))`);
+  return receiptNumber((await highestSeq(tx, payments.receiptNumber)) + 1);
 }
 
 export type VerifyInput = { submissionId: string; amountMinor: number; receivedOn: string; note: string };

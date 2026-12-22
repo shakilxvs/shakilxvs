@@ -64,7 +64,6 @@ export function Seg({ label, items }: { label: string; items: Array<{ key: strin
           className="sg"
           href={i.href}
           aria-current={i.current ? "page" : undefined}
-          aria-pressed={i.current}
           style={{ display: "inline-flex", alignItems: "center", gap: 6, textDecoration: "none" }}
         >
           {i.label}

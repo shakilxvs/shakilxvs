@@ -10,6 +10,9 @@ import { createHash } from "node:crypto";
 export type UploadParams = Record<string, string | number>;
 
 /** SHA-1 of the sorted `k=v&k=v` params followed by the API secret. */
+/** Formats the media library takes. Signed into each upload, so Cloudinary refuses anything else. */
+export const MEDIA_FORMATS = "jpg,jpeg,png,webp,gif,avif,svg,mp4,webm,mov,mp3,m4a,wav,ogg";
+
 export function signParams(params: UploadParams, apiSecret: string): string {
   const base = Object.keys(params)
     .filter((k) => params[k] !== "" && params[k] !== undefined)

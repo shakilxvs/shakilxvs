@@ -63,7 +63,7 @@ export default async function Page() {
             <h2 id="shop-low">Low stock</h2>
           </div>
           {low.length ? (
-            <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.9 }}>
+            <ul className="a-list" style={{ margin: 0, paddingLeft: 18, lineHeight: 1.9 }}>
               {low.map((r, i) => (
                 <li key={i}>
                   <Link href={`/admin/shop/products/${r.productId}`}>{r.name}</Link>

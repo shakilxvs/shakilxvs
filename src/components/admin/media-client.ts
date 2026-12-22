@@ -33,12 +33,13 @@ export async function uploadFile(file: File, alt: string): Promise<MediaItem> {
   if (!(await sniff(file))) throw new Error("That file's contents don't match its type.");
   const sig = await fetch("/api/admin/media/sign", { method: "POST" });
   if (!sig.ok) throw new Error(((await sig.json().catch(() => ({}))) as { error?: string }).error ?? "Could not start the upload.");
-  const { cloudName, apiKey, folder, timestamp, signature } = (await sig.json()) as Record<string, string>;
+  const { cloudName, apiKey, folder, allowedFormats, timestamp, signature } = (await sig.json()) as Record<string, string>;
   const body = new FormData();
   body.set("file", file);
   body.set("api_key", apiKey);
   body.set("timestamp", String(timestamp));
   body.set("folder", folder);
+  body.set("allowed_formats", allowedFormats);
   body.set("signature", signature);
   const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`, { method: "POST", body });
   if (!res.ok) throw new Error("Cloudinary refused the upload.");

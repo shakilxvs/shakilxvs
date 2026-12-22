@@ -4,10 +4,11 @@ import { EditorForm, SubmitButton } from "@/components/admin/form/editor-form";
 import { TextArea } from "@/components/admin/form/fields";
 import { approveProfile, requestProfileChanges } from "@/modules/people/team-actions";
 
-export function ApproveForm({ id }: { id: string }) {
+export function ApproveForm({ id, pendingAt }: { id: string; pendingAt: string }) {
   return (
     <EditorForm action={approveProfile} aria-label="Approve profile">
       <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="pendingAt" value={pendingAt} />
       <SubmitButton intent="approve">Approve and publish</SubmitButton>
     </EditorForm>
   );

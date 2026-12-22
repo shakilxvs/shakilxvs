@@ -47,7 +47,6 @@ export default async function Page({ searchParams }: PageProps<"/admin/email/sup
                   className="sg"
                   href={r === "all" ? "/admin/email/suppressions" : `/admin/email/suppressions?reason=${r}`}
                   aria-current={on ? "page" : undefined}
-                  aria-pressed={on}
                   style={{ display: "inline-flex", alignItems: "center", gap: 6, textDecoration: "none" }}
                 >
                   {r === "all" ? "All" : statusLabel(r)}

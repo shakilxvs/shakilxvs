@@ -2,7 +2,8 @@ import "server-only";
 import { createHash } from "node:crypto";
 import type { Db } from "@/lib/db";
 import { applicationEvents, applicationFiles, applications, type AnswerSnapshot } from "@/lib/db/schema";
-import { fieldName, fileKind, type FormFieldDef, type UploadRef } from "./form-schema";
+import { fetchAsset } from "@/modules/work/attachments";
+import { FILE_KINDS, fieldName, fileKind, fileMaxMb, type FormFieldDef, type UploadRef } from "./form-schema";
 import { verifyApplicantUpload, type CloudinaryKeys } from "./uploads";
 
 /** Applicant-facing reference, e.g. AP-1A2B3C4D. */
@@ -29,6 +30,37 @@ export function checkUploads(
   for (const { field, upload } of uploadsIn(fields, answers)) {
     if (!keys) return { ok: false, field: fieldName(field.key) };
     if (!verifyApplicantUpload(upload, fileKind(field.config), keys, ticketSecret).ok) return { ok: false, field: fieldName(field.key) };
+  }
+  return { ok: true };
+}
+
+/**
+ * The browser reports each file's size and format; Cloudinary's signature doesn't cover them.
+ * So before anything is stored, read every upload back from Cloudinary (Admin API) and check
+ * the real size, format and private delivery type, then keep those real values.
+ */
+export async function confirmStoredUploads(
+  fields: FormFieldDef[],
+  answers: Record<string, unknown>,
+  keys: CloudinaryKeys,
+  fetchImpl: typeof fetch = fetch,
+): Promise<{ ok: true } | { ok: false; field: string; message: string }> {
+  for (const { field, upload } of uploadsIn(fields, answers)) {
+    const name = fieldName(field.key);
+    let real: Awaited<ReturnType<typeof fetchAsset>>;
+    try {
+      real = await fetchAsset({ cloud: keys.cloud, apiKey: keys.apiKey, apiSecret: keys.apiSecret, folder: keys.folder }, upload.resourceType, upload.publicId, fetchImpl);
+    } catch {
+      return { ok: false, field: name, message: "We couldn't check this file just now. Try again in a minute." };
+    }
+    if (!real || real.type !== "authenticated") return { ok: false, field: name, message: "Upload the file again." };
+    if (real.bytes > fileMaxMb(field.config) * 1024 * 1024) return { ok: false, field: name, message: `“${field.label}” is over ${fileMaxMb(field.config)} MB.` };
+    const format = (real.format ?? upload.format).toLowerCase();
+    if (!(FILE_KINDS[fileKind(field.config)].formats as readonly string[]).includes(format)) {
+      return { ok: false, field: name, message: `“${field.label}” must be ${FILE_KINDS[fileKind(field.config)].label}.` };
+    }
+    upload.bytes = real.bytes;
+    upload.format = format;
   }
   return { ok: true };
 }
