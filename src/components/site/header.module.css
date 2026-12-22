@@ -60,6 +60,34 @@
     transform 220ms var(--ease),
     background-color 220ms;
 }
+/* Scrolled: the page fades and blurs out in the gap above the bar, so nothing peeks out half
+   cut by the screen edge. A pseudo-element, so the header itself gets no backdrop-filter (that
+   would make it the containing block of the fixed phone menu). */
+.header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--hi) + 40px);
+  background: linear-gradient(
+    to bottom,
+    var(--bg) 0,
+    color-mix(in oklab, var(--bg) 72%, transparent) calc(var(--hi) + 4px),
+    transparent 100%
+  );
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--hi) + 8px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(var(--hi) + 8px), transparent);
+  opacity: 0;
+  transition: opacity 220ms var(--ease);
+  pointer-events: none;
+}
+.header[data-scrolled]::before {
+  opacity: 1;
+}
+.header[data-menu]::before {
+  opacity: 0;
+}
 /* Scrolled: a little smaller, a little more opaque. */
 .header[data-scrolled] .bar {
   min-height: 56px;
@@ -87,6 +115,11 @@
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+  .header::before {
+    background: var(--bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 @media (prefers-contrast: more) {
   .header {
@@ -99,7 +132,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bar {
+  .bar,
+  .header::before {
     transition: none;
   }
 }

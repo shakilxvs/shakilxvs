@@ -158,7 +158,9 @@ const Work: SectionComponent<CareersWorkProps> = ({ props: p, ctx }) => {
 };
 
 const Roles: SectionComponent<CareersRolesProps> = async ({ props: p, ctx }) => {
-  const [jobs, departments] = await Promise.all([listJobs(), listDepartments()]);
+  const [jobs, allDepartments] = await Promise.all([listJobs(), listDepartments()]);
+  // Only teams with open roles become chips; one team alone needs no filter.
+  const departments = allDepartments.filter((d) => d.count > 0);
   const options = [
     { value: "all", label: p.allLabel, count: jobs.length },
     ...departments.map((d) => ({ value: d.slug, label: d.name, count: d.count })),
@@ -175,9 +177,11 @@ const Roles: SectionComponent<CareersRolesProps> = async ({ props: p, ctx }) => 
 
         {jobs.length ? (
           <>
-            <div className={s.bar}>
-              <FilterBar label={p.filterLabel} options={options} param="team" target="#roles-list" empty="#roles-empty" />
-            </div>
+            {departments.length > 1 ? (
+              <div className={s.rolesFilter}>
+                <FilterBar label={p.filterLabel} options={options} param="team" target="#roles-list" empty="#roles-empty" />
+              </div>
+            ) : null}
             <ul id="roles-list" role="list" className={s.jl}>
               {jobs.map((j) => (
                 <li key={j.slug} data-filter={j.department}>

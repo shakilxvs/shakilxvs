@@ -101,12 +101,8 @@
 }
 
 /* Open roles. */
-.bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+/* Department filter above the roles (named apart from the upload progress .bar below). */
+.rolesFilter {
   margin-bottom: 24px;
 }
 
