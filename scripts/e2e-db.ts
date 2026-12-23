@@ -24,6 +24,9 @@ if (!dir.startsWith(path.resolve(".data/e2e"))) {
 }
 fs.rmSync(dir, { recursive: true, force: true });
 fs.mkdirSync(dir, { recursive: true });
+// Cached content reads (unstable_cache) live on disk in .next/cache/fetch-cache under the scope
+// "local", so a server started earlier on another database would hand its rows to this fresh one.
+fs.rmSync(path.resolve(".next/cache/fetch-cache"), { recursive: true, force: true });
 
 const { db, client } = createPgliteDb(dir);
 await migratePglite(client);
