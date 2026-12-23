@@ -6,6 +6,7 @@ import {
   pushKlaviyoProfile,
   pushKlaviyoProfiles,
   queueKlaviyoSync,
+  syncable,
   type KlaviyoContact,
 } from "@/modules/contacts/klaviyo";
 
@@ -119,5 +120,39 @@ describe("queueKlaviyoSync", () => {
     expect(queueKlaviyoSync([ana], { enabled: true, siteId: "UqbF6Z" })).toBeUndefined();
     await vi.waitFor(() => expect(f).toHaveBeenCalledTimes(1));
     expect(JSON.parse(String((f.mock.calls[0] as [string, RequestInit])[1].body)).data.attributes.properties["Contact Type"]).toBe("Applicant");
+  });
+});
+
+describe("held contacts (Admin only)", () => {
+  const held: KlaviyoContact = { ...ana, email: "held@example.com", hold: true };
+  const sentEmails = (f: ReturnType<typeof okFetch>) => f.mock.calls.map((c) => JSON.parse(String((c as [string, RequestInit])[1].body)).data.attributes.email);
+
+  it("syncable drops them and keeps the rest in order", () => {
+    expect(syncable([held, ana, { ...ana, email: "b@example.com", hold: false }]).map((c) => c.email)).toEqual(["ana@example.com", "b@example.com"]);
+  });
+
+  it("pushKlaviyoProfile never sends one", async () => {
+    const f = okFetch();
+    expect(await pushKlaviyoProfile(held, { siteId: "UqbF6Z", fetchImpl: f as unknown as typeof fetch })).toBe(false);
+    expect(f).not.toHaveBeenCalled();
+  });
+
+  it("pushKlaviyoProfiles skips them without counting a failure", async () => {
+    const f = okFetch();
+    const sleep = vi.fn(async () => undefined);
+    expect(await pushKlaviyoProfiles([held, ana, held], { siteId: "UqbF6Z", fetchImpl: f as unknown as typeof fetch, sleep })).toEqual({ ok: 1, failed: 0 });
+    expect(sentEmails(f)).toEqual(["ana@example.com"]);
+    expect(sleep).not.toHaveBeenCalled();
+  });
+
+  it("queueKlaviyoSync sends only the others, and nothing when all are held", async () => {
+    const f = okFetch();
+    vi.stubGlobal("fetch", f);
+    queueKlaviyoSync([held], { enabled: true, siteId: "UqbF6Z" });
+    await new Promise((r) => setTimeout(r, 10));
+    expect(f).not.toHaveBeenCalled();
+    queueKlaviyoSync([held, ana], { enabled: true, siteId: "UqbF6Z" });
+    await vi.waitFor(() => expect(f).toHaveBeenCalledTimes(1));
+    expect(sentEmails(f)).toEqual(["ana@example.com"]);
   });
 });

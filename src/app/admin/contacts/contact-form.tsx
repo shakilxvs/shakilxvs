@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 import { EditorForm, useFieldError, useFormPending } from "@/components/admin/form/editor-form";
+import { CheckboxField } from "@/components/admin/form/fields";
 import { updateContact } from "@/modules/contacts/admin-actions";
 import { CONTACT_TYPES, type ContactType } from "@/modules/contacts/types";
 
@@ -63,6 +64,12 @@ function Fields({ c }: { c: ContactFormValues }) {
         </div>
         {typeError ? <p className="a-err">{typeError}</p> : null}
       </fieldset>
+      <CheckboxField
+        name="klaviyoHold"
+        label="Keep out of Klaviyo"
+        hint={c.klaviyoHold ? "On: stays in Admin only. Turn it off and save to send this contact to Klaviyo." : "Off: syncs to Klaviyo. Turn it on to keep this contact in Admin only."}
+        defaultChecked={c.klaviyoHold}
+      />
       <div className="field">
         <label htmlFor={`${uid}-notes`}>Notes</label>
         <span id={`${uid}-notes-hint`} className="a-hint">
@@ -80,7 +87,7 @@ function Fields({ c }: { c: ContactFormValues }) {
   );
 }
 
-export type ContactFormValues = { id: string; name: string; phone: string; type: ContactType; notes: string; typeLockedByOwner: boolean };
+export type ContactFormValues = { id: string; name: string; phone: string; type: ContactType; notes: string; typeLockedByOwner: boolean; klaviyoHold: boolean };
 
 export function ContactForm({ c }: { c: ContactFormValues }) {
   return (

@@ -6,13 +6,16 @@ import { LIST_CAP } from "@/lib/admin-lists";
 
 /** Admin reads for /admin/contacts. */
 
-export type ContactFilter = { type?: ContactType; q?: string };
+/** "hold": kept out of Klaviyo (Admin only). "sync": everyone else. */
+export type KlaviyoFilter = "hold" | "sync";
+export type ContactFilter = { type?: ContactType; q?: string; klaviyo?: KlaviyoFilter };
 
 const like = (q: string) => `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
 function where(f: ContactFilter): SQL | undefined {
   const parts: SQL[] = [];
   if (f.type) parts.push(eq(contacts.type, f.type));
+  if (f.klaviyo) parts.push(eq(contacts.klaviyoHold, f.klaviyo === "hold"));
   const q = f.q?.trim();
   if (q) parts.push(or(ilike(contacts.email, like(q)), ilike(contacts.name, like(q)), ilike(contacts.phone, like(q)))!);
   return parts.length ? and(...parts) : undefined;
@@ -21,28 +24,41 @@ function where(f: ContactFilter): SQL | undefined {
 export const parseContactType = (v: string | undefined | null): ContactType | undefined =>
   CONTACT_TYPES.includes(v as ContactType) ? (v as ContactType) : undefined;
 
+export const parseKlaviyoFilter = (v: string | undefined | null): KlaviyoFilter | undefined => (v === "hold" || v === "sync" ? v : undefined);
+
 export async function adminListContacts(db: Db, f: ContactFilter, limit = LIST_CAP) {
   return db
-    .select({ id: contacts.id, email: contacts.email, name: contacts.name, type: contacts.type, source: contacts.source, lastSeenAt: contacts.lastSeenAt })
+    .select({ id: contacts.id, email: contacts.email, name: contacts.name, type: contacts.type, source: contacts.source, klaviyoHold: contacts.klaviyoHold, lastSeenAt: contacts.lastSeenAt })
     .from(contacts)
     .where(where(f))
     .orderBy(desc(contacts.lastSeenAt), contacts.email)
     .limit(limit);
 }
 
-/** How many match the search, per type (the filter tabs). */
-export async function adminCountContacts(db: Db, q?: string): Promise<Record<ContactType, number>> {
-  const rows = await db.select({ type: contacts.type, n: count() }).from(contacts).where(where({ q })).groupBy(contacts.type);
+/** How many match the search and Klaviyo filter, per type (the type tabs). */
+export async function adminCountContacts(db: Db, q?: string, klaviyo?: KlaviyoFilter): Promise<Record<ContactType, number>> {
+  const rows = await db.select({ type: contacts.type, n: count() }).from(contacts).where(where({ q, klaviyo })).groupBy(contacts.type);
   const out: Record<ContactType, number> = { general: 0, applicant: 0, client: 0 };
   for (const r of rows) out[r.type] = Number(r.n);
   return out;
 }
 
+/** How many match the search and type, held or not (the Klaviyo tabs). */
+export async function adminCountKlaviyo(db: Db, f: { q?: string; type?: ContactType }): Promise<Record<KlaviyoFilter, number>> {
+  const rows = await db.select({ hold: contacts.klaviyoHold, n: count() }).from(contacts).where(where(f)).groupBy(contacts.klaviyoHold);
+  const out: Record<KlaviyoFilter, number> = { hold: 0, sync: 0 };
+  for (const r of rows) out[r.hold ? "hold" : "sync"] = Number(r.n);
+  return out;
+}
+
+/** The whole list, held or not, for "Sync all to Klaviyo" (no filter). */
+export const adminKlaviyoTotals = (db: Db) => adminCountKlaviyo(db, {});
+
 /** Rows for a CSV export: the current filter, or exactly these ids. */
 export async function adminExportContacts(db: Db, sel: ContactFilter | { ids: string[] }) {
   const w = "ids" in sel ? (sel.ids.length ? inArray(contacts.id, sel.ids) : sql`false`) : where(sel);
   return db
-    .select({ email: contacts.email, name: contacts.name, phone: contacts.phone, type: contacts.type, source: contacts.source, createdAt: contacts.createdAt })
+    .select({ email: contacts.email, name: contacts.name, phone: contacts.phone, type: contacts.type, source: contacts.source, klaviyoHold: contacts.klaviyoHold, createdAt: contacts.createdAt })
     .from(contacts)
     .where(w)
     .orderBy(contacts.email)

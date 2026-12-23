@@ -12,8 +12,8 @@ const state = vi.hoisted(() => {
   return {
     session: null as null | { user: { id: string; email: string; name: string; twoFactorEnabled: boolean }; session: { createdAt: Date } },
     // Klaviyo: what each write queued or pushed (no network), and whether sync is "on".
-    queued: [] as { email: string; type: string }[],
-    pushed: [] as string[],
+    queued: [] as { email: string; type: string; hold?: boolean }[],
+    pushed: [] as { email: string; hold?: boolean }[],
     klaviyoOn: false,
   };
 });
@@ -40,9 +40,10 @@ vi.mock("@/modules/contacts/klaviyo", async (orig) => {
   return {
     ...real,
     klaviyoConfig: () => ({ enabled: state.klaviyoOn, siteId: "UqbF6Z" }),
-    queueKlaviyoSync: (list: { email: string; type: string }[]) => void state.queued.push(...list.map((c) => ({ email: c.email, type: c.type }))),
-    pushKlaviyoProfiles: async (list: { email: string }[]) => {
-      state.pushed.push(...list.map((c) => c.email));
+    // Recorded as passed, hold flag included: the callers must already have left held contacts out.
+    queueKlaviyoSync: (list: { email: string; type: string; hold?: boolean }[]) => void state.queued.push(...list.map((c) => ({ email: c.email, type: c.type, hold: c.hold }))),
+    pushKlaviyoProfiles: async (list: { email: string; hold?: boolean }[]) => {
+      state.pushed.push(...list.map((c) => ({ email: c.email, hold: c.hold })));
       return { ok: list.length, failed: 0 };
     },
   };
@@ -342,9 +343,151 @@ describe("Klaviyo sync hooks", () => {
     state.klaviyoOn = false;
     expect(done).toBe(total);
     expect(steps).toBe(Math.ceil(total / 30) + (total % 30 === 0 ? 1 : 0));
-    expect(new Set(state.pushed).size).toBe(total);
+    expect(new Set(state.pushed.map((p) => p.email)).size).toBe(total);
     const logs = await db.select().from(auditLog).where(eq(auditLog.action, "contact.klaviyo_sync"));
     expect(logs.length).toBeGreaterThan(0);
     expect(JSON.stringify(logs.map((l) => l.diff))).not.toMatch(/@/);
+  });
+});
+
+describe("Klaviyo hold (Admin only)", () => {
+  const queuedEmails = () => state.queued.map((q) => q.email);
+  const idOf = async (email: string) => (await get(email)).id;
+
+  it("import with the option holds only the new rows, and queues none of them", async () => {
+    asOwner();
+    await upsertContact(db, { email: "h-known@example.com", type: "general", source: "contact" }, { adminEmails: OWNERS });
+    await upsertContact(db, { email: "h-held@example.com", type: "general", source: "contact" }, { adminEmails: OWNERS });
+    await db.update(contacts).set({ klaviyoHold: true }).where(eq(contacts.email, "h-held@example.com"));
+    state.queued = [];
+    const res = await actions.importContactRows({
+      rows: [
+        { email: "h-new@example.com", name: "New Held", phone: "", type: "general" },
+        // Known and syncing: gets a name, keeps syncing, is queued as before.
+        { email: "h-known@example.com", name: "Known Person", phone: "", type: "applicant" },
+        // Known and held: stays held, never queued.
+        { email: "h-held@example.com", name: "Held Person", phone: "", type: "client" },
+      ],
+      part: 1,
+      parts: 1,
+      hold: true,
+    });
+    expect(res).toEqual({ ok: true, result: { created: 1, updated: 2, unchanged: 0, skipped: 0 } });
+    expect(await get("h-new@example.com")).toMatchObject({ klaviyoHold: true, type: "general", source: "import" });
+    expect(await get("h-known@example.com")).toMatchObject({ klaviyoHold: false, type: "applicant", name: "Known Person" });
+    expect(await get("h-held@example.com")).toMatchObject({ klaviyoHold: true, type: "client", name: "Held Person" });
+    expect(queuedEmails()).toEqual(["h-known@example.com"]);
+
+    // Without the option (the default), new rows sync.
+    const plain = await actions.importContactRows({ rows: [{ email: "h-plain@example.com", name: "", phone: "", type: "general" }], part: 1, parts: 1 });
+    expect(plain).toMatchObject({ ok: true });
+    expect((await get("h-plain@example.com")).klaviyoHold).toBe(false);
+    expect(queuedEmails()).toContain("h-plain@example.com");
+    const [log] = (await db.select().from(auditLog).where(eq(auditLog.action, "contact.import"))).filter((l) => (l.diff as { hold?: boolean }).hold === true);
+    expect(log).toBeTruthy();
+  });
+
+  it("capture never changes the hold: a held contact stays held and unqueued, a new one syncs", async () => {
+    state.queued = [];
+    await upsertContact(db, { email: "h-new@example.com", name: "", phone: "+1 555", type: "applicant", source: "application" }, { adminEmails: OWNERS });
+    expect(await get("h-new@example.com")).toMatchObject({ klaviyoHold: true, type: "applicant", phone: "+1 555" });
+    expect(queuedEmails()).not.toContain("h-new@example.com");
+
+    expect(await upsertContact(db, { email: "h-fresh@example.com", type: "general", source: "contact" }, { adminEmails: OWNERS })).toBe("created");
+    expect((await get("h-fresh@example.com")).klaviyoHold).toBe(false);
+    expect(queuedEmails()).toEqual(["h-fresh@example.com"]);
+  });
+
+  it("edits and bulk type changes never queue a held contact", async () => {
+    asOwner();
+    state.queued = [];
+    const id = await idOf("h-new@example.com");
+    await actions.updateContact(IDLE, form({ id, name: "Renamed", phone: "", type: "client", notes: "", klaviyoHold: "on" }));
+    expect(await get("h-new@example.com")).toMatchObject({ name: "Renamed", type: "client", klaviyoHold: true });
+    await actions.bulkContacts({ intent: "type", ids: [id, await idOf("h-fresh@example.com")], type: "applicant" });
+    expect(queuedEmails()).toEqual(["h-fresh@example.com"]);
+    expect(state.queued.every((q) => !q.hold)).toBe(true);
+  });
+
+  it("the edit switch: off sends the contact now, on keeps it out", async () => {
+    asOwner();
+    state.queued = [];
+    const id = await idOf("h-new@example.com");
+    // Unchecked switch submits nothing: the hold comes off and the contact syncs.
+    expect(await actions.updateContact(IDLE, form({ id, name: "Renamed", phone: "", type: "applicant", notes: "" }))).toMatchObject({ status: "ok" });
+    expect((await get("h-new@example.com")).klaviyoHold).toBe(false);
+    expect(queuedEmails()).toEqual(["h-new@example.com"]);
+    const on = await actions.updateContact(IDLE, form({ id, name: "Renamed", phone: "", type: "applicant", notes: "", klaviyoHold: "on" }));
+    expect(on).toMatchObject({ status: "ok", message: "Saved. Kept out of Klaviyo, in Admin only." });
+    expect((await get("h-new@example.com")).klaviyoHold).toBe(true);
+    expect(queuedEmails()).toEqual(["h-new@example.com"]);
+  });
+
+  it("bulk keep sets the hold and queues nothing; bulk send clears it and queues them", async () => {
+    asOwner();
+    state.queued = [];
+    const ids = [await idOf("h-fresh@example.com"), await idOf("h-plain@example.com")];
+    const kept = await actions.bulkContacts({ intent: "hold", ids });
+    expect(kept).toMatchObject({ ok: true, message: expect.stringMatching(/^Kept 2 contacts out of Klaviyo\./) });
+    expect((await get("h-fresh@example.com")).klaviyoHold).toBe(true);
+    expect((await get("h-plain@example.com")).klaviyoHold).toBe(true);
+    expect(state.queued).toEqual([]);
+
+    const sent = await actions.bulkContacts({ intent: "send", ids: [...ids, await idOf("h-known@example.com")] });
+    expect(sent).toMatchObject({ ok: true });
+    expect((await get("h-fresh@example.com")).klaviyoHold).toBe(false);
+    expect((await get("h-plain@example.com")).klaviyoHold).toBe(false);
+    expect(queuedEmails().sort()).toEqual(["h-fresh@example.com", "h-known@example.com", "h-plain@example.com"]);
+    expect(state.queued.every((q) => !q.hold)).toBe(true);
+
+    const logs = await db.select().from(auditLog).where(sql`${auditLog.action} in ('contact.klaviyo_hold', 'contact.klaviyo_send')`);
+    expect(logs.map((l) => l.action).sort()).toEqual(["contact.klaviyo_hold", "contact.klaviyo_send"]);
+    expect(JSON.stringify(logs.map((l) => l.diff))).not.toMatch(/@/);
+  });
+
+  it("bulk send and keep respect the 500 limit", async () => {
+    asOwner();
+    const many = Array.from({ length: 501 }, () => crypto.randomUUID());
+    expect(await actions.bulkContacts({ intent: "send", ids: many })).toMatchObject({ ok: false });
+    expect(await actions.bulkContacts({ intent: "hold", ids: many })).toMatchObject({ ok: false });
+    expect(await actions.bulkContacts({ intent: "hold", ids: [] })).toMatchObject({ ok: false });
+  });
+
+  it("Sync all skips held contacts, and its total counts only the rest", async () => {
+    asOwner();
+    const heldEmails = ["h-new@example.com", "h-held@example.com"];
+    for (const e of heldEmails) expect((await get(e)).klaviyoHold).toBe(true);
+    const all = await db.select({ email: contacts.email, hold: contacts.klaviyoHold }).from(contacts);
+    const syncing = all.filter((c) => !c.hold).length;
+    state.klaviyoOn = true;
+    state.pushed = [];
+    let after: string | null = null;
+    let done = 0;
+    do {
+      const res = await actions.syncKlaviyoBatch({ after, done });
+      if (!res.ok) throw new Error(res.message);
+      expect(res.total).toBe(syncing);
+      ({ after, done } = res);
+    } while (after);
+    state.klaviyoOn = false;
+    expect(done).toBe(syncing);
+    expect(state.pushed).toHaveLength(syncing);
+    expect(state.pushed.some((p) => heldEmails.includes(p.email) || p.hold)).toBe(false);
+  });
+
+  it("the list filters and the export carry the hold", async () => {
+    const { adminListContacts, adminCountKlaviyo } = await import("@/modules/contacts/admin");
+    const held = await adminListContacts(db, { klaviyo: "hold" });
+    expect(held.map((r) => r.email).sort()).toEqual(["h-held@example.com", "h-new@example.com"]);
+    expect(held.every((r) => r.klaviyoHold)).toBe(true);
+    const counts = await adminCountKlaviyo(db, { q: "h-" });
+    expect(counts.hold).toBe(2);
+    asOwner();
+    const route = await exportRoute(new Request("http://localhost/api/admin/contacts.csv?klaviyo=hold"));
+    const body = await route.text();
+    expect(body.split("\r\n")[0]).toContain('"Klaviyo"');
+    expect(body).toContain('"h-held@example.com"');
+    expect(body).toContain('"Admin only"');
+    expect(body).not.toContain('"h-fresh@example.com"');
   });
 });

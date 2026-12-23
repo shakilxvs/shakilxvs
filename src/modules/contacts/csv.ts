@@ -152,10 +152,13 @@ export function csvCell(v: string | number | null | undefined): string {
   return `"${s.replace(/"/g, '""')}"`;
 }
 
-export type ExportContact = { email: string; name: string; phone: string; type: ContactType; source: string; createdAt: Date };
+export type ExportContact = { email: string; name: string; phone: string; type: ContactType; source: string; createdAt: Date; klaviyoHold?: boolean };
 
-/** Export columns. Email first and First/Last Name, so Klaviyo (and most tools) map it unasked. */
-export const EXPORT_HEADER = ["Email", "First Name", "Last Name", "Name", "Phone", "Type", "Source", "Created"] as const;
+/**
+ * Export columns. Email first and First/Last Name, so Klaviyo (and most tools) map it unasked.
+ * "Klaviyo" is last: "Admin only" (held) or "Sync". The importer ignores it like any unknown column.
+ */
+export const EXPORT_HEADER = ["Email", "First Name", "Last Name", "Name", "Phone", "Type", "Source", "Created", "Klaviyo"] as const;
 
 const TYPE_OUT: Record<ContactType, string> = { general: "General", applicant: "Applicant", client: "Client" };
 
@@ -163,7 +166,9 @@ const TYPE_OUT: Record<ContactType, string> = { general: "General", applicant: "
 export function contactsCsv(rows: ExportContact[]): string {
   const lines = rows.map((r) => {
     const { first, last } = splitName(r.name);
-    return [r.email, first, last, r.name, r.phone, TYPE_OUT[r.type] ?? r.type, r.source, r.createdAt.toISOString().slice(0, 10)].map(csvCell).join(",");
+    return [r.email, first, last, r.name, r.phone, TYPE_OUT[r.type] ?? r.type, r.source, r.createdAt.toISOString().slice(0, 10), r.klaviyoHold ? "Admin only" : "Sync"]
+      .map(csvCell)
+      .join(",");
   });
   return `\uFEFF${[EXPORT_HEADER.map(csvCell).join(","), ...lines].join("\r\n")}\r\n`;
 }
