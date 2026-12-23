@@ -69,7 +69,7 @@ export default async function Page() {
             </table>
           </div>
         ) : (
-          <EmptyState>No portfolios yet. Team members set theirs up in the hub under My portfolio.</EmptyState>
+          <EmptyState icon="card">No portfolios yet. Team members set theirs up in the hub under My portfolio.</EmptyState>
         )}
       </section>
     </>

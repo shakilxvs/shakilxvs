@@ -235,7 +235,7 @@ export default async function Page() {
                 </tbody>
               </table>
             ) : (
-              <EmptyState>No owner accounts. Set ADMIN_EMAILS and run the admin seed.</EmptyState>
+              <EmptyState icon="key">No owner accounts. Set ADMIN_EMAILS and run the admin seed.</EmptyState>
             )}
             <p className="a-hint" style={{ margin: "10px 0 0" }}>
               The console needs all three: an admin role, an address on ADMIN_EMAILS and two-factor.
@@ -272,7 +272,7 @@ export default async function Page() {
                 </tbody>
               </table>
             ) : (
-              <EmptyState>No one is signed in.</EmptyState>
+              <EmptyState icon="screen">No one is signed in.</EmptyState>
             )}
             <p className="a-hint" style={{ margin: "10px 0 0" }}>
               Sessions that are still open, newest first. Signing out or resetting a password ends a session and removes it here.
@@ -305,7 +305,7 @@ export default async function Page() {
                 </tbody>
               </table>
             ) : (
-              <EmptyState>No errors stored in the last 7 days.</EmptyState>
+              <EmptyState icon="check">No errors stored in the last 7 days.</EmptyState>
             )}
             <p className="a-hint" style={{ margin: "10px 0 0" }}>
               Failed or bounced email, queued email that keeps failing, assistant provider errors and a failed daily job. Server

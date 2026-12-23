@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHead, fmtDate } from "@/components/admin/ui";
+import { EmptyState, PageHead, fmtDate } from "@/components/admin/ui";
 import { requireAdmin } from "@/modules/admin/context";
 import { listAnnouncements, listArchivedAnnouncements } from "@/modules/people/hub";
 import { AnnouncementForm, ArchiveAnnouncement, ArchivedAnnouncementActions } from "./announcement-forms";
@@ -33,7 +33,7 @@ export default async function Page() {
               ))}
             </ol>
           ) : (
-            <p className="a-msg a-hint">Nothing posted yet.</p>
+            <EmptyState icon="megaphone">Nothing posted yet. What you post here shows on every team member&apos;s hub.</EmptyState>
           )}
           {archived.length ? (
             <>

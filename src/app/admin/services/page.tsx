@@ -73,8 +73,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             </table>
           </div>
         ) : (
-          <EmptyState href="/admin/services/new" cta="New service">
-            {q ? `Nothing matches “${q}”.` : <>No services{status ? ` with status “${status}”` : ""} yet.</>}
+          <EmptyState icon={q ? "search" : status ? "filter" : "layers"} href={q ? (status ? `/admin/services?status=${status}` : "/admin/services") : undefined} cta="Clear search">
+            {q ? `No services match “${q}”.` : status ? `No services with status “${status}”.` : "No services yet. Published services are listed on the Services page."}
           </EmptyState>
         )}
       </section>

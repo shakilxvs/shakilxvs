@@ -91,8 +91,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             </table>
           </div>
         ) : (
-          <EmptyState href="/admin/shop/products/new" cta="New product">
-            {q ? `Nothing matches “${q}”.` : <>No products{status ? ` with status “${status}”` : ""} yet.</>}
+          <EmptyState icon={q ? "search" : status ? "filter" : "tag"} href={q ? (status ? `/admin/shop/products?status=${status}` : "/admin/shop/products") : undefined} cta="Clear search">
+            {q ? `No products match “${q}”.` : status ? `No products with status “${status}”.` : "No products yet. Published products are for sale in the Shop."}
           </EmptyState>
         )}
       </section>

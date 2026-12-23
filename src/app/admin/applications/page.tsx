@@ -193,7 +193,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
               </table>
             </div>
           ) : (
-            <EmptyState>
+            <EmptyState icon={total ? "filter" : "form"}>
               {total ? "No applications match these filters." : "No applications yet. They arrive here from the apply page on each open role."}
             </EmptyState>
           )}

@@ -3,6 +3,7 @@
 import "@/components/admin/media/media.css";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { confirmDialog } from "@/components/admin/controls/confirm";
+import { EmptyState } from "@/components/admin/empty-state";
 import { thumbUrl } from "@/components/admin/media-client";
 import { AltEditor } from "@/components/admin/media/alt-editor";
 import { Dropzone } from "@/components/admin/media/dropzone";
@@ -123,9 +124,9 @@ export function MediaLibrary({ initial, uploads, cloud }: { initial: MediaItem[]
               ))}
             </ul>
           ) : (
-            <p className="a-empty">
-              {q ? `Nothing matches “${q}”.` : uploads ? "No files yet. Drop, paste or browse above to add the first." : "No files yet. Import one with a Cloudinary link above."}
-            </p>
+            <EmptyState icon={q ? "search" : "image"}>
+              {q ? `No files match “${q}”.` : uploads ? "No files yet. Drop, paste or browse above to add the first." : "No files yet. Import one with a Cloudinary link above."}
+            </EmptyState>
           )}
           {!q && server.length >= LIMIT ? <p className="a-hint mz-more">Showing the newest {LIMIT}. Search to find older files.</p> : null}
         </div>

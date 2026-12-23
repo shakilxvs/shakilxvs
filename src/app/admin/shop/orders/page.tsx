@@ -78,7 +78,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             </table>
           </div>
         ) : (
-          <EmptyState>{q || status ? "No orders match." : "No orders yet. They appear here as soon as someone checks out."}</EmptyState>
+          <EmptyState icon={q ? "search" : status ? "filter" : "bag"}>
+            {q || status ? "No orders match." : "No orders yet. They appear here as soon as someone checks out."}
+          </EmptyState>
         )}
       </section>
     </>

@@ -69,8 +69,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             </table>
           </div>
         ) : (
-          <EmptyState href="/admin/posts/new" cta="New insight">
-            {q ? `Nothing matches “${q}”.` : <>No insights{status ? ` with status “${status}”` : ""} yet.</>}
+          <EmptyState icon={q ? "search" : status ? "filter" : "page"} href={q ? (status ? `/admin/posts?status=${status}` : "/admin/posts") : undefined} cta="Clear search">
+            {q ? `No insights match “${q}”.` : status ? `No insights with status “${status}”.` : "No insights yet. Written and published here, they appear on the Insights page."}
           </EmptyState>
         )}
       </section>

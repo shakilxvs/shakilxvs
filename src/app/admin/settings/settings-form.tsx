@@ -150,6 +150,13 @@ export function SettingsForm({ v, updatedAt, version }: { v: SiteSettings; updat
               </p>
             ) : null}
           </div>
+          {/* The panel follows the long form down; these jump to its sections. */}
+          <nav className="a-toc" aria-label="On this page">
+            <p className="a-toc-h">On this page</p>
+            <a href="#set-site">Site</a>
+            <a href="#set-social">Social links</a>
+            <a href="#set-seo">Search and sharing</a>
+          </nav>
         </aside>
       </div>
     </EditorForm>

@@ -81,8 +81,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             </table>
           </div>
         ) : (
-          <EmptyState href="/admin/people/new" cta="New team member">
-            No team members{status ? ` with status “${status}”` : ""} yet.
+          <EmptyState icon={status ? "filter" : "people"}>
+            {status ? `No team members with status “${status}”.` : "No team members yet. Published members appear on the Team page."}
           </EmptyState>
         )}
       </section>

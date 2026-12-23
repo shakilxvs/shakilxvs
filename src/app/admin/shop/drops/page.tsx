@@ -79,8 +79,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             </table>
           </div>
         ) : (
-          <EmptyState href="/admin/shop/drops/new" cta="New Drop">
-            {q ? `Nothing matches “${q}”.` : <>No Drops{status ? ` with status “${status}”` : ""} yet.</>}
+          <EmptyState icon={q ? "search" : status ? "filter" : "calendar"} href={q ? (status ? `/admin/shop/drops?status=${status}` : "/admin/shop/drops") : undefined} cta="Clear search">
+            {q ? `No Drops match “${q}”.` : status ? `No Drops with status “${status}”.` : "No Drops yet. A Drop is a named, dated release that groups products together."}
           </EmptyState>
         )}
       </section>

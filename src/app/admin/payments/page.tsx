@@ -158,8 +158,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
               </table>
             </div>
           ) : (
-            <EmptyState href={counts.all ? undefined : "/admin/invoices/new"} cta={counts.all ? undefined : "New invoice"}>
-              {q ? `Nothing matches “${q}”.` : counts.all ? "Nothing here." : "No invoices yet. Add a client, then issue the first invoice."}
+            <EmptyState icon={q ? "search" : counts.all ? "filter" : "receipt"} href={q ? href({}) : undefined} cta="Clear search">
+              {q ? `No invoices match “${q}”.` : counts.all ? "No invoices in this view." : "No invoices yet. Add a client, then issue the first invoice."}
             </EmptyState>
           )}
         </section>

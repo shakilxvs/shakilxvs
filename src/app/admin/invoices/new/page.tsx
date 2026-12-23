@@ -42,7 +42,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         />
       ) : (
         <section className="a-card">
-          <EmptyState href="/admin/clients/new" cta="Add a client">
+          <EmptyState icon="building" href="/admin/clients/new" cta="Add a client" primary>
             Invoices are billed to a client. Add one first.
           </EmptyState>
         </section>
