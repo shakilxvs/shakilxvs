@@ -1015,6 +1015,32 @@
     gap: 8px;
     align-items: center;
   }
+  /* Long rows (answers, steps): the title on its own line, the growing text box under it, the
+     remove button beside the title; a hairline between rows keeps each pair together. */
+  .a-pairs-long {
+    gap: 14px;
+  }
+  .a-pairs-long > .a-pair {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 8px;
+    align-items: start;
+  }
+  .a-pairs-long > .a-pair + .a-pair {
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  /* Starts one line tall like the title above it, then grows with the sentence (the kit's
+     field-sizing), so nothing is cut off and short answers stay compact. */
+  .a-shell .a-pairs-long > .a-pair > textarea.input {
+    grid-column: 1;
+    grid-row: 2;
+    min-height: var(--k-h);
+    padding-block: 7px;
+  }
+  .a-pairs-long > .a-pair > button {
+    grid-column: 2;
+    grid-row: 1;
+  }
   /* Delivery areas: name, fee, time, on, remove. On phones the name gets its own line. */
   .a-pair.a-zone {
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr) minmax(0, 1fr) auto auto;
