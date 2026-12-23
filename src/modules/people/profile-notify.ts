@@ -1,6 +1,6 @@
 import "server-only";
 import { eq } from "drizzle-orm";
-import { env } from "@/env";
+import { ownerAlertRecipients } from "@/modules/email/alert-recipient";
 import type { Db } from "@/lib/db";
 import { users, type PendingProfile } from "@/lib/db/schema";
 import { siteUrl } from "@/lib/site-url";
@@ -64,7 +64,7 @@ export async function notifyProfileSubmitted(db: Db, before: MemberRow, draft: P
     await sendAll(
       [
         ...(to ? [sendEmail({ template: "profile-submitted", to, props: { name: draft.name, what, url: `${base}/hub/profile` } })] : []),
-        ...env().ADMIN_EMAILS.map((admin) =>
+        ...(await ownerAlertRecipients()).map((admin) =>
           sendEmail({
             template: "profile-review-alert",
             to: admin,
@@ -97,7 +97,7 @@ export async function notifyProfileApproved(
         ...(to
           ? [sendEmail({ template: "profile-approved", to, props: { name: p.name, what, where, url: listed ? `${base}/team/${p.handle}` : `${base}/hub/profile` } })]
           : []),
-        ...env().ADMIN_EMAILS.map((admin) =>
+        ...(await ownerAlertRecipients()).map((admin) =>
           sendEmail({
             template: "profile-approved-alert",
             to: admin,

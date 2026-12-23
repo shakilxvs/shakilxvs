@@ -1,5 +1,5 @@
 import "server-only";
-import { env } from "@/env";
+import { ownerAlertRecipients } from "@/modules/email/alert-recipient";
 import { siteUrl } from "@/lib/site-url";
 import { sendEmail } from "@/modules/email";
 import { fmtDay } from "@/lib/format";
@@ -56,7 +56,7 @@ export function notifyInvoiceIssued(inv: InvoiceFull, client: ClientLike, lines:
   ]);
 }
 
-export function notifyProofReceived(
+export async function notifyProofReceived(
   inv: InvoiceLike,
   client: ClientLike,
   proof: { amountMinor: number; methodLabel: string; transactionId: string; sentOn: string; note: string },
@@ -69,7 +69,7 @@ export function notifyProofReceived(
       props: { clientName: client.name, invoiceNumber: inv.number, amount, method: proof.methodLabel, url: payUrl(inv.ref) },
       tags: { invoice: inv.number },
     }),
-    ...env().ADMIN_EMAILS.map((to) =>
+    ...(await ownerAlertRecipients()).map((to) =>
       sendEmail({
         template: "payment-proof-alert",
         to,

@@ -42,8 +42,13 @@ describe("setUpDatabase", () => {
     expect(first.seed.services.inserted).toBe(PRACTICES.length);
     const second = await run();
     expect(second.admins[0].created).toBe(false);
-    expect(Object.values(second.seed).every((r) => r.inserted === 0)).toBe(true);
+    expect(second.seed).toEqual({});
     expect(await pg.db.select().from(services)).toHaveLength(PRACTICES.length);
+
+    // A sample row the owner deleted stays deleted on the next build.
+    await pg.db.delete(services).where(eq(services.slug, PRACTICES[0].slug));
+    await run();
+    expect(await pg.db.select().from(services)).toHaveLength(PRACTICES.length - 1);
 
     const [user] = await pg.db.select().from(users).where(eq(users.email, "owner@example.com"));
     expect(await pg.db.select().from(roles).where(eq(roles.userId, user.id))).toHaveLength(1);
