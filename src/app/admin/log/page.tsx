@@ -6,7 +6,7 @@ import { CONTENT_STATUSES, type ContentStatus } from "@/lib/db/schema";
 import { requireAdmin } from "@/modules/admin/context";
 import { matchesQuery } from "@/modules/admin/records";
 import { getSampleSwitches } from "@/modules/samples/live";
-import { LiveStatusPill, ReplaceSampleLink, SampleTag } from "@/components/admin/samples";
+import { LiveStatusPill, SampleMarker } from "@/components/admin/samples";
 import { adminCountLogPosts, adminListLogPosts } from "@/modules/log/admin";
 import { LOG_KIND_LABELS } from "@/modules/log/types";
 
@@ -57,19 +57,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                     </td>
                     <td>
                       <Link href={`/admin/log/${r.id}`}>{r.title || excerpt(r.caption) || "Untitled"}</Link>
-                      {r.sample ? (
-                        <>
-                          <SampleTag />
-                          <ReplaceSampleLink href={`/admin/log/${r.id}`} />
-                        </>
-                      ) : null}
+                      {r.sample ? <SampleMarker href={`/admin/log/${r.id}`} /> : null}
                       <span className="a-sub">
                         /log/{r.slug}
                         {r.featured ? " · Featured" : ""}
                       </span>
                     </td>
                     <td>{LOG_KIND_LABELS[r.type]}</td>
-                    <td className="a-date">{fmtDate(r.postedAt)}</td>
+                    <td className="a-when">{fmtDate(r.postedAt)}</td>
                     <td>
                       <LiveStatusPill status={r.status} sample={r.sample} showSamples={showSamples} />
                     </td>

@@ -7,7 +7,7 @@ import { CONTENT_STATUSES, type ContentStatus } from "@/lib/db/schema";
 import { requireAdmin } from "@/modules/admin/context";
 import { matchesQuery } from "@/modules/admin/records";
 import { getSampleSwitches } from "@/modules/samples/live";
-import { LiveStatusPill, ReplaceSampleLink, SampleTag } from "@/components/admin/samples";
+import { LiveStatusPill, SampleMarker } from "@/components/admin/samples";
 import { adminCountDrops, adminListDrops } from "@/modules/shop/admin";
 import { moveDrop } from "@/modules/shop/admin-actions";
 import { dropNumber } from "@/modules/shop/display";
@@ -65,19 +65,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                       <Link href={`/admin/shop/drops/${d.id}`}>
                         {dropNumber(d.number)}: {d.name}
                       </Link>
-                      {d.sample ? (
-                        <>
-                          <SampleTag />
-                          <ReplaceSampleLink href={`/admin/shop/drops/${d.id}`} />
-                        </>
-                      ) : null}
+                      {d.sample ? <SampleMarker href={`/admin/shop/drops/${d.id}`} /> : null}
                       <span className="a-sub">/shop/drops/{d.slug}</span>
                     </td>
                     <td>{products}</td>
                     <td>
                       <LiveStatusPill status={d.status} sample={d.sample} showSamples={showSamples} />
                     </td>
-                    <td className="a-date">{fmtDate(d.updatedAt)}</td>
+                    <td className="a-when">{fmtDate(d.updatedAt)}</td>
                   </tr>
                 ))}
               </tbody>

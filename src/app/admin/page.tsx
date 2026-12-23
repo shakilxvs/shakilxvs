@@ -134,7 +134,7 @@ export default async function Page() {
                       <td>
                         <StatusPill status={q.status} />
                       </td>
-                      <td className="a-date">{fmtDate(q.createdAt)}</td>
+                      <td className="a-when">{fmtDate(q.createdAt)}</td>
                     </tr>
                   ))}
                 </tbody>

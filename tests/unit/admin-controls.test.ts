@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseConfirm } from "@/components/admin/controls/confirm";
 import { formatDate, parseDate } from "@/components/admin/controls/date-input";
+import { formatTime, parseTime } from "@/components/admin/controls/date-time-input";
 
 describe("confirm dialog wording", () => {
   it("splits a question into title and body and names the button by its verb", () => {
@@ -42,5 +43,29 @@ describe("date field parsing", () => {
   it("shows stored dates in the console's style", () => {
     expect(formatDate("2026-01-02")).toBe("2 Jan 2026");
     expect(formatDate("")).toBe("");
+  });
+});
+
+describe("time field parsing", () => {
+  it("reads the common ways of writing a time", () => {
+    expect(parseTime("14:30")).toBe("14:30");
+    expect(parseTime("2:30 pm")).toBe("14:30");
+    expect(parseTime("2pm")).toBe("14:00");
+    expect(parseTime("12 am")).toBe("00:00");
+    expect(parseTime("12:15 p.m.")).toBe("12:15");
+    expect(parseTime("930")).toBe("09:30");
+    expect(parseTime("9")).toBe("09:00");
+  });
+  it("refuses what is not a time", () => {
+    expect(parseTime("25:00")).toBeNull();
+    expect(parseTime("10:75")).toBeNull();
+    expect(parseTime("13 pm")).toBeNull();
+    expect(parseTime("soon")).toBeNull();
+    expect(parseTime("")).toBeNull();
+  });
+  it("shows a 12-hour clock", () => {
+    expect(formatTime("00:05")).toBe("12:05 am");
+    expect(formatTime("12:00")).toBe("12:00 pm");
+    expect(formatTime("23:30")).toBe("11:30 pm");
   });
 });

@@ -142,7 +142,9 @@ test("compose: save a draft, schedule it, then cancel", async ({ page }) => {
   await page.getByRole("button", { name: "Schedule…" }).click();
   const when = new Date(Date.now() + 26 * 3600_000);
   const p = (n: number) => String(n).padStart(2, "0");
-  await page.getByLabel("Send on").fill(`${when.getFullYear()}-${p(when.getMonth() + 1)}-${p(when.getDate())}T${p(when.getHours())}:${p(when.getMinutes())}`);
+  // The date field, then its time field (typed; the list is for picking).
+  await page.getByLabel("Send on").fill(`${when.getFullYear()}-${p(when.getMonth() + 1)}-${p(when.getDate())}`);
+  await page.getByRole("combobox", { name: "Time" }).fill(`${p(when.getHours())}:${p(when.getMinutes())}`);
   await page.getByRole("button", { name: "Schedule email" }).click();
   await expect(page).toHaveURL(/scheduled=/);
   const scheduled = page.getByRole("region", { name: "Scheduled" });

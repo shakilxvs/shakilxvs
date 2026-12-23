@@ -43,6 +43,11 @@
     padding: 0 12px;
     font-size: 13.5px;
   }
+  /* A small button beside a field (From title, Search, Add) takes the field's height, so the row
+     reads as one line. Small buttons in tables, toolbars and cards stay compact. */
+  .a-shell :where(:has(> .input, > .a-select, > .a-date, > .a-time, > .a-dt, > .a-num-in)) > .btn.a-btn-sm {
+    min-height: var(--k-h);
+  }
   .a-shell .a-btn-lg {
     min-height: 44px;
     padding: 0 20px;
@@ -642,8 +647,8 @@
   }
   .a-date-btn {
     position: absolute;
-    top: 3px;
-    right: 3px;
+    top: calc((var(--k-h, 38px) - 32px) / 2);
+    right: calc((var(--k-h, 38px) - 32px) / 2);
     display: grid;
     place-items: center;
     width: 32px;
@@ -724,6 +729,76 @@
     margin-top: 8px;
     padding-top: 8px;
     border-top: 1px solid var(--line);
+  }
+
+  /* ---- Date and time ---- */
+  .a-dt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .a-dt > .a-date {
+    flex: 1 1 120px;
+    min-width: 0;
+    max-width: 240px;
+  }
+  .a-time {
+    position: relative;
+    flex: 0 0 124px;
+  }
+  .a-shell .a-time > .input {
+    width: 100%;
+    padding-right: 40px;
+  }
+  .a-time-pop {
+    min-width: 140px;
+  }
+  .a-time-pop ul {
+    max-height: 232px;
+  }
+
+  /* ---- Field with a fixed start (a slug after its path) ---- */
+  .a-slug {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .a-shell .input.a-affix {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    min-width: 0;
+    padding: 0;
+    overflow: hidden;
+    cursor: text;
+  }
+  .a-affix-pre {
+    flex: none;
+    max-width: 50%;
+    padding-left: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--ink3);
+    user-select: none;
+  }
+  .a-affix > input {
+    flex: 1;
+    min-width: 0;
+    height: calc(var(--k-h) - 2px);
+    padding: 0 12px 0 1px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    outline: none;
+  }
+  .a-affix > input::placeholder {
+    color: color-mix(in srgb, var(--ink3) 60%, transparent);
+  }
+  .a-shell .input.a-affix:has(> input[aria-invalid="true"]) {
+    border-color: var(--danger);
   }
 
   /* ---- Colour ---- */
@@ -982,12 +1057,11 @@
     .a-tags > input:not([type="hidden"]) {
       font-size: 16px;
     }
-    .a-shell .a-btn,
-    .a-shell .btn {
-      min-height: 42px;
-    }
-    .a-shell .a-btn-sm {
-      min-height: 36px;
+    /* Touch-sized controls: fields and buttons grow together, so a row still lines up. */
+    .a-shell,
+    .a-confirm {
+      --k-h: 42px;
+      --k-h-sm: 36px;
     }
     .a-date,
     .a-num-in {

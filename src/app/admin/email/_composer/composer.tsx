@@ -1,6 +1,7 @@
 "use client";
 
 import { confirmDialog, confirmThenSubmit } from "@/components/admin/controls/confirm";
+import { DateTimeInput } from "@/components/admin/controls/date-time-input";
 import Link from "next/link";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { EditorForm, useFieldError, useFormPending } from "@/components/admin/form/editor-form";
@@ -335,7 +336,7 @@ function ScheduleRow({
       <label id="ec-sched-l" htmlFor="ec-when">
         Send on
       </label>
-      <input id="ec-when" className="input" type="datetime-local" min={min} max={max} value={when} onChange={(e) => setWhen(e.target.value)} aria-invalid={error ? true : undefined} />
+      <DateTimeInput id="ec-when" value={when} onChange={setWhen} min={min} max={max} timeZone={zone} aria-invalid={error ? true : undefined} />
       <span className="a-hint">Your time ({zone}). Up to 30 days ahead; you can cancel it until it goes out.</span>
       <button type="button" className="ec-link" onClick={onCancel}>
         Send now instead

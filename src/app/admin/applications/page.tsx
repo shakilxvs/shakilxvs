@@ -186,7 +186,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
                       <td>
                         <Stars n={r.rating} />
                       </td>
-                      <td className="a-date">{fmtDate(r.createdAt)}</td>
+                      <td className="a-when">{fmtDate(r.createdAt)}</td>
                     </tr>
                   ))}
                 </tbody>
