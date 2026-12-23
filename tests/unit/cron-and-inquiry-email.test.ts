@@ -119,7 +119,7 @@ describe("inquiry emails", () => {
     expect(state.sent).toHaveLength(2);
     expect(state.sent[0]).toMatchObject({ template: "inquiry-received", to: "nadia@example.com" });
     expect(state.sent[1]).toMatchObject({ template: "inquiry-alert", to: "owner@example.com", replyTo: "nadia@example.com" });
-    expect(state.sent.some((e) => e.to === "ops@example.com")).toBe(false);
+    expect(state.sent.some((e) => (e as { to?: string }).to === "ops@example.com")).toBe(false);
     expect((state.sent[1] as { props: { adminUrl: string } }).props.adminUrl).toBe("https://preview.example.com/admin/inquiries");
   });
 });
