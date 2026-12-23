@@ -67,9 +67,17 @@ export async function guardSubmission(
 
   // One-field forms on every page (newsletter) skip Turnstile: double opt-in and the limit cover them.
   if (opts.turnstile === false) return { ok: true };
+  // The human check never turns a person away: a failed or unavailable verdict (an extension that
+  // blocks the challenge script, a page opened before a deploy) is logged and the form goes
+  // through. The honeypot and the rate limit above still stop bulk abuse.
   const ts = await verifyTurnstile(formData.get(TURNSTILE_FIELD) as string | null, ip);
-  if (!ts.ok) return { ok: false, message: t(await guardCopy(), "form.common.err.turnstile") };
+  if (!ts.ok) humanCheckMissed(form, ts.reason);
   return { ok: true };
+}
+
+/** A failed human check, logged without the visitor's details (form and reason only). */
+export function humanCheckMissed(form: string, reason: string) {
+  console.warn(JSON.stringify({ event: "form.human_check_missed", form, reason, at: new Date().toISOString() }));
 }
 
 /** Admin → Texts (Forms). Read only when a check fails; the defaults stand in if it can't be read. */
