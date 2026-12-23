@@ -104,6 +104,17 @@ describe("email templates", () => {
     expect({ subject, text }).toMatchSnapshot();
   });
 
+  it("picks the drawing that fits: one per security event, a seedling for a declined application", async () => {
+    const drawing = (html: string) => /\/email\/illus\/([a-z-]+)\.png/.exec(html)?.[1];
+    const base = TEMPLATES["security-alert"].component.PreviewProps;
+    for (const [event, want] of [["new-sign-in", "signin"], ["password-changed", "key"], ["totp-disabled", "shield"], ["backup-codes-regenerated", "shield"]] as const) {
+      const { html } = await renderTemplate("security-alert", { ...base, event } as never);
+      expect(drawing(html)).toBe(want);
+    }
+    const { html } = await renderTemplate("application-status", { ...TEMPLATES["application-status"].component.PreviewProps, status: "rejected" } as never);
+    expect(drawing(html)).toBe("seedling");
+  });
+
   it("escapes user-supplied text", async () => {
     const { html } = await renderTemplate("inquiry-alert", {
       ...TEMPLATES["inquiry-alert"].component.PreviewProps,

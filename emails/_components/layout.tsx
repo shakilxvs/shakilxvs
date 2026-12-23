@@ -90,6 +90,7 @@ export const ILLUSTRATIONS = {
   "profile-approved": "A profile card with a tick",
   download: "A download arrow",
   "on-hold": "An hourglass",
+  seedling: "A seedling in a pot",
 } as const;
 export type Illustration = keyof typeof ILLUSTRATIONS;
 
