@@ -44,8 +44,8 @@ const STATUS_KEYS = {
 
 export type ApplicationStatus = keyof typeof STATUS_KEYS;
 
-/** A drawing for each status; none for a "no", which should read gently. */
-const STATUS_ILLUSTRATION = { reviewing: "reviewing", shortlisted: "shortlisted", "on-hold": "on-hold", rejected: undefined } as const;
+/** A drawing for each status; a seedling for a "no", to keep it warm. */
+const STATUS_ILLUSTRATION = { reviewing: "reviewing", shortlisted: "shortlisted", "on-hold": "on-hold", rejected: "seedling" } as const;
 
 export type ApplicationStatusProps = {
   name: string;
