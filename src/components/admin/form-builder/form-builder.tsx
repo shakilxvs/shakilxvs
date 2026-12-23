@@ -137,6 +137,41 @@ function Icon({ d, className = "fb-i" }: { d: string; className?: string }) {
  * role, and a live preview of exactly what applicants see. Saved as one payload; the server
  * checks it again (formDefSchema).
  */
+/**
+ * Keeps the sticky preview's bottom just above the save bar at every scroll position. CSS alone
+ * sizes it for its stuck place at the top, so before it sticks (on load) its lower part sat under
+ * the bar and below the fold, cutting the form mid-field. Writes --fb-avail on the preview.
+ */
+function usePreviewFit(preview: React.RefObject<HTMLElement | null>, bar: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = preview.current;
+    if (!el) return;
+    let frame = 0;
+    const fit = () => {
+      frame = 0;
+      const top = Math.max(el.getBoundingClientRect().top, 88);
+      // The bar's stuck place, not where it is now: near the page's end it scrolls up with the
+      // content, and following it there would shrink the preview, which moves the bar again.
+      const barH = bar.current?.offsetHeight ?? 0;
+      el.style.setProperty("--fb-avail", `${Math.max(240, Math.floor(window.innerHeight - barH - 16 - top))}px`);
+    };
+    const queue = () => {
+      if (!frame) frame = requestAnimationFrame(fit);
+    };
+    fit();
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    const ro = new ResizeObserver(queue);
+    ro.observe(document.body);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", queue);
+      ro.disconnect();
+    };
+  }, [preview, bar]);
+}
+
 export function FormBuilder({
   fields,
   onSave,
@@ -331,6 +366,9 @@ export function FormBuilder({
   };
 
   const previewFields: FormFieldDef[] = current.map((f) => ({ ...f, label: f.label || cardTitle(f) }));
+  const previewRef = useRef<HTMLElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  usePreviewFit(previewRef, barRef);
 
   return (
     <div className="fb" data-view={view}>
@@ -581,7 +619,7 @@ export function FormBuilder({
         </div>
       </div>
 
-      <aside className="fb-preview" aria-label="Preview">
+      <aside ref={previewRef} className="fb-preview" aria-label="Preview">
         <div className="fb-preview-h">
           <div>
             <strong>Preview</strong>
@@ -601,7 +639,7 @@ export function FormBuilder({
         </div>
       </aside>
 
-      <div className="fb-bar" data-dirty={(dirty && !staged) || undefined}>
+      <div ref={barRef} className="fb-bar" data-dirty={(dirty && !staged) || undefined}>
         <span className="fb-bar-t" aria-live="polite">
           {staged ? (
             <>

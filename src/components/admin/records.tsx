@@ -223,7 +223,8 @@ export function DangerZone({
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<ActionState>(IDLE);
   return (
-    <section className="a-card a-danger-card" aria-label="Delete" style={{ maxWidth: 720, marginTop: 16 }}>
+    // As wide as what it sits under (a main column, or a full-width builder), like every other card.
+    <section className="a-card a-danger-card" aria-label="Delete" style={{ marginTop: 16 }}>
       <div className="a-card-h">
         <h2>Delete</h2>
       </div>
