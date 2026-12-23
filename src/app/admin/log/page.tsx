@@ -74,8 +74,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             </table>
           </div>
         ) : (
-          <EmptyState href="/admin/log/new" cta="New post">
-            {q ? `Nothing matches “${q}”.` : <>No posts{status ? ` with status “${status}”` : ""} yet.</>}
+          <EmptyState icon={q ? "search" : status ? "filter" : "notebook"} href={q ? (status ? `/admin/log?status=${status}` : "/admin/log") : undefined} cta="Clear search">
+            {q ? `No posts match “${q}”.` : status ? `No posts with status “${status}”.` : "No LogBook posts yet. Short updates go here and show on the LogBook page."}
           </EmptyState>
         )}
       </section>

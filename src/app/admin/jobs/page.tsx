@@ -139,8 +139,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             })}
           </ul>
         ) : (
-          <EmptyState href="/admin/jobs/new" cta="New role">
-            {q ? `Nothing matches “${q}”.` : current === "all" ? "No roles yet. Add the first one: it starts as a draft with a ready-made application form." : "No roles here."}
+          <EmptyState
+            icon={q ? "search" : current === "all" ? "briefcase" : "filter"}
+            href={q ? (current === "all" ? "/admin/jobs" : `/admin/jobs?view=${current}`) : undefined}
+            cta="Clear search"
+          >
+            {q ? `No roles match “${q}”.` : current === "all" ? "No roles yet. A new role starts as a draft with a ready-made application form." : "No roles in this view."}
           </EmptyState>
         )}
       </section>

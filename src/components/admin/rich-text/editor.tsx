@@ -125,6 +125,13 @@ export default function RichTextEditor({ initialValue, onChange, labelId, descri
     onReady?.(() => editor.commands.focus());
   }, [editor, onReady]);
 
+  // The toolbar's first read ran during render, before the view was attached, when every can()
+  // check answers false: it looked disabled until the first click. One empty transaction now
+  // makes it read the real state. It changes nothing and stays out of the undo history.
+  useEffect(() => {
+    if (!editor.isDestroyed) editor.view.dispatch(editor.state.tr.setMeta("addToHistory", false));
+  }, [editor]);
+
   // Counted from the document itself, the way CharacterCount's limit counts it. Its storage helper
   // still answers 0 on the first render, so a filled editor showed "0 / 40,000" until a keystroke.
   const chars = useEditorState({

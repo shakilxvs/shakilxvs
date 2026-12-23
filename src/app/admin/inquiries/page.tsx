@@ -137,9 +137,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             </table>
           </div>
         ) : (
-          <EmptyState>
+          <EmptyState icon={q ? "search" : type || status ? "filter" : "inbox"}>
             {q
-              ? `Nothing matches “${q}”.`
+              ? `No inquiries match “${q}”.`
               : type
                 ? `No ${archived ? "archived" : "open"} inquiries of type “${inquiryTypeLabel(type)}”.`
               : archived

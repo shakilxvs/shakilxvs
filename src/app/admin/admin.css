@@ -664,6 +664,36 @@
     padding: 0 8px;
     font-size: 12px;
   }
+  /* "On this page" in a sticky side panel: quiet links to the form's sections. */
+  .a-toc {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .a-toc-h {
+    margin: 0 0 6px;
+    font: 600 12.5px var(--font-sans);
+    color: var(--ink3);
+  }
+  .a-toc a {
+    padding: 5px 8px;
+    margin-inline: -8px;
+    border-radius: 7px;
+    font-size: 14px;
+    color: var(--ink2);
+    text-decoration: none;
+  }
+  .a-toc a:hover {
+    background: var(--bg2);
+    color: var(--ink);
+  }
+  /* A heading reached by a link lands below the sticky top bar. */
+  .a-shell h2[id] {
+    scroll-margin-top: calc(var(--a-bar-h) + 20px);
+  }
   /* Sample content: a dashed pill (stand-in, not the owner's own) and a quiet Replace link. */
   .a-sample {
     display: inline-flex;
@@ -1159,6 +1189,10 @@
     }
     .a-side-panel {
       position: static;
+    }
+    /* Stacked above the form, the panel no longer follows it down, so the jump list goes. */
+    .a-toc {
+      display: none;
     }
     .a-side-save {
       display: none;

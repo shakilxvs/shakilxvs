@@ -105,45 +105,72 @@ export default async function Page() {
       </section>
 
       <div className="a-dg" style={{ marginTop: 20 }}>
-        <section className="a-card" aria-labelledby="recent-inq">
-          <div className="a-card-h">
-            <h2 id="recent-inq">Recent inquiries</h2>
-            <Link href="/admin/inquiries" className="a-hint">
-              All inquiries
-            </Link>
-          </div>
-          {d.recentInquiries.length ? (
-            <div className="a-tbl-wrap">
-              <table className="a-tbl">
-                <thead>
-                  <tr>
-                    <th>From</th>
-                    <th>Type</th>
-                    <th>Status</th>
-                    <th>Received</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {d.recentInquiries.map((q) => (
-                    <tr key={q.id}>
-                      <td>
-                        <Link href={`/admin/inquiries/${q.id}`}>{q.name}</Link>
-                        <span className="a-sub">{q.company || q.ref}</span>
-                      </td>
-                      <td>{q.type.charAt(0).toUpperCase() + q.type.slice(1)}</td>
-                      <td>
-                        <StatusPill status={q.status} />
-                      </td>
-                      <td className="a-when">{fmtDate(q.createdAt)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+        {/* Two balanced columns: what came in (inquiries, activity) beside what is on the site. */}
+        <div className="a-stack">
+          <section className="a-card" aria-labelledby="recent-inq">
+            <div className="a-card-h">
+              <h2 id="recent-inq">Recent inquiries</h2>
+              <Link href="/admin/inquiries" className="a-hint">
+                All inquiries
+              </Link>
             </div>
-          ) : (
-            <EmptyState>No inquiries yet. New messages from the contact form land here.</EmptyState>
-          )}
-        </section>
+            {d.recentInquiries.length ? (
+              <div className="a-tbl-wrap">
+                <table className="a-tbl">
+                  <thead>
+                    <tr>
+                      <th>From</th>
+                      <th>Type</th>
+                      <th>Status</th>
+                      <th>Received</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {d.recentInquiries.map((q) => (
+                      <tr key={q.id}>
+                        <td>
+                          <Link href={`/admin/inquiries/${q.id}`}>{q.name}</Link>
+                          <span className="a-sub">{q.company || q.ref}</span>
+                        </td>
+                        <td>{q.type.charAt(0).toUpperCase() + q.type.slice(1)}</td>
+                        <td>
+                          <StatusPill status={q.status} />
+                        </td>
+                        <td className="a-when">{fmtDate(q.createdAt)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <EmptyState icon="inbox">No inquiries yet. New messages from the contact form land here.</EmptyState>
+            )}
+          </section>
+
+          <section className="a-card" aria-labelledby="activity">
+            <div className="a-card-h">
+              <h2 id="activity">Recent activity</h2>
+            </div>
+            {d.activity.length ? (
+              <ul className="a-feed">
+                {d.activity.map((a) => {
+                  const href = entityHref(a.entity, a.entityId);
+                  const text = describeAction(a.action);
+                  return (
+                    <li key={a.id}>
+                      {href ? <Link href={href}>{text}</Link> : <span>{text}</span>}
+                      <span className="a-sub">
+                        {a.email ?? "system"} · {fmtDate(a.createdAt, true)}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <EmptyState icon="clock">Nothing yet. Every change made here is recorded.</EmptyState>
+            )}
+          </section>
+        </div>
 
         <div className="a-stack">
           <section className="a-card" aria-labelledby="content-sum">
@@ -175,30 +202,6 @@ export default async function Page() {
           </section>
 
           <SamplesCard live={d.live.samplesLive} total={d.live.samplesTotal} showSamples={d.live.showSamples} />
-
-          <section className="a-card" aria-labelledby="activity">
-            <div className="a-card-h">
-              <h2 id="activity">Recent activity</h2>
-            </div>
-            {d.activity.length ? (
-              <ul className="a-feed">
-                {d.activity.map((a) => {
-                  const href = entityHref(a.entity, a.entityId);
-                  const text = describeAction(a.action);
-                  return (
-                    <li key={a.id}>
-                      {href ? <Link href={href}>{text}</Link> : <span>{text}</span>}
-                      <span className="a-sub">
-                        {a.email ?? "system"} · {fmtDate(a.createdAt, true)}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <EmptyState>Nothing yet. Every change made here is recorded.</EmptyState>
-            )}
-          </section>
         </div>
       </div>
     </>

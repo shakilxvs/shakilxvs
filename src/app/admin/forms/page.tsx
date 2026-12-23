@@ -71,7 +71,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             </table>
           </div>
         ) : (
-          <EmptyState href="/admin/forms/new" cta="New form">
+          <EmptyState icon="form">
             No forms yet. Every role asks the default questions until you attach one.
           </EmptyState>
         )}

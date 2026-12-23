@@ -74,8 +74,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             </table>
           </div>
         ) : (
-          <EmptyState href={!q && !archived ? "/admin/clients/new" : undefined} cta="Add a client">
-            {q ? `Nothing matches “${q}”.` : archived ? "No archived clients." : "No clients yet."}
+          <EmptyState icon={q ? "search" : "building"} href={q ? (archived ? "/admin/clients?view=archived" : "/admin/clients") : undefined} cta="Clear search">
+            {q ? `No clients match “${q}”.` : archived ? "No archived clients." : "No clients yet. Add one before you send their first invoice."}
           </EmptyState>
         )}
       </section>

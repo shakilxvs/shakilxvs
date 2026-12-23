@@ -57,7 +57,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             </table>
           </div>
         ) : (
-          <EmptyState href="/admin/jobs/templates/new" cta="New template">
+          <EmptyState icon="copy">
             No templates yet. Build one here, or open a role&apos;s Application form tab and choose Save as template.
           </EmptyState>
         )}
