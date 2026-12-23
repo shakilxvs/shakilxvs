@@ -114,11 +114,12 @@ describe("inquiry emails", () => {
     expect(p.alert).toMatchObject({ scope: "Design, Development", adminUrl: "https://site/admin/inquiries/abc", company: undefined, deadline: undefined });
   });
 
-  it("confirms to the sender and alerts each admin with reply-to set", async () => {
+  it("confirms to the sender and sends the owner one alert with reply-to set", async () => {
     await notifyInquiry({ ...brief, scope: [...brief.scope] }, "CO-1", null);
-    expect(state.sent).toHaveLength(3);
+    expect(state.sent).toHaveLength(2);
     expect(state.sent[0]).toMatchObject({ template: "inquiry-received", to: "nadia@example.com" });
     expect(state.sent[1]).toMatchObject({ template: "inquiry-alert", to: "owner@example.com", replyTo: "nadia@example.com" });
-    expect((state.sent[2] as { props: { adminUrl: string } }).props.adminUrl).toBe("https://preview.example.com/admin/inquiries");
+    expect(state.sent.some((e) => (e as { to?: string }).to === "ops@example.com")).toBe(false);
+    expect((state.sent[1] as { props: { adminUrl: string } }).props.adminUrl).toBe("https://preview.example.com/admin/inquiries");
   });
 });

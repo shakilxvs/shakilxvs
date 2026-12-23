@@ -49,7 +49,7 @@ if (shouldSetUpDatabase(process.env) || production) {
       else console.info(`${tag} legacy payment methods: imported before`);
     }
     await pool.end();
-    const inserted = Object.entries(report.seed).map(([t, r]) => `${t}+${r.inserted}`).join(" ");
+    const inserted = Object.entries(report.seed).map(([t, r]) => `${t}+${r.inserted}`).join(" ") || "skipped, database in use";
     const created = report.admins.filter((a) => a.created).length;
     console.info(`${tag} migrated, seeded (${inserted}), admins ok (${report.admins.length}, ${created} new) in ${Date.now() - started} ms`);
   } catch (err) {

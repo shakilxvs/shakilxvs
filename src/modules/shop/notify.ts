@@ -1,6 +1,7 @@
 import "server-only";
 import { and, eq, inArray } from "drizzle-orm";
 import { env } from "@/env";
+import { ownerAlertRecipients } from "@/modules/email/alert-recipient";
 import type { Db } from "@/lib/db";
 import { siteUrl } from "@/lib/site-url";
 import { sendEmail } from "@/modules/email";
@@ -62,7 +63,7 @@ export async function notifyOrderPlaced(db: Db, d: OrderDetails, granted: boolea
   } catch (err) {
     log("shop.email_failed", o.ref, err);
   }
-  for (const to of env().ADMIN_EMAILS) {
+  for (const to of (await ownerAlertRecipients())) {
     try {
       await sendEmail({
         template: "shop-order-alert",

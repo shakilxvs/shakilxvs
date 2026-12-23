@@ -1,5 +1,5 @@
 import "server-only";
-import { env } from "@/env";
+import { ownerAlertRecipients } from "@/modules/email/alert-recipient";
 import type { AnswerSnapshot } from "@/lib/db/schema";
 import { siteUrl } from "@/lib/site-url";
 import { sendEmail } from "@/modules/email";
@@ -64,7 +64,7 @@ export function applicationAlertProps(n: ApplicationNotice, base = siteUrl()) {
 }
 
 /**
- * The confirmation to the applicant and an alert to every ADMIN_EMAILS address (reply-to = the
+ * The confirmation to the applicant and an alert to the owner (ownerAlertRecipients) (reply-to = the
  * applicant), for role and general applications alike. Never throws: a mail problem must not
  * undo a stored application. Logs carry the reference only, never the applicant's details.
  */
@@ -78,7 +78,7 @@ export async function notifyApplication(n: ApplicationNotice): Promise<void> {
         props: { name: n.name.split(/\s+/)[0] || n.name, role: n.role, reference: n.ref },
         tags: { ref: n.ref },
       }),
-      ...env().ADMIN_EMAILS.map((to) => sendEmail({ template: "application-alert", to, props: alert, replyTo: n.email, tags: { ref: n.ref } })),
+      ...(await ownerAlertRecipients()).map((to) => sendEmail({ template: "application-alert", to, props: alert, replyTo: n.email, tags: { ref: n.ref } })),
     ];
     const results = await Promise.allSettled(jobs);
     const failed = results.filter((r) => r.status === "rejected").length;
