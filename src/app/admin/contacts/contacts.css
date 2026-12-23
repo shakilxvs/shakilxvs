@@ -47,6 +47,33 @@
     margin-left: auto;
   }
 
+  /* ---- Klaviyo hold: a quiet "Admin only" marker beside the type, and the import option ---- */
+  .ct-type {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .ct-hold {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 7px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--ink3);
+    font: 500 12px/1 var(--font-sans);
+    white-space: nowrap;
+  }
+  .ct-hold-opt {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .ct-hold-opt .a-hint {
+    margin: 0 0 0 30px;
+  }
+
   /* ---- Table ---- */
   .ct-tbl .a-check-col {
     width: 44px;

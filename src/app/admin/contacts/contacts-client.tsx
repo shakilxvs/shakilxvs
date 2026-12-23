@@ -10,7 +10,7 @@ import { planImport, type ImportPlan } from "@/modules/contacts/csv";
 import { sourceLabel } from "@/modules/contacts/rules";
 import { CONTACT_TYPES, type ContactType } from "@/modules/contacts/types";
 
-export type Row = { id: string; email: string; name: string; type: ContactType; source: string; lastSeenAt: string };
+export type Row = { id: string; email: string; name: string; type: ContactType; source: string; klaviyoHold: boolean; lastSeenAt: string };
 
 const TYPE_LABEL: Record<ContactType, string> = { general: "General", applicant: "Applicant", client: "Client" };
 const TYPE_TONE: Record<ContactType, string | undefined> = { general: undefined, applicant: "accent", client: "ok" };
@@ -26,6 +26,15 @@ export function TypePill({ type }: { type: ContactType }) {
   );
 }
 
+/** Quiet marker for a contact kept out of Klaviyo. */
+export function HoldMark() {
+  return (
+    <span className="ct-hold" title="Kept out of Klaviyo. Only you see this contact, in Admin.">
+      Admin only
+    </span>
+  );
+}
+
 function download(csv: string, filename: string) {
   const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
   const a = document.createElement("a");
@@ -37,7 +46,7 @@ function download(csv: string, filename: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** The list with row checkboxes, select-all and the bulk bar (type, export, email, delete). */
+/** The list with row checkboxes, select-all and the bulk bar (type, Klaviyo, export, email, delete). */
 export function ContactsTable({ rows, total, empty, emptyIcon }: { rows: Row[]; total: number; empty: string; emptyIcon: EmptyIcon }) {
   const router = useRouter();
   const [chosen, setPicked] = useState<Set<string>>(new Set());
@@ -74,6 +83,12 @@ export function ContactsTable({ rows, total, empty, emptyIcon }: { rows: Row[]; 
   const changeType = () =>
     run(async () => {
       const res = await bulkContacts({ intent: "type", ids: [...picked], type: bulkType });
+      setMsg({ tone: res.ok ? "ok" : "error", text: res.message });
+      if (res.ok) router.refresh();
+    });
+  const klaviyo = (intent: "send" | "hold") =>
+    run(async () => {
+      const res = await bulkContacts({ intent, ids: [...picked] });
       setMsg({ tone: res.ok ? "ok" : "error", text: res.message });
       if (res.ok) router.refresh();
     });
@@ -150,6 +165,12 @@ export function ContactsTable({ rows, total, empty, emptyIcon }: { rows: Row[]; 
               Set type
             </button>
           </div>
+          <button type="button" className="btn bs a-btn a-btn-sm" onClick={() => klaviyo("send")} disabled={pending || tooMany} title="Clears the hold and syncs them to Klaviyo now">
+            Send to Klaviyo
+          </button>
+          <button type="button" className="btn bs a-btn a-btn-sm" onClick={() => klaviyo("hold")} disabled={pending || tooMany} title="Keeps them in Admin only, never sent to Klaviyo">
+            Keep out of Klaviyo
+          </button>
           <button type="button" className="btn bs a-btn a-btn-sm" onClick={exportPicked} disabled={pending || tooMany}>
             Export CSV
           </button>
@@ -199,7 +220,10 @@ export function ContactsTable({ rows, total, empty, emptyIcon }: { rows: Row[]; 
                     {r.name ? <span className="a-sub" title={r.email}>{r.email}</span> : null}
                   </td>
                   <td>
-                    <TypePill type={r.type} />
+                    <span className="ct-type">
+                      <TypePill type={r.type} />
+                      {r.klaviyoHold ? <HoldMark /> : null}
+                    </span>
                   </td>
                   <td className="ct-col-source">{sourceLabel(r.source)}</td>
                   <td className="a-when ct-col-seen">{fmtDate(r.lastSeenAt)}</td>
@@ -223,7 +247,7 @@ type Stage =
   | { step: "checking" }
   | { step: "preview"; p: Preview }
   | { step: "saving"; p: Preview; done: number; total: number }
-  | { step: "done"; created: number; updated: number; unchanged: number; skipped: number };
+  | { step: "done"; created: number; updated: number; unchanged: number; skipped: number; hold: boolean };
 
 const CHUNK = 1000;
 const MAX_BYTES = 20 * 1024 * 1024;
@@ -235,6 +259,7 @@ export function ImportButton() {
   const fileInput = useRef<HTMLInputElement>(null);
   const uid = useId();
   const [type, setType] = useState<ContactType>("general");
+  const [hold, setHold] = useState(false);
   const [text, setText] = useState<string | null>(null);
   const [fileName, setFileName] = useState("");
   const [stage, setStage] = useState<Stage>({ step: "pick" });
@@ -249,6 +274,7 @@ export function ImportButton() {
   };
   const open = () => {
     reset();
+    setHold(false);
     dialog.current?.showModal();
   };
   const close = () => {
@@ -287,10 +313,10 @@ export function ImportButton() {
     const p = stage.p;
     const rows = p.plan.rows;
     const parts = Math.ceil(rows.length / CHUNK);
-    const sum = { created: 0, updated: 0, unchanged: 0, skipped: p.plan.invalid.length + p.plan.duplicates };
+    const sum = { created: 0, updated: 0, unchanged: 0, skipped: p.plan.invalid.length + p.plan.duplicates, hold };
     for (let i = 0; i < parts; i++) {
       setStage({ step: "saving", p, done: i * CHUNK, total: rows.length });
-      const res = await importContactRows({ rows: rows.slice(i * CHUNK, (i + 1) * CHUNK), part: i + 1, parts });
+      const res = await importContactRows({ rows: rows.slice(i * CHUNK, (i + 1) * CHUNK), part: i + 1, parts, hold });
       if (!res.ok) {
         setError(`${res.message}${i ? ` The first ${i * CHUNK} rows were saved.` : ""}`);
         setStage({ step: "done", ...sum });
@@ -318,7 +344,7 @@ export function ImportButton() {
             <>
               <p className="a-banner" role="status" data-tone="ok" style={{ margin: 0 }}>
                 Imported. {stage.created} new, {stage.updated} updated{stage.unchanged ? `, ${stage.unchanged} already up to date` : ""}
-                {stage.skipped ? `, ${stage.skipped} skipped` : ""}.
+                {stage.skipped ? `, ${stage.skipped} skipped` : ""}.{stage.hold && stage.created ? " New ones are kept out of Klaviyo, in Admin only." : ""}
               </p>
               {error ? (
                 <p className="a-banner" role="alert" data-tone="error" style={{ margin: 0 }}>
@@ -332,7 +358,7 @@ export function ImportButton() {
               </div>
             </>
           ) : stage.step === "preview" || stage.step === "saving" ? (
-            <ImportPreview stage={stage} type={type} error={error} onBack={reset} onSave={save} />
+            <ImportPreview stage={stage} type={type} hold={hold} onHold={setHold} error={error} onBack={reset} onSave={save} />
           ) : (
             <>
               <p className="a-hint" style={{ margin: 0 }}>
@@ -378,12 +404,16 @@ export function ImportButton() {
 function ImportPreview({
   stage,
   type,
+  hold,
+  onHold,
   error,
   onBack,
   onSave,
 }: {
   stage: Extract<Stage, { step: "preview" | "saving" }>;
   type: ContactType;
+  hold: boolean;
+  onHold: (on: boolean) => void;
   error: string;
   onBack: () => void;
   onSave: () => void;
@@ -393,6 +423,7 @@ function ImportPreview({
   const fresh = plan.rows.length - existing;
   const saving = stage.step === "saving";
   const label = type === "general" ? "General" : type === "applicant" ? "Applicants" : "Clients";
+  const holdId = useId();
   return (
     <>
       <p style={{ margin: 0 }}>
@@ -434,6 +465,15 @@ function ImportPreview({
           </ul>
         </details>
       ) : null}
+      <div className="ct-hold-opt">
+        <label className="a-check">
+          <input type="checkbox" checked={hold} onChange={(e) => onHold(e.currentTarget.checked)} disabled={saving} aria-describedby={`${holdId}-hint`} />
+          <span>Keep these out of Klaviyo</span>
+        </label>
+        <p id={`${holdId}-hint`} className="a-hint">
+          New contacts from this file stay in Admin only until you send them to Klaviyo. Contacts already here keep their own setting.
+        </p>
+      </div>
       {error ? (
         <p className="a-err" role="alert" style={{ margin: 0 }}>
           {error}
@@ -456,8 +496,8 @@ type SyncStage =
   | { step: "running"; done: number; total: number; failed: number }
   | { step: "done"; done: number; failed: number; stopped: boolean };
 
-/** "Sync all to Klaviyo": every contact as a Klaviyo profile, about 3 a second, with progress. */
-export function KlaviyoSyncButton({ total }: { total: number }) {
+/** "Sync all to Klaviyo": every contact not kept out of it, as a Klaviyo profile, about 3 a second, with progress. */
+export function KlaviyoSyncButton({ total, held = 0 }: { total: number; held?: number }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const stop = useRef(false);
   const uid = useId();
@@ -506,6 +546,11 @@ export function KlaviyoSyncButton({ total }: { total: number }) {
             <p style={{ margin: 0 }}>
               Sends all {total} {total === 1 ? "contact" : "contacts"} to Klaviyo as profiles, with their type as Contact Type. Nobody is subscribed. New contacts and type changes already sync on their own; use this
               once to catch up.
+            </p>
+          ) : null}
+          {stage.step === "ready" && held > 0 ? (
+            <p className="a-hint" style={{ margin: 0 }}>
+              {held} kept out of Klaviyo {held === 1 ? "stays" : "stay"} in Admin only and {held === 1 ? "is" : "are"} skipped.
             </p>
           ) : null}
           {stage.step === "ready" && total > 0 ? (

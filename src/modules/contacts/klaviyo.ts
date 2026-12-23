@@ -14,9 +14,15 @@ import type { ContactType } from "./types";
  *
  * On by default in production only, so local runs, e2e and previews never write test addresses
  * to the real account. KLAVIYO_SYNC=on|off overrides.
+ *
+ * Held contacts (`hold`, the contacts.klaviyo_hold column) stay in Admin only: queueKlaviyoSync
+ * and pushKlaviyoProfiles drop them before anything is sent, whatever the caller passed.
  */
 
-export type KlaviyoContact = { email: string; name: string; phone: string; type: ContactType; source: string };
+export type KlaviyoContact = { email: string; name: string; phone: string; type: ContactType; source: string; hold?: boolean };
+
+/** The contacts Klaviyo may see: held ones (kept in Admin only) are dropped. */
+export const syncable = <T extends { hold?: boolean }>(list: readonly T[]): T[] => list.filter((c) => !c.hold);
 
 export const KLAVIYO_URL = "https://a.klaviyo.com/client/profiles/";
 export const KLAVIYO_REVISION = "2025-01-15";
@@ -70,8 +76,9 @@ function logFailure(extra: Record<string, unknown>) {
 
 type PushOpts = { siteId: string; fetchImpl?: typeof fetch; timeoutMs?: number };
 
-/** Creates or updates one profile. Never throws; true when Klaviyo accepted it. */
+/** Creates or updates one profile. Never throws; true when Klaviyo accepted it. A held contact is never sent. */
 export async function pushKlaviyoProfile(c: KlaviyoContact, opts: PushOpts): Promise<boolean> {
+  if (c.hold) return false;
   try {
     const res = await (opts.fetchImpl ?? fetch)(`${KLAVIYO_URL}?company_id=${encodeURIComponent(opts.siteId)}`, {
       method: "POST",
@@ -93,11 +100,12 @@ export async function pushKlaviyoProfile(c: KlaviyoContact, opts: PushOpts): Pro
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** Pushes contacts one at a time, at most `perSecond` a second. Never throws. */
+/** Pushes contacts one at a time, at most `perSecond` a second. Held contacts are skipped. Never throws. */
 export async function pushKlaviyoProfiles(
-  list: KlaviyoContact[],
+  all: KlaviyoContact[],
   opts: PushOpts & { perSecond?: number; sleep?: (ms: number) => Promise<void> },
 ): Promise<{ ok: number; failed: number }> {
+  const list = syncable(all);
   const gap = 1000 / (opts.perSecond ?? KLAVIYO_SYNC_ALL_PER_SECOND);
   const sleep = opts.sleep ?? wait;
   let ok = 0;
@@ -114,9 +122,10 @@ export async function pushKlaviyoProfiles(
 
 /**
  * Syncs in the background, after the response is sent (next/server `after`), or detached when
- * there is no request (scripts). Returns at once; a no-op when sync is off.
+ * there is no request (scripts). Returns at once; a no-op when sync is off or every contact is held.
  */
-export function queueKlaviyoSync(list: KlaviyoContact[], config: KlaviyoConfig = klaviyoConfig()): void {
+export function queueKlaviyoSync(all: KlaviyoContact[], config: KlaviyoConfig = klaviyoConfig()): void {
+  const list = syncable(all);
   if (!config.enabled || !config.siteId || !list.length) return;
   const run = () => pushKlaviyoProfiles(list, { siteId: config.siteId, perSecond: list.length > 1 ? BACKGROUND_PER_SECOND : undefined }).then(() => undefined);
   try {

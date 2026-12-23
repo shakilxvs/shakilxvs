@@ -91,19 +91,21 @@ describe("contactsCsv", () => {
   it("puts Email first with First/Last Name for Klaviyo, quotes cells and defuses formulas", () => {
     const csv = contactsCsv([
       { email: "a@x.com", name: "Ana Maria Lopez", phone: "+1 555", type: "client", source: "import", createdAt: new Date("2026-01-02T10:00:00Z") },
-      { email: "b@x.com", name: '=HYPERLINK("x"), Bo', phone: "", type: "general", source: "order", createdAt: new Date("2026-03-04T00:00:00Z") },
+      { email: "b@x.com", name: '=HYPERLINK("x"), Bo', phone: "", type: "general", source: "order", createdAt: new Date("2026-03-04T00:00:00Z"), klaviyoHold: true },
     ]);
     expect(csv.startsWith("\uFEFF")).toBe(true);
     const lines = csv.slice(1).trimEnd().split("\r\n");
-    expect(lines[0]).toBe('"Email","First Name","Last Name","Name","Phone","Type","Source","Created"');
-    expect(lines[1]).toBe('"a@x.com","Ana","Maria Lopez","Ana Maria Lopez","+1 555","Client","import","2026-01-02"');
+    expect(lines[0]).toBe('"Email","First Name","Last Name","Name","Phone","Type","Source","Created","Klaviyo"');
+    expect(lines[1]).toBe('"a@x.com","Ana","Maria Lopez","Ana Maria Lopez","+1 555","Client","import","2026-01-02","Sync"');
+    expect(lines[2].endsWith('"2026-03-04","Admin only"')).toBe(true);
     expect(lines[2]).toContain(`"'=HYPERLINK(""x""),","Bo","'=HYPERLINK(""x""), Bo"`);
-    // And it reads back through the importer.
+    // And it reads back through the importer, which ignores the Klaviyo column.
     const back = planImport(csv, "general");
     expect(back.ok && back.rows.map((r) => [r.email, r.type])).toEqual([
       ["a@x.com", "client"],
       ["b@x.com", "general"],
     ]);
+    expect(back.ok && back.columns).not.toContain("klaviyo");
   });
 });
 

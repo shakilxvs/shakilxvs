@@ -3,7 +3,7 @@ import { env } from "@/env";
 import type { Db } from "@/lib/db/client";
 import { contacts, settings, type ContactSource, type ContactType } from "@/lib/db/schema";
 import type { ImportRow } from "./csv";
-import { queueKlaviyoSync, type KlaviyoContact } from "./klaviyo";
+import { queueKlaviyoSync, syncable, type KlaviyoContact } from "./klaviyo";
 import { cleanName, cleanPhone, isValidEmail, normalizeEmail } from "./rules";
 
 /**
@@ -14,7 +14,8 @@ import { cleanName, cleanPhone, isValidEmail, normalizeEmail } from "./rules";
  * One SQL statement per write (insert … on conflict do update), so the rules hold under races:
  * the type only moves up (client > applicant > general) unless the owner set it by hand, a blank
  * name or phone is filled but never overwritten, `source` stays the first place we heard from
- * them, and `last_seen_at` moves forward.
+ * them, and `last_seen_at` moves forward. `klaviyo_hold` is never in a conflict update: only the
+ * owner changes it, so a held contact stays held and is never queued for Klaviyo.
  */
 
 export type ContactInput = { email: string; name?: string | null; phone?: string | null; type: ContactType; source: ContactSource };
@@ -38,9 +39,11 @@ const mergeChanges = sql`(${contacts.name} = '' and excluded.name <> '')
   or (${contacts.phone} = '' and excluded.phone <> '')
   or (not ${contacts.typeLockedByOwner} and ${rank(sql`excluded.type`)} > ${rank(sql`${contacts.type}`)})`;
 
-/** The columns a Klaviyo profile needs, for `returning`. */
-export const klaviyoCols = { email: contacts.email, name: contacts.name, phone: contacts.phone, type: contacts.type, source: contacts.source };
-export const toKlaviyo = (r: KlaviyoContact): KlaviyoContact => ({ email: r.email, name: r.name, phone: r.phone, type: r.type, source: r.source });
+/** The columns a Klaviyo profile needs (and the hold), for `returning`. */
+export const klaviyoCols = { email: contacts.email, name: contacts.name, phone: contacts.phone, type: contacts.type, source: contacts.source, hold: contacts.klaviyoHold };
+export const toKlaviyo = (r: KlaviyoContact): KlaviyoContact => ({ email: r.email, name: r.name, phone: r.phone, type: r.type, source: r.source, hold: Boolean(r.hold) });
+/** Returned rows → the profiles to queue, held contacts left out. Every sync path goes through it. */
+export const forKlaviyo = (rows: readonly KlaviyoContact[]): KlaviyoContact[] => syncable(rows.map(toKlaviyo));
 
 /** The owner's own admin addresses are never stored. */
 export function ownerAddresses(): string[] {
@@ -72,7 +75,10 @@ export async function upsertContact(db: Db, input: ContactInput, opts: { adminEm
       .values({ email, name: cleanName(input.name), phone: cleanPhone(input.phone), type: input.type, source: input.source, createdAt: now, updatedAt: now, lastSeenAt: now })
       .onConflictDoUpdate({ target: contacts.email, set: { ...mergeSet, updatedAt: sql`case when ${mergeChanges} then excluded.updated_at else ${contacts.updatedAt} end` } })
       .returning({ inserted: sql<boolean>`(xmax = 0)`, ...klaviyoCols });
-    if (row) queueKlaviyoSync([toKlaviyo(row)]);
+    if (row) {
+      const list = forKlaviyo([row]);
+      if (list.length) queueKlaviyoSync(list);
+    }
     return row?.inserted ? "created" : "updated";
   } catch (err) {
     logFailure("contact.upsert_failed", err, { source: input.source });
@@ -102,12 +108,16 @@ export type ImportResult = { created: number; updated: number; unchanged: number
  * Imports validated rows (csv.ts planImport) with the same rules as automatic capture: new emails
  * get the row's type; known ones only fill blanks and move the type up (never past an owner's
  * choice). An import is not contact, so `last_seen_at` stays as it was for known emails.
+ *
+ * `hold`: new emails are kept out of Klaviyo (Admin only). Known ones keep their own hold either
+ * way. `onChanged` gets only the changed rows Klaviyo may see.
  */
 export async function importContacts(
   db: Db,
   rows: ImportRow[],
-  opts: { adminEmails?: string[]; now?: Date; onChanged?: (rows: KlaviyoContact[]) => void } = {},
+  opts: { adminEmails?: string[]; now?: Date; hold?: boolean; onChanged?: (rows: KlaviyoContact[]) => void } = {},
 ): Promise<ImportResult> {
+  const hold = opts.hold ?? false;
   const owners = new Set(opts.adminEmails ?? ownerAddresses());
   const now = opts.now ?? new Date();
   const result: ImportResult = { created: 0, updated: 0, unchanged: 0, skipped: 0 };
@@ -119,7 +129,7 @@ export async function importContacts(
       return [];
     }
     seen.add(email);
-    return [{ email, name: cleanName(r.name), phone: cleanPhone(r.phone), type: r.type, source: "import" as const, createdAt: now, updatedAt: now, lastSeenAt: now }];
+    return [{ email, name: cleanName(r.name), phone: cleanPhone(r.phone), type: r.type, source: "import" as const, klaviyoHold: hold, createdAt: now, updatedAt: now, lastSeenAt: now }];
   });
   for (let i = 0; i < clean.length; i += CHUNK) {
     const part = clean.slice(i, i + CHUNK);
@@ -132,7 +142,8 @@ export async function importContacts(
         setWhere: mergeChanges,
       })
       .returning({ inserted: sql<boolean>`(xmax = 0)`, ...klaviyoCols });
-    if (out.length) opts.onChanged?.(out.map(toKlaviyo));
+    const sync = forKlaviyo(out);
+    if (sync.length) opts.onChanged?.(sync);
     const created = out.filter((r) => r.inserted).length;
     result.created += created;
     result.updated += out.length - created;

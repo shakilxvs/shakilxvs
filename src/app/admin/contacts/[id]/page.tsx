@@ -8,7 +8,7 @@ import { deleteContact } from "@/modules/contacts/admin-actions";
 import { adminGetContact, contactActivity } from "@/modules/contacts/admin";
 import { ContactForm } from "../contact-form";
 import { sourceLabel } from "@/modules/contacts/rules";
-import { TypePill } from "../contacts-client";
+import { HoldMark, TypePill } from "../contacts-client";
 import "../contacts.css";
 import "../../inquiries/inquiries.css";
 
@@ -39,9 +39,12 @@ export default async function Page({ params }: PageProps<"/admin/contacts/[id]">
           <section className="a-card" aria-labelledby="ct-edit">
             <div className="a-card-h">
               <h2 id="ct-edit">Details</h2>
-              <TypePill type={c.type} />
+              <span className="ct-type">
+                <TypePill type={c.type} />
+                {c.klaviyoHold ? <HoldMark /> : null}
+              </span>
             </div>
-            <ContactForm c={{ id: c.id, name: c.name, phone: c.phone, type: c.type, notes: c.notes, typeLockedByOwner: c.typeLockedByOwner }} />
+            <ContactForm c={{ id: c.id, name: c.name, phone: c.phone, type: c.type, notes: c.notes, typeLockedByOwner: c.typeLockedByOwner, klaviyoHold: c.klaviyoHold }} />
           </section>
           <section className="a-card" aria-labelledby="ct-act">
             <div className="a-card-h">
@@ -80,6 +83,8 @@ export default async function Page({ params }: PageProps<"/admin/contacts/[id]">
               </dd>
               <dt>Last seen</dt>
               <dd>{fmtDate(c.lastSeenAt)}</dd>
+              <dt>Klaviyo</dt>
+              <dd>{c.klaviyoHold ? "Admin only, kept out of Klaviyo" : "Syncs to Klaviyo"}</dd>
             </dl>
           </section>
           <DangerZone

@@ -11,6 +11,8 @@ export { CONTACT_SOURCES, CONTACT_TYPES, type ContactSource, type ContactType };
  * invoice and review (upsertContact), by CSV import, and by hand in /admin/contacts.
  *
  * `typeLockedByOwner`: the owner picked the type by hand, so automatic capture never changes it.
+ * `klaviyoHold`: kept in Admin only. Never sent to Klaviyo by any path (capture, edit, bulk,
+ * import, Sync all) until the owner sends it. Only the owner changes it; capture never does.
  */
 export const contacts = pgTable(
   "contacts",
@@ -23,6 +25,7 @@ export const contacts = pgTable(
     source: text("source").$type<ContactSource>().notNull().default("manual"),
     notes: text("notes").notNull().default(""),
     typeLockedByOwner: boolean("type_locked_by_owner").notNull().default(false),
+    klaviyoHold: boolean("klaviyo_hold").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
     lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).defaultNow().notNull(),
