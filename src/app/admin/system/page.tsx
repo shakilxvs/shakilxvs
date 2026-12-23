@@ -228,7 +228,7 @@ export default async function Page() {
                           <StatusPill status={a.twoFactor ? "active" : a.hasAccount ? "failed" : "archived"} label={a.twoFactor ? "On" : "Off"} />
                         </td>
                         <td className={access.ok ? undefined : "a-hint"}>{access.reason}</td>
-                        <td className="a-date">{a.lastActive ? fmtDate(a.lastActive, true) : "—"}</td>
+                        <td className="a-when">{a.lastActive ? fmtDate(a.lastActive, true) : "—"}</td>
                       </tr>
                     );
                   })}
@@ -263,10 +263,10 @@ export default async function Page() {
                   {signIns.map((s, i) => (
                     <tr key={`${s.email}-${s.at.toISOString()}-${i}`}>
                       <th scope="row">{s.email}</th>
-                      <td className="a-date">{fmtDate(s.at, true)}</td>
+                      <td className="a-when">{fmtDate(s.at, true)}</td>
                       <td>{s.device}</td>
                       <td>{s.ip ?? "—"}</td>
-                      <td className="a-date">{fmtDate(s.lastActive, true)}</td>
+                      <td className="a-when">{fmtDate(s.lastActive, true)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -297,7 +297,7 @@ export default async function Page() {
                 <tbody>
                   {errors.map((x, i) => (
                     <tr key={`${x.source}-${x.at.toISOString()}-${i}`}>
-                      <td className="a-date">{fmtDate(x.at, true)}</td>
+                      <td className="a-when">{fmtDate(x.at, true)}</td>
                       <td>{x.source}</td>
                       <td>{x.message}</td>
                     </tr>

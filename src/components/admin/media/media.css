@@ -499,11 +499,7 @@
   }
   .mz-import-row .input {
     width: 100%;
-    min-height: 40px;
     font-size: 14px;
-  }
-  .mz-import-row .btn {
-    min-height: 40px;
   }
   .mz-import-msg {
     margin: 0;

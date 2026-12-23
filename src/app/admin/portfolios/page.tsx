@@ -53,7 +53,7 @@ export default async function Page() {
                       )}
                     </td>
                     <td className="a-num-col">{r.views}</td>
-                    <td className="a-date">{fmtDate(r.updatedAt)}</td>
+                    <td className="a-when">{fmtDate(r.updatedAt)}</td>
                     <td>
                       <RowActions
                         username={r.username}

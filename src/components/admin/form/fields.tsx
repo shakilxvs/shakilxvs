@@ -249,21 +249,27 @@ export function SlugField({ name = "slug", label = "Slug", from = "title", prefi
   const id = useId();
   const error = useFieldError(name);
   const [value, setValue] = useState(defaultValue ?? "");
+  const input = useRef<HTMLInputElement>(null);
   return (
-    <Shell id={id} label={label} hint={`${prefix}${value || "…"}`} error={error}>
-      <div style={{ display: "flex", gap: 8 }}>
-        <input
-          id={id}
-          className="input"
-          name={name}
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          placeholder="Made from the title if empty"
-          maxLength={80}
-          style={{ flex: 1, minWidth: 0 }}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={describedBy(id, prefix, error)}
-        />
+    <Shell id={id} label={label} error={error}>
+      <div className="a-slug">
+        {/* The path sits inside the field, before the slug, so the whole address reads as one. */}
+        <div className="input a-affix" onClick={() => input.current?.focus()}>
+          <span id={`${id}-pre`} className="a-affix-pre">
+            {prefix}
+          </span>
+          <input
+            ref={input}
+            id={id}
+            name={name}
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            placeholder="made-from-the-title"
+            maxLength={80}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={[`${id}-pre`, error ? `${id}-err` : ""].filter(Boolean).join(" ")}
+          />
+        </div>
         <button
           type="button"
           className="btn bs a-btn a-btn-sm"

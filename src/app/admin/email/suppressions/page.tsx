@@ -76,7 +76,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/email/sup
                       <StatusPill status={r.reason} />
                     </td>
                     <td>{r.note || <span className="a-hint">None</span>}</td>
-                    <td className="a-date">{fmtDate(r.createdAt, true)}</td>
+                    <td className="a-when">{fmtDate(r.createdAt, true)}</td>
                     <td>
                       {r.reason === "unsubscribed" ? (
                         <span className="a-hint">Only they can undo this</span>

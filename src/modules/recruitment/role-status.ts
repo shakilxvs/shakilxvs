@@ -1,4 +1,5 @@
 import { dhakaDay } from "@/lib/format";
+import { SAMPLES_OFF_LABEL } from "@/modules/samples/rules";
 
 /**
  * How a role looks to the owner, in plain words (client-safe). The database keeps the finer
@@ -10,7 +11,8 @@ export type RoleView = "live" | "expired" | "sample-hidden" | "draft" | "closed"
 export const ROLE_VIEW_LABELS: Record<RoleView, string> = {
   live: "Open",
   expired: "Deadline passed",
-  "sample-hidden": "Sample",
+  // The row's Sample pill says what it is; the status says what the site does with it.
+  "sample-hidden": SAMPLES_OFF_LABEL,
   draft: "Draft",
   closed: "Closed",
   archived: "Archived",

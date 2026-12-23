@@ -596,7 +596,7 @@
     color: var(--accent);
   }
   /* A date never breaks across lines ("23 Dec" / "2026"). */
-  .a-tbl .a-date {
+  .a-tbl .a-when {
     white-space: nowrap;
   }
   .a-tbl .a-sub {
@@ -655,13 +655,38 @@
   .a-flags {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    align-items: center;
+    gap: 6px 8px;
     margin-top: 6px;
   }
   .a-flags .a-pill {
     height: 20px;
     padding: 0 8px;
     font-size: 12px;
+  }
+  /* Sample content: a dashed pill (stand-in, not the owner's own) and a quiet Replace link. */
+  .a-sample {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 8px;
+    border: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent);
+    border-radius: 999px;
+    color: var(--accent);
+    font: 600 12px/1 var(--font-sans);
+    white-space: nowrap;
+  }
+  .a-sample-act {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink2);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--ink2) 35%, transparent);
+    text-underline-offset: 3px;
+  }
+  .a-sample-act:hover {
+    color: var(--accent);
+    text-decoration-color: currentColor;
   }
   .a-pill[data-tone="ok"] {
     /* 10%, not 14%: keeps the green text at 4.5:1 or better on white (WCAG AA). */

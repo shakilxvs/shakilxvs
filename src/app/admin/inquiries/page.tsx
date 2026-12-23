@@ -130,7 +130,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                     <td>
                       <StatusPill status={r.status} />
                     </td>
-                    <td className="a-date">{fmtDate(r.createdAt, true)}</td>
+                    <td className="a-when">{fmtDate(r.createdAt, true)}</td>
                   </tr>
                 ))}
               </tbody>
