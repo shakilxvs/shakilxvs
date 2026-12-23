@@ -55,6 +55,10 @@ const schema = z.object({
   CLOUDINARY_API_KEY: z.string().min(1).optional(),
   CLOUDINARY_API_SECRET: z.string().min(1).optional(),
   CLOUDINARY_UPLOAD_FOLDER: z.string().regex(/^[a-z0-9_\-/]+$/i).default("site"),
+  /** Klaviyo public site id (company_id) for the client profiles API: public, not a secret. */
+  KLAVIYO_SITE_ID: z.string().regex(/^[A-Za-z0-9]{4,12}$/, { error: "KLAVIYO_SITE_ID must be the 6-character public site id" }).default("UqbF6Z"),
+  /** Contacts → Klaviyo profile sync. Unset: on in production only. "on" / "off" override. */
+  KLAVIYO_SYNC: z.enum(["on", "off"]).optional(),
   /** Google sign-in (optional; both or neither). Without them the Google button is hidden. */
   GOOGLE_CLIENT_ID: z.string().min(1).optional(),
   GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),

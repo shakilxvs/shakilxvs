@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { and, desc, eq, gt, isNull, sql } from "drizzle-orm";
 import { normalizeEmail } from "@/lib/auth/roles";
 import type { Db } from "@/lib/db/client";
+import { upsertContact } from "@/modules/contacts/store";
 import { clients, reviewRequests, testimonials, type ImageRef } from "@/lib/db/schema";
 import { hashReviewToken, looksLikeReviewToken, newReviewSalt, reviewExpiry, reviewState, reviewToken, type ReviewState } from "./token";
 
@@ -113,7 +114,7 @@ type Source = { token: string } | { clientId: string };
  * - from the portal: uses up the client's open link if there is one, else records a portal review.
  */
 export async function submitClientReview(db: Db, from: Source, v: ReviewValues, now = new Date()) {
-  return db.transaction(async (tx) => {
+  const done = await db.transaction(async (tx) => {
     let request: RequestRow | undefined;
     let client: ClientRow | undefined;
     if ("token" in from) {
@@ -165,6 +166,8 @@ export async function submitClientReview(db: Db, from: Source, v: ReviewValues, 
     await tx.update(reviewRequests).set({ testimonialId: testimonial.id }).where(eq(reviewRequests.id, request.id));
     return { request: { ...request, testimonialId: testimonial.id }, testimonial, client };
   });
+  await upsertContact(db, { email: done.client.email, name: done.client.name, phone: done.client.phone, type: "client", source: "review" });
+  return done;
 }
 
 export type ReviewStatus = {

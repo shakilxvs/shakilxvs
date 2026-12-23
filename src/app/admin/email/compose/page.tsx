@@ -67,11 +67,17 @@ export default async function Page({ searchParams }: PageProps<"/admin/email/com
       attachments: [],
     };
   }
-  const prefillTo = one(sp.to)
-    .split(",")
-    .map((s) => s.trim())
-    .filter((s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s))
-    .slice(0, 10);
+  const addresses = (v: string, max: number) =>
+    v
+      .split(",")
+      .map((s) => s.trim())
+      .filter((s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s))
+      .slice(0, max);
+  // ?bcc= (Contacts → Email selected): the people stay hidden from each other, and the
+  // studio's own address goes in To so the email can be sent as it is.
+  const prefillBcc = addresses(one(sp.bcc), 49);
+  const prefillTo = addresses(one(sp.to), 10);
+  if (prefillBcc.length && !prefillTo.length) prefillTo.push(replyToAddress());
 
   const sent = one(sp.sent);
   const scheduledAt = one(sp.scheduled);
@@ -126,6 +132,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/email/com
         testTo={testRecipient(ctx.email, env().ADMIN_EMAILS)}
         replyTo={replyToAddress()}
         prefillTo={prefillTo}
+        prefillBcc={prefillBcc}
       />
 
       <div className="ec-lists">

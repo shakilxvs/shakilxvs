@@ -348,6 +348,31 @@
       grid-column: 1 / -1;
     }
   }
+  @media (max-width: 640px) {
+    /* On a phone the document stacks: its desktop padding and three columns do not fit. */
+    .p-doc {
+      padding: 20px 16px;
+      overflow-wrap: anywhere;
+    }
+    .p-doc-top {
+      flex-wrap: wrap;
+    }
+    .p-doc-meta {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .p-doc table {
+      font-size: 13px;
+    }
+    .p-doc th,
+    .p-doc td {
+      padding: 8px 4px;
+      overflow-wrap: normal;
+    }
+    /* Figures break only at the space after the currency; the description wraps anywhere. */
+    .p-doc td:first-child {
+      overflow-wrap: anywhere;
+    }
+  }
   @media print {
     .a-side,
     .a-top,
