@@ -1,5 +1,6 @@
 import { and, count, eq, gt } from "drizzle-orm";
 import type { Db } from "@/lib/db/client";
+import { upsertContact } from "@/modules/contacts/store";
 import { hashRecipient, normalizeAddress } from "./privacy";
 import { emailSuppressions, subscribers, type SubscriberSource, type SubscriberStatus } from "./schema";
 import { suppressHash } from "./suppressions";
@@ -89,6 +90,8 @@ export async function confirmSubscription(
       .delete(emailSuppressions)
       .where(and(eq(emailSuppressions.addressHash, row.emailHash), eq(emailSuppressions.reason, "unsubscribed")));
   });
+  // Contacts take the address once it is confirmed, so typos and bot sign-ups stay out.
+  await upsertContact(db, { email: row.email, name: row.name, type: "general", source: "newsletter" });
   return { ok: true, id: row.id, already: false };
 }
 

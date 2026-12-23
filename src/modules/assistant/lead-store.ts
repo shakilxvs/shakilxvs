@@ -1,5 +1,6 @@
 import "server-only";
 import type { Db } from "@/lib/db";
+import { upsertContact } from "@/modules/contacts/store";
 import { inquiries } from "@/lib/db/schema";
 import { briefToInquiry } from "@/modules/inquiries/store";
 import { leadToBrief, type Lead } from "./lead";
@@ -11,5 +12,6 @@ export async function storeLead(db: Db, lead: Lead, ref: string): Promise<string
     .insert(inquiries)
     .values({ ...row, source: "assistant", details: { ...row.details, via: "assistant" } })
     .returning({ id: inquiries.id });
+  await upsertContact(db, { email: row.email, name: row.name, type: "general", source: "assistant" });
   return saved.id;
 }

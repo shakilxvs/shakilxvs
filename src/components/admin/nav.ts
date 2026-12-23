@@ -41,6 +41,12 @@ export const ADMIN_NAV: AdminNavItem[] = [
     newLabel: "New client",
   },
   {
+    label: "Contacts",
+    href: "/admin/contacts",
+    icon: "M5 3h13a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5zM3 7h2M3 12h2M3 17h2M12 11a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM8 17a4 4 0 0 1 8 0",
+    keywords: "email list people applicants clients general import export csv klaviyo audience",
+  },
+  {
     label: "Email",
     href: "/admin/email",
     icon: "M3 6h18v12H3zM3 7l9 6 9-6",

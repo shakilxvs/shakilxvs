@@ -1,5 +1,6 @@
 import { and, asc, count, eq, inArray, isNull, lt, sql, sum } from "drizzle-orm";
 import type { Db } from "@/lib/db";
+import { upsertContact } from "@/modules/contacts/store";
 import { clients, invoiceItems, invoices, paymentSubmissions, payments } from "@/lib/db/schema";
 import { audit } from "@/modules/audit";
 import { computeTotals, formatMoney, MAX_TOTAL_MINOR, type Currency } from "./money";
@@ -56,6 +57,7 @@ export async function createClient(a: Actor, values: ClientInput): Promise<strin
     .values({ ...values, createdBy: a.actorId })
     .returning({ id: clients.id });
   await log(a, a.db, "client.create", "client", row.id, { name: values.name, inquiryId: values.inquiryId });
+  await upsertContact(a.db, { email: values.email, name: values.name, phone: values.phone, type: "client", source: "manual" });
   return row.id;
 }
 
@@ -66,6 +68,13 @@ export async function updateClient(a: Actor, id: string, values: ClientInput): P
   const changed = Object.keys(values).filter((k) => JSON.stringify(before[k as keyof typeof before]) !== JSON.stringify(values[k as keyof ClientInput]));
   // Field names only: client details are personal data and stay out of the audit log.
   await log(a, a.db, "client.update", "client", id, { fields: changed });
+  if (changed.includes("email")) await upsertContact(a.db, { email: values.email, name: values.name, phone: values.phone, type: "client", source: "manual" });
+}
+
+/** Contacts: a client billed or paying is a client (after the commit, never inside it). */
+async function captureClient(db: Db, clientId: string) {
+  const [c] = await db.select({ email: clients.email, name: clients.name, phone: clients.phone }).from(clients).where(eq(clients.id, clientId)).limit(1);
+  if (c) await upsertContact(db, { ...c, type: "client", source: "payment" });
 }
 
 export async function setClientArchived(a: Actor, id: string, archived: boolean): Promise<void> {
@@ -143,7 +152,7 @@ export async function createInvoice(a: Actor, input: InvoiceInput): Promise<{ id
   const totals = totalsFor(input);
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      return await a.db.transaction(async (tx) => {
+      const created = await a.db.transaction(async (tx) => {
         const number = invoiceNumber((await highestSeq(tx, invoices.number)) + 1);
         const { items, ...rest } = input;
         const [row] = await tx
@@ -154,6 +163,8 @@ export async function createInvoice(a: Actor, input: InvoiceInput): Promise<{ id
         await log(a, tx, "invoice.create", "invoice", row.id, { number, currency: input.currency, totalMinor: totals.totalMinor, items: items.length });
         return { id: row.id, number };
       });
+      await captureClient(a.db, input.clientId);
+      return created;
     } catch (err) {
       if (!isUnique(err) || attempt === 2) throw err;
     }
@@ -259,7 +270,7 @@ export type ProofInput = {
  * mark an invoice paid, whatever amount the client reports.
  */
 export async function submitProof(a: Actor, input: ProofInput, now = new Date()) {
-  return a.db.transaction(async (tx) => {
+  const done = await a.db.transaction(async (tx) => {
     const [inv] = await tx.select().from(invoices).where(eq(invoices.id, input.invoiceId)).for("update").limit(1);
     if (!inv) throw new PaymentError("This invoice is not open for payment.");
     const [pending] = await tx
@@ -297,6 +308,8 @@ export async function submitProof(a: Actor, input: ProofInput, now = new Date())
     });
     return { submission: sub, invoice: { ...inv, status: after } };
   });
+  await captureClient(a.db, done.invoice.clientId);
+  return done;
 }
 
 // ---------------------------------------------------------------- admin review
