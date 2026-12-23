@@ -8,6 +8,7 @@
   .a-confirm {
     --k-h: 38px; /* control height */
     --k-h-sm: 32px;
+    --k-short: 240px; /* dates and number steppers on their own line: one width, so they line up */
     --k-r: 9px; /* control corners */
     --k-line: color-mix(in srgb, var(--line) 85%, var(--ink) 15%);
     --k-ring: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
@@ -345,7 +346,7 @@
   .a-num-in {
     display: inline-flex;
     align-items: stretch;
-    max-width: 220px;
+    max-width: var(--k-short, 240px);
     border: 1px solid var(--k-line);
     border-radius: var(--k-r);
     background: var(--surface);
@@ -639,7 +640,13 @@
   /* ---- Date ---- */
   .a-date {
     position: relative;
-    max-width: 260px;
+    max-width: var(--k-short, 240px);
+  }
+  /* Beside another field in a row, a date or stepper fills its half, so both edges line up. */
+  .a-row2 > * > .a-date,
+  .a-row2 > * > .a-num-in {
+    width: 100%;
+    max-width: none;
   }
   .a-shell .a-date > .input {
     width: 100%;

@@ -2,6 +2,13 @@
  * Careers in the owner console: the roles list (cr-), the role editor's tabs (re-) and the
  * application form builder (fb-). Same tokens and `a-` vocabulary as admin.css.
  */
+/* A length, so the preview's fade can animate along its scroll (see .fb-frame). */
+@property --fb-more {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 @layer components {
   /* ------------------------------------------------------------------ roles list */
   .cr-live {
@@ -906,7 +913,8 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
-    max-height: calc(100dvh - 190px);
+    /* --fb-avail (set by the builder) ends it just above the save bar wherever the page is. */
+    max-height: var(--fb-avail, calc(100dvh - 190px));
     min-width: 0;
   }
   .fb-preview-h {
@@ -937,6 +945,15 @@
     border-radius: var(--r4, 28px);
     font-size: 16px;
     line-height: 1.5;
+  }
+  /* The sticky preview ends where the screen does, so a field can be cut in half. A fade at the
+     bottom says the form goes on; it lifts once you reach the end. The length is driven by the
+     frame's own scroll. Browsers without scroll timelines, and short forms that don't scroll,
+     end at 0 and show no fade, as before. Phone mode already reads as a scrolling screen. */
+  .fb-frame:not([data-phone]) {
+    mask-image: linear-gradient(to bottom, #000 calc(100% - var(--fb-more)), transparent);
+    animation: fb-more linear both;
+    animation-timeline: scroll(self);
   }
   .fb-frame[data-phone] {
     width: 391px;
@@ -980,6 +997,16 @@
     border-radius: 999px;
     background: var(--accent);
     vertical-align: 1px;
+  }
+
+  @keyframes fb-more {
+    0%,
+    92% {
+      --fb-more: 48px;
+    }
+    100% {
+      --fb-more: 0px;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

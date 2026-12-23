@@ -55,7 +55,7 @@ export function ServiceForm({ v, projects }: { v: ServiceFormValues; projects: {
           </section>
           <section className="a-card" aria-label="Details">
             <div className="a-fields">
-              <PairsField name="includes" label="What it covers" defaultValue={v.includes} titleLabel="Title" textLabel="One line" />
+              <PairsField name="includes" label="What it covers" defaultValue={v.includes} titleLabel="Title" textLabel="Description" multiline />
               <LinesField name="deliverables" label="What you receive" defaultValue={v.deliverables} />
               <div className="a-row2">
                 <LinesField name="tools" label="Tools" hint="Tools used inside projects. One per line." defaultValue={v.tools} />
@@ -72,6 +72,7 @@ export function ServiceForm({ v, projects }: { v: ServiceFormValues; projects: {
                 defaultValue={v.faqs.map((f) => ({ title: f.q, text: f.a }))}
                 titleLabel="Question"
                 textLabel="Answer"
+                multiline
                 titleMax={200}
                 textMax={1000}
               />

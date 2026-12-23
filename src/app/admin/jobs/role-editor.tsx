@@ -350,7 +350,7 @@ function DetailsPanel({ v, departments }: { v: JobFormValues; departments: Optio
           <h2 id="re-steps">How you hire</h2>
         </div>
         <div className="a-fields">
-          <PairsField name="process" label="Hiring steps" hint="Shown on the role page, in order." defaultValue={v.process} titleLabel="Step" textLabel="What happens" max={10} />
+          <PairsField name="process" label="Hiring steps" hint="Shown on the role page, in order." defaultValue={v.process} titleLabel="Step" textLabel="What happens" max={10} multiline />
         </div>
       </section>
 
