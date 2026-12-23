@@ -31,14 +31,15 @@ export const FORM_TEMPLATES: FormTemplate[] = [
   {
     id: "creative",
     name: "Creative role",
-    description: "Portfolio first: work samples, tools, experience and pay expectations.",
+    description: "Portfolio first: your best work, tools, experience and pay expectations.",
     fields: [
       q({ key: "your-work", type: "section", label: "Your work", help: "Show us a few things you made and tell us your part in them." }),
       q({ key: "portfolio", type: "url", label: "Portfolio link", required: true, config: { placeholder: "https://" } }),
       q({
         key: "samples",
         type: "file",
-        label: "Work samples",
+        // Not "Work samples": public pages never say "sample" (tests/e2e/public-no-sample.spec.ts).
+        label: "Your best work",
         help: "Up to five pieces you are proud of.",
         config: { types: ["images", "pdf", "zip"], maxMb: 10, maxFiles: 5 },
       }),

@@ -16,19 +16,75 @@ Urgent issues on live projects are still covered. Reply to this email and the on
 
 See project status https://shakilxvs.com/portal
 
+Best regards,
+
+Shakil
+
+@shakilxvs
+
 You're getting this because you're a shakilxvs client.
-
-Don't want these? Unsubscribe https://shakilxvs.com/unsubscribe?t=preview. It takes one click.
-
-shakilxvs · A product and technology studio.
-
-Dhaka, Bangladesh
 
 hey@shakilxvs.com
 
-LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+Unsubscribe https://shakilxvs.com/unsubscribe?t=preview · Privacy https://shakilxvs.com/privacy",
+}
+`;
 
-shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+exports[`email templates > application-alert renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "New application: Farhana Akter for Social Media & Marketing [AP-1A2B3C4D]",
+  "text": "shakilxvs
+
+New application: Social Media & Marketing
+
+Role: Social Media & Marketing
+From: Farhana Akter
+Email: farhana@example.com
+Phone: +880 1711 000000
+Location: Mirpur 10, Dhaka, Bangladesh
+Reference: AP-1A2B3C4D
+
+Their answers
+
+Which platform do you know best?
+
+Instagram
+
+Tools you use
+
+Canva, CapCut, Meta Business Suite
+
+Expected monthly salary
+
+BDT 45,000
+
+CV
+
+farhana-akter-cv.pdf https://shakilxvs.com/api/admin/applications/files/preview
+
+Portfolio
+
+https://instagram.com/example
+
+Anything else?
+
+I ran the page for a local bakery and grew it from 2k to 18k followers in a year.
+
+Files are private: they open in admin, so you may be asked to sign in.
+
+Open the application https://shakilxvs.com/admin/applications/preview
+
+Best regards,
+
+Shakil
+
+@shakilxvs
+
+Admin alert. Reply to this email to answer the applicant directly.
+
+hey@shakilxvs.com
+
+Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -41,9 +97,7 @@ Thanks for applying, Nusrat
 
 We received your application for Product designer. Someone on the team reviews every application, and we'll write to you either way, usually within 10 working days.
 
-Role
-
-Product designer
+Role: Product designer
 
 Reference
 
@@ -51,17 +105,17 @@ APP-2026-0142
 
 To add or correct anything, reply to this email and keep the reference in the subject.
 
+Best regards,
+
+Shakil
+
+@shakilxvs
+
 You're getting this because you applied on shakilxvs.com/careers.
-
-shakilxvs · A product and technology studio.
-
-Dhaka, Bangladesh
 
 hey@shakilxvs.com
 
-LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
-
-shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -76,25 +130,23 @@ Hi Nusrat,
 
 Good news: you're on the shortlist. We'll contact you soon to arrange a conversation.
 
-Role
-
-Product designer
+Role: Product designer
 
 Your case study on the logistics dashboard stood out.
 
 Questions? Reply to this email.
 
+Best regards,
+
+Shakil
+
+@shakilxvs
+
 You're getting this because you applied on shakilxvs.com/careers.
-
-shakilxvs · A product and technology studio.
-
-Dhaka, Bangladesh
 
 hey@shakilxvs.com
 
-LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
-
-shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -132,17 +184,11 @@ Founder, shakilxvs
 hey@shakilxvs.com
 shakilxvs.com https://shakilxvs.com
 
-Book a call https://shakilxvs.com/contact LinkedIn https://linkedin.com/in/shakilxvs
-
-shakilxvs · A product and technology studio.
-
-Dhaka, Bangladesh
+Book a call https://shakilxvs.com/contact · LinkedIn https://linkedin.com/in/shakilxvs
 
 hey@shakilxvs.com
 
-LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
-
-shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -153,41 +199,27 @@ exports[`email templates > contact-alert renders on-brand HTML and a plain-text 
 
 New inquiry: Business partnership
 
-From
-
-Ayesha Rahman
-
-Email
-
-ayesha@example.com
-
-Company
-
-Northwind
-
-Kind of partnership
-
-Referral
-
-Company website
-
-https://northwind.example/
+From: Ayesha Rahman
+Email: ayesha@example.com
+Company: Northwind
+Kind of partnership: Referral
+Company website: https://northwind.example/
 
 We run a small design agency and often need a build partner for Shopify stores.
 
 Open in admin https://shakilxvs.com/admin/inquiries/preview
 
+Best regards,
+
+Shakil
+
+@shakilxvs
+
 Admin alert. Reply to this email to answer the sender directly.
-
-shakilxvs · A product and technology studio.
-
-Dhaka, Bangladesh
 
 hey@shakilxvs.com
 
-LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
-
-shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -200,37 +232,26 @@ Thanks, Ayesha. We have your support request.
 
 A real person reads every support request. We'll look into it and reply as soon as we can, sooner for anything marked urgent.
 
-Topic
-
-Existing project support
-
-Reference
-
-CO-1A2B3C4D
-
-Website or app address
-
-https://example.com/
-
-Urgency
-
-Normal
+Topic: Existing project support
+Reference: CO-1A2B3C4D
+Website or app address: https://example.com/
+Urgency: Normal
 
 If you have screenshots or more detail, reply to this email and keep the reference in the subject.
 
 shakilxvs works from Dhaka (UTC+6), Sunday to Thursday.
 
+Best regards,
+
+Shakil
+
+@shakilxvs
+
 You're getting this because you sent a support request on shakilxvs.com.
-
-shakilxvs · A product and technology studio.
-
-Dhaka, Bangladesh
 
 hey@shakilxvs.com
 
-LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
-
-shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -241,54 +262,31 @@ exports[`email templates > inquiry-alert renders on-brand HTML and a plain-text 
 
 New project brief
 
-From
-
-Ayesha Rahman
-
-Email
-
-ayesha@example.com
-
-Company
-
-Northwind
-
-Project
-
-Web app
-
-Scope
-
-Design, Build
-
-Budget
-
-$5k–$10k
-
-Timeline
-
-Next month
-
-Deadline
-
-Before March
+From: Ayesha Rahman
+Email: ayesha@example.com
+Company: Northwind
+Project: Web app
+Scope: Design, Build
+Budget: $5k–$10k
+Timeline: Next month
+Deadline: Before March
 
 We need a customer portal for our wholesale clients.
 Happy to share the current spreadsheet flow.
 
 Open in admin https://shakilxvs.com/admin/inquiries/preview
 
+Best regards,
+
+Shakil
+
+@shakilxvs
+
 Admin alert. Reply to this email to answer the client directly.
-
-shakilxvs · A product and technology studio.
-
-Dhaka, Bangladesh
 
 hey@shakilxvs.com
 
-LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
-
-shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -301,33 +299,25 @@ Thanks, Ayesha. We have your brief.
 
 A real person reads every brief. We'll reply within two working days with questions or a short plan for next steps.
 
-Project
-
-Web app
-
-Budget
-
-$5k–$10k
-
-Timeline
-
-Next month
+Project: Web app
+Budget: $5k–$10k
+Timeline: Next month
 
 If you want to add files or context, just reply to this email.
 
 shakilxvs works from Dhaka (UTC+6), Sunday to Thursday.
 
+Best regards,
+
+Shakil
+
+@shakilxvs
+
 You're getting this because you sent a project brief on shakilxvs.com.
-
-shakilxvs · A product and technology studio.
-
-Dhaka, Bangladesh
 
 hey@shakilxvs.com
 
-LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
-
-shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -344,37 +334,26 @@ When
 
 Tue 5 Jan 2027, 16:00 (UTC+6)
 
-Length
-
-45 minutes
-
-Format
-
-Video call
-
-Where
-
-Google Meet (link after you confirm)
-
-With
-
-Shakil Ahmed
+Length: 45 minutes
+Format: Video call
+Where: Google Meet (link after you confirm)
+With: Shakil Ahmed
 
 Confirm or reschedule https://shakilxvs.com/careers/interview?token=preview-token
 
 No preparation needed beyond your portfolio or past work. Bring your questions too.
 
+Best regards,
+
+Shakil
+
+@shakilxvs
+
 You're getting this because you applied on shakilxvs.com/careers.
-
-shakilxvs · A product and technology studio.
-
-Dhaka, Bangladesh
 
 hey@shakilxvs.com
 
-LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
-
-shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -393,9 +372,7 @@ Amount due
 
 USD 2,592.00
 
-Due
-
-5 Jan 2027
+Due: 5 Jan 2027
 
 INV-2026-031, issued 22 Dec 2026
 
@@ -425,17 +402,17 @@ If the button doesn't work, paste this link into your browser: https://shakilxvs
 
 Already paid? Upload your payment proof on the invoice page and we'll confirm it within one working day.
 
+Best regards,
+
+Shakil
+
+@shakilxvs
+
 You're getting this because shakilxvs sent you an invoice.
-
-shakilxvs · A product and technology studio.
-
-Dhaka, Bangladesh
 
 hey@shakilxvs.com
 
-LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
-
-shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -448,33 +425,27 @@ Invoice SX-0031 is overdue
 
 Hi Ayesha, a quick reminder that invoice SX-0031 was due on 5 Jan 2027. Payment details and the upload for your payment proof are on the invoice page.
 
-Invoice
-
-SX-0031
-
 Amount due
 
 USD 2,400.00
 
-Due
-
-5 Jan 2027
+Due: 5 Jan 2027 · SX-0031
 
 View and pay https://shakilxvs.com/pay/abcdefghijklmnopqrstuvwx
 
 Already paid? Upload your proof on the invoice page, or reply to this email, and ignore this reminder.
 
+Best regards,
+
+Shakil
+
+@shakilxvs
+
 You're getting this because you're a shakilxvs client.
-
-shakilxvs · A product and technology studio.
-
-Dhaka, Bangladesh
 
 hey@shakilxvs.com
 
-LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
-
-shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -493,17 +464,17 @@ If the button doesn't work, paste this link into your browser: https://shakilxvs
 
 If you didn't ask for this, you can ignore this email. Nobody can sign in without the link.
 
+Best regards,
+
+Shakil
+
+@shakilxvs
+
 You're getting this because someone asked for a sign-in link for this address.
-
-shakilxvs · A product and technology studio.
-
-Dhaka, Bangladesh
 
 hey@shakilxvs.com
 
-LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
-
-shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -516,21 +487,10 @@ Nusrat, we'd love you to join us
 
 We're happy to offer you the Product designer role at shakilxvs. The full offer letter is ready for you to read and accept online.
 
-Role
-
-Product designer
-
-Engagement
-
-Full-time, remote
-
-Start date
-
-1 Feb 2027
-
-Compensation
-
-BDT 80,000 / month
+Role: Product designer
+Engagement: Full-time, remote
+Start date: 1 Feb 2027
+Compensation: BDT 80,000 / month
 
 Reply by
 
@@ -540,17 +500,17 @@ Read your offer https://shakilxvs.com/hub/offer?token=preview-token
 
 Questions about the terms? Reply to this email and we'll set up a call.
 
+Best regards,
+
+Shakil
+
+@shakilxvs
+
 You're getting this because you interviewed with shakilxvs.
-
-shakilxvs · A product and technology studio.
-
-Dhaka, Bangladesh
 
 hey@shakilxvs.com
 
-LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
-
-shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -569,17 +529,17 @@ If the button doesn't work, paste this link into your browser: https://shakilxvs
 
 If you didn't ask for this, ignore this email and your password stays the same. Setting a new one signs you out on every other device.
 
+Best regards,
+
+Shakil
+
+@shakilxvs
+
 You're getting this because someone asked to reset the password for this address.
-
-shakilxvs · A product and technology studio.
-
-Dhaka, Bangladesh
 
 hey@shakilxvs.com
 
-LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
-
-shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -592,45 +552,28 @@ Payment proof to check
 
 A proof is a claim, not a payment. Check that the money is in the account before you confirm it.
 
-Invoice
-
-SX-0031
-
-Client
-
-Ayesha Rahman
-
-Reported
-
-USD 2,400.00
-
-Method
-
-Wise
-
-Transaction ID
-
-TW-88213
-
-Sent on
-
-22 Dec 2026
+Invoice: SX-0031
+Client: Ayesha Rahman
+Reported: USD 2,400.00
+Method: Wise
+Transaction ID: TW-88213
+Sent on: 22 Dec 2026
 
 Sent from our business account.
 
 Review the proof https://shakilxvs.com/admin/payments?inv=00000000-0000-0000-0000-000000000000
 
+Best regards,
+
+Shakil
+
+@shakilxvs
+
 Admin alert. The invoice stays unpaid until you confirm the money has arrived.
-
-shakilxvs · A product and technology studio.
-
-Dhaka, Bangladesh
 
 hey@shakilxvs.com
 
-LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
-
-shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -643,37 +586,26 @@ We received your payment proof
 
 Thanks, Ayesha. We'll check the payment against our account and send a receipt once it's verified, usually within one working day.
 
-Invoice
-
-INV-2026-031
-
-Amount
-
-USD 2,400.00
-
-Method
-
-Wise transfer
-
-Status
-
-Waiting for verification
+Invoice: INV-2026-031
+Amount: USD 2,400.00
+Method: Wise transfer
+Status: Waiting for verification
 
 View invoice https://shakilxvs.com/portal/invoices/INV-2026-031
 
 Bank and crypto transfers can take a little longer to arrive. Nothing more is needed from you.
 
+Best regards,
+
+Shakil
+
+@shakilxvs
+
 You're getting this because you're a shakilxvs client.
-
-shakilxvs · A product and technology studio.
-
-Dhaka, Bangladesh
 
 hey@shakilxvs.com
 
-LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
-
-shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -688,29 +620,27 @@ Hi Ayesha, we checked the proof you sent for invoice SX-0031 and couldn't match 
 
 This payment has not arrived yet. Please send new proof once it shows as completed.
 
-Invoice
-
-SX-0031
-
 Still due
 
 USD 2,400.00
+
+SX-0031
 
 Send new proof https://shakilxvs.com/pay/abcdefghijklmnopqrstuvwx
 
 If you think this is a mistake, reply to this email and we'll look again.
 
+Best regards,
+
+Shakil
+
+@shakilxvs
+
 You're getting this because you're a shakilxvs client.
-
-shakilxvs · A product and technology studio.
-
-Dhaka, Bangladesh
 
 hey@shakilxvs.com
 
-LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
-
-shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -723,41 +653,30 @@ Payment received. Thank you.
 
 Hi Ayesha, we've verified your payment. Invoice INV-2026-031 is now paid in full.
 
-Receipt
-
-RCT-2026-019
-
-Invoice
-
-INV-2026-031
-
 Amount
 
 USD 2,400.00
 
-Method
-
-Wise transfer
-
-Paid on
-
-28 Dec 2026
+Receipt: RCT-2026-019
+Invoice: INV-2026-031
+Method: Wise transfer
+Paid on: 28 Dec 2026
 
 View invoice https://shakilxvs.com/portal/invoices/INV-2026-031/receipt
 
 Need a different billing name or address on the receipt? Reply to this email.
 
+Best regards,
+
+Shakil
+
+@shakilxvs
+
 Keep this email for your records.
-
-shakilxvs · A product and technology studio.
-
-Dhaka, Bangladesh
 
 hey@shakilxvs.com
 
-LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
-
-shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -770,17 +689,9 @@ Nadia, your client portal is ready
 
 See your invoices, pay links and projects with shakilxvs in one place. Accept to open it. There is no password: next time you sign in with a link sent to this address.
 
-Company
-
-Waypoint Dentistry
-
-Invited by
-
-Shakil Ahmed
-
-Link expires
-
-in 3 days
+Company: Waypoint Dentistry
+Invited by: Shakil Ahmed
+Link expires: in 3 days
 
 Open your portal https://shakilxvs.com/join/client?token=preview-token
 
@@ -788,17 +699,17 @@ If the button doesn't work, paste this link into your browser: https://shakilxvs
 
 If you weren't expecting this, you can ignore it. The invite expires on its own.
 
+Best regards,
+
+Shakil
+
+@shakilxvs
+
 You're getting this because shakilxvs invited this billing address to the client portal.
-
-shakilxvs · A product and technology studio.
-
-Dhaka, Bangladesh
 
 hey@shakilxvs.com
 
-LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
-
-shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -815,19 +726,17 @@ You can update it any time from the team hub. Changes go live after approval.
 
 View your profile https://shakilxvs.com/team/rafi
 
-If the button doesn't work, paste this link into your browser: https://shakilxvs.com/team/rafi
+Best regards,
+
+Shakil
+
+@shakilxvs
 
 You're getting this because your shakilxvs team profile was approved.
 
-shakilxvs · A product and technology studio.
-
-Dhaka, Bangladesh
-
 hey@shakilxvs.com
 
-LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
-
-shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -844,17 +753,17 @@ Open in admin https://shakilxvs.com/admin/people/preview
 
 If the button doesn't work, paste this link into your browser: https://shakilxvs.com/admin/people/preview
 
+Best regards,
+
+Shakil
+
+@shakilxvs
+
 Admin record. Every admin address gets one when a profile is approved.
-
-shakilxvs · A product and technology studio.
-
-Dhaka, Bangladesh
 
 hey@shakilxvs.com
 
-LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
-
-shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -867,33 +776,25 @@ Rafi Hasan sent profile changes for approval
 
 Review what changed, then approve it or send it back with a note. Nothing is public until you approve it.
 
-Member
-
-Rafi Hasan
-
-Profile
-
-/team/rafi
-
-Changed
-
-Skills, Technologies, Experience
+Member: Rafi Hasan
+Profile: /team/rafi
+Changed: Skills, Technologies, Experience
 
 Review in admin https://shakilxvs.com/admin/people/preview
 
 If the button doesn't work, paste this link into your browser: https://shakilxvs.com/admin/people/preview
 
+Best regards,
+
+Shakil
+
+@shakilxvs
+
 Admin alert. Approve or send back from Admin → Team.
-
-shakilxvs · A product and technology studio.
-
-Dhaka, Bangladesh
 
 hey@shakilxvs.com
 
-LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
-
-shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -910,19 +811,84 @@ You can keep editing in the team hub. Sending it again replaces what's waiting.
 
 Open the team hub https://shakilxvs.com/hub/profile
 
-If the button doesn't work, paste this link into your browser: https://shakilxvs.com/hub/profile
+Best regards,
+
+Shakil
+
+@shakilxvs
 
 You're getting this because you sent your shakilxvs team profile for approval.
 
-shakilxvs · A product and technology studio.
+hey@shakilxvs.com
 
-Dhaka, Bangladesh
+Privacy https://shakilxvs.com/privacy",
+}
+`;
+
+exports[`email templates > review-alert renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "New review from Nadia Rahman (Waypoint Dentistry): 5 of 5",
+  "text": "shakilxvs
+
+Nadia Rahman (Waypoint Dentistry) sent a review
+
+It is waiting in Admin → Testimonials. Nothing goes on the site until you approve it. Reply to this email to answer them directly.
+
+Client: Nadia Rahman (Waypoint Dentistry)
+Name on the review: Nadia Rahman
+Rating: 5 of 5
+Show publicly: Yes
+Sent from: Their review link
+
+Clear plans, honest timelines and a booking flow our patients actually finish.
+
+Open in Testimonials https://shakilxvs.com/admin/testimonials
+
+Best regards,
+
+Shakil
+
+@shakilxvs
+
+Admin alert. Approve or decline it in Admin → Testimonials.
 
 hey@shakilxvs.com
 
-LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
+Privacy https://shakilxvs.com/privacy",
+}
+`;
 
-shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+exports[`email templates > review-request renders on-brand HTML and a plain-text version 1`] = `
+{
+  "subject": "Shakil Ahmed would love your review of working with shakilxvs",
+  "text": "shakilxvs
+
+Nadia, how was it working with us?
+
+Thank you for working with shakilxvs. Would you share a few honest sentences about the work and what it was like? It helps the next client decide, and it helps us get better.
+
+Rate us, write a line or two, and choose whether we may show it on our website. Nothing goes public until we have approved it.
+
+Company: Waypoint Dentistry
+Link works until: 21 Feb 2027
+
+Leave a review https://shakilxvs.com/review/preview-token
+
+If the button doesn't work, paste this link into your browser: https://shakilxvs.com/review/preview-token
+
+This link is just for you and works once. Signed in to your client portal? You can leave the review there too.
+
+Best regards,
+
+Shakil
+
+@shakilxvs
+
+You're getting this because you're a shakilxvs client and Shakil Ahmed asked for your review.
+
+hey@shakilxvs.com
+
+Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -935,33 +901,25 @@ New sign-in to your account
 
 Your account was just signed in to. If this was you, there's nothing to do.
 
-When
-
-22 Dec 2026, 14:05 (UTC+6)
-
-Device
-
-Chrome on Windows
-
-Location
-
-Dhaka, Bangladesh
+When: 22 Dec 2026, 14:05 (UTC+6)
+Device: Chrome on Windows
+Location: Dhaka, Bangladesh
 
 Review security settings https://shakilxvs.com/account/security
 
 If this wasn't you, reset your password and sign out other sessions from your security settings, then reply to this email so we can help.
 
+Best regards,
+
+Shakil
+
+@shakilxvs
+
 Security notice. We send these for every change to how you sign in.
-
-shakilxvs · A product and technology studio.
-
-Dhaka, Bangladesh
 
 hey@shakilxvs.com
 
-LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
-
-shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -980,17 +938,17 @@ Field Notes.pdf: https://shakilxvs.com/api/shop/download/preview-token
 
 Your order: https://shop.shakilxvs.com/orders/SX-7K2P9QXA?t=preview
 
+Best regards,
+
+Shakil
+
+@shakilxvs
+
 You're getting this because you ordered a digital product in the shakilxvs shop.
-
-shakilxvs · A product and technology studio.
-
-Dhaka, Bangladesh
 
 hey@shakilxvs.com
 
-LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
-
-shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -1003,25 +961,11 @@ New order SX-7K2P9QXA
 
 Studio Tee (M / Ink), Field Notes PDF
 
-From
-
-Ayesha Rahman
-
-Phone
-
-01700-000000
-
-Total
-
-৳1,570
-
-Payment
-
-Cash on Delivery
-
-Area
-
-Inside Dhaka
+From: Ayesha Rahman
+Phone: 01700-000000
+Total: ৳1,570
+Payment: Cash on Delivery
+Area: Inside Dhaka
 
 Please call before delivery.
 
@@ -1029,15 +973,15 @@ Open the order https://shakilxvs.com/admin/shop/orders/00000000-0000-0000-0000-0
 
 If the button doesn't work, paste this link into your browser: https://shakilxvs.com/admin/shop/orders/00000000-0000-0000-0000-000000000000
 
-shakilxvs · A product and technology studio.
+Best regards,
 
-Dhaka, Bangladesh
+Shakil
+
+@shakilxvs
 
 hey@shakilxvs.com
 
-LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
-
-shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -1050,57 +994,36 @@ Thanks, Ayesha. Your order is in.
 
 We'll confirm it shortly. You pay in cash when it arrives: no card needed.
 
-Studio Tee (M / Ink)
-
-৳1,200
-
-Field Notes PDF
-
-৳300
+Studio Tee (M / Ink): ৳1,200
+Field Notes PDF: ৳300
 
 Order
 
 SX-7K2P9QXA
 
-Subtotal
-
-৳1,500
-
-Delivery
-
-৳70
-
-Total
-
-৳1,570
-
-Payment
-
-Cash on Delivery
-
-Ships to
-
-Inside Dhaka, 1–2 days
+Subtotal: ৳1,500
+Delivery: ৳70
+Total: ৳1,570
+Payment: Cash on Delivery
+Ships to: Inside Dhaka, 1–2 days
 
 Track your order https://shop.shakilxvs.com/orders/SX-7K2P9QXA?t=preview
-
-If the button doesn't work, paste this link into your browser: https://shop.shakilxvs.com/orders/SX-7K2P9QXA?t=preview
 
 ----------------------------------------
 
 Questions about your order? Reply to this email and mention SX-7K2P9QXA.
 
+Best regards,
+
+Shakil
+
+@shakilxvs
+
 You're getting this because you placed an order in the shakilxvs shop.
-
-shakilxvs · A product and technology studio.
-
-Dhaka, Bangladesh
 
 hey@shakilxvs.com
 
-LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
-
-shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -1113,31 +1036,24 @@ Shipped: order SX-7K2P9QXA
 
 Hi Ayesha, your order is on its way.
 
-Order
-
-SX-7K2P9QXA
-
-Status
-
-Shipped
+Order: SX-7K2P9QXA
+Status: Shipped
 
 Track your order https://shop.shakilxvs.com/orders/SX-7K2P9QXA?t=preview
 
-If the button doesn't work, paste this link into your browser: https://shop.shakilxvs.com/orders/SX-7K2P9QXA?t=preview
-
 Questions? Reply to this email and mention SX-7K2P9QXA.
+
+Best regards,
+
+Shakil
+
+@shakilxvs
 
 You're getting this because you placed an order in the shakilxvs shop.
 
-shakilxvs · A product and technology studio.
-
-Dhaka, Bangladesh
-
 hey@shakilxvs.com
 
-LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
-
-shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -1156,17 +1072,17 @@ If the button doesn't work, paste this link into your browser: https://shakilxvs
 
 The link works for 7 days. If you didn't ask for this, ignore this email and you won't hear from us again.
 
+Best regards,
+
+Shakil
+
+@shakilxvs
+
 You're getting this because this address was entered to receive shakilxvs updates.
-
-shakilxvs · A product and technology studio.
-
-Dhaka, Bangladesh
 
 hey@shakilxvs.com
 
-LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
-
-shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -1179,17 +1095,9 @@ Rafi, you're invited to the team
 
 Shakil Ahmed invited you to join shakilxvs. Accept to set up your account and team profile.
 
-Role
-
-Frontend engineer
-
-Invited by
-
-Shakil Ahmed
-
-Link expires
-
-in 7 days
+Role: Frontend engineer
+Invited by: Shakil Ahmed
+Link expires: in 7 days
 
 Accept invite https://shakilxvs.com/join?token=preview-token
 
@@ -1197,17 +1105,17 @@ If the button doesn't work, paste this link into your browser: https://shakilxvs
 
 If you weren't expecting this, you can ignore it. The invite expires on its own.
 
+Best regards,
+
+Shakil
+
+@shakilxvs
+
 You're getting this because a shakilxvs admin invited this address.
-
-shakilxvs · A product and technology studio.
-
-Dhaka, Bangladesh
 
 hey@shakilxvs.com
 
-LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
-
-shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+Privacy https://shakilxvs.com/privacy",
 }
 `;
 
@@ -1220,13 +1128,8 @@ Two-step verification is on
 
 Hi Shakil, two-step verification is now on. You'll enter a code from your authenticator app each time you sign in.
 
-When
-
-22 Dec 2026, 14:05 (UTC+6)
-
-Device
-
-Safari on macOS
+When: 22 Dec 2026, 14:05 (UTC+6)
+Device: Safari on macOS
 
 Keep your backup codes somewhere safe. Each one works once if you lose your phone.
 
@@ -1234,16 +1137,16 @@ Review security settings https://shakilxvs.com/account/two-factor
 
 If this wasn't you, reset your password now and reply to this email.
 
+Best regards,
+
+Shakil
+
+@shakilxvs
+
 Security notice. We send these for every change to how you sign in.
-
-shakilxvs · A product and technology studio.
-
-Dhaka, Bangladesh
 
 hey@shakilxvs.com
 
-LinkedIn https://linkedin.com/in/shakilxvs Instagram https://instagram.com/shakilxvs X https://x.com/shakilxvs GitHub https://github.com/shakilxvs
-
-shakilxvs.com https://shakilxvs.com Privacy https://shakilxvs.com/privacy",
+Privacy https://shakilxvs.com/privacy",
 }
 `;

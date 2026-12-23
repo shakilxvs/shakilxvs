@@ -1,5 +1,5 @@
 import { copyFor, defineCopy, paragraphs } from "./_components/copy";
-import { Cta, EmailLayout, Facts, P, Small } from "./_components/layout";
+import { Cta, EmailLayout, Facts, Highlight, P, Small } from "./_components/layout";
 
 export type InterviewInviteProps = {
   name: string;
@@ -49,14 +49,14 @@ export default function InterviewInvite(props: InterviewInviteProps) {
   const t = copyFor("interview-invite", TEXT);
   const v = { name, role, when, minutes: durationMinutes };
   return (
-    <EmailLayout preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
+    <EmailLayout illustration={"interview"} preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
       <P>
         {t("intro_before", v)} <strong>{role}</strong>
         {t("intro_after", v)}
       </P>
+      <Highlight label={t("label_when")} value={when} />
       <Facts
         items={[
-          [t("label_when"), when],
           [t("label_length"), t("length", v)],
           [t("label_format"), t(FORMAT_KEY[format], v)],
           [t("label_where"), where],

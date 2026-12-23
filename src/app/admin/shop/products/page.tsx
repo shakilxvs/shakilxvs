@@ -7,7 +7,7 @@ import { CONTENT_STATUSES, type ContentStatus } from "@/lib/db/schema";
 import { requireAdmin } from "@/modules/admin/context";
 import { matchesQuery } from "@/modules/admin/records";
 import { getSampleSwitches } from "@/modules/samples/live";
-import { LiveStatusPill, ReplaceSampleLink, SampleTag } from "@/components/admin/samples";
+import { LiveStatusPill, SampleMarker } from "@/components/admin/samples";
 import { adminCountProducts, adminListProducts, adminShopSettings } from "@/modules/shop/admin";
 import { moveProduct } from "@/modules/shop/admin-actions";
 import { formatMoney } from "@/modules/shop/money";
@@ -70,12 +70,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                     </td>
                     <td>
                       <Link href={`/admin/shop/products/${p.id}`}>{p.name}</Link>
-                      {p.sample ? (
-                        <>
-                          <SampleTag />
-                          <ReplaceSampleLink href={`/admin/shop/products/${p.id}`} />
-                        </>
-                      ) : null}
+                      {p.sample ? <SampleMarker href={`/admin/shop/products/${p.id}`} /> : null}
                       <span className="a-sub">
                         {p.type === "digital" ? "Digital" : "Goods"}
                         {dropName ? ` · ${dropName}` : ""}
@@ -89,15 +84,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                     <td>
                       <LiveStatusPill status={p.status} sample={p.sample} showSamples={showSamples} />
                     </td>
-                    <td>{fmtDate(p.updatedAt)}</td>
+                    <td className="a-when">{fmtDate(p.updatedAt)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         ) : (
-          <EmptyState href="/admin/shop/products/new" cta="New product">
-            {q ? `Nothing matches “${q}”.` : <>No products{status ? ` with status “${status}”` : ""} yet.</>}
+          <EmptyState icon={q ? "search" : status ? "filter" : "tag"} href={q ? (status ? `/admin/shop/products?status=${status}` : "/admin/shop/products") : undefined} cta="Clear search">
+            {q ? `No products match “${q}”.` : status ? `No products with status “${status}”.` : "No products yet. Published products are for sale in the Shop."}
           </EmptyState>
         )}
       </section>

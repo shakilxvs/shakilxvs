@@ -37,7 +37,7 @@ export default function SubscribeConfirm({ name, url, expiresInDays }: Subscribe
   const t = copyFor("subscribe-confirm", TEXT);
   const v = { name: name ?? "", days: expiresInDays };
   return (
-    <EmailLayout preview={t("preview", v)} heading={t(name ? "heading" : "heading_no_name", v)} footerNote={t("footer_note", v)}>
+    <EmailLayout illustration={"subscribe"} preview={t("preview", v)} heading={t(name ? "heading" : "heading_no_name", v)} footerNote={t("footer_note", v)}>
       {paragraphs(t("intro", v)).map((p, i) => (
         <P key={i}>{p}</P>
       ))}

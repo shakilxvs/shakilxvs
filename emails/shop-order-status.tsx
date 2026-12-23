@@ -1,5 +1,5 @@
 import { copyFor, defineCopy, paragraphs } from "./_components/copy";
-import { Cta, EmailLayout, Facts, P, RawLink, Small } from "./_components/layout";
+import { EmailLayout, Facts, P, Small, TextLink } from "./_components/layout";
 
 export type ShopOrderStatusProps = {
   name: string;
@@ -32,7 +32,7 @@ export default function ShopOrderStatus({ name, orderRef, status, line, trackUrl
   const t = copyFor("shop-order-status", TEXT);
   const v = { name, order: orderRef, status, line, line_lower: line.charAt(0).toLowerCase() + line.slice(1) };
   return (
-    <EmailLayout preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
+    <EmailLayout illustration={/ship|dispatch|on its way/i.test(status) ? "shipped" : "order"} preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
       {paragraphs(t("intro", v)).map((p, i) => (
         <P key={i}>{p}</P>
       ))}
@@ -42,8 +42,7 @@ export default function ShopOrderStatus({ name, orderRef, status, line, trackUrl
           [t("label_status"), status],
         ]}
       />
-      <Cta href={trackUrl}>{t("button", v)}</Cta>
-      <RawLink href={trackUrl} />
+      <TextLink href={trackUrl}>{t("button", v)}</TextLink>
       {paragraphs(t("small", v)).map((p, i) => (
         <Small key={i}>{p}</Small>
       ))}

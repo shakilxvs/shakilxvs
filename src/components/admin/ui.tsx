@@ -83,25 +83,7 @@ export function StatusPill({ status, label }: { status: string; label?: string }
   );
 }
 
-export function EmptyState({ children, href, cta, title }: { children: React.ReactNode; href?: string; cta?: string; title?: string }) {
-  return (
-    <div className="a-empty">
-      <span className="a-empty-i" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="3.5" y="4.5" width="17" height="15" rx="3" />
-          <path d="M3.5 13.5h4.5l1.5 2.5h5l1.5-2.5h4.5" />
-        </svg>
-      </span>
-      {title ? <p className="a-empty-t">{title}</p> : null}
-      <p className="a-empty-b">{children}</p>
-      {href && cta ? (
-        <Link className="btn bp a-btn" href={href}>
-          {cta}
-        </Link>
-      ) : null}
-    </div>
-  );
-}
+export { EmptyState, type EmptyIcon } from "./empty-state";
 
 /** Status filter links for list pages (?status=...). */
 export function StatusFilter({

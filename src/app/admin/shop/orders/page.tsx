@@ -71,14 +71,16 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                     <td>
                       <StatusPill status={o.status} label={STATUS_LABEL[o.status]} />
                     </td>
-                    <td>{fmtDate(o.createdAt, true)}</td>
+                    <td className="a-when">{fmtDate(o.createdAt, true)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         ) : (
-          <EmptyState>{q || status ? "No orders match." : "No orders yet. They appear here as soon as someone checks out."}</EmptyState>
+          <EmptyState icon={q ? "search" : status ? "filter" : "bag"}>
+            {q || status ? "No orders match." : "No orders yet. They appear here as soon as someone checks out."}
+          </EmptyState>
         )}
       </section>
     </>

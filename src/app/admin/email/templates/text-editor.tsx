@@ -4,10 +4,33 @@ import { useEffect, useRef, useState } from "react";
 import { confirmThenSubmit } from "@/components/admin/controls/confirm";
 import { EditorForm, useFormPending } from "@/components/admin/form/editor-form";
 import { TextArea, TextField } from "@/components/admin/form/fields";
+import { Toggle } from "@/components/admin/controls/toggle";
 import { previewDoc } from "@/modules/email/preview";
 import { previewEmailText, saveEmailText } from "@/modules/email/text-actions";
 
-export type TextFieldDef = { key: string; label: string; hint?: string; multiline?: boolean; def: string; value: string };
+export type TextFieldDef = { key: string; label: string; hint?: string; multiline?: boolean; kind?: "switch"; def: string; value: string };
+
+/**
+ * An on/off line of the shared footer. The switch itself has no name: a hidden field sends
+ * "on" or "off", so turning it off is stored (an unticked checkbox would send nothing).
+ */
+function FooterSwitch({ f, onChange }: { f: TextFieldDef; onChange: () => void }) {
+  const [on, setOn] = useState(f.value !== "off");
+  return (
+    <>
+      <Toggle
+        label={f.label}
+        hint={f.hint}
+        checked={on}
+        onChange={(v) => {
+          setOn(v);
+          onChange();
+        }}
+      />
+      <input type="hidden" name={`copy.${f.key}`} value={on ? "on" : "off"} />
+    </>
+  );
+}
 
 function Buttons({ changed }: { changed: boolean }) {
   const pending = useFormPending();
@@ -68,6 +91,8 @@ export function EmailTextEditor({
   version: string;
 }) {
   const form = useRef<HTMLFormElement | null>(null);
+  const switches = fields.filter((f) => f.kind === "switch");
+  const words = fields.filter((f) => f.kind !== "switch");
   const [subject, setSubject] = useState(initialSubject);
   const [html, setHtml] = useState(initialHtml);
   const [error, setError] = useState("");
@@ -141,7 +166,26 @@ export function EmailTextEditor({
               refresh();
             }}
           >
-            {fields.map((f) =>
+            {switches.length ? (
+              <fieldset style={{ border: 0, padding: 0, margin: "0 0 8px", display: "grid", gap: 10, minWidth: 0 }}>
+                <legend style={{ fontWeight: 600, fontSize: 14, marginBottom: 4 }}>Show in the footer</legend>
+                <p className="a-hint" style={{ margin: "0 0 8px" }}>
+                  Turn a line on to add it to every email&apos;s footer; the website is not affected. The line saying why someone gets
+                  the email and Privacy always stay.
+                </p>
+                {switches.map((f) => (
+                  <FooterSwitch
+                    key={f.key}
+                    f={f}
+                    onChange={() => {
+                      setDirty(true);
+                      refresh();
+                    }}
+                  />
+                ))}
+              </fieldset>
+            ) : null}
+            {words.map((f) =>
               f.multiline ? (
                 <TextArea key={f.key} name={`copy.${f.key}`} label={f.label} hint={f.hint} defaultValue={f.value} rows={Math.min(6, Math.max(2, Math.ceil(f.value.length / 70)))} />
               ) : (

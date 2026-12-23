@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { autoConfirm } from "./support/confirm";
+import { alertLogged } from "./support/email-log";
 
 // The owner posts a role from scratch in the console: a new role, its own application form with
 // radio buttons, checkboxes, a number, an address and a file upload, then opens it. A visitor
@@ -68,7 +69,7 @@ test("the owner builds a new role and its form from scratch, then opens it", asy
   await builder.getByLabel(/^Required/).check();
 
   await addField(builder, /^File upload/);
-  await builder.getByLabel("Question", { exact: true }).fill("Work samples");
+  await builder.getByLabel("Question", { exact: true }).fill("Your best work");
 
   // The live preview shows the applicant's view as it is built.
   const preview = page.getByRole("complementary", { name: "Preview" });
@@ -135,4 +136,8 @@ test("the owner sees every answer in admin", async ({ page }) => {
   await expect(answer("Which tools do you use?")).toHaveText("Canva, CapCut");
   await expect(answer("Years of experience")).toHaveText("3");
   await expect(answer("Where are you based?")).toHaveText("House 12, Road 5, Dhanmondi, Dhaka, 1209, Bangladesh");
+});
+
+test("the admin inbox got an alert for the application", async ({ page }) => {
+  await alertLogged(page, "application-alert");
 });

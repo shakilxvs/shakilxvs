@@ -58,19 +58,19 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                       <span className="a-sub">/insights/{r.slug}</span>
                     </td>
                     <td>{practiceName.get(r.practice) ?? r.practice}</td>
-                    <td>{r.publishedOn ? fmtDate(r.publishedOn) : <span className="a-hint">Not set</span>}</td>
+                    <td className="a-when">{r.publishedOn ? fmtDate(r.publishedOn) : <span className="a-hint">Not set</span>}</td>
                     <td>
                       <StatusPill status={r.status} />
                     </td>
-                    <td>{fmtDate(r.updatedAt)}</td>
+                    <td className="a-when">{fmtDate(r.updatedAt)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         ) : (
-          <EmptyState href="/admin/posts/new" cta="New insight">
-            {q ? `Nothing matches “${q}”.` : <>No insights{status ? ` with status “${status}”` : ""} yet.</>}
+          <EmptyState icon={q ? "search" : status ? "filter" : "page"} href={q ? (status ? `/admin/posts?status=${status}` : "/admin/posts") : undefined} cta="Clear search">
+            {q ? `No insights match “${q}”.` : status ? `No insights with status “${status}”.` : "No insights yet. Written and published here, they appear on the Insights page."}
           </EmptyState>
         )}
       </section>

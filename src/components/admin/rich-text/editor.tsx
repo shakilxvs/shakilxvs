@@ -125,10 +125,18 @@ export default function RichTextEditor({ initialValue, onChange, labelId, descri
     onReady?.(() => editor.commands.focus());
   }, [editor, onReady]);
 
-  // Storage is gone while an editor is being torn down (React's dev double-mount, field remounts).
+  // The toolbar's first read ran during render, before the view was attached, when every can()
+  // check answers false: it looked disabled until the first click. One empty transaction now
+  // makes it read the real state. It changes nothing and stays out of the undo history.
+  useEffect(() => {
+    if (!editor.isDestroyed) editor.view.dispatch(editor.state.tr.setMeta("addToHistory", false));
+  }, [editor]);
+
+  // Counted from the document itself, the way CharacterCount's limit counts it. Its storage helper
+  // still answers 0 on the first render, so a filled editor showed "0 / 40,000" until a keystroke.
   const chars = useEditorState({
     editor,
-    selector: ({ editor: e }) => ((e.storage as { characterCount?: { characters: () => number } }).characterCount?.characters() ?? 0),
+    selector: ({ editor: e }) => (e.isDestroyed ? 0 : e.state.doc.textBetween(0, e.state.doc.content.size, undefined, " ").length),
   });
 
   const pick = (item: MediaItem) => {

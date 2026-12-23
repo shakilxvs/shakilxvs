@@ -4,6 +4,7 @@ import { copyFor, type CopyEntry, type EmailTextDefs } from "../../../emails/_co
 import { LAYOUT_COPY } from "../../../emails/_components/layout";
 import Announcement from "../../../emails/announcement";
 import Compose from "../../../emails/compose";
+import ApplicationAlert, { TEXT as ApplicationAlertText } from "../../../emails/application-alert";
 import ApplicationReceived, { TEXT as ApplicationReceivedText } from "../../../emails/application-received";
 import ApplicationStatusUpdate, { TEXT as ApplicationStatusText } from "../../../emails/application-status";
 import ContactAlert, { TEXT as ContactAlertText } from "../../../emails/contact-alert";
@@ -17,6 +18,8 @@ import MagicLink, { TEXT as MagicLinkText } from "../../../emails/magic-link";
 import Offer, { TEXT as OfferText } from "../../../emails/offer";
 import PasswordReset, { TEXT as PasswordResetText } from "../../../emails/password-reset";
 import PortalInvite, { TEXT as PortalInviteText } from "../../../emails/portal-invite";
+import ReviewAlert, { TEXT as ReviewAlertText } from "../../../emails/review-alert";
+import ReviewRequest, { TEXT as ReviewRequestText } from "../../../emails/review-request";
 import PaymentProofAlert, { TEXT as PaymentProofAlertText } from "../../../emails/payment-proof-alert";
 import PaymentProofReceived, { TEXT as PaymentProofReceivedText } from "../../../emails/payment-proof-received";
 import PaymentProofRejected, { TEXT as PaymentProofRejectedText } from "../../../emails/payment-proof-rejected";
@@ -166,11 +169,30 @@ export const TEMPLATES = {
     subject: (p, t) => t("subject", { name: p.name ?? "", inviter: p.inviterName, company: p.company ?? "", days: p.expiresInDays }),
     category: "billing",
   }),
+  "review-request": define({
+    component: ReviewRequest,
+    text: ReviewRequestText,
+    subject: (p, t) => t(p.reminder ? "subject_reminder" : "subject", { name: p.name ?? "", company: p.company ?? "", sender: p.senderName, expires: p.expiresOn }),
+    category: "billing",
+  }),
+  "review-alert": define({
+    component: ReviewAlert,
+    text: ReviewAlertText,
+    subject: (p, t) => t("subject", { client: p.company ? `${p.clientName} (${p.company})` : p.clientName, name: p.name, rating: p.rating }),
+    category: "billing",
+  }),
   "application-received": define({
     component: ApplicationReceived,
     text: ApplicationReceivedText,
     subject: (p, t) => t(p.reference ? "subject" : "subject_no_reference", { name: p.name, role: p.role, reference: p.reference ?? "" }),
     category: "recruitment",
+  }),
+  "application-alert": define({
+    component: ApplicationAlert,
+    text: ApplicationAlertText,
+    subject: (p, t) => t(p.general ? "subject_general" : "subject", { name: p.name, role: p.role, reference: p.reference }),
+    category: "recruitment",
+    critical: true,
   }),
   "application-status": define({
     component: ApplicationStatusUpdate,

@@ -96,7 +96,6 @@
     font-size: 14.5px;
     font-weight: 600;
     color: var(--ink);
-    font-variant-numeric: tabular-nums;
   }
   .mz-selcount[data-empty] {
     font-weight: 500;
@@ -255,7 +254,6 @@
     font-size: 13px;
     font-weight: 600;
     color: var(--ink2);
-    font-variant-numeric: tabular-nums;
   }
   .mz-text-btn {
     appearance: none;
@@ -354,7 +352,6 @@
     margin-left: auto;
     font-size: 12.5px;
     color: var(--ink3);
-    font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
   .mz-up[data-status="done"] .mz-up-meta {
@@ -502,11 +499,7 @@
   }
   .mz-import-row .input {
     width: 100%;
-    min-height: 40px;
     font-size: 14px;
-  }
-  .mz-import-row .btn {
-    min-height: 40px;
   }
   .mz-import-msg {
     margin: 0;
@@ -831,7 +824,6 @@
     gap: 4px 8px;
     font-size: 12.5px;
     color: var(--ink3);
-    font-variant-numeric: tabular-nums;
   }
   .mz-noalt {
     height: 20px;

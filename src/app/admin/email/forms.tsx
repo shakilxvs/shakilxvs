@@ -96,7 +96,7 @@ export type BroadcastDraft = {
 
 export function BroadcastForm({ draft, audiences }: { draft: BroadcastDraft; audiences: AudienceOption[] }) {
   return (
-    <EditorForm action={saveBroadcast} aria-label="Broadcast draft">
+    <EditorForm className="a-form-col" action={saveBroadcast} aria-label="Broadcast draft">
       <input type="hidden" name="id" value={draft.id ?? ""} />
       <TextField name="subject" label="Subject" required maxLength={150} defaultValue={draft.subject} />
       <TextField name="preview" label="Preview text (optional)" hint="Shown after the subject in most inboxes." maxLength={200} defaultValue={draft.preview} />
@@ -135,7 +135,7 @@ export function CancelBroadcastForm({ id }: { id: string }) {
 
 export function SuppressForm() {
   return (
-    <EditorForm action={suppressManual} aria-label="Suppress an address">
+    <EditorForm className="a-form-col" action={suppressManual} aria-label="Suppress an address">
       <TextField name="email" label="Email address" type="email" required maxLength={200} />
       <TextField name="note" label="Note (optional)" maxLength={200} hint="Why, for the log. The address itself is stored only as a hash." />
       <Submit>Suppress</Submit>

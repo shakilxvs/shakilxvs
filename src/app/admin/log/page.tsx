@@ -6,7 +6,7 @@ import { CONTENT_STATUSES, type ContentStatus } from "@/lib/db/schema";
 import { requireAdmin } from "@/modules/admin/context";
 import { matchesQuery } from "@/modules/admin/records";
 import { getSampleSwitches } from "@/modules/samples/live";
-import { LiveStatusPill, ReplaceSampleLink, SampleTag } from "@/components/admin/samples";
+import { LiveStatusPill, SampleMarker } from "@/components/admin/samples";
 import { adminCountLogPosts, adminListLogPosts } from "@/modules/log/admin";
 import { LOG_KIND_LABELS } from "@/modules/log/types";
 
@@ -57,19 +57,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                     </td>
                     <td>
                       <Link href={`/admin/log/${r.id}`}>{r.title || excerpt(r.caption) || "Untitled"}</Link>
-                      {r.sample ? (
-                        <>
-                          <SampleTag />
-                          <ReplaceSampleLink href={`/admin/log/${r.id}`} />
-                        </>
-                      ) : null}
+                      {r.sample ? <SampleMarker href={`/admin/log/${r.id}`} /> : null}
                       <span className="a-sub">
                         /log/{r.slug}
                         {r.featured ? " · Featured" : ""}
                       </span>
                     </td>
                     <td>{LOG_KIND_LABELS[r.type]}</td>
-                    <td>{fmtDate(r.postedAt)}</td>
+                    <td className="a-when">{fmtDate(r.postedAt)}</td>
                     <td>
                       <LiveStatusPill status={r.status} sample={r.sample} showSamples={showSamples} />
                     </td>
@@ -79,8 +74,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             </table>
           </div>
         ) : (
-          <EmptyState href="/admin/log/new" cta="New post">
-            {q ? `Nothing matches “${q}”.` : <>No posts{status ? ` with status “${status}”` : ""} yet.</>}
+          <EmptyState icon={q ? "search" : status ? "filter" : "notebook"} href={q ? (status ? `/admin/log?status=${status}` : "/admin/log") : undefined} cta="Clear search">
+            {q ? `No posts match “${q}”.` : status ? `No posts with status “${status}”.` : "No LogBook posts yet. Short updates go here and show on the LogBook page."}
           </EmptyState>
         )}
       </section>

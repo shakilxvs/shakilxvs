@@ -33,7 +33,8 @@ export async function dbListTestimonials(db: Db): Promise<Testimonial[]> {
   const rows = await db
     .select()
     .from(testimonials)
-    .where(and(eq(testimonials.status, "published"), eq(testimonials.pending, false)))
+    // Never one a client sent as private feedback, even if it was somehow published.
+    .where(and(eq(testimonials.status, "published"), eq(testimonials.pending, false), eq(testimonials.publicConsent, true)))
     .orderBy(asc(testimonials.sortOrder), asc(testimonials.createdAt));
   return rows
     .sort((a, b) => Number(b.featured) - Number(a.featured))

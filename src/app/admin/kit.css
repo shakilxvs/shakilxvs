@@ -43,6 +43,11 @@
     padding: 0 12px;
     font-size: 13.5px;
   }
+  /* A small button beside a field (From title, Search, Add) takes the field's height, so the row
+     reads as one line. Small buttons in tables, toolbars and cards stay compact. */
+  .a-shell :where(:has(> .input, > .a-select, > .a-date, > .a-time, > .a-dt, > .a-num-in)) > .btn.a-btn-sm {
+    min-height: var(--k-h);
+  }
   .a-shell .a-btn-lg {
     min-height: 44px;
     padding: 0 20px;
@@ -180,13 +185,13 @@
     max-height: 70vh;
     padding: 9px 12px;
     line-height: 1.55;
-    resize: vertical;
+    /* No drag grip: the box already grows with its text. */
+    resize: none;
   }
   .a-count {
     align-self: flex-end;
     margin-top: -2px;
     font-size: 12px;
-    font-variant-numeric: tabular-nums;
     color: var(--ink3);
   }
   .a-count[data-near] {
@@ -360,7 +365,6 @@
     box-shadow: none !important;
     background: transparent;
     text-align: center;
-    font-variant-numeric: tabular-nums;
   }
   .a-num-field {
     display: flex;
@@ -388,7 +392,11 @@
   }
   .a-num-step {
     flex: none;
+    /* The glyph sits dead centre (the UA's button padding pushed it left). */
+    display: grid;
+    place-items: center;
     width: 34px;
+    padding: 0;
     border: 0;
     background: transparent;
     color: var(--ink2);
@@ -407,7 +415,7 @@
     color: var(--ink);
   }
   .a-num-step:disabled {
-    opacity: 0.35;
+    opacity: 0.45;
     cursor: default;
   }
 
@@ -429,12 +437,20 @@
     font: 600 13.5px/1.35 var(--font-sans);
     color: var(--ink);
   }
+  /*
+   * The admin also renders inside #main, so the public site's drawn checkbox (globals.css) reaches
+   * these switches: it adds a border and a ::before tick that knock the knob out of place. Undo both.
+   */
   .a-toggle input[role="switch"] {
     flex: none;
     position: relative;
+    display: inline-block;
+    box-sizing: border-box;
     width: 36px;
     height: 22px;
     margin: 0;
+    padding: 0;
+    border: 0;
     border-radius: 999px;
     background: color-mix(in srgb, var(--ink3) 40%, var(--line));
     appearance: none;
@@ -453,8 +469,12 @@
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
     transition: translate var(--d1) var(--ease);
   }
+  .a-toggle input[role="switch"]::before {
+    content: none;
+  }
   .a-toggle input[role="switch"]:checked {
     background: var(--accent);
+    border: 0;
   }
   .a-toggle input[role="switch"]:checked::after {
     translate: 14px 0;
@@ -474,6 +494,8 @@
   .a-shell .a-check input {
     width: 18px;
     height: 18px;
+    /* Centred on the first line of the label. */
+    margin: 1px 0 0;
   }
   .a-shell .a-filters {
     align-items: flex-end;
@@ -482,9 +504,82 @@
   .a-shell .a-filters .field {
     min-width: 0;
   }
-  /* A plain checkbox (lists, consent) keeps the accent tick. */
-  .a-shell input[type="checkbox"]:not([role="switch"]) {
-    accent-color: var(--accent);
+  /*
+   * Checkboxes and radios: one drawn control in both themes (the browser's box turns white in dark).
+   * The public site draws its own in globals.css; that rule stops at the console (#main.a-main).
+   */
+  .a-shell input:where([type="checkbox"]:not([role="switch"]), [type="radio"]) {
+    appearance: none;
+    flex: none;
+    display: inline-grid;
+    place-content: center;
+    box-sizing: border-box;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    padding: 0;
+    border: 1.5px solid color-mix(in srgb, var(--ink3) 70%, var(--line));
+    border-radius: 5px;
+    background: var(--surface);
+    vertical-align: middle;
+    cursor: pointer;
+    transition:
+      background-color var(--d1) var(--ease),
+      border-color var(--d1) var(--ease);
+  }
+  .a-shell input:where([type="checkbox"]:not([role="switch"]), [type="radio"])::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    background: var(--accent-ink, #fff);
+    clip-path: polygon(14% 44%, 0 65%, 43% 100%, 100% 18%, 82% 2%, 41% 62%);
+    transform: scale(0);
+    transition: transform var(--d1) var(--ease);
+  }
+  .a-shell input[type="radio"],
+  .a-shell input[type="radio"]::before {
+    border-radius: 50%;
+  }
+  .a-shell input[type="radio"]::before {
+    width: 8px;
+    height: 8px;
+    clip-path: none;
+  }
+  .a-shell input:where([type="checkbox"]:not([role="switch"]), [type="radio"]):hover:not(:disabled) {
+    border-color: var(--accent);
+  }
+  .a-shell input:where([type="checkbox"]:not([role="switch"]), [type="radio"]):checked {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .a-shell input:where([type="checkbox"]:not([role="switch"]), [type="radio"]):checked::before {
+    transform: scale(1);
+  }
+  /* "Select all" with some rows picked: a bar instead of a tick. */
+  .a-shell input[type="checkbox"]:indeterminate {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .a-shell input[type="checkbox"]:indeterminate::before {
+    height: 2px;
+    clip-path: none;
+    transform: scale(1);
+  }
+  .a-shell input:where([type="checkbox"]:not([role="switch"]), [type="radio"]):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .a-shell input:where([type="checkbox"], [type="radio"])[aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+  .a-shell input:where([type="checkbox"]:not([role="switch"]), [type="radio"]):disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  @media (forced-colors: active) {
+    .a-shell input:where([type="checkbox"]:not([role="switch"]), [type="radio"]) {
+      appearance: auto;
+    }
   }
 
   /* ---- Tags ---- */
@@ -552,8 +647,8 @@
   }
   .a-date-btn {
     position: absolute;
-    top: 3px;
-    right: 3px;
+    top: calc((var(--k-h, 38px) - 32px) / 2);
+    right: calc((var(--k-h, 38px) - 32px) / 2);
     display: grid;
     place-items: center;
     width: 32px;
@@ -604,7 +699,6 @@
     background: transparent;
     color: var(--ink);
     font: 500 13.5px var(--font-sans);
-    font-variant-numeric: tabular-nums;
     cursor: pointer;
   }
   .a-cal-g button:hover:not(:disabled) {
@@ -635,6 +729,76 @@
     margin-top: 8px;
     padding-top: 8px;
     border-top: 1px solid var(--line);
+  }
+
+  /* ---- Date and time ---- */
+  .a-dt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .a-dt > .a-date {
+    flex: 1 1 120px;
+    min-width: 0;
+    max-width: 240px;
+  }
+  .a-time {
+    position: relative;
+    flex: 0 0 124px;
+  }
+  .a-shell .a-time > .input {
+    width: 100%;
+    padding-right: 40px;
+  }
+  .a-time-pop {
+    min-width: 140px;
+  }
+  .a-time-pop ul {
+    max-height: 232px;
+  }
+
+  /* ---- Field with a fixed start (a slug after its path) ---- */
+  .a-slug {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .a-shell .input.a-affix {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    min-width: 0;
+    padding: 0;
+    overflow: hidden;
+    cursor: text;
+  }
+  .a-affix-pre {
+    flex: none;
+    max-width: 50%;
+    padding-left: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--ink3);
+    user-select: none;
+  }
+  .a-affix > input {
+    flex: 1;
+    min-width: 0;
+    height: calc(var(--k-h) - 2px);
+    padding: 0 12px 0 1px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    outline: none;
+  }
+  .a-affix > input::placeholder {
+    color: color-mix(in srgb, var(--ink3) 60%, transparent);
+  }
+  .a-shell .input.a-affix:has(> input[aria-invalid="true"]) {
+    border-color: var(--danger);
   }
 
   /* ---- Colour ---- */
@@ -893,12 +1057,11 @@
     .a-tags > input:not([type="hidden"]) {
       font-size: 16px;
     }
-    .a-shell .a-btn,
-    .a-shell .btn {
-      min-height: 42px;
-    }
-    .a-shell .a-btn-sm {
-      min-height: 36px;
+    /* Touch-sized controls: fields and buttons grow together, so a row still lines up. */
+    .a-shell,
+    .a-confirm {
+      --k-h: 42px;
+      --k-h-sm: 36px;
     }
     .a-date,
     .a-num-in {

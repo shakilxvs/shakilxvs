@@ -4,7 +4,7 @@ import { Reorder } from "@/components/admin/reorder";
 import { DeletedNote, EmptyState, PageHead, StatusFilter, StatusPill, fmtDate } from "@/components/admin/ui";
 import { requireAdmin } from "@/modules/admin/context";
 import { getSampleSwitches } from "@/modules/samples/live";
-import { LiveStatusPill, ReplaceSampleLink, SampleTag } from "@/components/admin/samples";
+import { LiveStatusPill, SampleMarker } from "@/components/admin/samples";
 import { adminCountPeople, adminListPeople, type PersonStatus } from "@/modules/people/admin";
 import { movePerson } from "@/modules/people/admin-actions";
 import { STATUS_LABEL, STATUS_ORDER } from "@/modules/people/lifecycle";
@@ -55,12 +55,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                     </td>
                     <td>
                       <Link href={`/admin/people/${r.id}`}>{r.name}</Link>
-                      {r.sample ? (
-                        <>
-                          <SampleTag />
-                          <ReplaceSampleLink href={`/admin/people/${r.id}`} />
-                        </>
-                      ) : null}
+                      {r.sample ? <SampleMarker href={`/admin/people/${r.id}`} /> : null}
                       <span className="a-sub">{[r.role, `/team/${r.handle}`].filter(Boolean).join(" · ")}</span>
                     </td>
                     <td>
@@ -79,15 +74,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                         </>
                       ) : null}
                     </td>
-                    <td>{fmtDate(r.updatedAt)}</td>
+                    <td className="a-when">{fmtDate(r.updatedAt)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         ) : (
-          <EmptyState href="/admin/people/new" cta="New team member">
-            No team members{status ? ` with status “${status}”` : ""} yet.
+          <EmptyState icon={status ? "filter" : "people"}>
+            {status ? `No team members with status “${status}”.` : "No team members yet. Published members appear on the Team page."}
           </EmptyState>
         )}
       </section>

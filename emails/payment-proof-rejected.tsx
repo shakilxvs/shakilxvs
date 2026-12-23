@@ -1,5 +1,5 @@
 import { copyFor, defineCopy, paragraphs } from "./_components/copy";
-import { Cta, EmailLayout, Facts, P, Quote, Small } from "./_components/layout";
+import { Cta, EmailLayout, Highlight, P, Quote, Small } from "./_components/layout";
 
 export type PaymentProofRejectedProps = {
   clientName: string;
@@ -36,17 +36,12 @@ export default function PaymentProofRejected({ clientName, invoiceNumber, amount
   const t = copyFor("payment-proof-rejected", TEXT);
   const v = { name: clientName, invoice: invoiceNumber, amount_due: amountDue };
   return (
-    <EmailLayout preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
+    <EmailLayout illustration={"upload"} preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
       {paragraphs(t("intro", v)).map((p, i) => (
         <P key={i}>{p}</P>
       ))}
       <Quote>{message}</Quote>
-      <Facts
-        items={[
-          [t("label_invoice"), invoiceNumber],
-          [t("label_still_due"), amountDue],
-        ]}
-      />
+      <Highlight label={t("label_still_due")} value={amountDue} note={invoiceNumber} />
       <Cta href={url}>{t("button", v)}</Cta>
       {paragraphs(t("small", v)).map((p, i) => (
         <Small key={i}>{p}</Small>

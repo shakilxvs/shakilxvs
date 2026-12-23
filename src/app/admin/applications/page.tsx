@@ -186,14 +186,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
                       <td>
                         <Stars n={r.rating} />
                       </td>
-                      <td>{fmtDate(r.createdAt)}</td>
+                      <td className="a-when">{fmtDate(r.createdAt)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
           ) : (
-            <EmptyState>
+            <EmptyState icon={total ? "filter" : "form"}>
               {total ? "No applications match these filters." : "No applications yet. They arrive here from the apply page on each open role."}
             </EmptyState>
           )}

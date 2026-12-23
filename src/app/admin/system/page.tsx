@@ -228,14 +228,14 @@ export default async function Page() {
                           <StatusPill status={a.twoFactor ? "active" : a.hasAccount ? "failed" : "archived"} label={a.twoFactor ? "On" : "Off"} />
                         </td>
                         <td className={access.ok ? undefined : "a-hint"}>{access.reason}</td>
-                        <td>{a.lastActive ? fmtDate(a.lastActive, true) : "—"}</td>
+                        <td className="a-when">{a.lastActive ? fmtDate(a.lastActive, true) : "—"}</td>
                       </tr>
                     );
                   })}
                 </tbody>
               </table>
             ) : (
-              <EmptyState>No owner accounts. Set ADMIN_EMAILS and run the admin seed.</EmptyState>
+              <EmptyState icon="key">No owner accounts. Set ADMIN_EMAILS and run the admin seed.</EmptyState>
             )}
             <p className="a-hint" style={{ margin: "10px 0 0" }}>
               The console needs all three: an admin role, an address on ADMIN_EMAILS and two-factor.
@@ -263,16 +263,16 @@ export default async function Page() {
                   {signIns.map((s, i) => (
                     <tr key={`${s.email}-${s.at.toISOString()}-${i}`}>
                       <th scope="row">{s.email}</th>
-                      <td>{fmtDate(s.at, true)}</td>
+                      <td className="a-when">{fmtDate(s.at, true)}</td>
                       <td>{s.device}</td>
                       <td>{s.ip ?? "—"}</td>
-                      <td>{fmtDate(s.lastActive, true)}</td>
+                      <td className="a-when">{fmtDate(s.lastActive, true)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             ) : (
-              <EmptyState>No one is signed in.</EmptyState>
+              <EmptyState icon="screen">No one is signed in.</EmptyState>
             )}
             <p className="a-hint" style={{ margin: "10px 0 0" }}>
               Sessions that are still open, newest first. Signing out or resetting a password ends a session and removes it here.
@@ -297,7 +297,7 @@ export default async function Page() {
                 <tbody>
                   {errors.map((x, i) => (
                     <tr key={`${x.source}-${x.at.toISOString()}-${i}`}>
-                      <td>{fmtDate(x.at, true)}</td>
+                      <td className="a-when">{fmtDate(x.at, true)}</td>
                       <td>{x.source}</td>
                       <td>{x.message}</td>
                     </tr>
@@ -305,7 +305,7 @@ export default async function Page() {
                 </tbody>
               </table>
             ) : (
-              <EmptyState>No errors stored in the last 7 days.</EmptyState>
+              <EmptyState icon="check">No errors stored in the last 7 days.</EmptyState>
             )}
             <p className="a-hint" style={{ margin: "10px 0 0" }}>
               Failed or bounced email, queued email that keeps failing, assistant provider errors and a failed daily job. Server

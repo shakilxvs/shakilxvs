@@ -15,10 +15,10 @@ test("/work says what it lists, and tags the studio's own builds, not client wor
   await expect(client.locator(".tag.tq")).toHaveCount(0);
 });
 
-test("sample roles are drafts: none is listed or takes applications; the real role does", async ({ page }) => {
+// @fresh: runs before the admin specs, which open and edit roles (playwright.config.ts).
+test("sample roles are drafts: none is listed or takes applications; the real role does", { tag: "@fresh" }, async ({ page }) => {
   await page.goto("/careers");
-  // Motion Designer is left out: the recruitment admin spec opens it.
-  const samples = ["senior-full-stack-engineer", "mobile-engineer", "product-designer", "ai-engineer", "growth-marketer"];
+  const samples = ["senior-full-stack-engineer", "mobile-engineer", "product-designer", "ai-engineer", "growth-marketer", "motion-designer"];
   for (const slug of samples) await expect(page.locator(`a[href^='/careers/${slug}']`)).toHaveCount(0);
   for (const slug of samples) expect((await page.goto(`/careers/${slug}/apply`))?.status(), slug).toBe(404);
   // The apply page renders per request, so it reads the database even where /careers was built from the seed.

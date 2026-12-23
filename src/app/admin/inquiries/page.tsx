@@ -130,16 +130,16 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                     <td>
                       <StatusPill status={r.status} />
                     </td>
-                    <td>{fmtDate(r.createdAt, true)}</td>
+                    <td className="a-when">{fmtDate(r.createdAt, true)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         ) : (
-          <EmptyState>
+          <EmptyState icon={q ? "search" : type || status ? "filter" : "inbox"}>
             {q
-              ? `Nothing matches “${q}”.`
+              ? `No inquiries match “${q}”.`
               : type
                 ? `No ${archived ? "archived" : "open"} inquiries of type “${inquiryTypeLabel(type)}”.`
               : archived

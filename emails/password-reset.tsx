@@ -29,7 +29,7 @@ export default function PasswordReset({ url, expiresInMinutes }: PasswordResetPr
   const t = copyFor("password-reset", TEXT);
   const v = { minutes: expiresInMinutes };
   return (
-    <EmailLayout preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
+    <EmailLayout illustration={"key"} preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
       {paragraphs(t("intro", v)).map((p, i) => (
         <P key={i}>{p}</P>
       ))}

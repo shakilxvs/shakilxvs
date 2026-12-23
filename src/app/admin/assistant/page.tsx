@@ -129,58 +129,6 @@ export default async function Page() {
             </div>
           </section>
 
-          <section className="a-card" aria-labelledby="as-convos">
-            <div className="a-card-h">
-              <h2 id="as-convos">Conversations</h2>
-              {convos.length ? <DeleteAllConversations count={convos.length} /> : null}
-            </div>
-            {convos.length ? (
-              <div className="a-tbl-wrap">
-                <table className="a-tbl">
-                  <thead>
-                    <tr>
-                      <th>First question</th>
-                      <th className="a-num-col">Turns</th>
-                      <th>Visitor</th>
-                      <th>Last message</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {convos.map((c) => {
-                      const first = c.turns.find((t) => t.role === "user")?.content ?? "(empty)";
-                      return (
-                        <tr key={c.id}>
-                          <td>
-                            <Link href={`/admin/assistant/${c.id}`}>{first.length > 80 ? `${first.slice(0, 79)}…` : first}</Link>
-                            {c.leadRef ? <span className="a-sub">Lead {c.leadRef}</span> : null}
-                          </td>
-                          <td className="a-num-col">{Math.ceil(c.turnCount / 2)}</td>
-                          <td>
-                            <code title="Daily-salted IP hash">{c.ipHash.slice(0, 8)}</code>
-                          </td>
-                          <td>{fmtDate(c.updatedAt, true)}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <EmptyState>{settings.logConversations ? "No conversations yet." : "The conversation log is off."}</EmptyState>
-            )}
-          </section>
-        </div>
-
-        <div className="a-stack">
-          <section className="a-card" aria-labelledby="as-settings">
-            <div className="a-card-h">
-              <h2 id="as-settings">Settings</h2>
-            </div>
-            <div className="a-card-b">
-              <AssistantSettingsForm v={settings} freeNote={FREE_NOTES[provider.id]} />
-            </div>
-          </section>
-
           <section className="a-card" aria-labelledby="as-usage">
             <div className="a-card-h">
               <h2 id="as-usage">Last 14 days</h2>
@@ -211,11 +159,66 @@ export default async function Page() {
                 </table>
               </div>
             ) : (
-              <EmptyState>No questions yet.</EmptyState>
+              <EmptyState icon="chart">No questions yet. Each day with questions gets a row here.</EmptyState>
             )}
           </section>
         </div>
+
+        <div className="a-stack">
+          <section className="a-card" aria-labelledby="as-settings">
+            <div className="a-card-h">
+              <h2 id="as-settings">Settings</h2>
+            </div>
+            <div className="a-card-b">
+              <AssistantSettingsForm v={settings} freeNote={FREE_NOTES[provider.id]} />
+            </div>
+          </section>
+        </div>
       </div>
+
+      {/* The conversation list gets the full width: it is the page's one growing list. */}
+      <section className="a-card" aria-labelledby="as-convos" style={{ marginTop: 20 }}>
+        <div className="a-card-h">
+          <h2 id="as-convos">Conversations</h2>
+          {convos.length ? <DeleteAllConversations count={convos.length} /> : null}
+        </div>
+        {convos.length ? (
+          <div className="a-tbl-wrap">
+            <table className="a-tbl">
+              <thead>
+                <tr>
+                  <th>First question</th>
+                  <th className="a-num-col">Turns</th>
+                  <th>Visitor</th>
+                  <th>Last message</th>
+                </tr>
+              </thead>
+              <tbody>
+                {convos.map((c) => {
+                  const first = c.turns.find((t) => t.role === "user")?.content ?? "(empty)";
+                  return (
+                    <tr key={c.id}>
+                      <td>
+                        <Link href={`/admin/assistant/${c.id}`}>{first.length > 80 ? `${first.slice(0, 79)}…` : first}</Link>
+                        {c.leadRef ? <span className="a-sub">Lead {c.leadRef}</span> : null}
+                      </td>
+                      <td className="a-num-col">{Math.ceil(c.turnCount / 2)}</td>
+                      <td>
+                        <code title="Daily-salted IP hash">{c.ipHash.slice(0, 8)}</code>
+                      </td>
+                      <td className="a-when">{fmtDate(c.updatedAt, true)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <EmptyState icon="chat">
+            {settings.logConversations ? "No conversations yet. Each chat with a visitor shows here, newest first." : "The conversation log is off. Turn on Keep a conversation log in Settings to see chats here."}
+          </EmptyState>
+        )}
+      </section>
 
       <section className="a-card" aria-labelledby="as-sources" style={{ marginTop: 20 }}>
         <div className="a-card-h">

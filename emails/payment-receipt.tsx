@@ -1,5 +1,5 @@
 import { copyFor, defineCopy, paragraphs } from "./_components/copy";
-import { Cta, EmailLayout, Facts, P, Small } from "./_components/layout";
+import { EmailLayout, Facts, Highlight, P, Small, TextLink } from "./_components/layout";
 
 export type PaymentReceiptProps = {
   clientName: string;
@@ -60,21 +60,21 @@ export default function PaymentReceipt(props: PaymentReceiptProps) {
     balance_due: balanceDue ?? "",
   };
   return (
-    <EmailLayout preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
+    <EmailLayout illustration={"payment"} preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
       {paragraphs(t(balanceDue ? "intro_partial" : "intro", v)).map((p, i) => (
         <P key={i}>{p}</P>
       ))}
+      <Highlight label={t("label_amount")} value={amount} />
       <Facts
         items={[
           [t("label_receipt"), receiptNumber],
           [t("label_invoice"), invoiceNumber],
-          [t("label_amount"), amount],
           [t("label_method"), method],
           [t("label_paid_on"), paidOn],
           [t("label_still_due"), balanceDue],
         ]}
       />
-      <Cta href={url}>{t("button", v)}</Cta>
+      <TextLink href={url}>{t("button", v)}</TextLink>
       {paragraphs(t("small", v)).map((p, i) => (
         <Small key={i}>{p}</Small>
       ))}

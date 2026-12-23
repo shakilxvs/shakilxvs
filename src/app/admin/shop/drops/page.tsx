@@ -7,7 +7,7 @@ import { CONTENT_STATUSES, type ContentStatus } from "@/lib/db/schema";
 import { requireAdmin } from "@/modules/admin/context";
 import { matchesQuery } from "@/modules/admin/records";
 import { getSampleSwitches } from "@/modules/samples/live";
-import { LiveStatusPill, ReplaceSampleLink, SampleTag } from "@/components/admin/samples";
+import { LiveStatusPill, SampleMarker } from "@/components/admin/samples";
 import { adminCountDrops, adminListDrops } from "@/modules/shop/admin";
 import { moveDrop } from "@/modules/shop/admin-actions";
 import { dropNumber } from "@/modules/shop/display";
@@ -65,27 +65,22 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                       <Link href={`/admin/shop/drops/${d.id}`}>
                         {dropNumber(d.number)}: {d.name}
                       </Link>
-                      {d.sample ? (
-                        <>
-                          <SampleTag />
-                          <ReplaceSampleLink href={`/admin/shop/drops/${d.id}`} />
-                        </>
-                      ) : null}
+                      {d.sample ? <SampleMarker href={`/admin/shop/drops/${d.id}`} /> : null}
                       <span className="a-sub">/shop/drops/{d.slug}</span>
                     </td>
                     <td>{products}</td>
                     <td>
                       <LiveStatusPill status={d.status} sample={d.sample} showSamples={showSamples} />
                     </td>
-                    <td>{fmtDate(d.updatedAt)}</td>
+                    <td className="a-when">{fmtDate(d.updatedAt)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         ) : (
-          <EmptyState href="/admin/shop/drops/new" cta="New Drop">
-            {q ? `Nothing matches “${q}”.` : <>No Drops{status ? ` with status “${status}”` : ""} yet.</>}
+          <EmptyState icon={q ? "search" : status ? "filter" : "calendar"} href={q ? (status ? `/admin/shop/drops?status=${status}` : "/admin/shop/drops") : undefined} cta="Clear search">
+            {q ? `No Drops match “${q}”.` : status ? `No Drops with status “${status}”.` : "No Drops yet. A Drop is a named, dated release that groups products together."}
           </EmptyState>
         )}
       </section>

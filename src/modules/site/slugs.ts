@@ -25,6 +25,7 @@ export const ROUTE_SLUGS = [
   "privacy",
   "projects",
   "reset-password",
+  "review",
   "services",
   "shop",
   "sign-in",

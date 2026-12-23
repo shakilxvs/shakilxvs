@@ -64,14 +64,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                         {r.template ? (r.status === "active" ? "Published" : "Unpublished") : r.status === "active" ? "Active" : "Archived"}
                       </span>
                     </td>
-                    <td>{fmtDate(r.updatedAt)}</td>
+                    <td className="a-when">{fmtDate(r.updatedAt)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         ) : (
-          <EmptyState href="/admin/forms/new" cta="New form">
+          <EmptyState icon="form">
             No forms yet. Every role asks the default questions until you attach one.
           </EmptyState>
         )}

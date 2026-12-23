@@ -44,6 +44,9 @@ const STATUS_KEYS = {
 
 export type ApplicationStatus = keyof typeof STATUS_KEYS;
 
+/** A drawing for each status; a seedling for a "no", to keep it warm. */
+const STATUS_ILLUSTRATION = { reviewing: "reviewing", shortlisted: "shortlisted", "on-hold": "on-hold", rejected: "seedling" } as const;
+
 export type ApplicationStatusProps = {
   name: string;
   role: string;
@@ -58,7 +61,7 @@ export default function ApplicationStatusUpdate({ name, role, status, note }: Ap
   const base = { name, role };
   const v = { ...base, heading: t(keys.heading, base) };
   return (
-    <EmailLayout preview={t("preview", v)} heading={v.heading} footerNote={t("footer_note", v)}>
+    <EmailLayout illustration={STATUS_ILLUSTRATION[status]} preview={t("preview", v)} heading={v.heading} footerNote={t("footer_note", v)}>
       <P>{t("greeting", v)}</P>
       {paragraphs(t(keys.body, v)).map((p, i) => (
         <P key={i}>{p}</P>

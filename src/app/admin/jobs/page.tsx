@@ -7,7 +7,7 @@ import { AllCheck, BulkList, RowCheck } from "@/components/admin/records";
 import { adminListRoles } from "@/modules/recruitment/admin";
 import { DEPARTMENTS } from "@/modules/recruitment/content";
 import { ROLE_VIEW_LABELS, roleView, statusWords, type RoleView } from "@/modules/recruitment/role-status";
-import { ReplaceSampleLink } from "@/components/admin/samples";
+import { SampleMarker } from "@/components/admin/samples";
 import { dhakaDay } from "@/lib/format";
 import { getSampleSwitches } from "@/modules/samples/live";
 import "./careers.css";
@@ -117,14 +117,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                     <span className="a-sub">
                       {deptName(r.department)} · /careers/{r.slug}
                     </span>
-                    {r.sample ? (
-                      <span className="cr-sample">
-                        <span className="cr-badge" data-tone={r.view === "sample-hidden" ? "warn" : undefined}>
-                          {r.view === "sample-hidden" ? "Sample, hidden on live site" : "Sample, shown while sample content is on"}
-                        </span>
-                        <ReplaceSampleLink href={`/admin/jobs/${r.id}`} />
-                      </span>
-                    ) : null}
+                    {r.sample ? <SampleMarker href={`/admin/jobs/${r.id}`} /> : null}
                   </div>
                   <div className="cr-status">
                     <span className="a-pill" data-tone={TONE[r.view]}>
@@ -146,8 +139,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             })}
           </ul>
         ) : (
-          <EmptyState href="/admin/jobs/new" cta="New role">
-            {q ? `Nothing matches “${q}”.` : current === "all" ? "No roles yet. Add the first one: it starts as a draft with a ready-made application form." : "No roles here."}
+          <EmptyState
+            icon={q ? "search" : current === "all" ? "briefcase" : "filter"}
+            href={q ? (current === "all" ? "/admin/jobs" : `/admin/jobs?view=${current}`) : undefined}
+            cta="Clear search"
+          >
+            {q ? `No roles match “${q}”.` : current === "all" ? "No roles yet. A new role starts as a draft with a ready-made application form." : "No roles in this view."}
           </EmptyState>
         )}
       </section>

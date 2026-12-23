@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { createHmac } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 import { createEmailSender, EmailInputError, EmailSendError, resendTransport, type OutgoingEmail, type SendEmailInput } from "@/modules/email/send";
@@ -40,6 +41,7 @@ describe("email templates", () => {
     expect(TEMPLATE_NAMES.sort()).toEqual(
       [
         "announcement",
+        "application-alert",
         "application-received",
         "application-status",
         "compose",
@@ -62,6 +64,8 @@ describe("email templates", () => {
         "profile-approved-alert",
         "profile-review-alert",
         "profile-submitted",
+        "review-alert",
+        "review-request",
         "security-alert",
         "shop-download-ready",
         "shop-order-alert",
@@ -78,17 +82,37 @@ describe("email templates", () => {
     const props = TEMPLATES[name].component.PreviewProps;
     const { subject, html, text } = await renderTemplate(name, props as never);
 
-    expect(html).toContain("#5B4BC8"); // violet CTA / accents
     expect(html).toContain("#14112B"); // ink text
-    expect(html).toContain("#FAF8FF"); // paper background
+    expect(html).toContain("background-color:#FFFFFF"); // a plain white page
+    expect(html).not.toContain("#FAF8FF"); // no grey canvas
+    expect(html).not.toContain("#EFECFB"); // no tinted panels
+    expect(html.match(/class="sx-btn"/g)?.length ?? 0).toBeLessThanOrEqual(1); // one button at most
+    expect(html.match(/class="sx-hl"/g)?.length ?? 0).toBeLessThanOrEqual(1); // one highlight at most
+    // One small drawing at most, and its PNG exists. Letters the owner writes carry none.
+    const drawings = [...html.matchAll(/\/email\/illus\/([a-z-]+)\.png/g)].map((m) => m[1]!);
+    expect(drawings.length).toBe(/^(announcement|compose)$/.test(name) ? 0 : 1);
+    for (const d of drawings) expect(existsSync(`public/email/illus/${d}.png`)).toBe(true);
     expect(html).toContain("https://shakilxvs.com/icons/icon-192.png"); // logo mark
     expect(html).toMatch(/<html[^>]*lang="en"/);
     expect(html.length).toBeLessThan(102 * 1024); // Gmail clips larger messages
     for (const part of [subject, html, text]) expect(part).not.toMatch(/ShakilXVS|SHAKILXVS|ShakilXvs/);
     expect(text).toContain("shakilxvs");
+    if (name !== "compose") expect(text).toMatch(/Best regards,\s+Shakil\s+@shakilxvs/);
+    expect(text).not.toContain("Shakil Ahmed\n\nshakilxvs");
     expect(text).not.toMatch(/<[a-z]/i);
 
     expect({ subject, text }).toMatchSnapshot();
+  });
+
+  it("picks the drawing that fits: one per security event, a seedling for a declined application", async () => {
+    const drawing = (html: string) => /\/email\/illus\/([a-z-]+)\.png/.exec(html)?.[1];
+    const base = TEMPLATES["security-alert"].component.PreviewProps;
+    for (const [event, want] of [["new-sign-in", "signin"], ["password-changed", "key"], ["totp-disabled", "shield"], ["backup-codes-regenerated", "shield"]] as const) {
+      const { html } = await renderTemplate("security-alert", { ...base, event } as never);
+      expect(drawing(html)).toBe(want);
+    }
+    const { html } = await renderTemplate("application-status", { ...TEMPLATES["application-status"].component.PreviewProps, status: "rejected" } as never);
+    expect(drawing(html)).toBe("seedling");
   });
 
   it("escapes user-supplied text", async () => {

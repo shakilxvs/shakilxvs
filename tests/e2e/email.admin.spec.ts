@@ -27,8 +27,8 @@ test("template gallery previews light and dark, and test send goes only to me", 
   await expect(page).toHaveURL(/scheme=dark/);
   const dark = page.frameLocator("iframe[title='announcement preview, dark mode']");
   await expect(dark.locator("body")).toContainText("shakilxvs");
-  // The dark palette applies: the card turns from white to the dark surface.
-  const bg = await dark.locator(".sx-card").first().evaluate((el) => getComputedStyle(el).backgroundColor);
+  // The dark palette applies: the white page turns to the dark surface.
+  const bg = await dark.locator(".sx-body").first().evaluate((el) => getComputedStyle(el).backgroundColor);
   expect(bg).not.toBe("rgb(255, 255, 255)");
 
   await page.getByRole("button", { name: "Send test to me" }).click();
@@ -142,7 +142,9 @@ test("compose: save a draft, schedule it, then cancel", async ({ page }) => {
   await page.getByRole("button", { name: "Schedule…" }).click();
   const when = new Date(Date.now() + 26 * 3600_000);
   const p = (n: number) => String(n).padStart(2, "0");
-  await page.getByLabel("Send on").fill(`${when.getFullYear()}-${p(when.getMonth() + 1)}-${p(when.getDate())}T${p(when.getHours())}:${p(when.getMinutes())}`);
+  // The date field, then its time field (typed; the list is for picking).
+  await page.getByLabel("Send on").fill(`${when.getFullYear()}-${p(when.getMonth() + 1)}-${p(when.getDate())}`);
+  await page.getByRole("combobox", { name: "Time" }).fill(`${p(when.getHours())}:${p(when.getMinutes())}`);
   await page.getByRole("button", { name: "Schedule email" }).click();
   await expect(page).toHaveURL(/scheduled=/);
   const scheduled = page.getByRole("region", { name: "Scheduled" });
@@ -273,4 +275,38 @@ test("manual suppression and unsuppress", async ({ page }) => {
   await expect(row).toHaveCount(1);
   await row.getByRole("button", { name: /Unsuppress/ }).click();
   await expect(page.getByText("Removed. This address can receive email again.")).toBeVisible();
+});
+
+test("footer switches: turning off the contact email hides it in the preview, until it is turned back on", async ({ page }) => {
+  await page.goto("/admin/email/templates?t=_layout");
+  const form = page.getByRole("form", { name: /^Text of/ });
+  const preview = page.frameLocator('[data-testid="email-preview"]');
+  const email = preview.locator('a[href^="mailto:"]');
+  const toggle = form.getByRole("switch", { name: "Contact email" });
+
+  // On by default: the footer shows the contact email and the company name.
+  await expect(toggle).toBeChecked();
+  await expect(email).toHaveCount(1);
+  const address = (await email.textContent())!.trim();
+
+  // Off: the live preview drops the line at once (nothing saved yet).
+  await toggle.uncheck();
+  await expect(email).toHaveCount(0);
+  await expect(preview.locator("body")).not.toContainText(address);
+  await expect(preview.locator("body")).toContainText("shakilxvs");
+  await expect(preview.getByRole("link", { name: "Privacy" })).toBeVisible();
+
+  // Saved, it stays off after a reload.
+  await form.getByRole("button", { name: "Save text" }).click();
+  await expect(page.getByText("Text saved. New emails use it.")).toBeVisible();
+  await page.reload();
+  await expect(form.getByRole("switch", { name: "Contact email" })).not.toBeChecked();
+  await expect(email).toHaveCount(0);
+
+  // Back to the built-in footer: the line returns.
+  await form.getByRole("button", { name: "Use the built-in text" }).click();
+  await page.getByRole("alertdialog", { name: "Go back to the built-in text for this email?" }).getByRole("button", { name: "Use the built-in text" }).click();
+  await expect(page.getByText("Back to the built-in text.")).toBeVisible();
+  await expect(form.getByRole("switch", { name: "Contact email" })).toBeChecked();
+  await expect(email).toHaveCount(1);
 });

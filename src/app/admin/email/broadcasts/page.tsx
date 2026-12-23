@@ -52,7 +52,7 @@ export default async function Page() {
                         <StatusPill status={b.status} />
                       </td>
                       <td>{b.status === "draft" ? <span className="a-hint">Not yet</span> : `${sent} of ${b.recipientCount}`}</td>
-                      <td>{fmtDate(b.updatedAt, true)}</td>
+                      <td className="a-when">{fmtDate(b.updatedAt, true)}</td>
                     </tr>
                   );
                 })}
@@ -60,9 +60,7 @@ export default async function Page() {
             </table>
           </div>
         ) : (
-          <EmptyState href="/admin/email/broadcasts/new" cta="New broadcast">
-            No broadcasts yet.
-          </EmptyState>
+          <EmptyState icon="megaphone">No broadcasts yet. A broadcast is one email sent to a list of people.</EmptyState>
         )}
       </section>
       <aside className="a-card e-side" aria-label="Subscribers">

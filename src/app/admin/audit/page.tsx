@@ -113,7 +113,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             </table>
           </div>
         ) : (
-          <EmptyState>{filtered ? "No entries match these filters." : "Nothing has been logged yet."}</EmptyState>
+          <EmptyState icon={filtered ? "filter" : "clock"}>{filtered ? "No entries match these filters." : "Nothing has been logged yet."}</EmptyState>
         )}
       </section>
 

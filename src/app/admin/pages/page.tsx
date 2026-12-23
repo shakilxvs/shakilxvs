@@ -38,7 +38,7 @@ export default async function Page() {
           </div>
           <NewPageForm />
         </section>
-        {custom.length ? <PageTable title="Your pages" rows={custom} /> : <EmptyState>No custom pages yet.</EmptyState>}
+        {custom.length ? <PageTable title="Your pages" rows={custom} /> : <EmptyState icon="page">No custom pages yet. New pages you make in the site editor are listed here.</EmptyState>}
       </div>
     </>
   );
@@ -76,7 +76,7 @@ function PageTable({ title, rows }: { title: string; rows: Awaited<ReturnType<ty
                     </>
                   ) : null}
                 </td>
-                <td>{fmtDate(r.updatedAt)}</td>
+                <td className="a-when">{fmtDate(r.updatedAt)}</td>
               </tr>
             ))}
           </tbody>

@@ -56,6 +56,14 @@ export const SECURITY_EVENT_KEYS = {
   "backup-codes-regenerated": { event: "event_backup_codes", heading: "heading_backup_codes", details: "details_backup_codes" },
 } as const;
 
+/** The drawing for each event: a padlock for a sign-in, a key for the password, a shield for 2-step. */
+const EVENT_ILLUSTRATION = {
+  "new-sign-in": "signin",
+  "password-changed": "key",
+  "totp-disabled": "shield",
+  "backup-codes-regenerated": "shield",
+} as const;
+
 export type SecurityEvent = keyof typeof SECURITY_EVENT_KEYS;
 
 export type SecurityAlertProps = {
@@ -73,7 +81,7 @@ export default function SecurityAlert({ event, when, device, location, securityU
   const base = { when };
   const v = { ...base, event: t(keys.event, base), heading: t(keys.heading, base), details: t(keys.details, base) };
   return (
-    <EmailLayout preview={t("preview", v)} heading={v.heading} footerNote={t("footer_note", v)}>
+    <EmailLayout illustration={EVENT_ILLUSTRATION[event]} preview={t("preview", v)} heading={v.heading} footerNote={t("footer_note", v)}>
       {paragraphs(t("intro", v)).map((p, i) => (
         <P key={i}>{p}</P>
       ))}

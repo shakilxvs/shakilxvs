@@ -63,25 +63,27 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                     </td>
                     <td>
                       <Link href={`/admin/projects/${r.id}`}>{r.title}</Link>
-                      <span className="a-sub">
-                        /work/{r.slug}
-                        {r.featured ? " · Featured" : ""}
-                        {r.needsReview ? " · Needs review" : ""}
-                      </span>
+                      <span className="a-sub">/work/{r.slug}</span>
+                      {r.featured || r.needsReview ? (
+                        <span className="a-flags">
+                          {r.featured ? <span className="a-pill" data-tone="accent">Featured</span> : null}
+                          {r.needsReview ? <span className="a-pill" data-tone="warn">Needs review</span> : null}
+                        </span>
+                      ) : null}
                     </td>
                     <td>{practiceName.get(r.practice) ?? r.practice}</td>
                     <td>
                       <StatusPill status={r.status} />
                     </td>
-                    <td>{fmtDate(r.updatedAt)}</td>
+                    <td className="a-when">{fmtDate(r.updatedAt)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         ) : (
-          <EmptyState href="/admin/projects/new" cta="New project">
-            {q ? `Nothing matches “${q}”.` : <>No projects{status ? ` with status “${status}”` : ""} yet.</>}
+          <EmptyState icon={q ? "search" : status ? "filter" : "briefcase"} href={q ? (status ? `/admin/projects?status=${status}` : "/admin/projects") : undefined} cta="Clear search">
+            {q ? `No case studies match “${q}”.` : status ? `No case studies with status “${status}”.` : "No case studies yet. Each one becomes a page under Work once it is published."}
           </EmptyState>
         )}
       </section>

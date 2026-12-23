@@ -67,6 +67,7 @@ export default function TeamInvite({ name, inviterName, role, url, expiresInDays
   const heading = hired ? (name ? "heading_hired" : "heading_hired_no_name") : name ? "heading" : "heading_no_name";
   return (
     <EmailLayout
+      illustration={hired ? "welcome" : "team"}
       preview={t(hired ? "preview_hired" : "preview", v)}
       heading={t(heading, v)}
       footerNote={t(hired ? "footer_note_hired" : "footer_note", v)}

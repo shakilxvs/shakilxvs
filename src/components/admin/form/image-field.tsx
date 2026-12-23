@@ -22,32 +22,38 @@ export function ImageField({ name, label, hint, defaultValue }: { name: string; 
       <legend style={{ padding: 0, marginBottom: 8 }}>{label}</legend>
       {hint ? <span className="a-hint">{hint}</span> : null}
       <input type="hidden" name={name} value={value ? JSON.stringify(value) : ""} />
-      <div className="a-img">
-        <span className="a-img-thumb" style={{ backgroundImage: thumb ? `url("${thumb}")` : undefined }} role="img" aria-label={value ? `Selected: ${value.alt || value.path}` : "No image selected"} />
-        <div style={{ display: "flex", flexDirection: "column", gap: 8, flex: 1, minWidth: 0 }}>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <button type="button" className="btn bs a-btn a-btn-sm" onClick={() => setOpen(true)}>
-              {value ? "Change image" : "Choose image"}
-            </button>
-            {value ? (
+      {value ? (
+        <div className="a-img">
+          <span className="a-img-thumb" style={{ backgroundImage: thumb ? `url("${thumb}")` : undefined }} role="img" aria-label={`Selected: ${value.alt || value.path}`} />
+          <div className="a-img-side">
+            <div className="a-img-btns">
+              <button type="button" className="btn bs a-btn a-btn-sm" onClick={() => setOpen(true)}>
+                Change image
+              </button>
               <button type="button" className="btn bs a-btn a-btn-sm" onClick={() => setValue(null)}>
                 Remove
               </button>
-            ) : null}
-          </div>
-          {value ? (
+            </div>
             <label className="field" htmlFor={id} style={{ fontSize: 14 }}>
               Alt text
               <input id={id} className="input" value={value.alt} maxLength={300} onChange={(e) => setValue({ ...value, alt: e.target.value })} placeholder="Empty only if decorative" />
             </label>
-          ) : null}
-          {value ? (
-            <span className="a-hint" style={{ overflowWrap: "anywhere" }}>
-              {value.path} · {value.width}×{value.height}
+            {/* The file's name and size; the full library path is in the tooltip. */}
+            <span className="a-hint a-img-meta" title={value.path}>
+              {value.path.split("/").pop()} · {value.width}×{value.height}
             </span>
-          ) : null}
+          </div>
         </div>
-      </div>
+      ) : (
+        <button type="button" className="a-img-empty" onClick={() => setOpen(true)}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2.5" />
+            <circle cx="9" cy="10" r="1.8" />
+            <path d="m4 18 5-5 4 4 2.5-2.5L20 18" />
+          </svg>
+          Choose image
+        </button>
+      )}
       {error ? <p className="a-err">{error}</p> : null}
       <MediaPicker
         open={open}

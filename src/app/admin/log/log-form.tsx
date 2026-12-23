@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { DateTimeInput } from "@/components/admin/controls/date-time-input";
 import { EditorForm, useFieldError } from "@/components/admin/form/editor-form";
 import { CheckboxField, SelectField, SlugField, TagsField, TextArea, TextField } from "@/components/admin/form/fields";
 import { ImageField } from "@/components/admin/form/image-field";
@@ -49,15 +50,7 @@ function DateTimeField({ name, label, hint, defaultValue }: { name: string; labe
           {hint}
         </span>
       ) : null}
-      <input
-        id={id}
-        className="input"
-        name={name}
-        type="datetime-local"
-        defaultValue={defaultValue}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={described}
-      />
+      <DateTimeInput id={id} name={name} defaultValue={defaultValue} aria-invalid={error ? true : undefined} aria-describedby={described} />
       {error ? (
         <p id={`${id}-err`} className="a-err">
           {error}

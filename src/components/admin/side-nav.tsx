@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment } from "react";
+import { Fragment, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { AdminIcon } from "./icon";
 import { ADMIN_NAV, navItemFor } from "./nav";
@@ -67,4 +67,20 @@ export function Crumbs() {
       })}
     </nav>
   );
+}
+
+/**
+ * Tab rows scroll sideways when they don't fit (phones, long stage lists). After each navigation,
+ * scroll every row so its selected tab is in view; otherwise the current tab can sit off-screen.
+ */
+export function SelectedTabsInView() {
+  const pathname = usePathname();
+  useEffect(() => {
+    for (const seg of document.querySelectorAll<HTMLElement>(".a-shell .seg")) {
+      if (seg.scrollWidth <= seg.clientWidth) continue;
+      const on = seg.querySelector<HTMLElement>('[aria-current="page"], [aria-selected="true"], [aria-pressed="true"]');
+      if (on) seg.scrollLeft = on.offsetLeft - (seg.clientWidth - on.offsetWidth) / 2;
+    }
+  }, [pathname]);
+  return null;
 }

@@ -944,7 +944,7 @@ CMS target: footer brand line, unsubscribe line and fallback-link text → `glob
 |---|---|---|---|
 | emails/_components/layout.tsx:48 | alt | shakilxvs home (logo) | strings:email.logo_alt |
 | emails/_components/layout.tsx:53 | body | shakilxvs (header wordmark) | code — brand wordmark |
-| emails/_components/layout.tsx:84-88 | body | Don't want these? Unsubscribe. It takes one click. | strings:email.unsubscribe_line |
+| emails/_components/layout.tsx | body | Unsubscribe · Privacy (wording editable in Shared footer) | strings:email.unsubscribe_line |
 | emails/_components/layout.tsx:92 | body | shakilxvs · A product and technology studio · {domain} | global:footer |
 | emails/_components/layout.tsx:149 | body | If the button doesn't work, paste this link into your browser: | strings:email.button_fallback |
 | emails/_components/brand.ts:3-11 | token | Light: ink #14112B, violet #5B4BC8, paper #FAF8FF, white #FFFFFF, muted #5E5A78, line #E6E1F5, tint #EFECFB | theme |

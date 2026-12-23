@@ -1,5 +1,5 @@
 import { copyFor, defineCopy, paragraphs } from "./_components/copy";
-import { Cta, EmailLayout, P, RawLink } from "./_components/layout";
+import { EmailLayout, P, TextLink } from "./_components/layout";
 
 export type ProfileSubmittedProps = {
   name: string;
@@ -33,12 +33,11 @@ export default function ProfileSubmitted({ name, what, url }: ProfileSubmittedPr
   const t = copyFor("profile-submitted", TEXT);
   const v = { first: name.split(/\s+/)[0] || name, name, what };
   return (
-    <EmailLayout preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
+    <EmailLayout illustration={"profile"} preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
       {paragraphs(t("body", v)).map((p, i) => (
         <P key={i}>{p}</P>
       ))}
-      <Cta href={url}>{t("button", v)}</Cta>
-      <RawLink href={url} />
+      <TextLink href={url}>{t("button", v)}</TextLink>
     </EmailLayout>
   );
 }

@@ -1,5 +1,5 @@
 import { copyFor, defineCopy, paragraphs } from "./_components/copy";
-import { Cta, EmailLayout, Facts, P, Small } from "./_components/layout";
+import { Cta, EmailLayout, Highlight, P, Small } from "./_components/layout";
 
 export type InvoiceReminderProps = {
   clientName: string;
@@ -53,7 +53,7 @@ export default function InvoiceReminder({ clientName, invoiceNumber, amountDue, 
   const t = copyFor("invoice-reminder", TEXT);
   const v = { name: clientName, invoice: invoiceNumber, amount_due: amountDue, due_date: dueDate };
   return (
-    <EmailLayout
+    <EmailLayout illustration={"reminder"}
       preview={t(overdue ? "preview_overdue" : "preview", v)}
       heading={t(overdue ? "heading_overdue" : "heading", v)}
       footerNote={t("footer_note", v)}
@@ -61,13 +61,7 @@ export default function InvoiceReminder({ clientName, invoiceNumber, amountDue, 
       {paragraphs(t(overdue ? "intro_overdue" : "intro", v)).map((p, i) => (
         <P key={i}>{p}</P>
       ))}
-      <Facts
-        items={[
-          [t("label_invoice"), invoiceNumber],
-          [t("label_amount_due"), amountDue],
-          [t("label_due"), dueDate],
-        ]}
-      />
+      <Highlight label={t("label_amount_due")} value={amountDue} note={`${t("label_due")}: ${dueDate} · ${invoiceNumber}`} />
       <Cta href={url}>{t("button", v)}</Cta>
       {paragraphs(t("small", v)).map((p, i) => (
         <Small key={i}>{p}</Small>

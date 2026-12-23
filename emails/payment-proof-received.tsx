@@ -1,5 +1,5 @@
 import { copyFor, defineCopy, paragraphs } from "./_components/copy";
-import { Cta, EmailLayout, Facts, P, Small } from "./_components/layout";
+import { EmailLayout, Facts, P, Small, TextLink } from "./_components/layout";
 
 export type PaymentProofReceivedProps = {
   clientName: string;
@@ -41,7 +41,7 @@ export default function PaymentProofReceived({ clientName, invoiceNumber, amount
   const t = copyFor("payment-proof-received", TEXT);
   const v = { name: clientName, invoice: invoiceNumber, amount, method };
   return (
-    <EmailLayout preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
+    <EmailLayout illustration={"payment"} preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
       {paragraphs(t("intro", v)).map((p, i) => (
         <P key={i}>{p}</P>
       ))}
@@ -53,7 +53,7 @@ export default function PaymentProofReceived({ clientName, invoiceNumber, amount
           [t("label_status"), t("status", v)],
         ]}
       />
-      <Cta href={url}>{t("button", v)}</Cta>
+      <TextLink href={url}>{t("button", v)}</TextLink>
       {paragraphs(t("small", v)).map((p, i) => (
         <Small key={i}>{p}</Small>
       ))}

@@ -230,6 +230,9 @@
   :focus-visible {
     outline: 3px solid var(--accent);
     outline-offset: 3px;
+  }
+  /* The public ring rounds its corners; in the owner console each control keeps its own shape. */
+  :where(:not(.a-shell, .a-shell *)):focus-visible {
     border-radius: 6px;
   }
   /* Running text: no one-word last lines. */
@@ -240,8 +243,11 @@
   .nw {
     white-space: nowrap;
   }
-  /* Checkboxes and radios on the public site and shop: one drawn control in both themes, not the browser's. */
-  :where(#main, footer.dk) input:where([type="checkbox"], [type="radio"]) {
+  /*
+   * Checkboxes and radios on the public site and shop: one drawn control in both themes, not the browser's.
+   * The owner console's <main> is #main too (the skip link needs it); it draws its own (admin/kit.css).
+   */
+  :where(#main:not(.a-main), footer.dk) input:where([type="checkbox"], [type="radio"]) {
     --cb-bg: var(--surface);
     --cb-line: var(--ink3);
     --cb-on: var(--accent);
@@ -267,7 +273,7 @@
     --cb-on: var(--lilac);
     --cb-tick: var(--deep);
   }
-  :where(#main, footer.dk)
+  :where(#main:not(.a-main), footer.dk)
     input:where([type="checkbox"], [type="radio"])::before {
     content: "";
     width: 12px;
@@ -277,35 +283,35 @@
     transform: scale(0);
     transition: transform var(--d1) var(--ease);
   }
-  :where(#main, footer.dk) input:where([type="radio"]) {
+  :where(#main:not(.a-main), footer.dk) input:where([type="radio"]) {
     border-radius: 50%;
   }
-  :where(#main, footer.dk) input:where([type="radio"])::before {
+  :where(#main:not(.a-main), footer.dk) input:where([type="radio"])::before {
     width: 10px;
     height: 10px;
     border-radius: 50%;
     clip-path: none;
   }
-  :where(#main, footer.dk)
+  :where(#main:not(.a-main), footer.dk)
     input:where([type="checkbox"], [type="radio"]):checked {
     background: var(--cb-on);
     border-color: var(--cb-on);
   }
-  :where(#main, footer.dk)
+  :where(#main:not(.a-main), footer.dk)
     input:where([type="checkbox"], [type="radio"]):checked::before {
     transform: scale(1);
   }
-  :where(#main, footer.dk)
+  :where(#main:not(.a-main), footer.dk)
     input:where([type="checkbox"], [type="radio"])[aria-invalid="true"] {
     border-color: var(--danger);
   }
-  :where(#main, footer.dk)
+  :where(#main:not(.a-main), footer.dk)
     input:where([type="checkbox"], [type="radio"]):disabled {
     opacity: 0.5;
     cursor: not-allowed;
   }
   @media (forced-colors: active) {
-    :where(#main, footer.dk) input:where([type="checkbox"], [type="radio"]) {
+    :where(#main:not(.a-main), footer.dk) input:where([type="checkbox"], [type="radio"]) {
       appearance: auto;
     }
   }

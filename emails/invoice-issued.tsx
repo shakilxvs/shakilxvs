@@ -1,7 +1,7 @@
 import { Column, Row, Section, Text } from "@react-email/components";
 import { brand } from "./_components/brand";
 import { copyFor, defineCopy, paragraphs } from "./_components/copy";
-import { Cta, EmailLayout, P, Quote, RawLink, Small } from "./_components/layout";
+import { Cta, EmailLayout, Highlight, P, Quote, RawLink, Small } from "./_components/layout";
 
 export type InvoiceLine = { description: string; amount: string };
 
@@ -73,8 +73,13 @@ export const TEXT = defineCopy(
   ["name", "invoice", "total", "amount_due", "due_date", "project", "issue_date"],
 );
 
-const cell = { margin: 0, color: brand.ink, fontSize: "14px", lineHeight: "21px" } as const;
-const muted = { ...cell, color: brand.muted, fontSize: "13px" } as const;
+const cell = { margin: 0, color: brand.ink, fontSize: "15px", lineHeight: "24px" } as const;
+const muted = { ...cell, color: brand.muted } as const;
+
+/** A little room between the summary and the line items. */
+function Spacer() {
+  return <Section style={{ height: "12px" }} />;
+}
 
 function Amount({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
@@ -106,59 +111,36 @@ export default function InvoiceIssued(props: InvoiceIssuedProps) {
   const v = { name: clientName, invoice: invoiceNumber, total, amount_due: due, due_date: dueDate, project: project ?? "", issue_date: issueDate ?? "" };
   const intro = full ? (project ? "intro" : "intro_no_project") : project ? "intro_link" : "intro_link_no_project";
   const leftToPay = t("label_left_to_pay", v);
+  const amountLabel = amountDue && amountDue !== total ? leftToPay : t("label_amount_due", v);
   return (
-    <EmailLayout preview={t("preview", v)} footerNote={t("footer_note", v)}>
+    <EmailLayout illustration={"invoice"} preview={t("preview", v)} footerNote={t("footer_note", v)}>
       <P>{t("greeting", v)}</P>
       {paragraphs(t(intro, v)).map((p, i) => (
         <P key={i}>{p}</P>
       ))}
       {message ? <Quote>{message}</Quote> : null}
 
-      <Section className="sx-tint" style={{ backgroundColor: brand.tint, borderRadius: "14px", padding: "20px 22px", margin: "4px 0 22px" }}>
-        <Row>
-          <Column style={{ verticalAlign: "top" }}>
-            <Text className="sx-muted" style={muted}>
-              {amountDue && amountDue !== total ? leftToPay : t("label_amount_due", v)}
-            </Text>
-            <Text className="sx-ink" style={{ margin: "2px 0 0", color: brand.ink, fontSize: "28px", lineHeight: "34px", fontWeight: 700, letterSpacing: "-0.02em" }}>
-              {due}
-            </Text>
-          </Column>
-          <Column style={{ verticalAlign: "top", textAlign: "right" }}>
-            <Text className="sx-muted" style={muted}>
-              {t("label_due", v)}
-            </Text>
-            <Text className="sx-ink" style={{ ...cell, marginTop: "2px", fontSize: "15px", fontWeight: 600 }}>
-              {dueDate}
-            </Text>
-          </Column>
-        </Row>
-        <Row>
-          <Column style={{ paddingTop: "10px" }}>
-            <Text className="sx-muted" style={muted}>
-              {issueDate ? t("issued", v) : invoiceNumber}
-            </Text>
-          </Column>
-        </Row>
-      </Section>
+      <Highlight label={amountLabel} value={due} note={`${t("label_due", v)}: ${dueDate}`} />
+      <Small>{issueDate ? t("issued", v) : invoiceNumber}</Small>
+      <Spacer />
 
       {full && lines && lines.length > 0 ? (
         <Section style={{ margin: "0 0 22px" }}>
           {lines.map((line, i) => (
-            <Row key={`${line.description}-${i}`} className="sx-rule" style={{ borderBottom: `1px solid ${brand.line}` }}>
-              <Column style={{ padding: "10px 12px 10px 0", verticalAlign: "top" }}>
+            <Row key={`${line.description}-${i}`}>
+              <Column style={{ padding: "3px 12px 3px 0", verticalAlign: "top" }}>
                 <Text className="sx-ink" style={cell}>
                   {line.description}
                 </Text>
               </Column>
-              <Column style={{ padding: "10px 0", textAlign: "right", width: "36%", verticalAlign: "top" }}>
+              <Column style={{ padding: "3px 0", textAlign: "right", width: "36%", verticalAlign: "top" }}>
                 <Text className="sx-ink" style={cell}>
                   {line.amount}
                 </Text>
               </Column>
             </Row>
           ))}
-          <Section style={{ paddingTop: "8px" }}>
+          <Section className="sx-rule" style={{ borderTop: `1px solid ${brand.line}`, marginTop: "8px", paddingTop: "8px" }}>
             {subtotal && subtotal !== total ? <Amount label={t("label_subtotal", v)} value={subtotal} /> : null}
             {discount ? <Amount label={t("label_discount", v)} value={discount} /> : null}
             {tax ? <Amount label={t("label_tax", v)} value={tax} /> : null}

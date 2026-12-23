@@ -30,6 +30,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
     keywords: "invoices billing proofs receipts bkash nagad wise payoneer bank",
     newHref: "/admin/invoices/new",
     newLabel: "New invoice",
+    sections: { methods: "Payment methods" },
   },
   {
     label: "Clients",
@@ -46,7 +47,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
     keywords: "email center resend templates broadcasts newsletter subscribers suppressions unsubscribe compose quota",
     newHref: "/admin/email/broadcasts/new",
     newLabel: "New broadcast",
-    sections: { templates: "Templates", compose: "Compose", broadcasts: "Broadcasts", suppressions: "Suppressions" },
+    sections: { templates: "Templates", compose: "Compose", signatures: "Signatures", broadcasts: "Broadcasts", suppressions: "Suppressions" },
   },
   {
     label: "Site editor",
@@ -141,6 +142,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
     keywords: "store orders products drops stock cash on delivery",
     newHref: "/admin/shop/products/new",
     newLabel: "New product",
+    sections: { orders: "Orders", products: "Products", drops: "Drops" },
   },
   {
     label: "Applications",

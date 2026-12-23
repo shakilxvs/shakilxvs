@@ -81,9 +81,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             </table>
           </div>
         ) : (
-          <EmptyState href="/admin/logos/new" cta="New mark">
-            No client marks yet.
-          </EmptyState>
+          <EmptyState icon="mark">No client marks yet. Add the logos of clients you have worked with.</EmptyState>
         )}
       </section>
     </>

@@ -7,11 +7,26 @@ import { SAMPLES_OFF_LABEL, liveStatus } from "@/modules/samples/rules";
  * (Team, Careers, LogBook, Shop) uses these, so "Sample" looks and reads the same everywhere.
  */
 
-/** Small "Sample" badge beside a row's name. */
+/** Small dashed "Sample" pill: stand-in content, not the owner's own. */
 export function SampleTag() {
   return (
-    <span className="tag" style={{ marginLeft: 8, fontSize: 12 }} title="Sample content: replace it with your own, or remove it.">
+    <span className="a-sample" title="Sample content: replace it with your own, or remove it.">
       Sample
+    </span>
+  );
+}
+
+/**
+ * The line under a sample row's name: the Sample pill and "Replace", which opens its editor (where
+ * the content is swapped and Sample unticked). One look on every list.
+ */
+export function SampleMarker({ href }: { href: string }) {
+  return (
+    <span className="a-flags">
+      <SampleTag />
+      <Link href={href} className="a-sample-act">
+        Replace
+      </Link>
     </span>
   );
 }
@@ -22,11 +37,3 @@ export function LiveStatusPill({ status, sample, showSamples }: { status: string
   return s === "samples_off" ? <StatusPill status="draft" label={SAMPLES_OFF_LABEL} /> : <StatusPill status={status} />;
 }
 
-/** "Replace" for a sample row: opens its editor, where the content is swapped and Sample unticked. */
-export function ReplaceSampleLink({ href }: { href: string }) {
-  return (
-    <Link href={href} className="a-hint" style={{ marginLeft: 8 }}>
-      Replace
-    </Link>
-  );
-}

@@ -133,7 +133,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/email">) 
                           <span className="a-hint">None yet</span>
                         )}
                       </td>
-                      <td>{fmtDate(r.sentAt ?? r.createdAt, true)}</td>
+                      <td className="a-when">{fmtDate(r.sentAt ?? r.createdAt, true)}</td>
                     </tr>
                   );
                 })}
@@ -141,7 +141,9 @@ export default async function Page({ searchParams }: PageProps<"/admin/email">) 
             </table>
           </div>
         ) : (
-          <EmptyState>{filtered ? "No emails match these filters." : "No email has been sent yet."}</EmptyState>
+          <EmptyState icon={filtered ? "filter" : "mail"} href={filtered ? "/admin/email" : undefined} cta="Clear filters">
+            {filtered ? "No emails match these filters." : "No email has been sent yet. Every email the site sends is listed here."}
+          </EmptyState>
         )}
         {page > 1 || log.more ? (
           <nav className="e-note" aria-label="Pages" style={{ display: "flex", gap: 12 }}>

@@ -53,7 +53,7 @@ export default async function Page() {
                       )}
                     </td>
                     <td className="a-num-col">{r.views}</td>
-                    <td>{fmtDate(r.updatedAt)}</td>
+                    <td className="a-when">{fmtDate(r.updatedAt)}</td>
                     <td>
                       <RowActions
                         username={r.username}
@@ -69,7 +69,7 @@ export default async function Page() {
             </table>
           </div>
         ) : (
-          <EmptyState>No portfolios yet. Team members set theirs up in the hub under My portfolio.</EmptyState>
+          <EmptyState icon="card">No portfolios yet. Team members set theirs up in the hub under My portfolio.</EmptyState>
         )}
       </section>
     </>

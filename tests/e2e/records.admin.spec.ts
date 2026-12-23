@@ -122,7 +122,7 @@ test("bulk archive with undo, then bulk delete", async ({ page }) => {
   await page.getByRole("checkbox", { name: "Select all" }).check();
   await bar.getByRole("button", { name: "Delete" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Deleted 2 drops." })).toBeVisible();
-  await expect(page.getByText(`Nothing matches “${stamp}”.`)).toBeVisible();
+  await expect(page.getByText(`No Drops match “${stamp}”.`)).toBeVisible();
 });
 
 test("role: add, archive, restore, duplicate and delete", async ({ page }) => {
@@ -159,5 +159,5 @@ test("role: add, archive, restore, duplicate and delete", async ({ page }) => {
   await page.getByRole("region", { name: "More" }).getByRole("button", { name: "Delete permanently" }).click();
   await expect(page).toHaveURL(/\/admin\/jobs\?deleted=1$/);
   await page.goto(`/admin/jobs?q=${stamp}`);
-  await expect(page.getByText(`Nothing matches “${stamp}”.`)).toBeVisible();
+  await expect(page.getByText(`No roles match “${stamp}”.`)).toBeVisible();
 });

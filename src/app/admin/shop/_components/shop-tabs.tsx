@@ -11,7 +11,7 @@ const TABS = [
 export function ShopTabs({ current }: { current: (typeof TABS)[number][0] }) {
   return (
     <nav aria-label="Shop sections" className="a-filters">
-      <div className="seg">
+      <div className="seg a-subnav">
         {TABS.map(([label, href]) => (
           <Link
             key={href}
