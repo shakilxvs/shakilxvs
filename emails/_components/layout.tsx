@@ -56,7 +56,7 @@ type LayoutProps = {
    * footer). Off only for letters that carry their own saved signature.
    */
   signoff?: boolean;
-  /** A small line drawing above the heading, for the emails where it suits (never security or system email). */
+  /** A small line drawing above the heading, wherever one suits the email (one at most). */
   illustration?: Illustration;
 };
 
@@ -75,6 +75,21 @@ export const ILLUSTRATIONS = {
   order: "A shopping bag with a tag",
   shipped: "A parcel on its way",
   inquiry: "Two speech bubbles",
+  shield: "A shield with a tick",
+  signin: "A laptop with a padlock",
+  key: "A key",
+  link: "An envelope with a key",
+  subscribe: "An envelope with a tick",
+  sent: "A paper plane",
+  reviewing: "A document under a magnifying glass",
+  upload: "A document with an upload arrow",
+  reminder: "A bell",
+  portal: "A browser window",
+  team: "Two people",
+  profile: "A profile card",
+  "profile-approved": "A profile card with a tick",
+  download: "A download arrow",
+  "on-hold": "An hourglass",
 } as const;
 export type Illustration = keyof typeof ILLUSTRATIONS;
 

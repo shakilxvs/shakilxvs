@@ -36,7 +36,7 @@ export default function PaymentProofRejected({ clientName, invoiceNumber, amount
   const t = copyFor("payment-proof-rejected", TEXT);
   const v = { name: clientName, invoice: invoiceNumber, amount_due: amountDue };
   return (
-    <EmailLayout preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
+    <EmailLayout illustration={"upload"} preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
       {paragraphs(t("intro", v)).map((p, i) => (
         <P key={i}>{p}</P>
       ))}

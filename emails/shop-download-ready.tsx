@@ -43,7 +43,7 @@ export default function ShopDownloadReady({ name, orderRef, files, expiresIn, tr
   const v = { name, order: orderRef, expires: expiresIn, file: first?.name ?? "", count: files.length };
   const one = files.length === 1;
   return (
-    <EmailLayout preview={t(one ? "preview" : "preview_many", v)} heading={t(one ? "heading" : "heading_many", v)} footerNote={t("footer_note", v)}>
+    <EmailLayout illustration={"download"} preview={t(one ? "preview" : "preview_many", v)} heading={t(one ? "heading" : "heading_many", v)} footerNote={t("footer_note", v)}>
       {paragraphs(t("intro", v)).map((p, i) => (
         <P key={i}>{p}</P>
       ))}

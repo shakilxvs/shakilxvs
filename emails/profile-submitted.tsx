@@ -33,7 +33,7 @@ export default function ProfileSubmitted({ name, what, url }: ProfileSubmittedPr
   const t = copyFor("profile-submitted", TEXT);
   const v = { first: name.split(/\s+/)[0] || name, name, what };
   return (
-    <EmailLayout preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
+    <EmailLayout illustration={"profile"} preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
       {paragraphs(t("body", v)).map((p, i) => (
         <P key={i}>{p}</P>
       ))}

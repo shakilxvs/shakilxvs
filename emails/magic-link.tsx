@@ -29,7 +29,7 @@ export default function MagicLink({ url, expiresInMinutes }: MagicLinkProps) {
   const t = copyFor("magic-link", TEXT);
   const v = { minutes: expiresInMinutes };
   return (
-    <EmailLayout preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
+    <EmailLayout illustration={"link"} preview={t("preview", v)} heading={t("heading", v)} footerNote={t("footer_note", v)}>
       {paragraphs(t("intro", v)).map((p, i) => (
         <P key={i}>{p}</P>
       ))}

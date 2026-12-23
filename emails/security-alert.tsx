@@ -73,7 +73,7 @@ export default function SecurityAlert({ event, when, device, location, securityU
   const base = { when };
   const v = { ...base, event: t(keys.event, base), heading: t(keys.heading, base), details: t(keys.details, base) };
   return (
-    <EmailLayout preview={t("preview", v)} heading={v.heading} footerNote={t("footer_note", v)}>
+    <EmailLayout illustration={"signin"} preview={t("preview", v)} heading={v.heading} footerNote={t("footer_note", v)}>
       {paragraphs(t("intro", v)).map((p, i) => (
         <P key={i}>{p}</P>
       ))}
