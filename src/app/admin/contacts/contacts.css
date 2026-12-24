@@ -1,0 +1,288 @@
+/* Contacts: list search, bulk bar, the import dialog, type radios and the activity list. */
+@layer components {
+  .ct-search {
+    display: flex;
+    gap: 8px;
+    flex: 1 1 280px;
+    min-width: 0;
+  }
+  .ct-search .input {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .ct-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  /* ---- Bulk bar ---- */
+  .ct-bulk {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
+  }
+  .ct-bulk-n {
+    margin-right: 4px;
+    font-size: 14px;
+  }
+  .ct-bulk-type {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ct-bulk-type .a-select {
+    width: 132px;
+  }
+  .ct-bulk-type .input {
+    min-height: 36px;
+    font-size: 14px;
+  }
+  .ct-bulk-clear {
+    margin-left: auto;
+  }
+
+  /* ---- Klaviyo hold: a quiet "Admin only" marker beside the type, and the import option ---- */
+  .ct-type {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .ct-hold {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 7px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--ink3);
+    font: 500 12px/1 var(--font-sans);
+    white-space: nowrap;
+  }
+  .ct-hold-opt {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .ct-hold-opt .a-hint {
+    margin: 0 0 0 30px;
+  }
+
+  /* ---- Table ---- */
+  .ct-tbl .a-check-col {
+    width: 44px;
+    padding-right: 0;
+  }
+  .ct-tbl tr[data-picked] td {
+    background: color-mix(in srgb, var(--accent, var(--ink)) 6%, transparent);
+  }
+  .ct-who a {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* The address stays on one line; a long one ends in "…" (the full one is on hover and on its page). */
+  .ct-who .a-sub {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ct-foot {
+    margin: 0;
+    padding: 12px 20px;
+    border-top: 1px solid var(--line);
+    font-size: 13.5px;
+  }
+  @media (max-width: 720px) {
+    .ct-col-source {
+      display: none;
+    }
+  }
+  @media (max-width: 560px) {
+    /* The contact column takes what is left, so the address truncates instead of widening the table. */
+    .ct-who {
+      width: 100%;
+      max-width: 0;
+    }
+  }
+  @media (max-width: 480px) {
+    .ct-col-seen {
+      display: none;
+    }
+    .ct-bulk-clear {
+      margin-left: 0;
+    }
+  }
+
+  /* ---- Type radios drawn as a segmented control ---- */
+  .ct-types {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  .ct-types legend {
+    padding: 0;
+    margin-bottom: 8px;
+  }
+  .ct-types .seg {
+    align-self: flex-start;
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+  .ct-radio {
+    position: relative;
+    user-select: none;
+  }
+  .ct-radio input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .ct-radio:has(input:checked) {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--line) 85%, transparent),
+      var(--sh1);
+  }
+  .ct-radio:has(input:focus-visible) {
+    outline: 2px solid var(--accent, var(--ink));
+    outline-offset: 2px;
+  }
+  .ct-radio:has(input:disabled) {
+    opacity: 0.6;
+  }
+
+  /* ---- Import dialog ---- */
+  .ct-dialog-b {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+  }
+  .ct-dialog-b h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .ct-file {
+    padding: 10px 12px;
+    min-height: 48px;
+    font-size: 15px;
+  }
+  .ct-dialog-act {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+  .ct-counts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--line);
+  }
+  .ct-counts > div {
+    padding: 12px 14px;
+    background: var(--surface);
+  }
+  .ct-counts dt {
+    color: var(--ink3);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .ct-counts dd {
+    margin: 4px 0 0;
+    font: 700 22px/1.1 var(--font-display);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 560px) {
+    .ct-counts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .ct-invalid summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .ct-invalid ul {
+    max-height: 180px;
+    margin: 8px 0 0;
+    padding: 0 0 0 18px;
+    overflow: auto;
+    font-size: 14px;
+  }
+  .ct-invalid code {
+    overflow-wrap: anywhere;
+  }
+
+  /* ---- Detail ---- */
+  .ct-dl {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .ct-dl dd + dt {
+    margin-top: 10px;
+  }
+  .ct-activity {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ct-activity li {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr) auto;
+    grid-template-areas: "kind link when" "kind sub when";
+    column-gap: 14px;
+    padding: 12px 20px;
+    border-top: 1px solid var(--line);
+  }
+  .ct-activity li:first-child {
+    border-top: 0;
+  }
+  .ct-kind {
+    grid-area: kind;
+    color: var(--ink3);
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .ct-activity a {
+    grid-area: link;
+    overflow-wrap: anywhere;
+  }
+  .ct-activity .a-sub {
+    grid-area: sub;
+  }
+  .ct-activity .a-when {
+    grid-area: when;
+    white-space: nowrap;
+  }
+  @media (max-width: 560px) {
+    .ct-activity li {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: "kind when" "link link" "sub sub";
+    }
+  }
+  .ct-progress {
+    width: 100%;
+    height: 8px;
+    accent-color: var(--accent, var(--ink));
+  }
+}

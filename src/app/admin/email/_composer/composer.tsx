@@ -49,6 +49,7 @@ export function Composer({
   testTo,
   replyTo,
   prefillTo = [],
+  prefillBcc = [],
 }: {
   contacts: Contact[];
   signatures: SignatureOption[];
@@ -58,13 +59,14 @@ export function Composer({
   testTo: string | null;
   replyTo: string;
   prefillTo?: string[];
+  prefillBcc?: string[];
 }) {
   const editor = useRef<EditorHandle>(null);
   const [to, setTo] = useState<string[]>(draft?.to ?? prefillTo);
   const [cc, setCc] = useState<string[]>(draft?.cc ?? []);
-  const [bcc, setBcc] = useState<string[]>(draft?.bcc ?? []);
+  const [bcc, setBcc] = useState<string[]>(draft?.bcc ?? prefillBcc);
   const [showCc, setShowCc] = useState(!!draft?.cc.length);
-  const [showBcc, setShowBcc] = useState(!!draft?.bcc.length);
+  const [showBcc, setShowBcc] = useState(!!(draft ? draft.bcc.length : prefillBcc.length));
   const [subject, setSubject] = useState(draft?.subject ?? "");
   const [preheader, setPreheader] = useState(draft?.preheader ?? "");
   const [signatureId, setSignatureId] = useState(draft ? (draft.signatureId ?? "") : defaultSignatureId);

@@ -177,12 +177,14 @@ describe("form guard", () => {
     expect(r).toMatchObject({ ok: false, message: expect.stringMatching(/^Easy there\. Back in \d+ min\.$/) });
   });
 
-  it("uses the edited Turnstile words", async () => {
+  it("never turns a person away when the human check fails: it logs and lets the form through", async () => {
     const { guardSubmission } = await import("@/modules/forms/guard");
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     state.turnstile = { ok: false, reason: "challenge-failed" };
-    expect(await guardSubmission("brief", fd())).toEqual({ ok: false, message: d("form.common.err.turnstile") });
-    state.overrides = { "form.common.err.turnstile": "Please prove you're human." };
-    expect(await guardSubmission("brief", fd())).toEqual({ ok: false, message: "Please prove you're human." });
+    expect(await guardSubmission("brief", fd())).toEqual({ ok: true });
+    const line = JSON.parse(String(warn.mock.calls.at(-1)?.[0]));
+    expect(line).toMatchObject({ event: "form.human_check_missed", form: "brief", reason: "challenge-failed" });
+    warn.mockRestore();
   });
 });
 

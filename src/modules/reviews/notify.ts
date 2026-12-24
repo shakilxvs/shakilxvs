@@ -1,5 +1,5 @@
 import "server-only";
-import { env } from "@/env";
+import { ownerAlertRecipients } from "@/modules/email/alert-recipient";
 import { siteUrl } from "@/lib/site-url";
 import { sendEmail } from "@/modules/email";
 
@@ -16,7 +16,7 @@ export async function notifyReviewReceived(r: {
   via: "link" | "portal";
   testimonialId: string;
 }) {
-  const jobs = env().ADMIN_EMAILS.map((to) =>
+  const jobs = (await ownerAlertRecipients()).map((to) =>
     sendEmail({
       template: "review-alert",
       to,

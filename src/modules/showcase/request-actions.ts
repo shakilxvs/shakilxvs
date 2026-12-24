@@ -2,6 +2,7 @@
 
 import { randomBytes } from "node:crypto";
 import { getDb } from "@/lib/db";
+import { upsertContact } from "@/modules/contacts/store";
 import { testimonials } from "@/lib/db/schema";
 import { contentFromDb } from "@/modules/content/source";
 import { guardSubmission } from "@/modules/forms/guard";
@@ -60,5 +61,7 @@ export async function submitTestimonial(_prev: FormState, formData: FormData): P
     console.error(JSON.stringify({ event: "testimonial.request_store_failed", code: e?.cause?.code ?? e?.code ?? null, at: new Date().toISOString() }));
     return { status: "error", message: s["testimonial_request.err.save"] };
   }
+  // Someone leaving a testimonial worked with the studio: a client.
+  await upsertContact(getDb(), { email: v.email, name: v.name, type: "client", source: "review" });
   return { status: "success", ref: "OK" };
 }

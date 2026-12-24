@@ -1,0 +1,1 @@
+ALTER TABLE "contacts" ADD COLUMN "klaviyo_hold" boolean DEFAULT false NOT NULL;

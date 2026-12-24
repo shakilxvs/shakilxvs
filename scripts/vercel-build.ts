@@ -8,6 +8,7 @@ import { createNeonDb } from "@/lib/db/client";
 import { MIGRATIONS_DIR } from "@/lib/db/migrate";
 import { setUpDatabase, shouldSetUpDatabase } from "@/lib/db/preview-setup";
 import { describeDbUrl, isPostgresUrl, normalizeDbUrl } from "@/lib/db/url";
+import { backfillContacts } from "@/modules/contacts/store";
 import { ensureSampleAssets, sampleAssetsGate } from "@/modules/media/sample-upload";
 import { importLegacyPaymentMethods } from "@/modules/payments/legacy-methods";
 
@@ -48,8 +49,17 @@ if (shouldSetUpDatabase(process.env) || production) {
       else if (pay.status === "unreachable") console.warn(`${tag} WARNING: legacy payment methods not imported (${pay.reason}); the next build retries`);
       else console.info(`${tag} legacy payment methods: imported before`);
     }
+    // Contacts (src/modules/contacts): once per database, fill the list from the tables that
+    // already hold emails. A `settings` marker records it; a failure only warns and retries next build.
+    try {
+      const filled = await backfillContacts(db, { adminEmails: e.ADMIN_EMAILS });
+      if (filled.status === "done") console.info(`${tag} contacts backfilled (${Object.entries(filled.counts).map(([t, n]) => `${t} ${n}`).join(", ")})`);
+      else console.info(`${tag} contacts: backfilled before`);
+    } catch (err) {
+      console.warn(`${tag} WARNING: contacts backfill failed (${err instanceof Error ? err.name : "error"}); the next build retries`);
+    }
     await pool.end();
-    const inserted = Object.entries(report.seed).map(([t, r]) => `${t}+${r.inserted}`).join(" ");
+    const inserted = Object.entries(report.seed).map(([t, r]) => `${t}+${r.inserted}`).join(" ") || "skipped, database in use";
     const created = report.admins.filter((a) => a.created).length;
     console.info(`${tag} migrated, seeded (${inserted}), admins ok (${report.admins.length}, ${created} new) in ${Date.now() - started} ms`);
   } catch (err) {

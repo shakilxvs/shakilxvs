@@ -253,6 +253,20 @@
       "when": 1797979006850,
       "tag": "0035_client_reviews",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1798032219060,
+      "tag": "0036_contacts",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1798040524584,
+      "tag": "0037_contacts_klaviyo_hold",
+      "breakpoints": true
     }
   ]
 }

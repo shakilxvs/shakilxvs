@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AnswerSnapshot } from "@/lib/db/schema";
 
-// Application emails: the applicant's confirmation and an alert to every ADMIN_EMAILS address.
+// Application emails: the applicant's confirmation and one alert to the owner (not one per ADMIN_EMAILS address).
 // Nothing is sent: sendEmail is replaced by a recorder.
 const state = vi.hoisted(() => ({
   sent: [] as { template: string; to: string; replyTo?: string; props: Record<string, unknown>; tags?: Record<string, string> }[],
@@ -53,12 +53,12 @@ beforeEach(() => {
 });
 
 describe("notifyApplication", () => {
-  it("confirms to the applicant and alerts every admin, with reply-to set to the applicant", async () => {
+  it("confirms to the applicant and sends the owner one alert, with reply-to set to the applicant", async () => {
     await notifyApplication(roleApp);
-    expect(state.sent).toHaveLength(3);
+    expect(state.sent).toHaveLength(2);
     expect(state.sent[0]).toMatchObject({ template: "application-received", to: "farhana@example.com", props: { name: "Farhana", role: "Social Media & Marketing", reference: "AP-1A2B3C4D" } });
     const alerts = state.sent.filter((e) => e.template === "application-alert");
-    expect(alerts.map((e) => e.to)).toEqual(["owner@example.com", "ops@example.com"]);
+    expect(alerts.map((e) => e.to)).toEqual(["owner@example.com"]);
     for (const a of alerts) {
       expect(a.replyTo).toBe("farhana@example.com");
       expect(a.tags).toEqual({ ref: "AP-1A2B3C4D" });
@@ -66,18 +66,18 @@ describe("notifyApplication", () => {
     }
   });
 
-  it("alerts the admins for a general application too", async () => {
+  it("alerts the owner for a general application too", async () => {
     await notifyApplication({ ...roleApp, role: "General application", general: true, files: [] });
     const alerts = state.sent.filter((e) => e.template === "application-alert");
-    expect(alerts).toHaveLength(2);
+    expect(alerts).toHaveLength(1);
     expect(alerts[0].props).toMatchObject({ role: "General application", general: true });
   });
 
   it("never throws, and logs only the reference when a send fails", async () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    state.failFor = "ops@example.com";
+    state.failFor = "owner@example.com";
     await expect(notifyApplication(roleApp)).resolves.toBeUndefined();
-    expect(state.sent.filter((e) => e.template === "application-alert")).toHaveLength(2);
+    expect(state.sent.filter((e) => e.template === "application-alert")).toHaveLength(1);
     state.throwNow = true;
     await expect(notifyApplication(roleApp)).resolves.toBeUndefined();
     const lines = log.mock.calls.map((c) => String(c[0]));

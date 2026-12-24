@@ -134,7 +134,8 @@ describe("conversation log", () => {
     await setLeadRef(db, fresh, "SX-TEST");
     expect((await listConversations(db, { leadsOnly: true })).map((c) => c.id)).toEqual([fresh]);
 
-    expect(await purgeConversations(db, 1, new Date(NOW.getTime() + 2 * 86400_000))).toBe(1);
+    // Two days past the real clock: setLeadRef stamps updatedAt with the current time, not NOW.
+    expect(await purgeConversations(db, 1, new Date(Date.now() + 2 * 86400_000))).toBe(1);
     await appendTurns(db, { id: fresh, ipHash: "h", turns: [turn("user", "again")], retentionDays: 30 }, NOW);
     expect(await deleteConversation(db, fresh)).toBe(true);
     expect(await deleteConversation(db, fresh)).toBe(false);

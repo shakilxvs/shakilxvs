@@ -1,5 +1,6 @@
 import { and, asc, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import type { Db } from "@/lib/db";
+import { upsertContact } from "@/modules/contacts/store";
 import { isUniqueViolation } from "@/modules/admin/state";
 import { t } from "@/modules/site/strings";
 import { priceCart, type CartIssue, type CartLine, type PricedCart } from "./cart";
@@ -104,6 +105,7 @@ export async function placeOrder(
         ]);
         return o;
       });
+      await upsertContact(db, { email: c.email, name: c.name, phone: c.phone, type: "general", source: "order" });
       return { ok: true, order, cart, granted: grantNow };
     } catch (err) {
       if (isUniqueViolation(err) && attempt < 3) continue; // ref collision: try a new one

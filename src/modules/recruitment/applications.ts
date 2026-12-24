@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import type { Db } from "@/lib/db";
+import { upsertContact } from "@/modules/contacts/store";
 import { applicationEvents, applicationFiles, applications, type AnswerSnapshot } from "@/lib/db/schema";
 import { fetchAsset } from "@/modules/media/admin-api";
 import { t } from "@/modules/site/strings";
@@ -83,7 +84,7 @@ export type StoredFile = { id: string; fieldKey: string; name: string };
 /** Stores an application with its files and the first timeline event, in one transaction. */
 export async function storeApplication(db: Db, a: NewApplication): Promise<{ id: string; ref: string; files: StoredFile[] }> {
   const ref = newApplicationRef();
-  return db.transaction(async (tx) => {
+  const saved = await db.transaction(async (tx) => {
     const [row] = await tx
       .insert(applications)
       .values({
@@ -117,4 +118,7 @@ export async function storeApplication(db: Db, a: NewApplication): Promise<{ id:
     await tx.insert(applicationEvents).values({ applicationId: row.id, type: "applied", toStage: "applied", data: { via: a.jobId ? "role" : "general" } });
     return { id: row.id, ref, files };
   });
+  // Contacts: after the commit, so a failed contact write can never undo the application.
+  await upsertContact(db, { email: a.email, name: a.name, type: "applicant", source: "application" });
+  return saved;
 }

@@ -1,7 +1,7 @@
 "use server";
 
 import { getDb } from "@/lib/db";
-import { clientIp, limit } from "@/modules/forms/guard";
+import { clientIp, humanCheckMissed, limit } from "@/modules/forms/guard";
 import { verifyBotId } from "@/modules/forms/turnstile";
 import { getStrings } from "@/modules/site/site-queries";
 import { paymentPageMethods, type PublicMethod } from "./payment-page";
@@ -24,8 +24,9 @@ export async function revealPaymentDetails(): Promise<RevealResult> {
   const rl = await limit(`payment-reveal:${await clientIp()}`, MAX, WINDOW_MS);
   if (!rl.ok) return { status: "error", message: t["payment.err.limit"] };
   if (process.env.VERCEL_ENV === "production") {
+    // Never blocks a payer: a failed verdict is logged and the details are shown (rate limit above).
     const human = await verifyBotId();
-    if (!human.ok) return { status: "error", message: t["payment.err.human"] };
+    if (!human.ok) humanCheckMissed("payment-reveal", human.reason);
   }
   const all = await getPaymentMethods(getDb());
   return { status: "ok", ...paymentPageMethods(all, { ref: t["payment.ref_fill"], amount: t["payment.amount_fill"] }) };
